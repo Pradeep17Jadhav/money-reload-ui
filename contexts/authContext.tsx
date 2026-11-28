@@ -73,6 +73,8 @@ type AuthContextValue = {
   signIn: (payload: LoginPayload) => Promise<AuthResult>;
   signUp: (payload: RegisterPayload) => Promise<AuthResult>;
   signOut: () => Promise<void>;
+  /** Re-reads `/auth/me` after a profile edit so the toolbar and dialog show the new identity. */
+  refreshUser: () => Promise<void>;
   /**
    * Performs an authenticated API call: attaches the access token, renews it
    * once if it has expired, and ends the session when the server says the
@@ -91,6 +93,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<AuthState>(INITIAL_STATE);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryCountRef = useRef(0);
+  /** Lets the recursive retry call the latest callback without reading it before it exists. */
+  const refreshNowRef = useRef<() => Promise<void>>(async () => {});
 
   const clearRefreshTimer = useCallback(() => {
     if (refreshTimerRef.current) {
@@ -127,7 +131,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (isApiError(error) && error.code === AuthErrorCode.NETWORK_ERROR && retryCountRef.current < MAX_REFRESH_RETRIES) {
         retryCountRef.current += 1;
         refreshTimerRef.current = setTimeout(() => {
-          void refreshNow();
+          void refreshNowRef.current();
         }, REFRESH_RETRY_MS);
         return;
       }
@@ -135,6 +139,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signOutLocally();
     }
   }, [adoptSession, signOutLocally]);
+  useEffect(() => {
+    refreshNowRef.current = refreshNow;
+  }, [refreshNow]);
 
   // Restore a session stored by a previous visit. Nothing is sent when there is
   // nothing stored, so an anonymous visitor makes no request at all.
@@ -234,6 +241,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await logout();
   }, [signOutLocally]);
 
+  const refreshUser = useCallback(async () => {
+    adoptSession(await fetchCurrentUser());
+  }, [adoptSession]);
+
   const authorisedRequest = useCallback(
     async <TData,>(
       path: string,
@@ -307,6 +318,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signIn,
       signUp,
       signOut,
+      refreshUser,
       authorisedRequest,
     }),
     [
@@ -316,6 +328,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signIn,
       signUp,
       signOut,
+      refreshUser,
       authorisedRequest,
     ]
   );

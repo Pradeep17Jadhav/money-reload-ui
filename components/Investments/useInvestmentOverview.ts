@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dayjs from "dayjs";
 import { useAuth } from "@/contexts/authContext";
 import { listInvestments } from "@/services/finance/records";
+import { todayAsMonth } from "@/helpers/dates";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { projectInvestment } from "@/components/Investments/helpers/investmentProjection";
 import type { InvestmentTotals } from "@/components/Investments/InvestmentsConfig";
@@ -14,6 +16,9 @@ export type InvestmentOverview = {
   /** A total per kind, so choosing a tab costs nothing extra to switch to. */
   byType: Map<InvestmentType, InvestmentTotals>;
   typesPresent: InvestmentType[];
+  /** Base monthly contributions that fall in the current month. */
+  monthlyContribution: number;
+  isLoading: boolean;
 };
 
 const EMPTY_TOTALS: InvestmentTotals = {
@@ -48,11 +53,14 @@ export const useInvestmentOverview = (
 ): InvestmentOverview => {
   const { authorisedRequest } = useAuth();
   const [holdings, setHoldings] = useState<Investment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
 
     const run = async () => {
+      setIsLoading(true);
+
       try {
         const { items } = await listInvestments(authorisedRequest, {
           limit: MAX_PAGE_LIMIT,
@@ -64,6 +72,10 @@ export const useInvestmentOverview = (
       } catch {
         if (!cancelled) {
           setHoldings([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
         }
       }
     };
@@ -115,9 +127,35 @@ export const useInvestmentOverview = (
       bucket.totalProfit = bucket.totalCurrentValue - bucket.totalInvested;
     }
 
+    /*
+     * What goes in this month: the base monthly amount of every recurring holding that has
+     * started and has not matured. A SIP's step-up is a scheduled increase, but the stored
+     * `monthlyAmount` is the figure the user owns, so that is what is counted here.
+     */
+    const currentMonth = dayjs(`${todayAsMonth()}-01`);
+    let monthlyContribution = 0;
+
+    for (const investment of holdings) {
+      if (
+        investment.monthlyAmount === null ||
+        investment.monthlyAmount <= 0 ||
+        dayjs(investment.startDate).isAfter(currentMonth, "month")
+      ) {
+        continue;
+      }
+
+      const projection = projectInvestment(investment);
+
+      if (projection && !projection.isMatured) {
+        monthlyContribution += investment.monthlyAmount;
+      }
+    }
+
     return {
       byType,
       typesPresent: [...typesPresent].sort(),
+      monthlyContribution,
+      isLoading,
       totals: {
         totalInvested,
         totalCurrentValue,
@@ -128,5 +166,5 @@ export const useInvestmentOverview = (
         isLoading: false,
       },
     };
-  }, [holdings]);
+  }, [holdings, isLoading]);
 };

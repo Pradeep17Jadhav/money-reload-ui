@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import classnames from "classnames";
 import { Avatar } from "@mui/material";
@@ -11,20 +11,29 @@ import { useAuth } from "@/contexts/authContext";
 import { getInitials } from "@/helpers/initials";
 import { getCountryName } from "@/helpers/countries";
 import { formatPaise } from "@/helpers/money";
-import { formatTimestamp, humaniseEnumValue } from "@/helpers/dates";
+import { formatMonthOnly, formatTimestamp, humaniseEnumValue, todayAsMonth } from "@/helpers/dates";
 import { NO_FILTERS, useRecordSummary } from "@/hooks/Finance/useRecordSummary";
+import EditProfileDialog from "@/components/Profile/EditProfileDialog/EditProfileDialog";
+import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/ChangePasswordDialog";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
 import type { LoanTotals } from "@/components/Loans/useLoanTotals";
+import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
+import type { InvestmentTotals } from "@/components/Investments/InvestmentsConfig";
 import {
+  getCardBillsSummary,
+  getCardsSummary,
   getExpensesSummary,
   getGoalsSummary,
   getIncomesSummary,
 } from "@/services/finance/records";
 import { PATHS } from "@/constants/path";
 import type {
+  CardBillsSummary,
+  CardsSummary,
   ExpensesSummary,
   GoalsSummary,
   IncomesSummary,
+  ListQuery,
 } from "@/types/FinanceTypes";
 
 import styles from "./Profile.module.css";
@@ -38,9 +47,14 @@ type OverviewState = {
    * calculation first — is what puts them back in.
    */
   loans: LoanTotals | null;
+  /** Income and expenses are scoped to the month in progress, not to all history. */
   incomes: IncomesSummary | null;
   expenses: ExpensesSummary | null;
   goals: GoalsSummary | null;
+  investments: InvestmentTotals | null;
+  monthlyContribution: number;
+  cardBills: CardBillsSummary | null;
+  cards: CardsSummary | null;
 };
 
 const TILES: (overview: OverviewState) => {
@@ -49,36 +63,35 @@ const TILES: (overview: OverviewState) => {
   sub?: string;
   tone?: "positive" | "negative";
 }[] = (overview) => {
+  const month = formatMonthOnly(todayAsMonth());
   const totalIncome = overview.incomes?.totalIncome ?? 0;
   const totalExpense = overview.expenses?.totalExpense ?? 0;
-  // Both are already integer paise, so the surplus stays exact.
-  const surplus = totalIncome - totalExpense;
+  // Both are already integer paise, so the balance stays exact.
+  const balance = totalIncome - totalExpense;
 
   return [
     {
       label: "Total income",
       value: formatPaise(overview.incomes ? totalIncome : null),
-      sub: overview.incomes ? `${overview.incomes.recordCount} entries` : undefined,
+      sub: overview.incomes ? `${month} · ${overview.incomes.recordCount} entries` : month,
     },
     {
       label: "Total expenses",
       value: formatPaise(overview.expenses ? totalExpense : null),
-      sub: overview.expenses ? `${overview.expenses.recordCount} entries` : undefined,
+      sub: overview.expenses ? `${month} · ${overview.expenses.recordCount} entries` : month,
     },
     {
-      label: overview.incomes && overview.expenses ? "Income less expenses" : "Surplus",
+      label: "Current balance",
       value:
-        overview.incomes && overview.expenses
-          ? formatPaise(surplus)
-          : formatPaise(null),
+        overview.incomes && overview.expenses ? formatPaise(balance) : formatPaise(null),
       // Only meaningful when both sides of the subtraction exist.
       sub:
         overview.incomes && overview.expenses
-          ? surplus >= 0
-            ? "more in than out"
-            : "more out than in"
+          ? balance >= 0
+            ? `more in than out in ${month}`
+            : `more out than in in ${month}`
           : undefined,
-      tone: surplus < 0 ? "negative" : "positive",
+      tone: balance < 0 ? "negative" : "positive",
     },
     {
       label: "Total borrowed",
@@ -98,11 +111,30 @@ const TILES: (overview: OverviewState) => {
         : undefined,
     },
     {
+      label: "Invested this month",
+      value: overview.investments
+        ? formatPaise(overview.monthlyContribution)
+        : formatPaise(null),
+      sub: `${month} contributions`,
+    },
+    {
+      label: "Total investment",
+      value: overview.investments
+        ? formatPaise(overview.investments.totalInvested)
+        : formatPaise(null),
+      sub: overview.investments
+        ? `${overview.investments.recordCount} holding${overview.investments.recordCount === 1 ? "" : "s"}`
+        : undefined,
+    },
+    {
       label: "Monthly EMI",
       value: overview.loans ? formatPaise(overview.loans.totalEmi) : formatPaise(null),
-      sub: overview.loans
-        ? `across all active loans, at ${new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`
-        : "across all active loans",
+      sub: overview.loans ? `across all active loans, in ${month}` : "across all active loans",
+    },
+    {
+      label: "Credit card bills",
+      value: overview.cardBills ? formatPaise(overview.cardBills.totalPaid) : formatPaise(null),
+      sub: `paid in ${month}`,
     },
     {
       label: "Goal progress",
@@ -111,33 +143,57 @@ const TILES: (overview: OverviewState) => {
         ? `${overview.goals.achievedGoals} of ${overview.goals.totalGoals} achieved`
         : undefined,
     },
+    {
+      label: "Pending dues",
+      value: overview.cards ? formatPaise(overview.cards.totalOutstanding) : formatPaise(null),
+      sub: "credit card bills still unpaid",
+    },
   ];
 };
 
 /**
  * The account page.
  *
- * The overview is assembled client-side from the four `/summary` endpoints,
- * because the API offers no combined dashboard route. Income less expenses is a
- * plain subtraction of two integers the server already returned, not a
- * recomputation of anything.
+ * The overview is assembled client-side from the summary endpoints,
+ * because the API offers no combined dashboard route. Income, expenses, monthly contributions
+ * and paid card bills describe the month in progress; borrowed and invested totals describe the
+ * whole collection. Current balance is a plain subtraction of two paise integers the server
+ * already returned, not a recomputation of anything.
  *
  * There are no cross-resource links in this API: an expense cannot be attached
  * to a goal, so goal progress comes from each goal's own `currentAmount`.
  */
 const ProfilePage = () => {
-  const { user, status } = useAuth();
+  const { user, status, refreshUser } = useAuth();
+
+  const currentMonth = useMemo(() => todayAsMonth(), []);
+  const monthQuery = useMemo<ListQuery>(() => {
+    const [year, number] = currentMonth.split("-");
+    const lastDay = new Date(Number(year), Number(number), 0).getDate();
+
+    return {
+      from: `${currentMonth}-01`,
+      to: `${currentMonth}-${String(lastDay).padStart(2, "0")}`,
+    };
+  }, [currentMonth]);
+  const billQuery = useMemo<ListQuery>(() => ({ month: currentMonth }), [currentMonth]);
 
   const loans = useLoanTotals();
-  const incomes = useRecordSummary(getIncomesSummary, NO_FILTERS);
-  const expenses = useRecordSummary(getExpensesSummary, NO_FILTERS);
+  const incomes = useRecordSummary(getIncomesSummary, monthQuery);
+  const expenses = useRecordSummary(getExpensesSummary, monthQuery);
   const goals = useRecordSummary(getGoalsSummary, NO_FILTERS);
+  const investments = useInvestmentOverview();
+  const cardBills = useRecordSummary(getCardBillsSummary, billQuery);
+  const cards = useRecordSummary(getCardsSummary, NO_FILTERS);
 
   const isLoading =
     loans.isLoading ||
     incomes.isLoading ||
     expenses.isLoading ||
-    goals.isLoading;
+    goals.isLoading ||
+    investments.isLoading ||
+    cardBills.isLoading ||
+    cards.isLoading;
 
   const overview = useMemo<OverviewState>(
     () => ({
@@ -147,8 +203,22 @@ const ProfilePage = () => {
       incomes: incomes.summary,
       expenses: expenses.summary,
       goals: goals.summary,
+      investments: investments.isLoading ? null : investments.totals,
+      monthlyContribution: investments.monthlyContribution,
+      cardBills: cardBills.summary,
+      cards: cards.summary,
     }),
-    [expenses.summary, goals.summary, incomes.summary, loans]
+    [
+      cardBills.summary,
+      cards.summary,
+      expenses.summary,
+      goals.summary,
+      incomes.summary,
+      investments.isLoading,
+      investments.monthlyContribution,
+      investments.totals,
+      loans,
+    ]
   );
 
   const tiles = useMemo(() => TILES(overview), [overview]);
@@ -162,6 +232,11 @@ const ProfilePage = () => {
     { to: PATHS.GOALS, label: "Goals" },
   ];
 
+  const [openDialog, setOpenDialog] = useState<"edit" | "password" | null>(null);
+  const closeDialog = useCallback(() => setOpenDialog(null), []);
+  const openEdit = useCallback(() => setOpenDialog("edit"), []);
+  const openPassword = useCallback(() => setOpenDialog("password"), []);
+
   return (
     <RequireAuth>
       {status === "initialising" || !user ? (
@@ -172,29 +247,50 @@ const ProfilePage = () => {
           <h2 className={styles.pageSubtitle}>Your account and your finances at a glance.</h2>
 
           <section className={styles.identity} data-testid="profile-identity">
-            <Avatar className={styles.avatar} sx={{ width: 72, height: 72, fontSize: 28 }}>
-              {initials}
-            </Avatar>
-            <div className={styles.identityText}>
-              <div className={styles.identityName}>
-                {user.firstName} {user.lastName}
+            <div className={styles.identityMain}>
+              <Avatar className={styles.avatar} sx={{ width: 72, height: 72, fontSize: 28 }}>
+                {initials}
+              </Avatar>
+              <div className={styles.identityText}>
+                <div className={styles.identityName}>
+                  {user.firstName} {user.lastName}
+                </div>
+                <div className={styles.identityMeta}>
+                  {user.email} · @{user.username}
+                </div>
+                <div className={styles.identityMeta}>
+                  {getCountryName(user.country) || user.country} ·{" "}
+                  {humaniseEnumValue(user.gender)}
+                </div>
+                <div className={styles.identityMeta}>Member since {memberSince}</div>
               </div>
-              <div className={styles.identityMeta}>
-                {user.email} · @{user.username}
-              </div>
-              <div className={styles.identityMeta}>
-                {getCountryName(user.country) || user.country} ·{" "}
-                {humaniseEnumValue(user.gender)}
-              </div>
-              <div className={styles.identityMeta}>Member since {memberSince}</div>
+            </div>
+
+            <div className={styles.identityActions}>
+              <button
+                type="button"
+                className={styles.identityButton}
+                onClick={openEdit}
+                data-testid="profile-edit"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                className={styles.identityButton}
+                onClick={openPassword}
+                data-testid="profile-change-password"
+              >
+                Change password
+              </button>
             </div>
           </section>
 
           <section className={styles.section}>
             <h3 className={styles.sectionTitle}>Financial overview</h3>
             <p className={styles.sectionSubtitle}>
-              Totals across every record you have not deleted. Narrow any of them with the date
-              filters on the pages below.
+              Income, expenses, monthly EMI and card payments describe {formatMonthOnly(currentMonth)}.
+              Borrowed and invested totals cover every record you have not deleted.
             </p>
 
             {isLoading ? (
@@ -238,6 +334,14 @@ const ProfilePage = () => {
               ))}
             </div>
           </section>
+
+          <EditProfileDialog
+            open={openDialog === "edit"}
+            user={user}
+            onClose={closeDialog}
+            onSaved={refreshUser}
+          />
+          <ChangePasswordDialog open={openDialog === "password"} onClose={closeDialog} />
         </main>
       )}
     </RequireAuth>

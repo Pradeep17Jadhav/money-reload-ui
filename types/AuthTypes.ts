@@ -107,10 +107,12 @@ export type RegisterPayload = {
 export type AuthStatus = "initialising" | "authenticated" | "unauthenticated";
 
 /**
- * Partial update. `username`, `email`, `id` and `password` are not editable
- * through this endpoint, and every request body rejects unknown fields.
+ * Partial update. `id` and `password` are never editable here; password has its own endpoint
+ * because it requires the current password. Identity fields reuse the registration rules.
  */
 export type UpdateProfilePayload = {
+  username?: string;
+  email?: string;
   firstName?: string;
   lastName?: string;
   country?: string;

@@ -1,7 +1,7 @@
 import { useCallback, useId } from "react";
 import Link from "next/link";
-import CircularProgress from "@mui/material/CircularProgress";
 import AuthBanner from "./AuthBanner";
+import AuthSubmitButton from "./AuthSubmitButton";
 
 import styles from "./AuthPanel.module.css";
 
@@ -50,9 +50,6 @@ const AuthPanel = ({
     [onSubmit]
   );
 
-  // Disabled until the form is valid, and never re-enabled once submitted.
-  const isSubmitDisabled = !isValid || isSubmitting;
-
   return (
     <div className={styles.page}>
       <div className={styles.panel} aria-labelledby={`${panelId}-title`}>
@@ -69,21 +66,7 @@ const AuthPanel = ({
           <div className={styles.fields}>{children}</div>
 
           <div className={styles.submit}>
-            <button type="submit" className={styles.submitButton} disabled={isSubmitDisabled}>
-              {isSubmitting ? (
-                <>
-                  <CircularProgress
-                    className={styles.spinner}
-                    size={18}
-                    thickness={5}
-                    aria-label={submitLabel}
-                  />
-                  <span>{submitLabel}</span>
-                </>
-              ) : (
-                <span>{submitLabel}</span>
-              )}
-            </button>
+            <AuthSubmitButton label={submitLabel} isSubmitting={isSubmitting} disabled={!isValid} />
           </div>
         </form>
 

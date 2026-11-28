@@ -21,13 +21,47 @@
 
 .identity {
     display: flex;
-    align-items: center;
-    gap: 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
     margin-top: 32px;
     border-radius: 0.8rem;
     box-shadow: var(--shadow-primary);
     background-color: var(--background-secondary);
     padding: 28px;
+}
+
+.identityMain {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.identityActions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.identityButton {
+    font-size: 0.9em;
+    cursor: pointer;
+    padding: 10px 24px;
+    border-radius: 48px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--foreground-secondary);
+}
+
+.identityButton:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.identityButton:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
 
 .identityText {
@@ -157,9 +191,17 @@
     }
 
     .identity {
-        flex-direction: column;
         text-align: center;
         gap: 16px;
+    }
+
+    .identityMain {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .identityActions {
+        justify-content: center;
     }
 
     .tileValue {
