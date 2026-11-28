@@ -47,7 +47,7 @@
     overflow-wrap: anywhere;
 }
 
-.signOut {
+.menuButton {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -64,13 +64,13 @@
     color: var(--foreground);
 }
 
-.signOut:hover {
+.menuButton:hover {
     background-color: var(--hover-background);
     border-color: var(--primary);
     color: var(--primary);
 }
 
-.signOut:focus-visible {
+.menuButton:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }

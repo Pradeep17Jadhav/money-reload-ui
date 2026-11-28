@@ -178,7 +178,6 @@ describe("AppBar", () => {
           "/income",
           "/expenses",
           "/goals",
-          "/profile",
         ])
       );
     });
@@ -188,14 +187,14 @@ describe("AppBar", () => {
       render(<AppBar />);
 
       const hrefs = toolbarLinks();
-      const firstAccountLink = hrefs.indexOf("/profile");
+      const firstAccountLink = hrefs.indexOf("/loans");
 
       expect(firstAccountLink).toBeGreaterThan(0);
       expect(hrefs.slice(firstAccountLink)).toEqual([
-        "/profile",
         "/loans",
         "/income",
         "/expenses",
+        "/cards",
         "/investments",
         "/goals",
       ]);

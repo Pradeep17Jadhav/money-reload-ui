@@ -38,7 +38,6 @@ export type PrivatePage = {
  * called, and two parallel structures are how they drift apart.
  */
 export const PRIVATE_PAGES: PrivatePage[] = [
-  { to: PATHS.PROFILE, label: "Profile", tooltip: "Your account" },
   { to: PATHS.LOANS, label: "Loans", tooltip: "Loans you are tracking" },
   { to: PATHS.INCOME, label: "Income", tooltip: "Income you have recorded" },
   {

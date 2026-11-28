@@ -3,7 +3,10 @@
 import { useCallback, useState } from "react";
 import { Avatar, IconButton, Popover, Tooltip } from "@mui/material";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import LogoutIcon from "@mui/icons-material/Logout";
+import { useRouter } from "next/navigation";
+import { PATHS } from "@/constants/path";
 import { getInitials } from "@/helpers/initials";
 
 import styles from "./ProfileMenu.module.css";
@@ -14,6 +17,7 @@ import type { ProfileMenuProps } from "./ProfileMenu.types";
  * sign-out affordance, so the toolbar itself carries nothing but the trigger.
  */
 const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
+  const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const isOpen = Boolean(anchorEl);
@@ -26,6 +30,11 @@ const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
   );
 
   const handleClose = useCallback(() => setAnchorEl(null), []);
+
+  const handleProfile = useCallback(() => {
+    setAnchorEl(null);
+    router.push(PATHS.PROFILE);
+  }, [router]);
 
   const handleSignOut = useCallback(() => {
     setAnchorEl(null);
@@ -64,7 +73,22 @@ const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
           <div className={styles.username}>@{user.username}</div>
           <div className={styles.email}>{user.email}</div>
 
-          <button type="button" className={styles.signOut} onClick={handleSignOut}>
+          <button
+            type="button"
+            className={styles.menuButton}
+            onClick={handleProfile}
+            data-testid="profile-menu-profile"
+          >
+            <PersonOutlineIcon fontSize="small" />
+            Profile
+          </button>
+
+          <button
+            type="button"
+            className={styles.menuButton}
+            onClick={handleSignOut}
+            data-testid="profile-menu-sign-out"
+          >
             <LogoutIcon fontSize="small" />
             Sign out
           </button>
