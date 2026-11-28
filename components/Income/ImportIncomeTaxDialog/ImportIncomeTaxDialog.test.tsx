@@ -8,6 +8,7 @@ import {
   listIncomeTaxCalculations,
 } from "@/services/incomeTax/calculations";
 import { createIncome, listIncomes, updateIncome } from "@/services/finance/records";
+import { createApiError } from "@/tests/factories/authFactories";
 import type { SavedIncomeTaxCalculation } from "@/types/IncomeTax/CalculationTypes";
 import {
   Destination,
@@ -174,7 +175,38 @@ describe("importing an income", () => {
     // The API refuses both of these beside a reference, so sending either would be rejected.
     expect(payload).not.toHaveProperty("amount");
     expect(payload).not.toHaveProperty("taxPaid");
+    // A period on a record that says isRecurring: false is rejected too.
+    expect(payload.isRecurring).toBe(false);
+    expect(payload).not.toHaveProperty("recurrenceFrequency");
     expect(onSaved).toHaveBeenCalled();
+  });
+
+  it("shows a rejected field it has no input for instead of failing silently", async () => {
+    mockCreateIncome.mockRejectedValueOnce(
+      createApiError("validation_failed", {
+        details: [
+          {
+            field: "recurrenceFrequency",
+            code: "field_invalid",
+            message: "recurrenceFrequency must be null or omitted when isRecurring is false.",
+          },
+        ],
+      })
+    );
+
+    const { user, onSaved } = renderDialog();
+
+    await user.click(screen.getByLabelText("Saved calculation"));
+    await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
+    await user.type(screen.getByTestId("import-income-source"), "Acme Corp");
+    await user.click(screen.getByLabelText(/payment mode/i));
+    await user.click(await screen.findByRole("option", { name: /NEFT/i }));
+    await user.click(screen.getByTestId("import-income-save"));
+
+    expect(await screen.findByTestId("import-income-tax-banner")).toHaveTextContent(
+      /recurrenceFrequency must be null or omitted/i
+    );
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it("holds back a scenario an income already stands for", async () => {

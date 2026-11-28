@@ -32,9 +32,24 @@ import {
 const IncomePage = ({ incomeTaxConfig }: { incomeTaxConfig: Config["incomeTax"] }) => {
   const budgets = useMemo(() => incomeTaxConfig.budgets ?? [], [incomeTaxConfig]);
 
+  const now = new Date();
+  const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(now.getFullYear());
+
+  const baseQuery = useMemo(() => {
+    const mm = String(selectedMonth).padStart(2, "0");
+    const lastDay = new Date(selectedYear, selectedMonth, 0).getDate();
+
+    return {
+      from: `${selectedYear}-${mm}-01`,
+      to: `${selectedYear}-${mm}-${String(lastDay).padStart(2, "0")}`,
+    };
+  }, [selectedMonth, selectedYear]);
+
   const collection = useRecordCollection<Income>({
     list: listIncomes,
     remove: deleteIncome,
+    baseQuery,
   });
 
   const screen = useRecordsScreen<Income>({
@@ -122,6 +137,12 @@ const IncomePage = ({ incomeTaxConfig }: { incomeTaxConfig: Config["incomeTax"] 
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
+        monthYearFilter={{
+          month: selectedMonth,
+          year: selectedYear,
+          onMonthChange: setSelectedMonth,
+          onYearChange: setSelectedYear,
+        }}
       />
 
       <ImportIncomeTaxDialog

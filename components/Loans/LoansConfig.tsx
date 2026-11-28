@@ -88,7 +88,12 @@ export const loanColumns = (
      */
     key: "title",
     header: "Loan",
-    render: (loan) => <CellStack primary={loan.title} secondary={loan.lender} />,
+    render: (loan) => (
+      <CellStack
+        primary={loan.title}
+        secondary={`${loan.lender} · ${loan.emiDay === null ? "EMI day not set" : `EMI day ${loan.emiDay}`}`}
+      />
+    ),
   },
   { key: "loanType", header: "Type", render: (loan) => labelForEnumValue(loan.loanType) },
   {

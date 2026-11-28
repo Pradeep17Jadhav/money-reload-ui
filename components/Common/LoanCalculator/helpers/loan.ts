@@ -31,9 +31,12 @@ export const getCellValue = (
   return row[col.key as keyof AmortisationRow];
 };
 
-/** Renders a rate with at most two decimals, dropping trailing zeros. */
+/** Renders a rate as a percentage figure with exactly two decimals: `7.2` reads `7.20`. */
 export const formatRate = (rate: number): string =>
-  rate.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  rate.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
 /**
  * Converts from YYYYMM i.e. 202503 to March 2025

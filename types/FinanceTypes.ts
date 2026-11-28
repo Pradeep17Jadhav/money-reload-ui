@@ -40,8 +40,13 @@ export enum IncomeCategory {
   OTHER = "other",
 }
 
-/** Shared by income and expense. */
-export enum PaymentMode {
+/**
+ * The one vocabulary for how money moves — income, expenses and card-bill payments alike.
+ *
+ * `PaymentMode` and `CardPaymentSource` are aliases kept so existing call sites keep their names;
+ * both name this same enum and therefore the same values.
+ */
+export enum PaymentSource {
   CASH = "cash",
   CHEQUE = "cheque",
   UPI = "upi",
@@ -52,8 +57,16 @@ export enum PaymentMode {
   NET_BANKING = "net_banking",
   CARD = "card",
   DD = "dd",
+  PHONEPE = "phonepe",
+  GPAY = "gpay",
+  PAYTM = "paytm",
+  CRED = "cred",
+  BANK_APP = "bank_app",
   OTHER = "other",
 }
+
+export const PaymentMode = PaymentSource;
+export type PaymentMode = PaymentSource;
 
 /** Shared by income and expense. */
 export enum Destination {
@@ -64,6 +77,23 @@ export enum Destination {
   INVESTMENT = "investment",
   OTHER = "other",
 }
+
+/** The two kinds of card the API tracks. */
+export enum CardType {
+  CREDIT = "credit",
+  DEBIT = "debit",
+}
+
+/** A card's lifecycle, separate from whether it is past its expiry date. */
+export enum CardStatus {
+  ACTIVE = "active",
+  BLOCKED = "blocked",
+  EXPIRED = "expired",
+  CLOSED = "closed",
+}
+
+export const CardPaymentSource = PaymentSource;
+export type CardPaymentSource = PaymentSource;
 
 export enum RecurrenceFrequency {
   DAILY = "daily",
@@ -86,6 +116,8 @@ export enum ExpenseCategory {
   INSURANCE = "insurance",
   INVESTMENT = "investment",
   LOAN_REPAYMENT = "loan_repayment",
+  /** A payment made against a credit-card statement. */
+  CREDIT_CARD_BILL = "credit_card_bill",
   /** A single scheduled repayment on a loan. Pairs with `installmentType`. */
   INSTALLMENT = "installment",
   GIFT = "gift",
@@ -326,6 +358,60 @@ export type Income = RecordTimestamps & {
   notes: string | null;
 };
 
+export type Card = RecordTimestamps & {
+  /** The user's own name for the card — "HDFC Regalia", "Salary account card". */
+  title: string;
+  cardType: CardType;
+  /** The issuing bank, as a display name. */
+  bankName: string;
+  /** Exactly four digits. The only part of the card number this service keeps. */
+  last4: string;
+  /** `**** **** **** 1234`, built by the API from `last4`. */
+  maskedNumber: string;
+  expiryMonth: number | null;
+  expiryYear: number | null;
+  /** `MM/YY` convenience string, or `null` when no expiry was entered. */
+  expiry: string | null;
+  /**
+   * Day of the month the statement is generated, 1–31, for a credit card. `null` on a
+   * debit card.
+   */
+  billGenerationDay: number | null;
+  /** Day of the month the bill falls due, 1–31, for a credit card. `null` on a debit card. */
+  billDueDay: number | null;
+  /** Integer paise, when the user chooses to record it. */
+  creditLimit: number | null;
+  status: CardStatus;
+  notes: string | null;
+};
+
+export type CardBill = RecordTimestamps & {
+  cardId: string;
+  /** The statement month this bill belongs to, `YYYY-MM`. */
+  month: string;
+  /** `YYYY-MM-DD`, snapshotted from the card's cycle when the bill was created. */
+  generationDate: string;
+  /** `YYYY-MM-DD`, snapshotted from the card's cycle when the bill was created. */
+  dueDate: string;
+  /** Integer paise. */
+  amount: number;
+  /** `YYYY-MM-DD`, or `null` while the bill is pending. */
+  paymentDate: string | null;
+  /** `null` while the bill is pending. */
+  paymentSource: CardPaymentSource | null;
+  notes: string | null;
+  /** The future `/expenses` record this bill was mirrored into. Server-owned. */
+  expenseId: string | null;
+  /** Read-only. A bill with a `paymentDate` is paid. */
+  isPaid: boolean;
+  /** Read-only. `amount` while pending, `0` once paid. */
+  pendingAmount: number;
+  /** Read-only. Only ever true for a pending bill past its due date. */
+  isOverdue: boolean;
+  /** Read-only. Negative once the due date has passed. */
+  daysUntilDue: number;
+};
+
 export type Expense = RecordTimestamps & {
   title: string;
   /**
@@ -435,6 +521,12 @@ export type ListQuery = {
   loanType?: string[];
   paymentMode?: string[];
   priority?: string[];
+  /** Card filters. `bankName` is repeatable; the others are enum filters. */
+  cardType?: string[];
+  bankName?: string[];
+  /** A statement month, `YYYY-MM`. */
+  month?: string;
+  isPaid?: boolean;
   isRecurring?: boolean;
   isEssential?: boolean;
 };
@@ -506,6 +598,70 @@ export type GoalsSummary = {
     totalTargetAmount: number;
     totalCurrentAmount: number;
   }[];
+  asOf: string;
+};
+
+/** One credit card's unpaid position across every bill it has. */
+export type CardSummaryEntry = {
+  cardId: string;
+  title: string;
+  bankName: string;
+  last4: string;
+  /** Integer paise still unpaid across all of this card's bills. */
+  outstandingAmount: number;
+  pendingBills: number;
+  /** Integer paise of the outstanding amount whose due date has passed. */
+  overdueAmount: number;
+  /** `YYYY-MM-DD`, the earliest pending due date, or `null` when nothing is pending. */
+  nextDueDate: string | null;
+};
+
+export type CardsSummary = {
+  totalCards: number;
+  creditCards: number;
+  debitCards: number;
+  activeCards: number;
+  blockedCards: number;
+  /** Integer paise. */
+  totalCreditLimit: number;
+  /** Integer paise, across every unpaid bill on every credit card. */
+  totalOutstanding: number;
+  /** Integer paise, the overdue part of `totalOutstanding`. */
+  totalOverdue: number;
+  /** Credit cards only. A debit card has no bills to summarise. */
+  byCard: CardSummaryEntry[];
+  asOf: string;
+};
+
+/** One card's share of a statement month's bills. */
+export type CardBillSummaryEntry = {
+  cardId: string;
+  title: string | null;
+  bankName: string | null;
+  last4: string | null;
+  totalDue: number;
+  totalPaid: number;
+  totalPending: number;
+  totalOverdue: number;
+  billCount: number;
+  paidCount: number;
+  pendingCount: number;
+  overdueCount: number;
+};
+
+export type CardBillsSummary = {
+  /** The statement month these figures describe, `YYYY-MM`. */
+  month: string;
+  /** Integer paise. */
+  totalDue: number;
+  totalPaid: number;
+  totalPending: number;
+  totalOverdue: number;
+  billCount: number;
+  paidCount: number;
+  pendingCount: number;
+  overdueCount: number;
+  byCard: CardBillSummaryEntry[];
   asOf: string;
 };
 
@@ -588,6 +744,41 @@ export type CreateExpensePayload = {
 };
 
 export type UpdateExpensePayload = Partial<CreateExpensePayload>;
+
+export type CreateCardPayload = {
+  title: string;
+  cardType: CardType;
+  bankName: string;
+  /** Exactly four digits, as a string so a card ending `0123` keeps its leading zero. */
+  last4: string;
+  expiryMonth?: number;
+  expiryYear?: number;
+  /** Required on a credit card, and absent on a debit card. */
+  billGenerationDay?: number;
+  billDueDay?: number;
+  creditLimit?: number;
+  status?: CardStatus;
+  notes?: string;
+};
+
+export type UpdateCardPayload = Partial<CreateCardPayload>;
+
+/**
+ * A bill's `generationDate`, `dueDate` and `expenseId` are server-owned and never sent.
+ *
+ * `paymentDate` and `paymentSource` go together: both present marks the bill paid, both
+ * absent leaves it pending, and one without the other is refused.
+ */
+export type CreateCardBillPayload = {
+  /** `YYYY-MM`. */
+  month: string;
+  amount: number;
+  paymentDate?: string;
+  paymentSource?: CardPaymentSource;
+  notes?: string;
+};
+
+export type UpdateCardBillPayload = Partial<CreateCardBillPayload>;
 
 export type CreateGoalPayload = {
   title: string;

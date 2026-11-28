@@ -76,6 +76,88 @@ beforeEach(() => {
   mockList.mockResolvedValue({ items: [scenario()], meta: {} });
 });
 
+/** The figures for one summary row, with the `₹` and grouping stripped off. */
+const summaryFigure = (testId: string): string => {
+  const text = screen.getByTestId(testId).textContent ?? "";
+
+  return text.replace(/[^\d]/g, "");
+};
+
+describe("the summary's split of taxable income and tax", () => {
+  const restore = async (user: ReturnType<typeof userEvent.setup>) => {
+    await waitFor(() => {
+      expect(mockList).toHaveBeenCalled();
+    });
+
+    await user.click(screen.getByLabelText("Saved Calculations"));
+    await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
+    await waitFor(() => {
+      expect(screen.getByTestId("summary-tax-on-additional")).toBeInTheDocument();
+    });
+  };
+
+  it("shows the taxable additional income apart from the taxable salary", async () => {
+    const user = userEvent.setup();
+
+    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    await restore(user);
+
+    // The salary's taxable income is Rs 15,00,000 less the Rs 75,000 deduction; the Rs 2,40,000 of
+    // side income is its own taxable figure — the salaried deduction does not reach it.
+    expect(summaryFigure("summary-taxable-additional")).toBe("240000");
+    expect(screen.getByText("Taxable Income")).toBeInTheDocument();
+  });
+
+  it("splits the tax between the two incomes, and they add to the slab tax", async () => {
+    const user = userEvent.setup();
+
+    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    await restore(user);
+
+    const onIncome = Number(summaryFigure("summary-tax-on-income"));
+    const onAdditional = Number(summaryFigure("summary-tax-on-additional"));
+
+    /*
+     * The salary's taxable Rs 14,25,000 clears the 0% band (nothing), Rs 5,00,000 of the 5% band
+     * (Rs 25,000) and Rs 4,25,000 of the 20% band (Rs 85,000) — Rs 1,10,000.
+     *
+     * The side income arrives after all of that, so it never sees the cheap bands: the whole
+     * Rs 2,40,000 lands on the open 20% band for Rs 48,000. An average of 7.7% against 20% is the
+     * ordering doing its job.
+     */
+    expect(onIncome).toBe(110000);
+    expect(onAdditional).toBe(48000);
+
+    // And the split is exhaustive: the two together are the slab tax the total is drawn from.
+    expect(onIncome + onAdditional).toBe(158000);
+  });
+
+  it("does not hide the total behind the split", async () => {
+    const user = userEvent.setup();
+
+    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    await restore(user);
+
+    // No rebate or relief applies at these figures, so the total is the two halves added.
+    expect(summaryFigure("summary-applicable-income-tax")).toBe(
+      String(
+        Number(summaryFigure("summary-tax-on-income")) +
+          Number(summaryFigure("summary-tax-on-additional"))
+      )
+    );
+  });
+
+  it("shows the additional income after its own tax in the after-tax facts", async () => {
+    const user = userEvent.setup();
+
+    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    await restore(user);
+
+    // Rs 2,40,000 less the Rs 48,000 the slabs took from it — all of it on the open 20% band.
+    expect(summaryFigure("summary-yearly-additional")).toBe("192000");
+  });
+});
+
 /**
  * The income box, found by its caption rather than by label.
  *

@@ -10,11 +10,15 @@
  */
 
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_ONLY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export const isDateOnly = (value: string): boolean => DATE_ONLY_PATTERN.test(value);
 
 /** Today as `YYYY-MM-DD` in the user's local timezone. */
 export const todayAsDateOnly = (): string => toDateOnly(new Date());
+
+/** The current calendar month as `YYYY-MM` in the user's local timezone. */
+export const todayAsMonth = (): string => todayAsDateOnly().slice(0, 7);
 
 /** A local `Date` as `YYYY-MM-DD`, without crossing a UTC boundary. */
 export const toDateOnly = (date: Date): string => {
@@ -55,6 +59,18 @@ export const formatDateOnly = (value: string | null | undefined): string => {
   const day = Number(value.slice(8, 10));
 
   return `${day} ${month} ${year}`;
+};
+
+/** `2026-03` becomes `Mar 2026`. Written by slicing, for the same reason as above. */
+export const formatMonthOnly = (value: string | null | undefined): string => {
+  if (!value || !MONTH_ONLY_PATTERN.test(value)) {
+    return "-";
+  }
+
+  const year = value.slice(0, 4);
+  const month = MONTH_NAMES[Number(value.slice(5, 7)) - 1];
+
+  return `${month} ${year}`;
 };
 
 /** A full ISO timestamp, rendered in the viewer's local timezone. */

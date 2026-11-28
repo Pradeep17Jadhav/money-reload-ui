@@ -144,6 +144,9 @@ export const validateField = (
       if (field.maxLength !== undefined && value.length > field.maxLength) {
         return `${field.label} must be ${field.maxLength} characters or fewer.`;
       }
+      if (field.kind === "text" && field.pattern && !field.pattern.regex.test(value)) {
+        return field.pattern.message;
+      }
       return undefined;
     }
   }

@@ -64,6 +64,10 @@ const round = (value: number): number => Math.round(value);
 const toInput = (value: number): string =>
   Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 
+/** A rate always carries two decimals, so 7.2 is shown as 7.20. */
+const rateToInput = (value: number): string =>
+  Number.isFinite(value) ? value.toFixed(2) : "";
+
 /**
  * Edits one month of the schedule.
  *
@@ -99,7 +103,7 @@ const AmortisationMonthDialog = ({
       emi: month ? toInput(round(month.emi)) : "",
       prepayment: month ? toInput(round(month.prepayments)) : "",
       disbursement: month ? toInput(round(month.disbursements)) : "",
-      roi: month ? toInput(month.interestRate) : "",
+      roi: month ? rateToInput(month.interestRate) : "",
     }),
     [month]
   );

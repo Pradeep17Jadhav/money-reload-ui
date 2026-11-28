@@ -34,6 +34,12 @@ type Props = {
     applicableTaxSlabs: CalculatedTaxSlab[];
     otherTaxes: ITOtherTax[];
     standardDeduction: number;
+    /** The side income, whole rupees. */
+    additionalIncome: number;
+    /** Slab tax on the salary's taxable income. */
+    taxOnIncome: number;
+    /** Slab tax on the additional income. */
+    taxOnAdditionalIncome: number;
   };
 };
 
@@ -53,7 +59,25 @@ const IncomeTaxSummary = ({
     applicableTaxSlabs,
     otherTaxes,
     standardDeduction,
+    additionalIncome,
+    taxOnIncome,
+    taxOnAdditionalIncome,
   } = getTaxCalculationSummary();
+
+  /**
+   * The slab tax after the rebate and any marginal relief — what is actually payable before the
+   * cess and other taxes on top.
+   *
+   * Not simply the two splits added together: the rebate and the relief are both measured against
+   * the two incomes **as one figure**, so they belong to the combined bill rather than to either
+   * half of it. They are shown on their own lines below, which is what makes the arithmetic here
+   * checkable rather than a number that appears to disagree with the two above it.
+   */
+  const applicableIncomeTax =
+    totalIncomeTax +
+    rebate +
+    marginalRelief -
+    otherTaxes.reduce((acc, { applicableTax }) => acc + applicableTax, 0);
 
   const barsData: BarData[] = useMemo(
     () => [
@@ -153,23 +177,39 @@ const IncomeTaxSummary = ({
         {resultsReady && !!income && (
           <>
             <h6 className={styles.summaryTitle}>Income Tax Calculation</h6>
+            {/*
+              * Taxable income split rather than one combined line. The two halves are taxed at
+              * different rates — the salary clears the lower bands before the side income reaches
+              * them — so a single total hides exactly the thing that determines the bill.
+             */}
             <span className={styles.summaryDistribution}>
               <span>Taxable Income</span>
               <span>₹{formatPrice(incomeAfterDeductions)}</span>
             </span>
+            {!!additionalIncome && (
+              <span className={styles.summaryDistribution}>
+                <span>Taxable Additional Income</span>
+                <span data-testid="summary-taxable-additional">
+                  ₹{formatPrice(additionalIncome)}
+                </span>
+              </span>
+            )}
             <span className={styles.summaryDistribution}>
-              <span>Applicable Income Tax</span>
-              <span className={styles.loss}>
-                {`- ₹
-              ${formatPrice(
-                totalIncomeTax +
-                  rebate +
-                  marginalRelief -
-                  otherTaxes.reduce(
-                    (acc, { applicableTax }) => acc + applicableTax,
-                    0
-                  )
-              )}`}
+              <span>Tax on Income</span>
+              <span className={styles.loss} data-testid="summary-tax-on-income">
+                {`- ₹${formatPrice(taxOnIncome)}`}
+              </span>
+            </span>
+            <span className={styles.summaryDistribution}>
+              <span>Tax on Additional Income</span>
+              <span className={styles.loss} data-testid="summary-tax-on-additional">
+                {`- ₹${formatPrice(taxOnAdditionalIncome)}`}
+              </span>
+            </span>
+            <span className={styles.summaryDistribution}>
+              <span>Total Applicable Income Tax</span>
+              <span className={styles.loss} data-testid="summary-applicable-income-tax">
+                {`- ₹${formatPrice(applicableIncomeTax)}`}
               </span>
             </span>
             {!!rebate && (
@@ -204,6 +244,20 @@ const IncomeTaxSummary = ({
               <span>Yearly Income</span>
               <span>₹{formatPrice(income - totalIncomeTax)}</span>
             </span>
+            {/* The side income after its own share of the slabs, which is the tax the slabs
+                attributed to it. Shown apart from the salary for the same reason the two taxes
+                are: they are not the same rate. */}
+            {!!additionalIncome && (
+              <span className={styles.summaryDistribution}>
+                <span>Yearly Additional Income</span>
+                <span data-testid="summary-yearly-additional">
+                  ₹
+                  {formatPrice(
+                    additionalIncome - taxOnAdditionalIncome
+                  )}
+                </span>
+              </span>
+            )}
             <span className={styles.summaryDistribution}>
               <span>Monthly Income Tax</span>
               <span>{`₹${formatPrice(totalIncomeTax / 12)}`}</span>

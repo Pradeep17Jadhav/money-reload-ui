@@ -40,6 +40,14 @@ const BANNER_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
     "This expense is no longer available. It may have been deleted.",
   [AuthErrorCode.GOAL_NOT_FOUND]:
     "This goal is no longer available. It may have been deleted.",
+  [AuthErrorCode.CARD_NOT_FOUND]:
+    "This card is no longer available. It may have been deleted.",
+  [AuthErrorCode.CARD_BILL_NOT_FOUND]:
+    "This bill is no longer available. It may have been deleted.",
+  [AuthErrorCode.CARD_BILL_EXISTS]:
+    "A bill for that month is already recorded on this card. Edit the existing one instead.",
+  [AuthErrorCode.EXPENSE_INSTALLMENT_EXISTS]:
+    "An instalment for that loan and month is already recorded. Edit the existing one instead.",
   [AuthErrorCode.CONFLICT]:
     "That change conflicts with something we already have. Review your details and try again.",
   [AuthErrorCode.PAYLOAD_TOO_LARGE]:
@@ -60,10 +68,24 @@ const FIELD_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
 
 const isRootDetail = (detail: AuthErrorDetail): boolean => detail.field === ROOT_FIELD;
 
-const toFieldMessage = (detail: AuthErrorDetail): string =>
-  detail.message.trim().length > 0
-    ? detail.message
-    : "Please check this field and try again.";
+const isTechnicalEnumMessage = (message: string): boolean =>
+  /invalid option|expected one of|invalid enum value/i.test(message);
+
+/**
+ * Zod enum failures spell out the whole allowed set. That is developer output, not user copy —
+ * and an older server may still send one even after the API has been taught not to.
+ */
+const toFieldMessage = (detail: AuthErrorDetail): string => {
+  const message = detail.message.trim();
+
+  if (!message) {
+    return "Please check this field and try again.";
+  }
+
+  return isTechnicalEnumMessage(message)
+    ? "Choose one of the available options."
+    : message;
+};
 
 /**
  * Pure translation of a rejection into what the user should read. Every rule

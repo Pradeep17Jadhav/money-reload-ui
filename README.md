@@ -46,7 +46,7 @@ storage: the API sets no cookies, so there is no server session and nothing to p
 - **Public routes** need no session: every calculator, the blog and the static pages are unchanged.
 - **Sign in**: `/login` · **Register**: `/register`
 - **Private routes**, which require a session and redirect to `/login` without one:
-  `/profile`, `/loans`, `/income`, `/expenses`, `/goals`
+  `/profile`, `/loans`, `/income`, `/expenses`, `/goals`, `/cards`
 
 Tokens are stored in `localStorage` under `moneyreload.auth` and sent as `Authorization: Bearer`.
 They are renewed from `expiresIn` before the access token lapses, and only ever one refresh runs at
@@ -57,7 +57,7 @@ Because the session lives in the browser, private routes are guarded on the clie
 
 ## Financial records
 
-`/loans`, `/income`, `/expenses` and `/goals` each render a summary, a filterable table and a
+`/loans`, `/income`, `/expenses`, `/goals` and `/cards` each render a summary, a filterable table and a
 create/edit dialog. `/profile` shows the account plus an overview assembled from all four
 `/summary` endpoints, because the API has no combined dashboard route.
 
@@ -70,7 +70,7 @@ separate page:
 | Transport per resource | `services/finance/records.ts` |
 | Field, form and payload rules | `types/RecordFormTypes.ts`, `helpers/recordForm.ts` |
 | Screen, table, toolbar, dialog | `components/Records/**` |
-| Per-resource config | `components/{Loans,Income,Expenses,Goals}/*Config.tsx` |
+| Per-resource config | `components/{Loans,Income,Expenses,Goals,Cards}/*Config.tsx` |
 
 Three contract rules are worth knowing before changing any of it:
 
@@ -86,6 +86,15 @@ Three contract rules are worth knowing before changing any of it:
 There are no cross-resource links in this API: an expense cannot be attached to a goal, so goal
 progress comes from each goal's own `currentAmount`. Likewise there is no repayment ledger, so no
 outstanding loan balance or payoff figure is displayed — only what the record stores.
+
+`/cards` is the exception: a **paid** credit-card bill is mirrored into `/expenses` by the API as
+an expense dated at the bill's `paymentDate`. The bill carries the `expenseId` back-link, so the
+payment shows up in whichever month it was actually paid, not the statement month it belongs to.
+
+Loan instalments are no longer added by hand. Selecting a month on `/expenses` that has no stored
+expenses seeds one linked expense per active loan with an instalment due that month — mode `NACH`,
+marked essential — through the same `POST /expenses` any other expense uses. They are ordinary
+stored records and can be edited or deleted like any other row.
 
 
 

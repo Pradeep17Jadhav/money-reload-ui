@@ -28,6 +28,16 @@ export const useIncomeTax = (
   const [applicableTaxSlabs, setApplicableTaxSlabs] = useState<
     CalculatedTaxSlab[]
   >([]);
+  /*
+   * The slab tax, split by which income paid it.
+   *
+   * Kept apart because the two are not interchangeable: the salary takes the cheap bands first, so
+   * a rupee of salary can cost a fraction of what the same rupee costs as side income. Adding
+   * them back together is the total; showing them separately is the only way to see which income
+   * the bill actually falls on.
+   */
+  const [taxOnIncome, setTaxOnIncome] = useState(0);
+  const [taxOnAdditionalIncome, setTaxOnAdditionalIncome] = useState(0);
   const [otherTaxes, setOtherTaxes] = useState<ITOtherTax[]>([]);
 
   const toggleStdDeduction = useCallback(() => {
@@ -52,6 +62,8 @@ export const useIncomeTax = (
         additionalIncomeTotal
       );
       setApplicableTaxSlabs(rows);
+      setTaxOnIncome(mainTax);
+      setTaxOnAdditionalIncome(additionalTax);
       const applicableTax = mainTax + additionalTax;
 
       /*
@@ -117,6 +129,8 @@ export const useIncomeTax = (
     setMarginalRelief(0);
     setApplicableTaxSlabs([]);
     setApplicableRebate(0);
+    setTaxOnIncome(0);
+    setTaxOnAdditionalIncome(0);
   };
 
   /**
@@ -195,6 +209,12 @@ export const useIncomeTax = (
     applicableTaxSlabs,
     otherTaxes,
     standardDeduction: useStandardDeduction ? standardDeduction.amount : 0,
+    /** The side income, whole rupees. No deduction applies to it — that one is the salary's. */
+    additionalIncome: additionalIncomeTotal,
+    /** Slab tax on the salary's taxable income. */
+    taxOnIncome,
+    /** Slab tax on the additional income — the dearer half, for the reason the slabs are split. */
+    taxOnAdditionalIncome,
   });
 
   return {

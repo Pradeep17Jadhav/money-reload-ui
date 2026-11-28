@@ -200,6 +200,8 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
                 <InputAdornment position="start">
                   <CurrencyRupee fontSize="small" />
                 </InputAdornment>
+              ) : field.kind === "text" && field.prefix ? (
+                <InputAdornment position="start">{field.prefix}</InputAdornment>
               ) : undefined,
           },
           htmlInput:
@@ -207,14 +209,23 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
               ? { step: "0.01", min: 0 }
               : field.kind === "number"
                 ? { step: "1", min: field.min ?? 0 }
-                : undefined,
+                : field.kind === "text"
+                  ? { maxLength: field.maxLength, inputMode: field.inputMode }
+                  : undefined,
           formHelperText: { className: messageClassName(error) },
         }}
       >
         {field.kind === "select"
           ? field.options.map((option) => (
               <MenuItem key={option.value} value={option.value}>
-                {option.label}
+                {field.optionIcon ? (
+                  <span className={styles.optionWithIcon}>
+                    {field.optionIcon(option.value)}
+                    <span>{option.label}</span>
+                  </span>
+                ) : (
+                  option.label
+                )}
               </MenuItem>
             ))
           : null}

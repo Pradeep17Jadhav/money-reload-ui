@@ -45,7 +45,8 @@ type TypedField =
   | "purpose"
   | "reference"
   | "notes"
-  | "undisbursedAmount";
+  | "undisbursedAmount"
+  | "emiDay";
 
 type Props = {
   open: boolean;
@@ -73,6 +74,7 @@ const DEFAULT_VALUES: Record<TypedField, string> = {
   reference: "",
   notes: "",
   undisbursedAmount: "",
+  emiDay: "",
 };
 
 /**
@@ -180,6 +182,7 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
               loan.undisbursedAmount === null
                 ? ""
                 : String(loan.undisbursedAmount / 100),
+            emiDay: loan.emiDay === null ? "" : String(loan.emiDay),
           }
         : DEFAULT_VALUES
     );
@@ -327,6 +330,16 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
       nextErrors.lender = "A lender is required.";
     }
 
+    const emiDayRaw = values.emiDay.trim();
+
+    if (emiDayRaw) {
+      const day = Number(emiDayRaw);
+
+      if (!Number.isInteger(day) || day < 1 || day > 28) {
+        nextErrors.emiDay = "Choose a day between 1 and 28.";
+      }
+    }
+
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
@@ -371,6 +384,8 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
         // Null rather than omitted: blank means "nothing left to receive", which is a real
         // answer, and the API stores `null` for exactly that.
         undisbursedAmount: undisbursedAmount ?? null,
+        // The day the automatic monthly instalment is debited. Blank opts the loan out.
+        emiDay: emiDayRaw ? Number(emiDayRaw) : null,
       };
 
       if (isEditing && loan) {
@@ -586,6 +601,21 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
                 "data-testid": "import-undisbursed",
                 inputMode: "decimal",
               },
+            }}
+          />
+
+          <TextField
+            size="small"
+            fullWidth
+            type="number"
+            label="EMI date (day of month)"
+            value={values.emiDay}
+            onChange={(event) => handleChange("emiDay", event.target.value)}
+            error={!!errors.emiDay}
+            helperText={errors.emiDay ?? "Set to add this loan's EMI as an expense each month."}
+            disabled={isSaving}
+            slotProps={{
+              htmlInput: { "data-testid": "import-emi-day", min: 1, max: 28, step: 1 },
             }}
           />
 

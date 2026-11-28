@@ -4,6 +4,7 @@ import type {
     CalculationsList,
     CreateLoanCalculationPayload,
     CreateLoanCalculationResponse,
+    UpdateLoanCalculationPayload,
 } from "@/types/Loan/CalculationTypes";
 
 /**
@@ -54,5 +55,15 @@ export const createCalculation = (
 ): Promise<CreateLoanCalculationResponse> =>
     request<CreateLoanCalculationResponse>(CALCULATIONS_PATH, {
         method: "POST",
+        body: payload,
+    });
+
+export const updateCalculation = (
+    request: AuthedRequest,
+    id: string,
+    payload: UpdateLoanCalculationPayload
+): Promise<CreateLoanCalculationResponse> =>
+    request<CreateLoanCalculationResponse>(`${CALCULATIONS_PATH}/${id}`, {
+        method: "PATCH",
         body: payload,
     });

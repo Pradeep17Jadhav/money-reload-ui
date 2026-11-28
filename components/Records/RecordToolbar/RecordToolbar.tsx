@@ -41,6 +41,18 @@ type Props = {
     label: string;
     onClick: () => void;
   };
+  /**
+   * Optional month/year picker rendered beside the filter button.
+   *
+   * Used by screens that are scoped to a single calendar month, such as income and expenses,
+   * so the list, its totals and its summary all describe the same month.
+   */
+  monthYearFilter?: {
+    month: number;
+    year: number;
+    onMonthChange: (month: number) => void;
+    onYearChange: (year: number) => void;
+  };
 };
 
 /**
@@ -63,7 +75,26 @@ const RecordToolbar = ({
   onAdd,
   addLabel,
   secondaryAction,
+  monthYearFilter,
 }: Props) => {
+  const MONTH_NAMES = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+
+  const currentYear = new Date().getFullYear();
+  const yearOptions = Array.from({ length: 7 }, (_, index) => currentYear - 5 + index);
+
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const filterPanelId = useId();
 
@@ -166,6 +197,41 @@ const RecordToolbar = ({
           </span>
         )}
       </button>
+
+      {monthYearFilter && (
+        <div className={styles.monthYearGroup}>
+          <Select
+            size="small"
+            value={monthYearFilter.month}
+            onChange={(event) =>
+              monthYearFilter.onMonthChange(Number(event.target.value))
+            }
+            className={styles.monthSelect}
+            aria-label="Month"
+          >
+            {MONTH_NAMES.map((name, index) => (
+              <MenuItem key={name} value={index + 1}>
+                {name}
+              </MenuItem>
+            ))}
+          </Select>
+          <Select
+            size="small"
+            value={monthYearFilter.year}
+            onChange={(event) =>
+              monthYearFilter.onYearChange(Number(event.target.value))
+            }
+            className={styles.yearSelect}
+            aria-label="Year"
+          >
+            {yearOptions.map((year) => (
+              <MenuItem key={year} value={year}>
+                {year}
+              </MenuItem>
+            ))}
+          </Select>
+        </div>
+      )}
 
       {/*
        * Anchored to the button's bottom-right corner and opening from its own top-left, so the

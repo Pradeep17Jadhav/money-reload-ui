@@ -19,6 +19,7 @@ export enum PATHS {
   LOANS = "/loans",
   INCOME = "/income",
   EXPENSES = "/expenses",
+  CARDS = "/cards",
   INVESTMENTS = "/investments",
   GOALS = "/goals",
 }
@@ -44,6 +45,11 @@ export const PRIVATE_PAGES: PrivatePage[] = [
     to: PATHS.EXPENSES,
     label: "Expenses",
     tooltip: "Expenses you have recorded",
+  },
+  {
+    to: PATHS.CARDS,
+    label: "Cards",
+    tooltip: "Cards and their monthly bills",
   },
   {
     to: PATHS.INVESTMENTS,

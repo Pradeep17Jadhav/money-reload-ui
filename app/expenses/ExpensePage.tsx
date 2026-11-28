@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { todayAsDateOnly } from "@/helpers/dates";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import LoanExpenseDialog from "@/components/Expenses/LoanExpenseDialog/LoanExpenseDialog";
@@ -8,6 +8,8 @@ import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
 import { useExpenseTotals } from "@/components/Expenses/useExpenseTotals";
+import { useAutoLoanInstallments } from "@/components/Expenses/useAutoLoanInstallments";
+import { useRecurringExpenses } from "@/components/Expenses/useRecurringExpenses";
 import {
   createExpense,
   deleteExpense,
@@ -24,9 +26,24 @@ import {
 } from "@/components/Expenses/ExpenseConfig";
 
 const ExpensePage = () => {
+  const now = new Date();
+  const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(now.getFullYear());
+
+  const baseQuery = useMemo(() => {
+    const mm = String(selectedMonth).padStart(2, "0");
+    const lastDay = new Date(selectedYear, selectedMonth, 0).getDate();
+
+    return {
+      from: `${selectedYear}-${mm}-01`,
+      to: `${selectedYear}-${mm}-${String(lastDay).padStart(2, "0")}`,
+    };
+  }, [selectedMonth, selectedYear]);
+
   const collection = useRecordCollection<Expense>({
     list: listExpenses,
     remove: deleteExpense,
+    baseQuery,
   });
 
   const screen = useRecordsScreen<Expense>({
@@ -45,22 +62,22 @@ const ExpensePage = () => {
     collection.items,
     collection.reloadToken
   );
-  const totals = useExpenseTotals(collection.reloadToken);
+  const totals = useExpenseTotals(
+    collection.reloadToken,
+    baseQuery.from,
+    baseQuery.to
+  );
 
   /*
-   * The loan-instalment dialog, used for both creating one and editing an existing linked
-   * expense. A generic "edit expense" would offer amount, category and loan type on a record
-   * that owns none of them, and either fail or drop them silently — so a linked expense opens
-   * this instead, and shows the loan's figures rather than letting them be overridden.
+   * A linked expense carries no figures of its own, so the generic edit form would offer amount,
+   * category and loan type on a record that owns none of them — and either fail or drop them
+   * silently. It opens this dialog instead. There is no create mode: installments are stored
+   * automatically for a new month.
    */
   const [loanDialog, setLoanDialog] = useState<{
     isOpen: boolean;
     expense: Expense | null;
   }>({ isOpen: false, expense: null });
-
-  const openLoanDialog = useCallback(() => {
-    setLoanDialog({ isOpen: true, expense: null });
-  }, []);
 
   const closeLoanDialog = useCallback(() => {
     setLoanDialog({ isOpen: false, expense: null });
@@ -77,13 +94,43 @@ const ExpensePage = () => {
     return true;
   }, []);
 
+  /*
+   * A month with no expenses yet is the month a loan instalment belongs to. Seed those rows
+   * through the same API a hand-recorded expense uses, so they are ordinary stored records the
+   * user can edit or delete afterwards.
+   */
+  const selectedMonthKey = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;
+
+  const loanSeed = useAutoLoanInstallments({
+    month: selectedMonthKey,
+    isListLoading: collection.isLoading,
+    listError: collection.error,
+    onSeeded: collection.refetch,
+  });
+
+  const recurringSeed = useRecurringExpenses({
+    month: selectedMonthKey,
+    isListLoading: collection.isLoading,
+    listError: collection.error,
+    onSeeded: collection.refetch,
+  });
+
+  const { isSeeding, loansWithoutEmiDate } = loanSeed;
+  const isAddingEntries = isSeeding || recurringSeed.isSeeding;
+
+  const seedingHint =
+    !isAddingEntries &&
+    collection.items.length === 0 &&
+    loansWithoutEmiDate > 0
+      ? `${loansWithoutEmiDate} active loan${loansWithoutEmiDate === 1 ? "" : "s"} ${loansWithoutEmiDate === 1 ? "has" : "have"} no EMI date set. Open the Loans page and edit ${loansWithoutEmiDate === 1 ? "it" : "them"} to set one, then their instalments will be added here automatically.`
+      : null;
+
   return (
     <>
       <RecordsPage
         title="Expenses"
         subtitle="Everything going out, and whether it was essential."
         addLabel="Add expense"
-        secondaryAction={{ label: "Loan instalment", onClick: openLoanDialog }}
         submitLabel="add expense"
         editSubmitLabel="save changes"
         emptyMessage="No expenses recorded yet. Add your first one to see what is going out."
@@ -95,17 +142,27 @@ const ExpensePage = () => {
         summaryTiles={expenseSummaryTiles(totals)}
         summaryError={totals.error}
         isSummaryLoading={totals.isLoading}
+        isSeeding={isAddingEntries}
+        seedingHint={seedingHint}
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
+        monthYearFilter={{
+          month: selectedMonth,
+          year: selectedYear,
+          onMonthChange: setSelectedMonth,
+          onYearChange: setSelectedYear,
+        }}
       />
 
-      <LoanExpenseDialog
-        open={loanDialog.isOpen}
-        expense={loanDialog.expense}
-        onClose={closeLoanDialog}
-        onSaved={collection.refetch}
-      />
+      {loanDialog.expense && (
+        <LoanExpenseDialog
+          open={loanDialog.isOpen}
+          expense={loanDialog.expense}
+          onClose={closeLoanDialog}
+          onSaved={collection.refetch}
+        />
+      )}
     </>
   );
 };

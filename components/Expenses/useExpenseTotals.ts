@@ -31,7 +31,11 @@ const EMPTY: ExpenseTotals = {
  * tile covers the first hundred; the record count sits beside it, so a shortfall is visible
  * rather than inferred.
  */
-export const useExpenseTotals = (reloadToken = 0): ExpenseTotals => {
+export const useExpenseTotals = (
+  reloadToken = 0,
+  from?: string,
+  to?: string
+): ExpenseTotals => {
   const { authorisedRequest } = useAuth();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [isLoadingList, setIsLoadingList] = useState(true);
@@ -47,6 +51,8 @@ export const useExpenseTotals = (reloadToken = 0): ExpenseTotals => {
       try {
         const { items } = await listExpenses(authorisedRequest, {
           limit: MAX_PAGE_LIMIT,
+          ...(from ? { from } : {}),
+          ...(to ? { to } : {}),
         });
 
         if (!cancelled) {
@@ -73,7 +79,7 @@ export const useExpenseTotals = (reloadToken = 0): ExpenseTotals => {
     return () => {
       cancelled = true;
     };
-  }, [authorisedRequest, reloadToken]);
+  }, [authorisedRequest, reloadToken, from, to]);
 
   const { figuresFor, unresolved } = useLinkedExpenseFigures(expenses, reloadToken);
 

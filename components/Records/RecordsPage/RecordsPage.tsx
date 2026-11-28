@@ -46,6 +46,12 @@ export type RecordsPageProps<TItem> = {
    * one kind of holding and another. Omitted for every other resource, so nothing moves.
    */
   tableHeader?: React.ReactNode;
+  monthYearFilter?: {
+    month: number;
+    year: number;
+    onMonthChange: (month: number) => void;
+    onYearChange: (year: number) => void;
+  };
   submitLabel: string;
   editSubmitLabel: string;
   emptyMessage: string;
@@ -58,6 +64,10 @@ export type RecordsPageProps<TItem> = {
   summaryTiles: SummaryTile[];
   summaryError: string | null;
   isSummaryLoading: boolean;
+  /** True while a screen's own seeded rows are being written, before the list re-reads. */
+  isSeeding?: boolean;
+  /** An explanation shown when a screen could not seed anything and the month is empty. */
+  seedingHint?: string | null;
   collection: RecordCollection<TItem>;
   screen: RecordsScreen<TItem>;
 };
@@ -76,6 +86,7 @@ const RecordsPage = <TItem,>({
   secondaryAction,
   onRowEdit,
   tableHeader,
+  monthYearFilter,
   submitLabel,
   editSubmitLabel,
   emptyMessage,
@@ -87,6 +98,8 @@ const RecordsPage = <TItem,>({
   summaryTiles,
   summaryError,
   isSummaryLoading,
+  isSeeding = false,
+  seedingHint = null,
   collection,
   screen,
 }: RecordsPageProps<TItem>) => {
@@ -131,6 +144,7 @@ const RecordsPage = <TItem,>({
             onAdd={screen.openCreate}
             addLabel={addLabel}
             secondaryAction={secondaryAction}
+            monthYearFilter={monthYearFilter}
           />
 
           <div className={styles.divider} />
@@ -143,6 +157,24 @@ const RecordsPage = <TItem,>({
            * decide what is in it at all.
            */}
           {tableHeader}
+
+          {seedingHint && (
+            <p className={styles.seedingHint} role="status" data-testid="records-seeding-hint">
+              {seedingHint}
+            </p>
+          )}
+
+          {isSeeding && (
+            <div
+              className={styles.loading}
+              role="status"
+              aria-live="polite"
+              data-testid="records-seeding"
+            >
+              <CircularProgress size={28} aria-label="Adding loan instalments" />
+              <span>Adding this month&apos;s loan instalments</span>
+            </div>
+          )}
 
           {error && (
             <p className={styles.listBanner} role="alert" data-testid="records-error">

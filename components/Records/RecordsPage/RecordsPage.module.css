@@ -129,3 +129,12 @@
         padding: 20px 16px;
     }
 }
+.seedingHint {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--primary);
+    background-color: var(--background-ternary);
+    font-size: 0.84em;
+    line-height: 1.5;
+    color: var(--foreground-secondary);
+}

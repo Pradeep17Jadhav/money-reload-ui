@@ -1,5 +1,7 @@
 import { humaniseEnumValue } from "@/helpers/dates";
 import {
+  CardStatus,
+  CardType,
   Destination,
   ExpenseCategory,
   GoalCategory,
@@ -10,7 +12,7 @@ import {
   InterestType,
   LoanStatus,
   LoanType,
-  PaymentMode,
+  PaymentSource,
   RecurrenceFrequency,
 } from "@/types/FinanceTypes";
 
@@ -31,6 +33,11 @@ const LABEL_OVERRIDES: Record<string, string> = {
   imps: "IMPS",
   dd: "Demand draft",
   nach: "NACH",
+  gpay: "Google Pay",
+  phonepe: "PhonePe",
+  paytm: "Paytm",
+  cred: "CRED",
+  bank_app: "Bank app",
 };
 
 const labelFor = (value: string): string =>
@@ -48,12 +55,17 @@ export const LOAN_STATUS_OPTIONS = optionsFrom(Object.values(LoanStatus));
 export const INCOME_CATEGORY_OPTIONS = optionsFrom(Object.values(IncomeCategory));
 export const EXPENSE_CATEGORY_OPTIONS = optionsFrom(Object.values(ExpenseCategory));
 export const INSTALLMENT_TYPE_OPTIONS = optionsFrom(Object.values(InstallmentType));
-export const PAYMENT_MODE_OPTIONS = optionsFrom(Object.values(PaymentMode));
+/** Every payment source, from one enum, so no screen can grow its own list. */
+export const PAYMENT_SOURCE_OPTIONS = optionsFrom(Object.values(PaymentSource));
+export const PAYMENT_MODE_OPTIONS = PAYMENT_SOURCE_OPTIONS;
+export const CARD_PAYMENT_SOURCE_OPTIONS = PAYMENT_SOURCE_OPTIONS;
 export const DESTINATION_OPTIONS = optionsFrom(Object.values(Destination));
 export const RECURRENCE_OPTIONS = optionsFrom(Object.values(RecurrenceFrequency));
 export const GOAL_CATEGORY_OPTIONS = optionsFrom(Object.values(GoalCategory));
 export const GOAL_PRIORITY_OPTIONS = optionsFrom(Object.values(GoalPriority));
 export const GOAL_STATUS_OPTIONS = optionsFrom(Object.values(GoalStatus));
+export const CARD_TYPE_OPTIONS = optionsFrom(Object.values(CardType));
+export const CARD_STATUS_OPTIONS = optionsFrom(Object.values(CardStatus));
 
 /** Status values that read better with tone than with a plain word. */
 export const LOAN_STATUS_TONE: Record<string, "success" | "warning" | "error" | "neutral"> = {
@@ -79,6 +91,18 @@ export const GOAL_PRIORITY_TONE: Record<string, "success" | "warning" | "error" 
   [GoalPriority.LOW]: "neutral",
 };
 
+export const CARD_STATUS_TONE: Record<string, "success" | "warning" | "error" | "neutral"> = {
+  [CardStatus.ACTIVE]: "success",
+  [CardStatus.BLOCKED]: "error",
+  [CardStatus.EXPIRED]: "warning",
+  [CardStatus.CLOSED]: "neutral",
+};
+
+export const CARD_TYPE_TONE: Record<string, "success" | "warning" | "error" | "neutral"> = {
+  [CardType.CREDIT]: "warning",
+  [CardType.DEBIT]: "neutral",
+};
+
 /** Sort keys accepted per resource. `progressPercent` is deliberately absent. */
 export const LOAN_SORTS = [
   "createdAt",
@@ -102,6 +126,25 @@ export const GOAL_SORTS = [
   "targetAmount",
   "currentAmount",
   "priority",
+] as const;
+
+export const CARD_SORTS = [
+  "createdAt",
+  "updatedAt",
+  "title",
+  "bankName",
+  "cardType",
+  "status",
+  "creditLimit",
+] as const;
+
+export const CARD_BILL_SORTS = [
+  "createdAt",
+  "updatedAt",
+  "month",
+  "amount",
+  "dueDate",
+  "paymentDate",
 ] as const;
 
 export const sortOptions = (keys: readonly string[]): SelectOption[] =>

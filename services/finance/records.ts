@@ -1,5 +1,9 @@
 import type { AuthRequestMethod } from "@/services/apiClient.types";
 import type {
+  Card,
+  CardBill,
+  CardBillsSummary,
+  CardsSummary,
   Expense,
   ExpensesSummary,
   Goal,
@@ -38,6 +42,7 @@ export const RECORD_PATHS = {
   expenses: "/expenses",
   goals: "/goals",
   investments: "/investments",
+  cards: "/cards",
 } as const;
 
 export type ResourceKey = keyof typeof RECORD_PATHS;
@@ -220,3 +225,74 @@ export const updateGoal = (request: AuthedRequest, id: string, payload: Record<s
 
 export const deleteGoal = (request: AuthedRequest, id: string) =>
   removeRecord(request, "goals", id);
+
+export const listCards = (request: AuthedRequest, query?: ListQuery) =>
+  listRecords<Card>(request, "cards", query);
+
+export const getCardsSummary = (request: AuthedRequest, query?: ListQuery) =>
+  getSummary<CardsSummary>(request, "cards", query);
+
+export const createCard = (request: AuthedRequest, payload: Record<string, unknown>) =>
+  createRecord<Card, Record<string, unknown>>(request, "cards", compactPayload(payload));
+
+export const updateCard = (request: AuthedRequest, id: string, payload: Record<string, unknown>) =>
+  updateRecord<Card, Record<string, unknown>>(request, "cards", id, compactPayload(payload));
+
+export const deleteCard = (request: AuthedRequest, id: string) =>
+  removeRecord(request, "cards", id);
+
+/* ---------------------------------------------------------------------------------------------
+ * Card bills
+ *
+ * Nested under the card they belong to, because a bill cannot be reached without its card —
+ * and the API checks ownership of that card before it looks at the bill.
+ * ------------------------------------------------------------------------------------------- */
+
+const cardBillsPath = (cardId: string, billId?: string): string =>
+  `/cards/${cardId}/bills${billId ? `/${billId}` : ""}`;
+
+export const listCardBills = (
+  request: AuthedRequest,
+  cardId: string,
+  query: ListQuery = {}
+): Promise<ListResponse<CardBill>> =>
+  request<ListResponse<CardBill>>(`${cardBillsPath(cardId)}${toSearchParams(query)}`);
+
+/**
+ * The month summary lives at `/cards/bills/summary`, not under a card, so it cannot use the
+ * generic `getSummary` helper — that appends `/summary` to a collection path.
+ */
+export const getCardBillsSummary = (
+  request: AuthedRequest,
+  query: ListQuery = {}
+): Promise<CardBillsSummary> =>
+  request<CardBillsSummary>(`/cards/bills/summary${toSearchParams(query)}`);
+
+export const createCardBill = (
+  request: AuthedRequest,
+  cardId: string,
+  payload: Record<string, unknown>
+): Promise<CardBill> =>
+  request<CardBill>(cardBillsPath(cardId), {
+    method: "POST",
+    body: compactPayload(payload),
+  });
+
+export const updateCardBill = (
+  request: AuthedRequest,
+  cardId: string,
+  billId: string,
+  payload: Record<string, unknown>
+): Promise<CardBill> =>
+  request<CardBill>(cardBillsPath(cardId, billId), {
+    method: "PATCH",
+    body: compactPayload(payload),
+  });
+
+export const deleteCardBill = async (
+  request: AuthedRequest,
+  cardId: string,
+  billId: string
+): Promise<void> => {
+  await request<void>(cardBillsPath(cardId, billId), { method: "DELETE" });
+};

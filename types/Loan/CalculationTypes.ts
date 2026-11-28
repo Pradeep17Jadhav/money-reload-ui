@@ -111,6 +111,8 @@ export type CreateLoanCalculationPayload = {
     monthChanges?: CalculationMonthChange[];
 };
 
+export type UpdateLoanCalculationPayload = Partial<CreateLoanCalculationPayload>;
+
 export type CreateLoanCalculationResponse = {
     calculation: SavedLoanCalculation;
 };

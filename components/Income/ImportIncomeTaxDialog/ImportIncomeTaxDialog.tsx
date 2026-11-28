@@ -29,11 +29,7 @@ import { INCOME_CATEGORY_OPTIONS, PAYMENT_MODE_OPTIONS } from "@/constants/recor
 import { projectIncomeTaxScenario } from "@/components/IncomeTax/helpers/incomeTaxScenario";
 import { toDisplayRegime } from "@/types/IncomeTax/CalculationTypes";
 import type { SavedIncomeTaxCalculation } from "@/types/IncomeTax/CalculationTypes";
-import {
-  IncomeCategory,
-  PaymentMode,
-  RecurrenceFrequency,
-} from "@/types/FinanceTypes";
+import { IncomeCategory, PaymentMode } from "@/types/FinanceTypes";
 import type { Budget } from "@/types/ConfigTypes";
 import type { Income } from "@/types/FinanceTypes";
 
@@ -308,7 +304,8 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
         await createIncome(authorisedRequest, {
           ...fields,
           isRecurring: false,
-          recurrenceFrequency: RecurrenceFrequency.MONTHLY,
+          // No frequency: the API rejects a period on a record that says it does not recur, and
+          // an imported annual figure is a one-off entry rather than a repeating one.
           incomeTaxCalculationId: (selected as SavedIncomeTaxCalculation).id,
         });
       }
@@ -317,8 +314,18 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
       onSaved();
     } catch (thrown) {
       const copy = getAuthErrorCopy(thrown);
-      setBanner(copy.banner);
       setErrors(copy.fields as Partial<Record<TypedField, string>>);
+      /*
+       * An error naming a field this dialog has no box for (a recurrence rule, say) cannot be
+       * shown on an input, and getAuthErrorCopy leaves the banner empty for field errors. Without
+       * this, the save fails with nothing on screen to explain why.
+       */
+      const hasVisibleFieldError = Object.keys(copy.fields).some(
+        (field) => field in DEFAULT_VALUES
+      );
+      setBanner(
+        copy.banner ?? (hasVisibleFieldError ? null : Object.values(copy.fields)[0] ?? null)
+      );
     } finally {
       setIsSaving(false);
     }

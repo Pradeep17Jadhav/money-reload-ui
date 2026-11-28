@@ -57,6 +57,18 @@ export type TextFieldConfig = FieldBase & {
   minLength?: number;
   maxLength?: number;
   multiline?: boolean;
+  /**
+   * A rule the value must satisfy, beyond its length.
+   *
+   * For a field whose shape is fixed rather than merely bounded — the last four digits of a
+   * card are exactly four digits, not a string of up to four. Checked before the request, so
+   * the user is not told by a round trip.
+   */
+  pattern?: { regex: RegExp; message: string };
+  /** A fixed prefix shown inside the box, such as the masked part of a card number. */
+  prefix?: string;
+  /** Hints the on-screen keyboard on a phone. */
+  inputMode?: "numeric" | "text";
 };
 
 /** Rupees in, integer paise out. */
@@ -104,6 +116,8 @@ export type SelectFieldConfig = FieldBase & {
    * enum in this app — must keep being sent as strings.
    */
   numeric?: boolean;
+  /** Optional leading element for each option, such as a bank's badge. */
+  optionIcon?: (value: string) => React.ReactNode;
 };
 
 export type SwitchFieldConfig = FieldBase & {

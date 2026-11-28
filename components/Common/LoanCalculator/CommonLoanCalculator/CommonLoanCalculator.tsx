@@ -27,11 +27,12 @@ import {
 import SaveCalculationDialog from "@/components/Loan/SaveCalculationDialog/SaveCalculationDialog";
 import type { SaveCalculationValues } from "@/components/Loan/SaveCalculationDialog/SaveCalculationDialog";
 import { buildCalculationPayload, toCalculationDraft } from "../helpers/calculationPayload";
-import { createCalculation } from "@/services/loan/calculations";
+import { createCalculation, updateCalculation } from "@/services/loan/calculations";
 import { useSavedCalculationsProvider } from "@/contexts/loan/savedCalculationsContext";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import type { SavedLoanCalculation } from "@/types/Loan/CalculationTypes";
+import type { AmortisationOverrides, MonthOverride } from "@/types/Loan/LoanTypes";
 
 import styles from "./CommonLoanCalculator.module.css";
 import { useCurrency } from "@/contexts/currency";
@@ -56,6 +57,9 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
   const [saveFieldErrors, setSaveFieldErrors] = useState<Record<string, string>>(
     {}
   );
+  const [activeCalculation, setActiveCalculation] =
+    useState<SavedLoanCalculation | null>(null);
+  const [amortisationError, setAmortisationError] = useState<string | null>(null);
   const {
     resultsReady,
     isValidForm,
@@ -168,8 +172,79 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
     }
 
     handleApplyCalculation(pendingCalculation);
+    setActiveCalculation(pendingCalculation);
     clearPendingCalculation();
   }, [clearPendingCalculation, handleApplyCalculation, pendingCalculation]);
+
+  /**
+   * A month edit made while a saved scenario is loaded is written back to that scenario.
+   *
+   * The payload is rebuilt from the *saved* scenario, not from whatever terms happen to be on
+   * screen: changing one month is not an invitation to silently rewrite the loan amount or rate
+   * the user stored. Only the overrides change.
+   */
+  const persistMonthChanges = useCallback(
+    async (nextOverrides: AmortisationOverrides) => {
+      if (!activeCalculation) {
+        return;
+      }
+
+      const draft = toCalculationDraft(activeCalculation);
+      const payload = buildCalculationPayload(
+        {
+          loanCalculatorType: draft.loanCalculatorType,
+          currency: draft.currency,
+          loanAmount: draft.loanAmount,
+          roi: draft.roi,
+          tenure: draft.tenure,
+          startMonth: draft.startMonth,
+          prepayments: draft.prepayments,
+          overrides: nextOverrides,
+        },
+        {
+          name: activeCalculation.name,
+          description: activeCalculation.description ?? "",
+        }
+      );
+
+      if (!payload) {
+        return;
+      }
+
+      try {
+        await updateCalculation(authorisedRequest, activeCalculation.id, payload);
+        setAmortisationError(null);
+        refetchCalculations();
+      } catch (thrown) {
+        setAmortisationError(getAuthErrorCopy(thrown).banner);
+      }
+    },
+    [activeCalculation, authorisedRequest, refetchCalculations]
+  );
+
+  const handleApplyMonthChange = useCallback(
+    (monthIndex: number, change: MonthOverride) => {
+      applyMonthChange(monthIndex, change);
+
+      if (activeCalculation) {
+        void persistMonthChanges({ ...overrides, [monthIndex]: change });
+      }
+    },
+    [activeCalculation, applyMonthChange, overrides, persistMonthChanges]
+  );
+
+  const handleResetMonthChange = useCallback(
+    (monthIndex: number) => {
+      clearMonthChange(monthIndex);
+
+      if (activeCalculation) {
+        const next = { ...overrides };
+        delete next[monthIndex];
+        void persistMonthChanges(next);
+      }
+    },
+    [activeCalculation, clearMonthChange, overrides, persistMonthChanges]
+  );
 
   const handleCalculateBtnClick = useCallback(
     (valid?: boolean) => {
@@ -331,6 +406,12 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
 
       <UnderCalculatorAd />
 
+      {amortisationError && (
+        <p className={styles.saveBanner} role="alert" data-testid="amortisation-save-error">
+          {amortisationError}
+        </p>
+      )}
+
       {isValidForm && resultsReady && (
         <LoanAmortisation
           hasPrepayments={hasPrepayments}
@@ -339,8 +420,8 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
           amortisationDataMonthly={monthlyAmortisationData}
           downloadAmortisation={downloadAmortisation}
           overrides={overrides}
-          onApplyMonthChange={applyMonthChange}
-          onResetMonthChange={clearMonthChange}
+          onApplyMonthChange={handleApplyMonthChange}
+          onResetMonthChange={handleResetMonthChange}
         />
       )}
 

@@ -19,7 +19,7 @@ import Checkbox from "@mui/material/Checkbox";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
-import { listLoans, listExpenses, createExpense, updateExpense } from "@/services/finance/records";
+import { listLoans, listExpenses, updateExpense } from "@/services/finance/records";
 import {
   MAX_PAGE_LIMIT,
   PAYMENT_MODE_OPTIONS,
@@ -38,30 +38,18 @@ type Props = {
   /** Called once the expense is saved, so the list can re-read it. */
   onSaved: () => void;
   /**
-   * The expense being edited, or `null` to create one.
+   * The loan instalment being edited.
    *
-   * The same dialog for both, deliberately. A linked expense's amount, category and kind come
-   * from its loan, so the generic edit form would either offer fields that must not be set or
-   * quietly drop them. Editing here instead keeps one form and one rule.
+   * There is no create mode: installments are put into the expense tracker automatically for a
+   * month, so this dialog is only ever the way to correct one that is already stored.
    */
-  expense: Expense | null;
+  expense: Expense;
 };
 
 type TypedField = "title" | "paymentMode" | "isEssential" | "notes";
 
-/**
- * Whether this expense carries figures of its own, or reads them from a loan.
- *
- * The single thing the two modes differ on, and the reason there is one dialog: a linked
- * expense's amount is not editable, because the loan's amortisation owns it.
- */
-const readsFromLoan = (expense: Expense | null): boolean =>
-  expense !== null && typeof expense.loanId === "string" && expense.loanId.length > 0;
-
 const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   const { authorisedRequest } = useAuth();
-  const isEditing = expense !== null;
-  const isLinked = readsFromLoan(expense);
 
   const [loans, setLoans] = useState<Loan[]>([]);
   const [alreadyRecorded, setAlreadyRecorded] = useState<Set<string>>(new Set());
@@ -86,12 +74,12 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       return;
     }
 
-    setSelectedId(expense?.loanId ?? "");
+    setSelectedId(expense.loanId ?? "");
     setValues({
-      title: expense?.title ?? "",
-      paymentMode: expense?.paymentMode ?? "",
-      isEssential: expense?.isEssential ?? false,
-      notes: expense?.notes ?? "",
+      title: expense.title,
+      paymentMode: expense.paymentMode,
+      isEssential: expense.isEssential,
+      notes: expense.notes ?? "",
     });
     setErrors({});
     setBanner(null);
@@ -138,7 +126,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
         setAlreadyRecorded(
           new Set(
             monthExpenses.items
-              .filter((item) => item.id !== expense?.id && typeof item.loanId === "string")
+              .filter((item) => item.id !== expense.id && typeof item.loanId === "string")
               .map((item) => item.loanId as string)
           )
         );
@@ -158,7 +146,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
     return () => {
       cancelled = true;
     };
-  }, [authorisedRequest, expense?.id, open]);
+  }, [authorisedRequest, expense.id, open]);
 
   /**
  * Loans worth offering: ones with an instalment, and ones not already recorded this month.
@@ -305,11 +293,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
     }
 
     try {
-      if (isEditing && expense) {
-        await updateExpense(authorisedRequest, expense.id, payload);
-      } else {
-        await createExpense(authorisedRequest, payload);
-      }
+      await updateExpense(authorisedRequest, expense.id, payload);
 
       onClose();
       onSaved();
@@ -320,7 +304,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
     } finally {
       setIsSaving(false);
     }
-  }, [authorisedRequest, derived, expense, isEditing, onClose, onSaved, selectedId, values]);
+  }, [authorisedRequest, derived, expense, onClose, onSaved, selectedId, values]);
 
   return (
     <Dialog
@@ -330,13 +314,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       maxWidth="sm"
       data-testid="loan-expense-dialog"
     >
-      <DialogTitle>
-        {isEditing
-          ? isLinked
-            ? "Edit loan instalment"
-            : "Edit expense"
-          : "Record a loan instalment as an expense"}
-      </DialogTitle>
+      <DialogTitle>Edit loan instalment</DialogTitle>
 
       <DialogContent>
         {banner && (
@@ -501,7 +479,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           data-testid="expense-save"
         >
           {isSaving && <CircularProgress size={16} thickness={5} aria-label="Saving" />}
-          {isEditing ? "Save changes" : "Add expense"}
+          Save changes
         </button>
       </DialogActions>
     </Dialog>
