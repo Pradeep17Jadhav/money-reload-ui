@@ -118,7 +118,9 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   visible `:focus-visible` ring, and `prefers-reduced-motion` disables animation. The ambient
   background wash is decorative and derived from theme tokens — do not hard-code light/dark values.
 - The app bar is sticky with a translucent surface; its height is 64px. Sticky sidebars and
-  overlays should account for that offset.
+  overlays should account for that offset. The plain nav links scroll inside `.linkStrip`; the
+  `ToolsMenu` is a sibling of that strip. Never put an `overflow` container around `ToolsMenu` —
+  it would clip its absolutely-positioned dropdown panel.
 - `components/Records/RecordTable/RecordTable.tsx` renders one table in the DOM for every record
   screen. At ≤700px its CSS reflows the rows into labelled cards (2–3 field/value pairs per line)
   instead of scrolling sideways; `data-label` on each cell supplies the visible label and explicit
