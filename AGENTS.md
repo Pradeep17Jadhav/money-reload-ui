@@ -34,7 +34,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 - `npm run lint` is broken: it calls `next lint`, which was removed in Next 16. Use `npx eslint .`.
 - Direct `npx eslint .` currently fails on an existing circular plugin/config reference.
-- `npm test -- --runInBand` is green: **81 suites / 860 tests pass**, 0 failures. The legacy page
+- `npm test -- --runInBand` is green: **81 suites / 862 tests pass**, 0 failures. The legacy page
   suites were consolidated into table-driven suites that mount the real providers; the
   `ImportLoanDialog` assertion drift was corrected to include the user-owned `emiDay: null`. Keep
   the suite green rather than reintroducing "renders without crashing" tests.

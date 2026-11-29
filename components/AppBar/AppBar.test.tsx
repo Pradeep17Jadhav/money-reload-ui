@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AppBar from "@/components/AppBar/AppBar";
@@ -164,6 +166,27 @@ describe("AppBar", () => {
 
       expect(signOut).toHaveBeenCalledTimes(1);
       expect(push).toHaveBeenCalledWith("/");
+    });
+  });
+
+  describe("tools dropdown", () => {
+    it("keeps the dropdown outside the horizontally scrollable link strip", () => {
+      setAuth("authenticated");
+      render(<AppBar />);
+
+      const strip = screen.getByTestId("nav-link-strip");
+
+      // The account links scroll on their own; the dropdown must not be a child of that
+      // scroll container, or the panel is clipped and the menu appears dead.
+      expect(strip).toContainElement(screen.getByRole("link", { name: /loans you are tracking/i }));
+      expect(strip).not.toContainElement(toolsTrigger());
+    });
+
+    it("does not put an overflow clip on the dropdown host", () => {
+      const css = readFileSync(path.join(__dirname, "AppBar.module.css"), "utf8");
+
+      expect(css).toMatch(/\.linkStrip\s*\{[^}]*overflow-x:\s*auto/);
+      expect(css).not.toMatch(/\.navLinkContainer\s*\{[^}]*overflow/);
     });
   });
 

@@ -210,6 +210,11 @@ const AppBar = () => {
           className={styles.navLinkContainer}
           sx={{ flexGrow: 0, display: { xs: "none", md: "flex" } }}
         >
+          {/*
+            Only the plain links scroll. The Tools dropdown lives outside that strip:
+            a scroll container would clip its absolutely-positioned panel and make the
+            menu look broken even though its state changes correctly.
+          */}
           {isSignedIn ? (
             <>
               {/*
@@ -217,8 +222,26 @@ const AppBar = () => {
                 fold into one item rather than filling the toolbar.
               */}
               <ToolsMenu items={toolPages} activePath={pathname} />
-              {accountPages.map(({ label, tooltip, to }) => (
-                <Tooltip key={to} title={tooltip}>
+              <div className={styles.linkStrip} data-testid="nav-link-strip">
+                {accountPages.map(({ label, tooltip, to }) => (
+                  <Tooltip key={to} title={tooltip}>
+                    <Link
+                      href={to}
+                      onClick={handleNavLinkClick}
+                      className={classnames(styles.navLink, {
+                        [styles.activeNavLink]: pathname === to,
+                      })}
+                    >
+                      {label}
+                    </Link>
+                  </Tooltip>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className={styles.linkStrip} data-testid="nav-link-strip">
+              {toolPages.map(({ label, tooltip, to }) => (
+                <Tooltip key={label} title={tooltip}>
                   <Link
                     href={to}
                     onClick={handleNavLinkClick}
@@ -230,21 +253,7 @@ const AppBar = () => {
                   </Link>
                 </Tooltip>
               ))}
-            </>
-          ) : (
-            toolPages.map(({ label, tooltip, to }) => (
-              <Tooltip key={label} title={tooltip}>
-                <Link
-                  href={to}
-                  onClick={handleNavLinkClick}
-                  className={classnames(styles.navLink, {
-                    [styles.activeNavLink]: pathname === to,
-                  })}
-                >
-                  {label}
-                </Link>
-              </Tooltip>
-            ))
+            </div>
           )}
         </Box>
 

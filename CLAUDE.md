@@ -26,7 +26,7 @@ sessions; it does not replace `AGENTS.md`.
 ## Commands
 
 ```bash
-npm run dev                 # next dev --turbopack
+npm run dev                 # next dev --turbopack -p 3500 (http://localhost:3500)
 npx tsc --noEmit
 npm run build               # postbuild runs next-sitemap; set PROD_URL first
 npm test                    # jest
@@ -35,7 +35,7 @@ npx eslint .                # use this instead of `npm run lint`
 ```
 
 Baseline: `npm run lint` is broken because Next 16 removed `next lint`, and `npx eslint .` fails on
-an existing circular config. `npm test -- --runInBand` is green: **81 suites / 860 tests**, 0
+an existing circular config. `npm test -- --runInBand` is green: **81 suites / 862 tests**, 0
 failures. Legacy page suites were consolidated into table-driven suites under `app/__tests__/`;
 `tests/utils/renderPageWithProviders.tsx` is the shared page renderer. Keep the suite green.
 

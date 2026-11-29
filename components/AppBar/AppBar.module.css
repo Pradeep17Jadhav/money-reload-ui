@@ -48,13 +48,25 @@
 }
 
 .navLinkContainer {
+    display: flex;
+    align-items: center;
     height: 64px;
+    min-width: 0;
+}
+
+/* Only the links scroll. The Tools dropdown is a sibling of this strip so its
+   absolutely-positioned panel cannot be clipped by a scroll container. */
+.linkStrip {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    height: 100%;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
 }
 
-.navLinkContainer::-webkit-scrollbar {
+.linkStrip::-webkit-scrollbar {
     display: none;
 }
 
