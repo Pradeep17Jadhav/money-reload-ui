@@ -49,7 +49,7 @@
     font-weight: 600;
     cursor: pointer;
     padding: 12px 28px;
-    border-radius: 48px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--primary);
     background: var(--primary);
     color: var(--foreground-strongest);
@@ -71,7 +71,7 @@
     font-size: 0.9em;
     cursor: pointer;
     padding: 12px 24px;
-    border-radius: 48px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border-color);
     background: transparent;
     color: var(--foreground-secondary);
@@ -205,7 +205,7 @@
     font-size: 0.8em;
     cursor: pointer;
     padding: 4px 10px;
-    border-radius: 48px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border-color);
     background: transparent;
     color: var(--foreground-secondary);
@@ -239,7 +239,8 @@
 
 @media (max-width: 700px) {
     .toolbar {
-        gap: 12px;
+        gap: var(--space-3);
+        align-items: center;
     }
 
     .control,
@@ -248,7 +249,13 @@
         min-width: 140px;
         flex: 1 1 140px;
     }
+
+    .actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
 }
+
 .monthYearGroup {
     display: inline-flex;
     align-items: center;
@@ -262,4 +269,14 @@
 
 .yearSelect {
     min-width: 80px;
+}
+
+@media (max-width: 420px) {
+    .popoverDates {
+        grid-template-columns: 1fr;
+    }
+
+    .monthYearGroup {
+        margin-left: 0;
+    }
 }

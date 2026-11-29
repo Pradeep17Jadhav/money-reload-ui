@@ -1,28 +1,11 @@
 .container {
-    max-width: 1200px;
-    margin: 2rem auto;
+    composes: pageContainer from "../../components/Common/PageStyles/PageStyles.module.css";
 }
 
 .pageTitle {
-    font-size: 32px;
+    composes: pageTitle from "../../components/Common/PageStyles/PageStyles.module.css";
 }
 
 .pageSubtitle {
-    font-size: 18px;
-    font-weight: 400;
-}
-
-
-.pageTitle, .pageSubtitle {
-    text-align: center;
-}
-
-@media (max-width: 600px) {
-    .pageTitle {
-        font-size: 20px;
-    }
-
-    .pageSubtitle {
-        font-size: 16px;
-    }
+    composes: pageSubtitle from "../../components/Common/PageStyles/PageStyles.module.css";
 }

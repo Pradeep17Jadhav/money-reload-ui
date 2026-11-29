@@ -15,7 +15,7 @@
     font-weight: 600;
     cursor: pointer;
     padding: 8px 18px;
-    border-radius: 48px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border-color);
     background: transparent;
     color: var(--foreground-secondary);

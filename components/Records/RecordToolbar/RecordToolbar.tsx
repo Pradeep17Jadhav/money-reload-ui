@@ -162,7 +162,9 @@ const RecordToolbar = ({
 
   const popoverSx = {
     marginTop: 1,
-    width: 320,
+    // Never wider than the viewport, including on a 320px phone.
+    width: "min(320px, calc(100vw - 32px))",
+    maxWidth: "calc(100vw - 32px)",
     padding: 2,
     display: "flex",
     flexDirection: "column",

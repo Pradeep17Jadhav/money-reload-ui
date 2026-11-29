@@ -1,41 +1,125 @@
+.link {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-lg);
+}
+
+.link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
 .container {
     position: relative;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    width: 180px;
-    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    height: 100%;
+    min-height: 196px;
+    padding: var(--space-5);
     overflow: hidden;
-    padding: 24px;
-    text-align: left;
-    user-select: none;
-    transition: border .4s ease;
-}
-
-.container .label {
-    font-size: 18px;
-    color: var(--foreground);
-    transition: opacity .3s ease;
-}
-
-.container:hover {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-raised);
     box-shadow: var(--shadow-primary);
-    border: 1px solid var(--primary);
+    text-align: left;
+    transition:
+        transform var(--motion-base),
+        border-color var(--motion-base),
+        box-shadow var(--motion-base);
 }
 
-.container:hover .label {
-    font-size: 18px;
+/* Decorative brand wash, drawn from the theme tokens. */
+.container::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+    pointer-events: none;
+}
+
+.container::after {
+    content: "\2197";
+    position: absolute;
+    bottom: var(--space-4);
+    right: var(--space-5);
+    color: var(--primary);
+    font-size: var(--text-lg);
+    line-height: 1;
+    opacity: 0.55;
+    transition: transform var(--motion-fast), opacity var(--motion-fast);
+}
+
+.link:hover .container,
+.link:focus-visible .container {
+    transform: translateY(-4px);
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-elevated);
+}
+
+.link:hover .container::after,
+.link:focus-visible .container::after {
+    transform: translate(2px, -2px);
     opacity: 1;
+}
+
+.icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent-border);
 }
 
 .img {
-    transition: opacity .3s ease;
-    opacity: 0.5;
-    position: absolute;
-    bottom: 4px;
-    right: 4px;
-    z-index: 1;
+    object-fit: contain;
+    opacity: 0.85;
+    transition: transform var(--motion-base), opacity var(--motion-base);
 }
 
-.container:hover .img {
+.link:hover .img {
+    transform: scale(1.08);
     opacity: 1;
+}
+
+.label {
+    color: var(--foreground);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+}
+
+.description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: var(--foreground-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    /* Room for the arrow indicator. */
+    padding-right: var(--space-5);
+}
+
+@media (max-width: 600px) {
+    .container {
+        min-height: 0;
+        padding: var(--space-4);
+        gap: var(--space-2);
+    }
+
+    .icon {
+        width: 48px;
+        height: 48px;
+    }
 }

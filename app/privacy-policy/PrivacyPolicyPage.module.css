@@ -1,25 +1,7 @@
 .container {
-    max-width: 1200px;
-    margin: 96px auto;
-    line-height: 2em;
-    font-size: 1.2em;
-    padding: 24px;
-    background-color: var(--background-secondary);
-    border-radius: 16px;
-}
-
-.container p {
-    font-size: 0.8em;
-}
-
-.container ul, .container ol {
-    margin-left: 32px !important;
+    composes: contentContainer from "../../components/Common/PageStyles/PageStyles.module.css";
 }
 
 .section {
-    margin-bottom: 64px;
-}
-
-.section h3 {
-    margin-bottom: 24px;
+    composes: contentSection from "../../components/Common/PageStyles/PageStyles.module.css";
 }

@@ -226,6 +226,8 @@ describe("editing an imported loan", () => {
       reference: "ACC-1",
       notes: "Fixed until 2031",
       undisbursedAmount: 1_500_000,
+      // User-owned optional field: blank means "no automatic EMI debit", sent as null.
+      emiDay: null,
     });
 
     /*

@@ -1,6 +1,3 @@
 .container {
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-    gap: 32px;
+    composes: summaryStack from "../Common/PageStyles/PageStyles.module.css";
 }

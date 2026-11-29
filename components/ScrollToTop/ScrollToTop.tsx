@@ -30,15 +30,18 @@ const ScrollToTop = () => {
       sx={{
         position: "fixed",
         bottom: visible ? 32 : -50,
-        right: 48,
+        right: { xs: 16, md: 48 },
         opacity: visible ? 1 : 0,
         pointerEvents: visible ? "auto" : "none",
         backgroundColor: "var(--background-secondary)",
         color: "var(--foreground)",
-        border: "1px solid var(--background)",
+        border: "1px solid var(--border-color)",
         boxShadow: "var(--shadow-primary)",
         transition: "bottom 300ms ease, opacity 500ms ease",
-        "&:hover": { backgroundColor: "var(--primary)", color: "white" },
+        "&:hover": {
+          backgroundColor: "var(--primary)",
+          color: "var(--foreground-strongest)",
+        },
       }}
     >
       <KeyboardArrowUpIcon />

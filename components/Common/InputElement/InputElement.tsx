@@ -113,7 +113,7 @@ const InputElement = ({
             backgroundColor: "var(--primary)",
           },
           "& .MuiSlider-rail": {
-            backgroundColor: "gray",
+            backgroundColor: "var(--border-color)",
           },
         }}
         value={inverseValue}

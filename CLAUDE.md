@@ -8,6 +8,12 @@ sessions; it does not replace `AGENTS.md`.
 
 - Stack: Next.js 16.2.1 App Router, React 19.2.4, TypeScript strict, MUI 6, Jest 29 + jsdom.
 - Style: 2 spaces, double quotes, `@/*` imports, CSS Modules + MUI, inline `type Props`.
+- UI tokens live in `app/globals.css`; never change the existing brand/light/dark palette values.
+  Compose shared CSS from `components/Common/PageStyles/` and `components/Common/DialogStyles/`
+  instead of copying rules. One Inter font lives in `app/fonts.ts`; one `buildTheme` in
+  `components/ThemeProvider/ThemeProvider.tsx`. The three button sizes wrap
+  `components/Buttons/Button/Button.tsx`. All dialogs use `components/Common/AppDialog/`
+  (`AppDialog` + `DialogBanner`) instead of raw MUI `Dialog`.
 - All authenticated frontend calls go through `useAuth().authorisedRequest` from
   `contexts/authContext.tsx`. Never call `authRequest` directly from a feature component/service.
 - Tokens live in `localStorage` under `moneyreload.auth` (`services/auth/tokenStorage.ts`). Do not
@@ -28,14 +34,15 @@ npm test -- --runInBand
 npx eslint .                # use this instead of `npm run lint`
 ```
 
-Pre-existing baseline to preserve: `npm run lint` is broken because Next 16 removed `next lint`;
-`npx eslint .` fails on an existing circular config; 13 legacy Jest suites fail for unrelated
-reasons (TDZ mocks, missing `AuthProvider`, jsdom canvas, Invalid hook call). Do not fix those
-unless the change directly depends on them.
+Baseline: `npm run lint` is broken because Next 16 removed `next lint`, and `npx eslint .` fails on
+an existing circular config. `npm test -- --runInBand` is green: **74 suites / 827 tests**, 0
+failures. Legacy page suites were consolidated into table-driven suites under `app/__tests__/`;
+`tests/utils/renderPageWithProviders.tsx` is the shared page renderer. Keep the suite green.
 
 ## Where things live
 
 - `app/**/page.tsx` → PascalCase `PageName.tsx` (+ `.module.css`, `__tests__/`, `.data.tsx`).
+  Cross-page suites live in `app/__tests__/`; `tests/` holds helpers only.
 - `components/<Feature>/Component.tsx` with co-located CSS module and `__tests__/`.
 - `services/apiClient.ts` (transport), `services/auth/*` (auth + Telegram pairing),
   `services/finance/records.ts` (generic CRUD), `contexts/authContext.tsx`, `helpers/apiErrors.ts`,
@@ -43,8 +50,13 @@ unless the change directly depends on them.
 
 ## Review checklist before finishing
 
-1. `npx tsc --noEmit` and `npm run build` pass.
-2. Relevant Jest suites pass; new tests follow existing co-location rules.
+1. `npx tsc --noEmit` and `npm run build` (with `PROD_URL` set) pass. The build is the only check
+   that catches a broken `composes:` path in a CSS Module.
+2. Relevant Jest suites pass, including `components/ThemeProvider` and `components/Buttons`; new
+   tests follow existing co-location rules. Run characterization tests before and after styling
+   refactors.
 3. No new `react-hooks/exhaustive-deps` suppression.
 4. Money stays in integer paise; server-computed fields are never sent.
-5. No existing website or auth behaviour was altered without explicit justification.
+5. No existing website or auth behaviour was altered without explicit justification. Styling stays
+   theme-aware: use tokens, keep the palette values, and avoid fixed widths that overflow phones.
+6. The Telegram Profile panel is not rewritten; only its existing behaviour is preserved.

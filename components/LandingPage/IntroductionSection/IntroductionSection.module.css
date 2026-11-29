@@ -1,23 +1,30 @@
 .section {
-    height: calc(100dvh - 64px);
-    min-height: 760px;
-    max-height: 1440px;
     display: flex;
     align-items: center;
+    min-height: min(760px, calc(100dvh - 64px));
+    max-height: 1440px;
+    /* The headline slides in from the right; clip that offset so it never
+       creates a horizontal scrollbar during the entrance animation. */
+    overflow-x: clip;
 }
 
 .introSection {
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: var(--space-6);
     width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 0 18px;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: var(--space-7) var(--space-5);
 }
 
 @media (max-width: 900px) {
     .section {
-        height: 480px;
+        min-height: 0;
+    }
+
+    .introSection {
+        padding-block: var(--space-8);
     }
 }

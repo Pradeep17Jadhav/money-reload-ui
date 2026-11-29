@@ -1,4 +1,15 @@
 .container {
-    background-color: var(--background-secondary);
     max-width: 100%;
+    padding: var(--space-6) var(--space-4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-primary);
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: var(--space-5) var(--space-3);
+        border-radius: var(--radius-md);
+    }
 }

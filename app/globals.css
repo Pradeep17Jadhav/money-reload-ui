@@ -28,12 +28,62 @@
 
   /* common shades */
   --border-color: rgba(200, 200, 200, 0.6);
+
+  /* Shared scale. One source of truth for every component instead of a new
+     magic number in each CSS module. The tokens above stay the theme contract;
+     everything below is derived from them. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-xl: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-2xl: clamp(1.375rem, 1.2rem + 0.9vw, 1.75rem);
+  --text-3xl: clamp(1.75rem, 1.45rem + 1.4vw, 2.5rem);
+  --text-display: clamp(2.25rem, 1.5rem + 3.6vw, 4rem);
+
+  --leading-tight: 1.18;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-fast: 150ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-base: 250ms cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --surface-raised: var(--background-secondary);
+  --surface-muted: var(--background-ternary);
+  --accent-soft: color-mix(in srgb, var(--primary) 12%, transparent);
+  --accent-border: color-mix(in srgb, var(--primary) 38%, transparent);
+  --danger-soft: color-mix(in srgb, var(--loss) 12%, transparent);
+  --danger-border: color-mix(in srgb, var(--loss) 40%, transparent);
+  --gradient-brand: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 18%, transparent),
+    color-mix(in srgb, var(--primary-blue) 12%, transparent)
+  );
+
+  /* Aliases for tokens older components already refer to. */
+  --background-primary: var(--background);
+  --error: var(--loss);
+  --page-max: 1200px;
 }
 
 iframe {
   color-scheme: dark !important;
 }
-
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -56,10 +106,24 @@ iframe {
 
     /* common shades */
     --border-color: rgba(60, 60, 60, 1);
+
+    /* Derived tokens need a little more strength against a dark surface. */
+    --accent-soft: color-mix(in srgb, var(--primary) 18%, transparent);
+    --accent-border: color-mix(in srgb, var(--primary) 45%, transparent);
   }
 
   iframe {
     color-scheme: light !important;
+  }
+}
+
+html {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    color-scheme: dark;
   }
 }
 
@@ -71,35 +135,75 @@ body {
 
 body {
   color: var(--foreground);
-  background: var(--background);
+  background-color: var(--background);
+  /* Ambient brand wash. It uses the theme tokens, so it stays subtle in light
+     mode and does not lift the dark canvas. Decorative only: all content sits on
+     its own surface and remains readable in either scheme. */
+  background-image:
+    radial-gradient(
+      ellipse 70% 40% at 50% -10%,
+      color-mix(in srgb, var(--primary) 9%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45% 35% at 100% 18%,
+      color-mix(in srgb, var(--primary-blue) 6%, transparent),
+      transparent 70%
+    );
   font-family: "Inter", Helvetica, sans-serif;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: 3em;
-  font-weight: 600;
+  font-size: var(--text-display);
+  font-weight: 700;
 }
 
 h2 {
-  font-size: 2em;
+  font-size: var(--text-3xl);
 }
 
 h3 {
-  font-size: 1.75em;
+  font-size: var(--text-2xl);
 }
 
 h4 {
-  font-size: 1.5em;
+  font-size: var(--text-xl);
 }
 
 h5 {
-  font-size: 1.25em;
+  font-size: var(--text-lg);
 }
 
 h6 {
-  font-size: 1.1em;
+  font-size: var(--text-base);
+}
+
+p,
+li {
+  line-height: var(--leading-relaxed);
+  text-wrap: pretty;
+}
+
+img {
+  max-width: 100%;
 }
 
 * {
@@ -115,4 +219,38 @@ a {
 
 button {
   font-family: inherit;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--primary-light);
+  color: var(--foreground-strongest);
+}
+
+@media (max-width: 600px) {
+  body {
+    line-height: 1.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

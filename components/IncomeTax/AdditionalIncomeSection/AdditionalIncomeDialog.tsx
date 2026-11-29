@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -87,12 +87,11 @@ const AdditionalIncomeDialog = ({ open, entry, onClose, onSave }: Props) => {
   const resolvedAmountError = amountError;
 
   return (
-    <Dialog
+    <AppDialog
       open={open}
       onClose={onClose}
-      fullWidth
-      maxWidth="xs"
-      data-testid="additional-income-dialog"
+      size="xs"
+      testId="additional-income-dialog"
     >
       <DialogTitle>
         {isEditing ? "Edit Additional Income" : "Add Additional Income"}
@@ -163,7 +162,7 @@ const AdditionalIncomeDialog = ({ open, entry, onClose, onSave }: Props) => {
           {isEditing ? "Save changes" : "Save"}
         </button>
       </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 };
 

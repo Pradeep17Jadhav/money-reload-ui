@@ -1,5 +1,5 @@
 .inputContainer {
-    margin-bottom: 32px;
+    margin-bottom: var(--space-6);
 }
 
 .inputWithLabel {
@@ -7,6 +7,8 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
 }
 
 .input {
@@ -14,10 +16,22 @@
 }
 
 .caption {
-    font-size: 0.9em;
+    font-size: var(--text-sm);
     color: var(--foreground-secondary);
+    line-height: var(--leading-normal);
 }
 
 .slider {
-    padding: 8px 0 !important;
+    padding: var(--space-2) 0 !important;
+}
+
+@media (max-width: 600px) {
+    .inputWithLabel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .input {
+        width: 100%;
+    }
 }

@@ -1,27 +1,32 @@
 .container {
-    font-size: 80px;
-    line-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-6) var(--space-4);
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 5rem);
     font-weight: 900;
-    letter-spacing: 1;
-    letter-spacing: -1.5px;
-    padding: 24px 16px;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    text-align: center;
+    text-wrap: balance;
 }
 
 .highlighted {
-    font-size: 96px;
-    color: var(--primary);
+    background: linear-gradient(
+        100deg,
+        var(--primary),
+        var(--primary-blue) 80%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
-@media (max-width: 900px) {
-    .container {
-        font-size: 56px;
-        line-height: 80px;
-    }
-
+/* Fallback for engines without background-clip: text. */
+@supports not (background-clip: text) {
     .highlighted {
-        font-size: 64px;
-        line-height: 80px;
+        background: none;
         color: var(--primary);
     }
-
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import classnames from "classnames";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -251,7 +251,7 @@ const AmortisationMonthDialog = ({
     : "";
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
+    <AppDialog open={open} onClose={onClose} size="xs">
       <DialogTitle>Edit {monthLabel}</DialogTitle>
 
       <DialogContent>
@@ -350,7 +350,7 @@ const AmortisationMonthDialog = ({
           Apply
         </button>
       </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 };
 

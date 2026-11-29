@@ -1,3 +1,5 @@
 .faqs {
-    margin-top: 64px;
+    margin-top: var(--space-7);
+    max-width: 960px;
+    margin-inline: auto;
 }

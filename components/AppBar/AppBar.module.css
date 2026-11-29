@@ -1,29 +1,33 @@
 .appbarContainer {
-    background-color: var(--background-secondary);
+    background-color: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-color);
-    /* Positioned, so the z-index below applies and anything the toolbar drops
-       down out of its own row stays above the page. */
-    position: relative;
-    z-index: 10;
+    /* Sticky, so navigation stays reachable on long calculator and policy pages.
+       Positioned for the z-index below, exactly as before. */
+    position: sticky;
+    top: 0;
+    z-index: 20;
     box-shadow: var(--shadow-primary);
-    opacity: 0.95;
 }
 
 .appbarToolbar {
-    max-width: 1200px;
+    max-width: var(--page-max);
     margin: auto;
+    gap: var(--space-1);
 }
 
 .appbarContainer .logo {
     cursor: pointer;
-    margin: 0px;
+    margin: 0;
 }
 
 .logoText {
-    padding: 0 8px;
-    letter-spacing: -1px;
+    padding: 0 var(--space-2);
+    letter-spacing: -0.04em;
     font-weight: 800;
-    font-size: 22px;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    white-space: nowrap;
 }
 
 .highlighted {
@@ -35,14 +39,23 @@
     align-items: center;
     height: auto;
     width: fit-content;
+    border-radius: var(--radius-md);
 }
 
 .logoContainer {
     flex-grow: 1;
+    min-width: 0;
 }
 
 .navLinkContainer {
     height: 64px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.navLinkContainer::-webkit-scrollbar {
+    display: none;
 }
 
 .navLink {
@@ -51,20 +64,37 @@
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    padding: 0 16px;
+    padding: 0 var(--space-3);
     margin: 0;
     min-height: 100%;
-    font-size: 0.9em;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
     border-bottom: 2px solid transparent;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    transition: color var(--motion-fast), background-color var(--motion-fast),
+        border-color var(--motion-fast);
 }
 
-.activeNavLink, .navLink:hover {
-    border-bottom: 2px solid var(--primary);
+.navLink:hover {
     color: var(--primary);
+    background-color: var(--accent-soft);
 }
 
-@media (max-width: 900px) {
-    .logoText {
-        font-size: 20px;
+.activeNavLink {
+    border-bottom-color: var(--primary);
+    color: var(--primary);
+    background-color: var(--accent-soft);
+}
+
+.navLink:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+
+@media (max-width: 1200px) {
+    .navLink {
+        padding: 0 var(--space-2);
+        font-size: 0.82rem;
     }
 }

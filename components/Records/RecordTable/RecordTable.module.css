@@ -42,7 +42,7 @@
 
 .badge {
     display: inline-block;
-    border-radius: 48px;
+    border-radius: var(--radius-pill);
     padding: 3px 12px;
     font-size: 0.85em;
     border: 1px solid var(--border-color);

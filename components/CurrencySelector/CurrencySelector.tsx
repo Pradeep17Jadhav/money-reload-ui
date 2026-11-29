@@ -39,12 +39,12 @@ const CurrencySelector = () => {
       size="small"
       sx={{
         minWidth: 100,
-        bgcolor: "var(--background)",
+        bgcolor: "var(--surface-raised)",
         "& .MuiSelect-select": {
           display: "flex",
           alignItems: "center",
         },
-        borderRadius: "16px",
+        borderRadius: "var(--radius-md)",
       }}
       variant="outlined"
     >

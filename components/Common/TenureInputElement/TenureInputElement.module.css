@@ -1,5 +1,5 @@
 .inputContainer {
-    margin-bottom: 32px;
+    margin-bottom: var(--space-6);
 }
 
 .inputWithLabel {
@@ -7,6 +7,8 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
 }
 
 .inputYears {
@@ -16,9 +18,22 @@
 .tenureContainer {
     display: flex;
     flex-direction: row;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: var(--space-2);
 }
 
 .inputItem {
-    flex-grow: 1;
+    flex: 1 1 140px;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .inputWithLabel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .inputYears {
+        width: 100%;
+    }
 }

@@ -1,0 +1,111 @@
+/* Shared page geometry, composed by the calculator and content page modules.
+   Keeping it in one place means a spacing or type change reaches every page,
+   while each page still owns its own class names in JSX. */
+.pageContainer {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-5) var(--space-8);
+}
+
+.pageHeader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+    text-align: center;
+}
+
+.pageTitle {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: var(--leading-tight);
+    text-align: center;
+}
+
+.pageSubtitle {
+    font-size: var(--text-lg);
+    font-weight: 400;
+    line-height: var(--leading-normal);
+    color: var(--foreground-secondary);
+    text-align: center;
+}
+
+.contentContainer {
+    width: 100%;
+    max-width: var(--page-max);
+    margin: var(--space-7) auto;
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-primary);
+    background-color: var(--surface-raised);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+}
+
+.contentContainer h1,
+.contentContainer h2,
+.contentContainer h3 {
+    margin-bottom: var(--space-5);
+    line-height: var(--leading-tight);
+}
+
+.contentContainer p {
+    margin-bottom: var(--space-5);
+    color: var(--foreground-secondary);
+}
+
+.contentContainer ul,
+.contentContainer ol {
+    margin: 0 0 var(--space-5) var(--space-6);
+    padding-left: var(--space-1);
+    color: var(--foreground-secondary);
+}
+
+.contentContainer li {
+    margin-bottom: var(--space-2);
+}
+
+.contentContainer a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.contentSection {
+    margin-bottom: var(--space-7);
+}
+
+.contentSection:last-child {
+    margin-bottom: 0;
+}
+
+.infoSection {
+    margin: var(--space-2) 0 var(--space-6);
+}
+
+.summaryStack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    height: 100%;
+}
+
+@media (max-width: 600px) {
+    .pageContainer {
+        padding: var(--space-5) var(--space-4) var(--space-7);
+    }
+
+    .contentContainer {
+        margin-block: var(--space-5);
+        padding: var(--space-4);
+        border-radius: var(--radius-md);
+    }
+
+    .contentContainer ul,
+    .contentContainer ol {
+        margin-left: var(--space-5);
+    }
+}

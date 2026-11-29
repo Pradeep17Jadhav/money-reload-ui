@@ -1,11 +1,23 @@
 .columnsContainer {
     display: flex;
     flex-direction: row;
-    gap: 2rem;
+    flex-wrap: wrap;
+    gap: var(--space-5);
     justify-content: space-between;
-    margin-top: 3rem;
+    margin-top: var(--space-6);
 }
 
-.leftColumn, .rightColumn {
+.leftColumn,
+.rightColumn {
+    flex: 1 1 320px;
     width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .columnsContainer {
+        flex-direction: column;
+        gap: var(--space-4);
+        margin-top: var(--space-5);
+    }
 }

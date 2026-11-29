@@ -1,4 +1,4 @@
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -256,14 +256,16 @@ const RecordsPage = <TItem,>({
         </form>
       </RecordDialog>
 
-      <Dialog
+      <AppDialog
         open={isDeleteOpen}
         onClose={screen.closeDelete}
-        maxWidth="xs"
-        fullWidth
+        size="xs"
+        testId="delete-record-dialog"
       >
         <DialogTitle>Delete {caption}</DialogTitle>
-        <DialogContent data-testid="delete-confirm-body">{deleteMessage}</DialogContent>
+        <DialogContent data-testid="delete-confirm-body">
+          <p>{deleteMessage}</p>
+        </DialogContent>
         <DialogActions className={styles.confirmActions}>
           <button
             type="button"
@@ -284,7 +286,7 @@ const RecordsPage = <TItem,>({
             Delete
           </button>
         </DialogActions>
-      </Dialog>
+      </AppDialog>
     </RequireAuth>
   );
 };

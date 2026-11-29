@@ -1,0 +1,19 @@
+.chart {
+    width: 100%;
+    height: 48px;
+}
+
+.tooltip {
+    padding: var(--space-2);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-raised);
+    color: var(--foreground);
+    box-shadow: var(--shadow-primary);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+}
+
+.tooltip p + p {
+    margin-top: var(--space-1);
+}

@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
-import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -187,15 +187,9 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
 
   return (
     <>
-      <Dialog
-        open={open}
-        onClose={onClose}
-        fullWidth
-        maxWidth="md"
-        data-testid="card-bills-dialog"
-      >
+      <AppDialog open={open} onClose={onClose} size="md" testId="card-bills-dialog">
         <DialogTitle>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+          <span className={styles.titleRow}>
             {card ? <BankLogo bankName={card.bankName} size={26} /> : null}
             {card ? `${card.title} · ${card.maskedNumber}` : "Card bills"}
           </span>
@@ -224,11 +218,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
             )}
           </div>
 
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }} data-testid="card-bills-error">
-              {error}
-            </Alert>
-          )}
+          <DialogBanner message={error} testId="card-bills-error" />
 
           <div className={styles.sectionHeader}>
             <h3 className={styles.sectionTitle}>Bill history</h3>
@@ -291,7 +281,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
             Add bill
           </button>
         </DialogActions>
-      </Dialog>
+      </AppDialog>
 
       <CardBillDialog
         open={billForm.open}
@@ -301,19 +291,15 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
         onSaved={handleBillSaved}
       />
 
-      <Dialog
+      <AppDialog
         open={pendingDelete !== null}
         onClose={isDeleting ? undefined : () => setPendingDelete(null)}
-        maxWidth="xs"
-        fullWidth
+        size="xs"
+        busy={isDeleting}
       >
         <DialogTitle>Delete bill</DialogTitle>
         <DialogContent>
-          {deleteError && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {deleteError}
-            </Alert>
-          )}
+          <DialogBanner message={deleteError} />
           {pendingDelete && (
             <p className={styles.confirmCopy}>
               Delete the {formatMonthOnly(pendingDelete.month)} bill of{" "}
@@ -344,7 +330,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
             Delete
           </button>
         </DialogActions>
-      </Dialog>
+      </AppDialog>
     </>
   );
 };

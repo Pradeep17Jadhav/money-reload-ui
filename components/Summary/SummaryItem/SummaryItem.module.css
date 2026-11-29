@@ -1,22 +1,28 @@
 .summaryItem {
     display: flex;
     justify-content: space-between;
-    line-height: 1.8em;
-    font-size: 0.95em;
-    font-weight: 400;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border-color);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+}
+
+.summaryItem:last-child {
+    border-bottom: 0;
 }
 
 .profit {
-    color: #10b983;
+    color: var(--profit);
 }
 
 .loss {
-    color: #f35631;
+    color: var(--loss);
 }
 
 @media (max-width: 600px) {
     .summaryItem {
-        font-size: 0.9em;
-        font-weight: 300;
+        font-size: var(--text-sm);
     }
 }

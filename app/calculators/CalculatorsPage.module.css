@@ -1,3 +1,35 @@
+.container {
+    composes: pageContainer from "../../components/Common/PageStyles/PageStyles.module.css";
+}
+
+.pageHeader {
+    composes: pageHeader from "../../components/Common/PageStyles/PageStyles.module.css";
+}
+
+.pageTitle {
+    composes: pageTitle from "../../components/Common/PageStyles/PageStyles.module.css";
+}
+
+.pageSubtitle {
+    composes: pageSubtitle from "../../components/Common/PageStyles/PageStyles.module.css";
+}
+
+/* Auto-fit keeps four columns on a wide screen, two on a tablet and one on a
+   phone without a breakpoint per tile count. */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-5);
+    width: 100%;
+}
+
 .calculatorBannerItem {
-    margin: 16px 0;
+    height: 100%;
+}
+
+@media (max-width: 600px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-3);
+    }
 }

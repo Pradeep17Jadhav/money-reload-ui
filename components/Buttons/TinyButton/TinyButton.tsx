@@ -1,7 +1,5 @@
 import React from "react";
-import classnames from "classnames";
-
-import styles from "./TinyButton.module.css";
+import Button from "@/components/Buttons/Button/Button";
 
 type Props = {
   children: React.ReactNode;
@@ -11,31 +9,7 @@ type Props = {
   roundBorder?: boolean;
   onClick?: () => void;
 };
-const TinyButton = ({
-  children,
-  className,
-  onClick,
-  centered,
-  active = false,
-  roundBorder = false,
-}: Props) => {
-  return (
-    <div
-      className={classnames(className, {
-        [styles.centered]: centered,
-      })}
-    >
-      <button
-        onClick={onClick}
-        className={classnames(styles.button, {
-          [styles.active]: active,
-          [styles.roundBorder]: roundBorder,
-        })}
-      >
-        {children}
-      </button>
-    </div>
-  );
-};
+
+const TinyButton = (props: Props) => <Button size="tiny" {...props} />;
 
 export default TinyButton;

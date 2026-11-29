@@ -31,11 +31,9 @@ const CalculatorBannerItem = ({
   };
 
   return (
-    <Link href={path} passHref>
+    <Link href={path} passHref className={styles.link}>
       <div className={classnames(styles.container, className)}>
-        <h5 className={styles.label}>{label}</h5>
-        {!!desciption && <div>{desciption}</div>}
-        <div>
+        <span className={styles.icon}>
           <Image
             className={styles.img}
             src={isDark ? convertImgSrcToDark(img) : img}
@@ -43,7 +41,9 @@ const CalculatorBannerItem = ({
             width="64"
             height="64"
           />
-        </div>
+        </span>
+        <h5 className={styles.label}>{label}</h5>
+        {!!desciption && <p className={styles.description}>{desciption}</p>}
       </div>
     </Link>
   );

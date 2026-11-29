@@ -1,11 +1,11 @@
 .arrow {
-    font-size: 24px;
+    font-size: 1.2em;
     font-weight: 800;
-    padding-left: 8px;
+    padding-left: var(--space-2);
 }
 
 .translate {
-    transform: translateX(0px) !important;
+    transform: translateX(0) !important;
 }
 
 .introTextContainer {
@@ -13,40 +13,46 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: left;
-    max-width: 520px;
-    gap: 36px;
+    gap: var(--space-5);
+    max-width: 560px;
     color: var(--foreground);
     text-align: center;
     transform: translateX(350px);
-    transition: transform 0.5s ease-in-out;
+    transition: transform 0.5s var(--ease-standard);
 }
 
 .introTextTitle {
-    letter-spacing: -1.5px;
+    font-size: var(--text-display);
     font-weight: 800;
-    font-size: 60px;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.04em;
 }
 
 .introTextCaption {
-    line-height: 32px;
-    font-size: 18px;
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
+    color: var(--foreground-secondary);
+    text-wrap: balance;
 }
 
 .highlighted {
     color: var(--primary);
 }
 
+.viewMoreBlogsBtn {
+    margin-top: var(--space-2);
+}
+
 @media (max-width: 900px) {
     .introTextTitle {
-        font-size: 40px;
+        font-size: clamp(2.25rem, 1.6rem + 4vw, 3.25rem);
     }
 
     .introTextCaption {
-        font-size: 16px;
+        font-size: var(--text-base);
     }
 
     .introTextContainer {
-        transform: translateX(0px) !important;
+        transform: none !important;
     }
 }

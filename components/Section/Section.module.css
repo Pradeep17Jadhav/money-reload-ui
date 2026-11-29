@@ -1,12 +1,13 @@
 .section {
     display: flex;
     flex-direction: column;
-    border-radius: 0.80rem;
-    box-shadow: var(--shadow-primary);
-    background-color: var(--background-secondary);
-    padding: 1.5rem;
-    transition: box-shadow 0.5s ease-in-out;
     position: relative;
+    padding: var(--space-5);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-primary);
+    background-color: var(--surface-raised);
+    transition: box-shadow var(--motion-base), border-color var(--motion-base);
     user-select: none;
 }
 
@@ -14,56 +15,66 @@
     z-index: 2;
 }
 
+/* The pointer-following highlight uses the brand tokens now, so the same
+   effect reads correctly in both colour schemes. */
 .section:hover::before {
-    background: linear-gradient(var(--rotation), transparent 80%, #fff41c48 85%, #1cff2b47 90%, #008be760 95%);
-    /* background: linear-gradient(var(--rotation), transparent 60%, #215DEE 70%, #B61CFF 90%); */
-    /* blue and purple shade */
     content: "";
+    position: absolute;
     inset: 0;
     z-index: 1;
-    border-radius: 0.80rem;
-    transition: opacity .25s;
-    position: absolute;
-    opacity: 1;
+    border-radius: var(--radius-md);
+    background: linear-gradient(
+        var(--rotation),
+        transparent 78%,
+        color-mix(in srgb, var(--primary) 12%, transparent) 88%,
+        color-mix(in srgb, var(--primary-blue) 14%, transparent) 96%
+    );
+    pointer-events: none;
 }
 
 .section::after {
     content: "";
     position: absolute;
     inset: 1px;
-    background-color: var(--background-secondary);
     z-index: 1;
-    border-radius: 16px;
+    border-radius: calc(var(--radius-md) - 1px);
+    background-color: var(--surface-raised);
+    pointer-events: none;
 }
-
 
 .fullHeight {
     height: 100%;
 }
 
 .section:hover {
+    border-color: var(--accent-border);
     box-shadow: var(--shadow-elevated);
 }
 
 .title {
-    margin-bottom: 24px;
-    font-size: 1.7em;
-    font-weight: 500;
-    letter-spacing: normal;
+    margin-bottom: var(--space-5);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
 }
 
 @media (max-width: 900px) {
-    .title {
-        font-size: 1.5em;
+    .section {
+        border-radius: var(--radius-sm);
     }
 
-    .section {
-        border-radius: 0;
+    .section::before,
+    .section::after {
+        border-radius: var(--radius-sm);
     }
 }
 
 @media (max-width: 600px) {
+    .section {
+        padding: var(--space-4);
+    }
+
     .title {
-        font-size: 1.3em;
+        font-size: var(--text-lg);
     }
 }

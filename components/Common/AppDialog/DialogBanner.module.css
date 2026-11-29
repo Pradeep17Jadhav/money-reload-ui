@@ -1,0 +1,25 @@
+.banner:global(.MuiAlert-root) {
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    align-items: flex-start;
+    background-color: var(--danger-soft);
+    border: 1px solid var(--danger-border);
+    color: var(--foreground);
+}
+
+.banner:global(.MuiAlert-root) :global(.MuiAlert-icon) {
+    color: var(--loss);
+    padding-top: 1px;
+}
+
+.banner:global(.MuiAlert-colorWarning) {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-border);
+}
+
+.banner:global(.MuiAlert-colorWarning) :global(.MuiAlert-icon) {
+    color: var(--primary);
+}

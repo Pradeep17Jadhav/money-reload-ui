@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import Script from "next/script";
 import AppBar from "@/components/AppBar/AppBar";
@@ -9,19 +8,16 @@ import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import { CurrencyProvider } from "@/contexts/currency";
 import { AuthProvider } from "@/contexts/authContext";
 import CanonicalTag from "@/components/System/CanonicalTag/CanonicalTag";
+import { inter } from "./fonts";
 
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-});
 
 export const viewport = {
   themeColor: "#000000",
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.PROD_URL ?? "http://localhost:3500"),
   title: "MoneyReload - SIP, Mortgage, FD, CD, Loan & Financial Calculators",
   description:
     "Free financial tools like SIP calculator, mortgage calculator, personal loan calculator, certificate of deposit (CD) calculator, and income tax estimator for users in the all over the world including US, UK, and EU.",

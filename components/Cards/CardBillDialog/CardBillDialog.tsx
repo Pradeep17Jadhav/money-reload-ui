@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
-import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -222,26 +222,21 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
   ]);
 
   return (
-    <Dialog
+    <AppDialog
       open={open}
       onClose={isSaving ? undefined : onClose}
-      fullWidth
-      maxWidth="sm"
-      data-testid="card-bill-dialog"
+      testId="card-bill-dialog"
+      busy={isSaving}
     >
       <DialogTitle>{isEditing ? "Edit bill" : "Add bill"}</DialogTitle>
 
       <DialogContent>
-        {banner && (
-          <Alert severity="error" sx={{ mb: 2 }} data-testid="card-bill-banner">
-            {banner}
-          </Alert>
-        )}
+        <DialogBanner message={banner} testId="card-bill-banner" />
 
         <div className={styles.derived} data-testid="card-bill-derived">
           <p className={styles.derivedTitle}>
             {card ? (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <span>
                 <BankLogo bankName={card.bankName} size={18} />
                 <span>{card.title} · {card.maskedNumber}</span>
               </span>
@@ -394,7 +389,7 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
           {isEditing ? "Save changes" : "Add bill"}
         </button>
       </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 };
 

@@ -13,6 +13,8 @@ import {
 } from "recharts";
 import { useCurrency } from "@/contexts/currency";
 
+import styles from "./ProgressChart.module.css";
+
 type CustomTooltipProps = TooltipProps<number, string> & {
   barsData: BarData[];
 };
@@ -22,15 +24,7 @@ const CustomTooltip = ({ active, payload, barsData }: CustomTooltipProps) => {
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div
-      style={{
-        background: "white",
-        padding: "8px",
-        border: "1px solid #ddd",
-        borderRadius: "5px",
-        color: "black",
-      }}
-    >
+    <div className={styles.tooltip}>
       {barsData.map(({ value, label, fill }) => (
         <p key={label} style={{ color: fill }}>
           {`● ${label}: `}
@@ -86,7 +80,7 @@ const ProgressChart = ({ id, barsData, show = true }: LoanProgressProps) => {
   }
 
   return (
-    <div style={{ width: "100%", height: "48px" }}>
+    <div className={styles.chart}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart layout="vertical" data={data}>
           <XAxis type="number" hide domain={[0, total]} />
@@ -95,7 +89,7 @@ const ProgressChart = ({ id, barsData, show = true }: LoanProgressProps) => {
             verticalAlign="bottom"
             align="center"
             iconType="circle"
-            wrapperStyle={{ fontSize: "13px" }}
+            wrapperStyle={{ fontSize: "var(--text-sm)" }}
           />
           <Tooltip
             content={<CustomTooltip barsData={barsData} />}

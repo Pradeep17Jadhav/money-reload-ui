@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -12,7 +13,6 @@ import type { SelectChangeEvent } from "@mui/material";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import CircularProgress from "@mui/material/CircularProgress";
-import Alert from "@mui/material/Alert";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPercent } from "@/helpers/money";
@@ -411,23 +411,18 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
   }, [authorisedRequest, isEditing, loan, onClose, onSaved, projection, selected, values]);
 
   return (
-    <Dialog
+    <AppDialog
       open={open}
       onClose={onClose}
-      fullWidth
-      maxWidth="sm"
-      data-testid="import-loan-dialog"
+      testId="import-loan-dialog"
+      busy={isSaving}
     >
       <DialogTitle>
         {isEditing ? "Edit imported loan" : "Import loan from a saved calculation"}
       </DialogTitle>
 
       <DialogContent>
-        {banner && (
-          <Alert severity="error" sx={{ mb: 2 }} data-testid="import-loan-banner">
-            {banner}
-          </Alert>
-        )}
+        <DialogBanner message={banner} testId="import-loan-banner" />
 
         {/*
           * The calculation dropdown only exists when importing. On an edit the scenario is
@@ -520,10 +515,11 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
           * still works: its own fields are editable and saving them does not touch the link.
           */}
         {isEditing && !isLoadingList && !listError && !projection && (
-          <Alert severity="warning" sx={{ mb: 2 }} data-testid="import-calculation-missing">
-            The saved calculation behind this loan could not be read, so its figures are not
-            shown. You can still edit the details below.
-          </Alert>
+          <DialogBanner
+            severity="warning"
+            testId="import-calculation-missing"
+            message="The saved calculation behind this loan could not be read, so its figures are not shown. You can still edit the details below."
+          />
         )}
 
         <div className={styles.grid}>
@@ -683,7 +679,7 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
           {isEditing ? "Save changes" : "Import loan"}
         </button>
       </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 };
 

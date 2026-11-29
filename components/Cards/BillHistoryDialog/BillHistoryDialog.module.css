@@ -1,41 +1,49 @@
+.titleRow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
 .pendingPanel {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    border-radius: 8px;
-    background-color: var(--background-ternary);
-    padding: 14px 16px;
-    margin-bottom: 16px;
     flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-muted);
 }
 
 .pendingPanel > div {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
 }
 
 .pendingLabel {
-    font-size: 0.72em;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.08em;
     color: var(--foreground-caption);
 }
 
 .pendingValue {
-    font-size: 1.15em;
+    font-size: var(--text-lg);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
 .pendingMeta {
-    font-size: 0.78em;
+    font-size: var(--text-sm);
     color: var(--foreground-secondary);
 }
 
 .pendingOverdue {
-    font-size: 0.85em;
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--loss);
 }
@@ -44,86 +52,44 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
-    margin: 4px 0 10px;
+    gap: var(--space-3);
+    margin: var(--space-1) 0 var(--space-2);
 }
 
 .sectionTitle {
     margin: 0;
-    font-size: 0.85em;
+    font-size: var(--text-sm);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.08em;
     color: var(--foreground-caption);
 }
 
 .sectionMeta {
-    font-size: 0.78em;
+    font-size: var(--text-sm);
     color: var(--foreground-secondary);
 }
 
 .loading {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 24px 0;
+    gap: var(--space-3);
+    padding: var(--space-5) 0;
     color: var(--foreground-secondary);
 }
 
 .helper {
-    margin: 12px 2px 0;
-    font-size: 0.78em;
-    line-height: 1.5;
+    margin: var(--space-3) var(--space-1) 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
     color: var(--foreground-secondary);
 }
 
 .confirmCopy {
     margin: 0;
-    line-height: 1.5;
-}
-
-.actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    padding: 8px 24px 20px;
-}
-
-.primaryButton {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.9em;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 12px 32px;
-    border-radius: 48px;
-    border: 1px solid var(--primary);
-    background: var(--primary);
-    color: var(--foreground-strongest);
-}
-
-.primaryButton:disabled {
-    cursor: not-allowed;
-    border-color: var(--border-color);
-    background: transparent;
-    color: var(--foreground-caption);
-}
-
-.secondaryButton {
-    font-size: 0.9em;
-    cursor: pointer;
-    padding: 12px 24px;
-    border-radius: 48px;
-    border: 1px solid var(--border-color);
-    background: transparent;
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
     color: var(--foreground-secondary);
-}
-
-.primaryButton:focus-visible,
-.secondaryButton:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
 }
 
 @media (max-width: 600px) {
@@ -131,4 +97,22 @@
         flex-direction: column;
         align-items: flex-start;
     }
+
+    .sectionHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+    }
+}
+
+.actions {
+    composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
+}
+
+.primaryButton {
+    composes: primaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
+}
+
+.secondaryButton {
+    composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
 }

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -13,7 +14,6 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import type { SelectChangeEvent } from "@mui/material";
 import CircularProgress from "@mui/material/CircularProgress";
-import Alert from "@mui/material/Alert";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 import { useAuth } from "@/contexts/authContext";
@@ -307,21 +307,11 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   }, [authorisedRequest, derived, expense, onClose, onSaved, selectedId, values]);
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth="sm"
-      data-testid="loan-expense-dialog"
-    >
+    <AppDialog open={open} onClose={onClose} testId="loan-expense-dialog">
       <DialogTitle>Edit loan instalment</DialogTitle>
 
       <DialogContent>
-        {banner && (
-          <Alert severity="error" sx={{ mb: 2 }} data-testid="loan-expense-banner">
-            {banner}
-          </Alert>
-        )}
+        <DialogBanner message={banner} testId="loan-expense-banner" />
 
         <div className={styles.field}>
           <FormControl fullWidth size="small" error={!!listError}>
@@ -482,7 +472,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           Save changes
         </button>
       </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 };
 

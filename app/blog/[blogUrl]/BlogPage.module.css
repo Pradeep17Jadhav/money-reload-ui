@@ -1,76 +1,90 @@
 .container {
-    max-width: 1200px;
-    margin: 48px auto 64px;
-    line-height: 28px;
-    background-color: var(--background-secondary);
-    padding: 0 24px;
-    border-radius: 16px;
+    width: 100%;
+    max-width: var(--page-max);
+    margin: var(--space-6) auto var(--space-8);
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-primary);
+    line-height: var(--leading-relaxed);
 }
 
 .container .content a {
-    color: var(--primary)
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .container hr {
-    border: 1px solid var(--border-color);
-    margin: 16px 0;
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    margin: var(--space-4) 0;
 }
 
-.container .content h2, .container .content h3, .container .content h4 {
-    font-weight: 500;
+.container .content h2,
+.container .content h3,
+.container .content h4 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: var(--leading-tight);
     user-select: text;
 }
 
 .container h1 {
-    font-family: Inter, Helvetica, sans-serif !important;
-    letter-spacing: normal;
-    font-size: 26px;
-    font-weight: 600;
-    line-height: 40px;
+    font-family: inherit !important;
+    letter-spacing: -0.03em;
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem);
+    font-weight: 700;
+    line-height: var(--leading-tight);
 }
 
 .container .content h2 {
-    font-size: 1.6em;
-    margin: 48px 0 16px;
+    font-size: var(--text-2xl);
+    margin: var(--space-7) 0 var(--space-4);
 }
 
 .container .content h3 {
-    font-size: 1.3em;
-    margin: 32px 0 16px;
+    font-size: var(--text-xl);
+    margin: var(--space-6) 0 var(--space-4);
 }
 
 .container .content h4 {
-    font-size: 1.1em;
-    margin: 24px 0 12px;
+    font-size: var(--text-lg);
+    margin: var(--space-5) 0 var(--space-3);
 }
 
 .container .content p {
-    margin: 16px 0 32px;
+    margin: var(--space-4) 0 var(--space-6);
     font-weight: 400;
-    font-size: 1em;
+    font-size: var(--text-base);
+    color: var(--foreground-secondary);
 }
 
-.container .content ul, .container .content ol {
-    margin: 16px 0 16px 16px;
+.container .content ul,
+.container .content ol {
+    margin: var(--space-4) 0 var(--space-4) var(--space-5);
     font-weight: 400;
-    font-size: 1em;
+    font-size: var(--text-base);
+    color: var(--foreground-secondary);
 }
 
 .container li {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
 }
 
 .title {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-5);
     user-select: text;
 }
 
 .blogInfo {
     display: flex;
     flex-direction: row;
-    gap: 16px;
-    font-size: 0.8em;
-    color: var(--foreground-caption)
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--foreground-caption);
 }
 
 .blogInfoItem {
@@ -80,47 +94,56 @@
 }
 
 .icon {
-    color: gray;
-    margin-right: 4px;
+    color: var(--foreground-caption);
+    margin-right: var(--space-1);
 }
 
 .img {
     object-fit: cover;
     vertical-align: middle;
     object-position: top;
-    transition: transform 0.3s ease-in-out;
+    transition: transform var(--motion-base);
     position: relative !important;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
 }
 
 .imageContainer {
     overflow: hidden;
-    margin: 24px 0 24px;
+    margin: var(--space-5) 0;
 }
 
-.sidebarSet, .sidebarSetFloating {
+.sidebarSet,
+.sidebarSetFloating {
     display: flex;
     flex-direction: column;
-    gap: 32px;
-    margin-bottom: 32px;
+    gap: var(--space-6);
+    margin-bottom: var(--space-6);
 }
 
 .sidebarSetFloating {
     position: sticky;
-    top: 24px;
+    /* Below the sticky app bar. */
+    top: calc(64px + var(--space-3));
+}
+
+@media (max-width: 900px) {
+    .sidebarSetFloating {
+        position: static;
+    }
 }
 
 @media (max-width: 600px) {
     .container {
-        margin: 0 auto 0;
+        margin: 0;
         border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        padding: var(--space-4);
     }
 
-    .container .content p {
-        font-size: 0.9em;
-    }
-
-    .container .content ul, .container .content ol {
-        font-size: 0.9em;
+    .container .content p,
+    .container .content ul,
+    .container .content ol {
+        font-size: var(--text-sm);
     }
 }

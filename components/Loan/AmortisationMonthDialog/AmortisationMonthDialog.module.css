@@ -19,7 +19,7 @@
 }
 
 .readOnly {
-    border-radius: 0.8rem;
+    border-radius: var(--radius-md);
     background-color: var(--background-ternary);
     padding: 16px 20px;
     margin-bottom: 20px;
@@ -50,55 +50,26 @@
     color: var(--foreground-secondary);
 }
 
-.actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    padding: 8px 24px 20px;
-}
-
-.primaryButton {
-    font-size: 0.9em;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 12px 32px;
-    border-radius: 48px;
-    border: 1px solid var(--primary);
-    background: var(--primary);
-    color: var(--foreground-strongest);
-}
-
-.primaryButton:disabled {
-    cursor: not-allowed;
-    border-color: var(--border-color);
-    background: transparent;
-    color: var(--foreground-caption);
-}
-
-.secondaryButton {
-    font-size: 0.9em;
-    cursor: pointer;
-    padding: 12px 24px;
-    border-radius: 48px;
-    border: 1px solid var(--border-color);
-    background: transparent;
-    color: var(--foreground-secondary);
-}
-
 .resetButton {
     composes: secondaryButton;
     border-color: var(--loss);
     color: var(--loss);
 }
 
-.primaryButton:focus-visible,
-.secondaryButton:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
 @media (max-width: 600px) {
     .readOnlyGrid {
         grid-template-columns: 1fr;
     }
+}
+
+.actions {
+    composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
+}
+
+.primaryButton {
+    composes: primaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
+}
+
+.secondaryButton {
+    composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
 }

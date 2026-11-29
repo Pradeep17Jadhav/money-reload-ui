@@ -1,8 +1,5 @@
 import React from "react";
-import Link from "next/link";
-import classnames from "classnames";
-
-import styles from "./LargeButton.module.css";
+import Button from "@/components/Buttons/Button/Button";
 
 type Props = {
   children: React.ReactNode;
@@ -13,42 +10,7 @@ type Props = {
   disabled?: boolean;
   onClick?: () => void;
 };
-const LargeButton = ({
-  children,
-  className,
-  href,
-  onClick,
-  target,
-  centered,
-  disabled,
-}: Props) => {
-  const linkProps = {
-    onClick,
-    target: target || "_self",
-    rel: target === "_blank" ? "noopener noreferrer" : undefined,
-    className: styles.link,
-    disabled,
-  };
 
-  return (
-    <div className={classnames(className, { [styles.centered]: centered })}>
-      {href ? (
-        <Link href={href} {...linkProps}>
-          {children}
-        </Link>
-      ) : (
-        <button
-          onClick={onClick}
-          className={classnames(styles.button, className, {
-            [styles.disabled]: disabled,
-          })}
-          disabled={disabled}
-        >
-          {children}
-        </button>
-      )}
-    </div>
-  );
-};
+const LargeButton = (props: Props) => <Button size="large" {...props} />;
 
 export default LargeButton;

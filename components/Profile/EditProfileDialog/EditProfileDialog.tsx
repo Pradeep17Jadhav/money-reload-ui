@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Alert from "@mui/material/Alert";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -155,15 +156,16 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
 
   return (
     <>
-      <Dialog open={open} onClose={isSaving ? undefined : onClose} fullWidth maxWidth="xs">
+      <AppDialog
+        open={open}
+        onClose={isSaving ? undefined : onClose}
+        size="xs"
+        busy={isSaving}
+      >
         <form onSubmit={handleSubmit} noValidate aria-busy={isSaving}>
           <DialogTitle>Edit profile</DialogTitle>
           <DialogContent>
-          {banner && (
-            <Alert severity="error" sx={{ mb: 2 }} data-testid="edit-profile-banner">
-              {banner}
-            </Alert>
-          )}
+          <DialogBanner message={banner} testId="edit-profile-banner" />
 
           <div className={styles.fields}>
               <AuthField
@@ -256,7 +258,7 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
           />
         </DialogActions>
         </form>
-      </Dialog>
+      </AppDialog>
 
       <Snackbar
         open={showSuccess}

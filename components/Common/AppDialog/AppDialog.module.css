@@ -1,0 +1,19 @@
+.close {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    z-index: 2;
+    color: var(--foreground-secondary);
+    border-radius: var(--radius-pill);
+    transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+
+.close:hover {
+    background-color: var(--hover-background);
+    color: var(--primary);
+}
+
+.close:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}

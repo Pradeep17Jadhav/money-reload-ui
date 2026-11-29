@@ -1,17 +1,17 @@
 .summaryBlock {
-    margin-bottom: 32px;
+    margin-bottom: var(--space-6);
 }
 
 .summaryTitle {
-    margin-bottom: 8px;
-    font-size: 1.3em;
+    margin-bottom: var(--space-2);
+    font-size: var(--text-xl);
     font-weight: 600;
-    letter-spacing: normal;
+    letter-spacing: -0.02em;
 }
 
 @media (max-width: 600px) {
     .summaryTitle {
-        font-size: 1.1em;
-        font-weight: 500;
+        font-size: var(--text-lg);
+        font-weight: 600;
     }
 }

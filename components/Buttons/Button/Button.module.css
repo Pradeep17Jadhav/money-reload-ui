@@ -1,0 +1,113 @@
+/* One button vocabulary for all three sizes. The visual treatment is shared;
+   only padding, weight and radius vary by size. */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    border: 1px solid var(--primary);
+    background: transparent;
+    color: var(--foreground);
+    font-family: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color var(--motion-fast),
+        border-color var(--motion-fast),
+        color var(--motion-fast),
+        box-shadow var(--motion-fast),
+        transform var(--motion-fast);
+}
+
+.button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.large {
+    padding: var(--space-4) 64px;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-base);
+    font-weight: 600;
+    text-transform: uppercase;
+    background: var(--primary);
+    color: var(--foreground-strongest);
+}
+
+.large:hover:not(.disabled) {
+    background-color: var(--primary-light);
+    border-color: var(--primary-light);
+    box-shadow: 0 6px 18px -8px var(--primary);
+}
+
+.small {
+    padding: var(--space-2) 32px;
+    border-radius: var(--radius-pill);
+    font-size: 0.9em;
+    font-weight: 500;
+    color: var(--primary);
+}
+
+.small:hover:not(.disabled) {
+    background-color: var(--primary);
+    color: var(--foreground-strongest);
+}
+
+.tiny {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    border-color: var(--border-color);
+    color: var(--foreground-secondary);
+    font-size: 0.8em;
+}
+
+.tiny:hover:not(.disabled),
+.tiny:active:not(.disabled),
+.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background-color: var(--accent-soft);
+}
+
+.roundBorder {
+    border-radius: var(--radius-pill);
+}
+
+.link {
+    display: inline-flex;
+}
+
+.disabled,
+.button:disabled {
+    cursor: not-allowed;
+    border-color: var(--border-color);
+    background-color: transparent;
+    color: var(--foreground-caption);
+    box-shadow: none;
+    transform: none;
+}
+
+.centered {
+    display: flex;
+    justify-content: center;
+}
+
+@media (max-width: 600px) {
+    .large {
+        padding: var(--space-3) var(--space-6);
+    }
+
+    .small {
+        padding: var(--space-2) var(--space-5);
+    }
+
+    .tiny {
+        font-size: 0.75em;
+    }
+}

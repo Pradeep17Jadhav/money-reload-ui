@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import CircularProgress from "@mui/material/CircularProgress";
-import AuthBanner from "@/components/AuthPanel/AuthBanner";
 
 import styles from "./RecordDialog.module.css";
 
@@ -34,18 +34,17 @@ const RecordDialog = ({
   onSubmit,
   children,
 }: Props) => (
-  <Dialog
+  <AppDialog
       open={open}
       onClose={onClose}
-      fullWidth
-      maxWidth="sm"
       scroll="paper"
-      data-testid="record-dialog"
+      testId="record-dialog"
+      busy={isSubmitting}
     >
       <DialogTitle className={styles.dialogTitle}>{title}</DialogTitle>
 
       <DialogContent className={styles.dialogBody} data-testid="record-dialog-body">
-        <AuthBanner message={banner} />
+        <DialogBanner message={banner} />
         {children}
       </DialogContent>
 
@@ -71,7 +70,7 @@ const RecordDialog = ({
         {submitLabel}
       </button>
     </DialogActions>
-  </Dialog>
+  </AppDialog>
 );
 
 export default RecordDialog;

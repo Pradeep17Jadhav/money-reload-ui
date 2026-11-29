@@ -21,14 +21,14 @@ npm install
 npm run dev
 ```
 
-Then open `http://localhost:3000`.
+Then open `http://localhost:3500`.
 
 ## Environment variables
 
 Create `.env.local` (optional but recommended):
 
 ```bash
-PROD_URL=http://localhost:3000
+PROD_URL=http://localhost:3500
 
 # Base URL of the MoneyReload API. Defaults to http://localhost:7000.
 # The API must also list this app's origin in its own CORS_ORIGINS.

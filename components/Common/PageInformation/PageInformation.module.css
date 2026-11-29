@@ -1,51 +1,81 @@
 .pageInformation {
-    line-height: 28px;
-    margin-top: 64px;
-    padding: 8px 16px;
+    margin-top: var(--space-7);
+    padding: var(--space-3) var(--space-4);
+    line-height: var(--leading-relaxed);
+    max-width: 900px;
 }
 
 .pageInformation h1 {
-    font-size: 1.8em;
-    margin-bottom: 32px;
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-6);
 }
 
 .pageInformation h2 {
-    font-size: 1.6em;
+    font-size: var(--text-xl);
 }
 
-.pageInformation h1, .pageInformation h2, .pageInformation h3, .pageInformation h4 {
-    font-weight: 500;
-    letter-spacing: normal;
-    -webkit-user-select: text;
-    -moz-user-select: text;
+.pageInformation h1,
+.pageInformation h2,
+.pageInformation h3,
+.pageInformation h4 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: var(--leading-tight);
     user-select: text;
-    margin: 0 0 16px;
+    margin: 0 0 var(--space-4);
 }
 
 .pageInformation p {
-    margin: 16px 0 16px;
-    font-weight: 300;
-    font-size: 0.95em;
+    margin: var(--space-4) 0;
+    font-weight: 400;
+    font-size: var(--text-base);
+    color: var(--foreground-secondary);
 }
 
-.pageInformation ul, .pageInformation ol {
-    margin: 0 0 0 16px;
-    font-weight: 300;
-    font-size: 0.95em;
+.pageInformation ul,
+.pageInformation ol {
+    margin: 0 0 var(--space-5) var(--space-5);
+    font-weight: 400;
+    font-size: var(--text-sm);
+    color: var(--foreground-secondary);
+}
+
+.pageInformation li {
+    margin-bottom: var(--space-2);
+    padding-left: var(--space-1);
+}
+
+.pageInformation a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .pageInformation table {
-    margin-bottom: 48px;
+    width: 100%;
+    margin-bottom: var(--space-6);
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+.pageInformation th,
+.pageInformation td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
 }
 
 @media (max-width: 600px) {
-    .pageInformation p {
-        font-weight: 200;
-        font-size: 0.9em;
+    .pageInformation {
+        margin-top: var(--space-5);
+        padding-inline: 0;
     }
 
-    .pageInformation ul, .pageInformation ol {
-        font-weight: 200;
-        font-size: 0.9em;
+    .pageInformation h2 {
+        font-size: var(--text-lg);
+    }
+
+    .pageInformation p {
+        font-size: var(--text-sm);
     }
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -12,7 +13,6 @@ import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import type { SelectChangeEvent } from "@mui/material";
 import CircularProgress from "@mui/material/CircularProgress";
-import Alert from "@mui/material/Alert";
 import dayjs from "dayjs";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
@@ -341,23 +341,18 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
   ]);
 
   return (
-    <Dialog
+    <AppDialog
       open={open}
       onClose={onClose}
-      fullWidth
-      maxWidth="sm"
-      data-testid="import-income-tax-dialog"
+      testId="import-income-tax-dialog"
+      busy={isSaving}
     >
       <DialogTitle>
         {isEditing ? "Edit imported income" : "Import income from a saved calculation"}
       </DialogTitle>
 
       <DialogContent>
-        {banner && (
-          <Alert severity="error" sx={{ mb: 2 }} data-testid="import-income-tax-banner">
-            {banner}
-          </Alert>
-        )}
+        <DialogBanner message={banner} testId="import-income-tax-banner" />
 
         {/* The same reasoning as the loan dialog: swapping the scenario would silently re-point
             both the amount and the tax, which is not something to do while renaming a record. */}
@@ -425,10 +420,11 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
         {/* Said plainly rather than left as an absent panel: the income still works, its own
             fields are editable, and saving them does not touch the link. */}
         {isEditing && !isLoadingList && !listError && !derived && (
-          <Alert severity="warning" sx={{ mb: 2 }} data-testid="import-income-tax-missing">
-            The saved calculation behind this income could not be read, so its figures are not
-            shown. You can still edit the details below.
-          </Alert>
+          <DialogBanner
+            severity="warning"
+            testId="import-income-tax-missing"
+            message="The saved calculation behind this income could not be read, so its figures are not shown. You can still edit the details below."
+          />
         )}
 
         <div className={styles.grid}>
@@ -554,7 +550,7 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
           {isEditing ? "Save changes" : "Import income"}
         </button>
       </DialogActions>
-    </Dialog>
+    </AppDialog>
   );
 };
 

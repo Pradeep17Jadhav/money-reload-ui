@@ -15,9 +15,10 @@
 .panel {
     width: 100%;
     max-width: 480px;
-    border-radius: 0.8rem;
-    box-shadow: var(--shadow-primary);
-    background-color: var(--background-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-spread);
+    background-color: var(--surface-raised);
     padding: 40px;
 }
 
@@ -40,14 +41,14 @@
 }
 
 .banner {
-    border-radius: 0.8rem;
+    border-radius: var(--radius-md);
     padding: 12px 16px;
     margin-bottom: 24px;
     font-size: 0.9em;
     line-height: 1.5;
     color: var(--loss);
-    background-color: color-mix(in srgb, var(--loss) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--loss) 40%, transparent);
+    background-color: var(--danger-soft);
+    border: 1px solid var(--danger-border);
 }
 
 .fields {
@@ -75,7 +76,7 @@
     text-transform: uppercase;
     cursor: pointer;
     padding: 14px 32px;
-    border-radius: 48px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--primary);
     background: var(--primary);
     color: var(--foreground-strongest);

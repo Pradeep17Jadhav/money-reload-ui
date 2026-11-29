@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Dialog from "@mui/material/Dialog";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import TextField from "@mui/material/TextField";
 import CircularProgress from "@mui/material/CircularProgress";
-import AuthBanner from "@/components/AuthPanel/AuthBanner";
 import {
     CALCULATION_DESCRIPTION_MAX_LENGTH,
     CALCULATION_NAME_MAX_LENGTH,
@@ -89,17 +89,16 @@ const SaveCalculationDialog = ({
     const resolvedNameError = errors?.name ?? nameError;
 
     return (
-        <Dialog
+        <AppDialog
             open={open}
             onClose={onClose}
-            fullWidth
-            maxWidth="xs"
-            data-testid="save-calculation-dialog"
+            size="xs"
+            testId="save-calculation-dialog"
         >
             <DialogTitle>Save Calculations</DialogTitle>
 
             <DialogContent>
-                <AuthBanner message={banner} />
+                <DialogBanner message={banner} />
 
                 <div className={styles.field}>
                     <TextField
@@ -172,7 +171,7 @@ const SaveCalculationDialog = ({
                     Save
                 </button>
             </DialogActions>
-        </Dialog>
+        </AppDialog>
     );
 };
 

@@ -21,7 +21,7 @@ comment disagrees with the code, follow the code and report the discrepancy.
 
 ```bash
 npm install
-npm run dev            # next dev --turbopack (http://localhost:3000)
+npm run dev            # next dev --turbopack -p 3500 (http://localhost:3500)
 npm run build          # next build, then postbuild -> next-sitemap (needs PROD_URL)
 npm run start          # next start
 npm test               # jest
@@ -34,10 +34,10 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 - `npm run lint` is broken: it calls `next lint`, which was removed in Next 16. Use `npx eslint .`.
 - Direct `npx eslint .` currently fails on an existing circular plugin/config reference.
-- `npm test -- --runInBand` has 13 pre-existing failing suites (legacy page tests with TDZ mock
-  errors, missing `AuthProvider` in `tests/utils/renderPage.tsx`, jsdom canvas, React hook-call
-  errors) and one assertion drift in `ImportLoanDialog.test.tsx`. 55 suites / 631 tests pass.
-  Component-level tests are the reliable baseline.
+- `npm test -- --runInBand` is green: **74 suites / 827 tests pass**, 0 failures. The legacy page
+  suites were consolidated into table-driven suites that mount the real providers; the
+  `ImportLoanDialog` assertion drift was corrected to include the user-owned `emiDay: null`. Keep
+  the suite green rather than reintroducing "renders without crashing" tests.
 - `npm run build` compiles and typechecks successfully; `postbuild` (`next-sitemap`) fails locally
   when `PROD_URL` is unset.
 
@@ -54,8 +54,11 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - Components are PascalCase folders with `Component.tsx` + `Component.module.css` when styled.
   Route folders contain `page.tsx` plus a PascalCase `PageName.tsx`, its CSS module, and commonly
   `__tests__/PageName.test.tsx` + `PageName.data.tsx`. Component tests are co-located with the
-  component (e.g. `components/Profile/TelegramPanel/__tests__/`). `tests/` holds shared helpers
-  (`tests/utils/renderPage.tsx`, `tests/factories/authFactories.ts`), not suites.
+  component (e.g. `components/Profile/TelegramPanel/__tests__/`). Cross-page suites live in
+  `app/__tests__/` (`CalculatorPages`, `LoanCalculatorPages`, `StaticPages`, `BlogPages`). `tests/`
+  holds shared helpers only: `tests/utils/renderPageWithProviders.tsx` (`AuthProvider` + a
+  deterministic `CurrencyContext`, awaits async Server Components, renders client pages as
+  elements) and `tests/factories/authFactories.ts`.
 - Props types are declared inline as `type Props = {…}` in the component file. A separate
   `*.types.ts` is used only when a type is genuinely shared across components. Prefer `type`
   aliases; existing `interface` declarations (global augmentation, motion props) are exceptions.
@@ -66,6 +69,64 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   of existing ones are legacy. `eslint.config.mjs` uses `next/core-web-vitals` + `next/typescript`.
 - CSS Modules use variables from `app/globals.css`; MUI theming lives in
   `components/ThemeProvider/ThemeProvider.tsx` with `AppRouterCacheProvider` in `app/layout.tsx`.
+- The Inter font is declared once in `app/fonts.ts` and shared by `app/layout.tsx` and the MUI
+  theme. The theme is built by one `buildTheme(mode)` function; light and dark differ only in the
+  accordion border. Keep it that way.
+- Shared CSS Modules are composed, not copied: `components/Common/PageStyles/PageStyles.module.css`
+  (`pageContainer`, `pageTitle`, `pageSubtitle`, `contentContainer`, `contentSection`,
+  `infoSection`, `summaryStack`) and `components/Common/DialogStyles/DialogStyles.module.css`
+  (`actions`, `primaryButton`, `secondaryButton`). Use `composes: <class> from "<relative path>"`;
+  a wrong relative path only fails the production build, so run `npm run build` after adding one.
+- `components/Buttons/Button/Button.tsx` is the single button implementation. `LargeButton`,
+  `SmallButton` and `TinyButton` are thin size-specific wrappers kept for call-site compatibility.
+- Every dialog goes through `components/Common/AppDialog/AppDialog.tsx` for its surface, scrim,
+  responsive sizing and close affordance; callers keep their own `DialogTitle`/`DialogContent`/
+  `DialogActions` markup. Form-level messages use `DialogBanner` from the same folder. Do not add a
+  raw MUI `Dialog` to a feature component.
+
+## Testing strategy
+
+- Prefer one table-driven suite over many single-assertion "renders" tests. Page suites assert real
+  content and prop/config hand-off; heavy interactive children may be stubbed when their own
+  component suite already covers them.
+- Pure calculation logic is tested at the helper level with edge cases (zero/negative/NaN inputs,
+  max tenures, compounding boundaries, paise rounding, month/year rollovers). `returns.edgeCases`,
+  `amortisation.edgeCases`, `installmentPayloads`, `cardBillDates`, `IncomeTax/helpers`,
+  `helpers/numbers`, `helpers/price` and `services/incomeTax/calculations` are the current set.
+- Cross-route scenarios are tested as chains without mocking the logic: saved calculation payload →
+  draft restore → loan projection → linked expense amount
+  (`components/Loans/helpers/savedCalculationChain.test.ts`).
+- Never silence a failing suite by weakening its assertion. Fix the mock/provider setup, or establish
+  from the source which side (test or production) is wrong. `jest.setup.ts` provides a no-op
+  `IntersectionObserver` for framer-motion; do not stub more of the DOM than a suite needs.
+- All money assertions stay in integer paise; assert on stable wire codes and roles/testids, not
+  copy text, unless the copy itself is the behaviour under test.
+
+## UI design system
+
+- `app/globals.css` owns the design tokens. The original brand and light/dark palette tokens
+  (`--primary`, `--profit`, `--loss`, `--background*`, `--foreground*`, shadows, borders) are the
+  **theme contract** and must keep their values. Derived tokens (`--space-*`, `--radius-*`,
+  `--text-*`, `--leading-*`, `--motion-*`, `--accent-soft`, `--accent-border`, `--danger-*`,
+  `--surface-*`, `--gradient-brand`, `--page-max`) are the only place to add new colours, spacing,
+  radii or type sizes. `--background-primary` and `--error` are aliases for older components.
+- Headings use fluid `clamp()` scales, body copy uses `--leading-*`, interactive elements get a
+  visible `:focus-visible` ring, and `prefers-reduced-motion` disables animation. The ambient
+  background wash is decorative and derived from theme tokens — do not hard-code light/dark values.
+- The app bar is sticky with a translucent surface; its height is 64px. Sticky sidebars and
+  overlays should account for that offset.
+- Responsive rules are additive: keep the existing class names in JSX and add media queries in the
+  component's own CSS module. Never introduce fixed widths that can overflow a 320px viewport;
+  prefer `max-width: 100%`, wrapping/flex-wrap and the shared spacing tokens.
+- CSS changes must not change behaviour. Characterization tests for the shared pieces live beside
+  them: `components/ThemeProvider/ThemeProvider.test.tsx` (theme overrides in both modes),
+  `components/ThemeProvider/themeTokens.test.ts` (palette + token contract),
+  `components/Buttons/Buttons.test.tsx` (link/action/toggle behaviour),
+  `components/CalculatorBannerItem/CalculatorBannerItem.test.tsx` (tile link, copy, light/dark
+  image), `app/calculators/__tests__/CalculatorsPage.component.test.tsx` (config-driven grid) and
+  `components/Common/AppDialog/` (dialog name, dismissal, busy state, banners) plus
+  `components/Records/RecordDialog/RecordDialog.test.tsx`. Run these before and after touching the
+  design system, buttons, calculator tiles or dialogs.
 
 ## Authentication
 
@@ -106,12 +167,14 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `NEXT_PUBLIC_API_URL` — backend base URL, read only in `services/apiClient.ts`, default
   `http://localhost:7000`. The backend CORS allow-list must include this origin.
 - `PROD_URL` — canonical URLs, metadata, Open Graph, sitemap (`postbuild`) and footer links. Set it
-  locally (e.g. `http://localhost:3000`) when running a build.
+  locally (e.g. `http://localhost:3500`) when running a build.
 - `NODE_ENV` — framework and the dev-only `/addBlog` guard.
 
 ## Definition of done
 
-`npx tsc --noEmit` and `npm run build` pass, relevant Jest suites pass (at minimum the component
-tests you touched), no existing auth or financial behaviour changed, and any new authenticated call
-uses `authorisedRequest`. Report pre-existing lint/test failures separately instead of bundling
+`npx tsc --noEmit` and `npm run build` (with `PROD_URL` set) pass — the build is what validates
+CSS Module `composes` paths. Relevant Jest suites pass (at minimum the component tests you touched
+and the design-system characterization tests above), no existing auth or financial behaviour
+changed, no new horizontal overflow at narrow widths, and any new authenticated call uses
+`authorisedRequest`. Report pre-existing lint/test failures separately instead of bundling
 unrelated fixes into the change.

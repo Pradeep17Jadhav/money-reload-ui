@@ -1,112 +1,76 @@
 .grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-4);
 }
 
 .field {
-  margin-top: 16px;
+    margin-top: var(--space-4);
 }
 
 .derived {
-  margin-top: 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
-  border-radius: 6px;
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-muted);
 }
 
 .derivedTitle {
-  margin: 0 0 8px;
-  font-size: 0.9rem;
-  color: var(--foreground-caption);
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--foreground-caption);
 }
 
 .derivedGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
-  margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
 }
 
 .derivedGrid dt {
-  font-size: 0.8rem;
-  color: var(--foreground-caption);
+    font-size: var(--text-xs);
+    color: var(--foreground-caption);
 }
 
 .derivedGrid dd {
-  margin: 0;
-  font-weight: 600;
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
 .helper {
-  margin: 6px 2px 0;
-  font-size: 0.8rem;
-  color: var(--foreground-caption);
+    margin: var(--space-1) var(--space-1) 0;
+    font-size: var(--text-sm);
+    color: var(--foreground-caption);
 }
 
 .error {
-  margin: 6px 2px 0;
-  font-size: 0.8rem;
-  color: var(--loss, #d32f2f);
+    margin: var(--space-1) var(--space-1) 0;
+    font-size: var(--text-sm);
+    color: var(--loss);
+}
+
+@media (max-width: 600px) {
+    .grid,
+    .derivedGrid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 8px 24px 20px;
+    composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
 }
 
 .primaryButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.9em;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 12px 32px;
-  border-radius: 48px;
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: var(--foreground-strongest);
-}
-
-.primaryButton:hover:not(:disabled) {
-  background-color: var(--primary-light);
-  border-color: var(--primary-light);
-}
-
-.primaryButton:disabled {
-  cursor: not-allowed;
-  border-color: var(--border-color);
-  background: transparent;
-  color: var(--foreground-caption);
-}
-
-.primaryButton:focus-visible,
-.secondaryButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+    composes: primaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
 }
 
 .secondaryButton {
-  font-size: 0.9em;
-  cursor: pointer;
-  padding: 12px 24px;
-  border-radius: 48px;
-  border: 1px solid var(--border-color);
-  background: transparent;
-  color: var(--foreground-secondary);
-}
-
-.secondaryButton:hover:not(:disabled) {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.secondaryButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
+    composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
 }

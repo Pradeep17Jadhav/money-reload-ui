@@ -1,19 +1,31 @@
 .container {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
+    gap: var(--space-2);
 }
 
 .amountInput {
     margin: 0 !important;
+    min-width: 140px;
+    flex: 1 1 140px;
 }
 
 .intervalInput {
-    font-size: 0.9em !important;
+    font-size: var(--text-sm) !important;
 }
 
 .dateInput input {
-    font-size: 0.9em !important;
+    font-size: var(--text-sm) !important;
+}
+
+@media (max-width: 900px) {
+    .container {
+        justify-content: flex-start;
+    }
+
+    .dateInput {
+        width: 100% !important;
+    }
 }

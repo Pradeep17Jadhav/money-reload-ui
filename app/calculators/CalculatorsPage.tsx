@@ -1,8 +1,7 @@
-import Grid from "@mui/material/Grid/Grid";
 import CalculatorBannerItem from "@/components/CalculatorBannerItem/CalculatorBannerItem";
 import { getConfig } from "@/helpers/config";
-import { Config } from "@/types/ConfigTypes";
-import SectionContainer from "@/components/LandingPage/SectionContainer/SectionContainer";
+import type { Config } from "@/types/ConfigTypes";
+import { CALCULATOR_HINTS } from "./constants";
 
 import styles from "./CalculatorsPage.module.css";
 
@@ -12,35 +11,28 @@ const CalculatorsPage = async () => {
   const calculatorTiles = homePage?.calculatorTiles || [];
 
   return (
-    <SectionContainer
-      title="Our Finance Calculators"
-      caption="Take control of your money with easy-to-use calculators and guides
-            designed to help you make informed financial decisions."
-      transition={false}
-    >
-      <Grid container justifyContent="center" alignItems="center">
+    <main className={styles.container}>
+      <header className={styles.pageHeader}>
+        <h1 className={styles.pageTitle}>Our Finance Calculators</h1>
+        <p className={styles.pageSubtitle}>
+          Take control of your money with easy-to-use calculators and guides designed
+          to help you make informed financial decisions.
+        </p>
+      </header>
+
+      <div className={styles.grid}>
         {calculatorTiles.map((tile) => (
-          <Grid
+          <CalculatorBannerItem
             key={tile.path}
-            display="flex"
-            justifyContent="space-evenly"
-            item
-            xs={6}
-            sm={4}
-            md={3}
-            lg={3}
-          >
-            <CalculatorBannerItem
-              className={styles.calculatorBannerItem}
-              img={tile.imgSrc}
-              label={tile.label}
-              desciption={tile.description}
-              path={tile.path}
-            />
-          </Grid>
+            className={styles.calculatorBannerItem}
+            img={tile.imgSrc}
+            label={tile.label}
+            desciption={tile.description ?? CALCULATOR_HINTS[tile.path]}
+            path={tile.path}
+          />
         ))}
-      </Grid>
-    </SectionContainer>
+      </div>
+    </main>
   );
 };
 

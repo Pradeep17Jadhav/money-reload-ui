@@ -1,48 +1,60 @@
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-    margin-bottom: 28px;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
 }
 
 .tile {
-    border-radius: 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-primary);
-    background-color: var(--background-secondary);
-    padding: 20px;
+    background-color: var(--surface-raised);
+    padding: var(--space-4);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
     min-width: 0;
+    transition: border-color var(--motion-fast), transform var(--motion-fast);
+}
+
+.tile:hover {
+    border-color: var(--accent-border);
+    transform: translateY(-2px);
 }
 
 .label {
-    font-size: 0.75em;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.08em;
     color: var(--foreground-caption);
 }
 
 .value {
-    font-size: 1.4em;
+    font-size: var(--text-xl);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    /* Long rupee totals must not overflow the tile on a narrow screen. */
     overflow-wrap: anywhere;
 }
 
 .subValue {
-    font-size: 0.85em;
+    font-size: var(--text-sm);
     color: var(--foreground-secondary);
 }
 
 .errorTile {
     composes: tile;
     color: var(--loss);
+    border-color: var(--danger-border);
 }
 
 @media (max-width: 600px) {
-    .value {
-        font-size: 1.2em;
+    .grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: var(--space-3);
+    }
+
+    .tile {
+        padding: var(--space-3);
     }
 }

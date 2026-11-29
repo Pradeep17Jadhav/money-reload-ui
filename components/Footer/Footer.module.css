@@ -2,46 +2,71 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--background-secondary);
-    text-align: center;
     width: 100%;
-    margin-top: 108px;
-    padding: 64px 64px 16px 64px;
-    border-top: 1px solid var(--primary);
+    margin-top: var(--space-8);
+    padding: var(--space-7) var(--space-6) var(--space-4);
+    text-align: center;
+    background-color: var(--surface-raised);
+    border-top: 1px solid var(--border-color);
+    position: relative;
+}
+
+/* A quiet brand accent instead of a solid rule. */
+.footer::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--primary) 25%,
+        var(--primary-blue) 75%,
+        transparent
+    );
+    opacity: 0.7;
 }
 
 .container {
-    height: auto;
-    width: auto;
-    max-width: 1200px;
+    width: 100%;
+    max-width: var(--page-max);
 }
 
 .copyright {
-    margin: 24px 0 8px 0;
+    margin: var(--space-3) 0 var(--space-2);
     color: var(--foreground-secondary);
-    font-size: 13px;
+    font-size: var(--text-sm);
+}
+
+.copyright a {
+    color: var(--primary);
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
+.copyright a:hover {
+    text-decoration: underline;
 }
 
 .hr {
-    border: 1px solid var(--border-color);
+    border: 0;
+    border-top: 1px solid var(--border-color);
 }
 
 .logo {
-    margin-bottom: 32px;
+    margin-bottom: var(--space-6);
     pointer-events: none;
     user-select: none;
 }
 
 @media (max-width: 900px) {
     .footer {
-        padding: 16px;
+        padding: var(--space-5) var(--space-4);
     }
 
-    .container {
-        margin-top: 32px;
-    }
-
-    .logo {
-        margin-bottom: 48px;
+    .copyright {
+        margin-top: var(--space-4);
     }
 }
