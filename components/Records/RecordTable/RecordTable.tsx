@@ -82,7 +82,7 @@ const RecordTable = <TItem,>({
 
   return (
     <div className={styles.wrapper}>
-      <table className={styles.table} data-testid="records-table">
+      <table className={styles.table} role="table" data-testid="records-table">
         {/*
          * Sighted users get nothing here. It was the resource name in grey text above the
          * headers, which repeated what the page already says, and it cost a line of the table's
@@ -93,27 +93,37 @@ const RecordTable = <TItem,>({
          * names it either. Hidden rather than shown so both audiences are served by one element.
          */}
         <caption className={styles.visuallyHidden}>{caption}</caption>
-        <thead>
-          <tr>
+        <thead role="rowgroup">
+          <tr role="row">
             {columns.map((column) => (
-              <th key={column.key} className={column.numeric ? styles.numeric : undefined} scope="col">
+              <th
+                key={column.key}
+                role="columnheader"
+                className={column.numeric ? styles.numeric : undefined}
+                scope="col"
+              >
                 {column.header}
               </th>
             ))}
-            <th scope="col" className={styles.numeric}>
+            <th role="columnheader" scope="col" className={styles.numeric}>
               Actions
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {items.map((item) => (
-            <tr key={getId(item)} data-testid={`records-row-${getId(item)}`}>
+            <tr role="row" key={getId(item)} data-testid={`records-row-${getId(item)}`}>
               {columns.map((column) => (
-                <td key={column.key} className={column.numeric ? styles.numeric : undefined}>
+                <td
+                  key={column.key}
+                  data-label={column.header}
+                  role="cell"
+                  className={column.numeric ? styles.numeric : undefined}
+                >
                   {column.render(item)}
                 </td>
               ))}
-              <td className={styles.numeric}>
+              <td data-label="Actions" role="cell" className={styles.numeric}>
                 <div className={styles.actions}>
                   <Tooltip title="Edit">
                     <IconButton

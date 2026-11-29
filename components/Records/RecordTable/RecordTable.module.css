@@ -124,3 +124,82 @@
         padding: 10px 12px;
     }
 }
+
+/*
+ * On a phone the columns become field/value pairs inside one card per record.
+ * There is still a single table in the DOM (caption, header row and testids stay
+ * available to assistive technology); only the presentation changes, so nothing
+ * has to scroll sideways to read a row.
+ */
+@media (max-width: 700px) {
+    .wrapper {
+        overflow-x: visible;
+    }
+
+    .table,
+    .table tbody,
+    .table tr,
+    .table td {
+        display: block;
+        width: 100%;
+    }
+
+    .table thead {
+        display: none;
+    }
+
+    .table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: var(--space-3) var(--space-4);
+        margin-bottom: var(--space-3);
+        padding: var(--space-4);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        background-color: var(--surface-raised);
+        box-shadow: var(--shadow-primary);
+        transition: border-color var(--motion-fast);
+    }
+
+    .table tbody tr:hover,
+    .table tbody tr:focus-within {
+        border-color: var(--accent-border);
+    }
+
+    .table td {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .table td::before {
+        content: attr(data-label);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--foreground-caption);
+    }
+
+    .table td:last-child {
+        grid-column: 1 / -1;
+        margin-top: var(--space-1);
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--border-color);
+    }
+
+    .actions {
+        justify-content: flex-start;
+        gap: var(--space-2);
+    }
+
+    .badge {
+        white-space: normal;
+    }
+}

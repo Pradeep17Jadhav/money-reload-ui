@@ -62,6 +62,21 @@ describe("TelegramPanel", () => {
     expect(pairing).toHaveTextContent("expires in 600 seconds");
   });
 
+  it("reflects an existing connection instead of inviting a first one", async () => {
+    getTelegramLinks.mockResolvedValue({ links: [link] });
+    renderPanel();
+
+    await screen.findByTestId("telegram-active-links");
+
+    expect(
+      screen.queryByText(/Connect your MoneyReload account to Telegram/i)
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("telegram-create")).toHaveTextContent(
+      /connect another telegram account/i
+    );
+    expect(screen.getByText(/already connected to telegram/i)).toBeInTheDocument();
+  });
+
   it("disconnects only the selected Telegram identity and reloads", async () => {
     getTelegramLinks.mockResolvedValue({ links: [link] });
     const interact = renderPanel();

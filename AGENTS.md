@@ -34,7 +34,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 - `npm run lint` is broken: it calls `next lint`, which was removed in Next 16. Use `npx eslint .`.
 - Direct `npx eslint .` currently fails on an existing circular plugin/config reference.
-- `npm test -- --runInBand` is green: **81 suites / 857 tests pass**, 0 failures. The legacy page
+- `npm test -- --runInBand` is green: **81 suites / 860 tests pass**, 0 failures. The legacy page
   suites were consolidated into table-driven suites that mount the real providers; the
   `ImportLoanDialog` assertion drift was corrected to include the user-owned `emiDay: null`. Keep
   the suite green rather than reintroducing "renders without crashing" tests.
@@ -119,6 +119,10 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   background wash is decorative and derived from theme tokens — do not hard-code light/dark values.
 - The app bar is sticky with a translucent surface; its height is 64px. Sticky sidebars and
   overlays should account for that offset.
+- `components/Records/RecordTable/RecordTable.tsx` renders one table in the DOM for every record
+  screen. At ≤700px its CSS reflows the rows into labelled cards (2–3 field/value pairs per line)
+  instead of scrolling sideways; `data-label` on each cell supplies the visible label and explicit
+  ARIA roles preserve table semantics. Keep the header row, caption, testids and actions intact.
 - Responsive rules are additive: keep the existing class names in JSX and add media queries in the
   component's own CSS module. Never introduce fixed widths that can overflow a 320px viewport;
   prefer `max-width: 100%`, wrapping/flex-wrap and the shared spacing tokens.

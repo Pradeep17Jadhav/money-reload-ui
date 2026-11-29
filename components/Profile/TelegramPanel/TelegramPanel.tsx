@@ -81,14 +81,15 @@ const TelegramPanel = () => {
 
   const activeLinks = links.filter((link) => link.revokedAt === null);
   const pastLinks = links.filter((link) => link.revokedAt !== null);
+  const isConnected = activeLinks.length > 0;
 
   return (
     <section className={styles.panel} data-testid="telegram-panel">
       <h3 className={styles.title}>Telegram connection</h3>
       <p className={styles.subtitle}>
-        Connect your MoneyReload account to Telegram to manage your finances
-        from the bot. Each connection link works once and expires shortly after
-        it is created.
+        {isConnected
+          ? "Your MoneyReload account is already connected to Telegram. You can add another Telegram account or manage the ones below."
+          : "Connect your MoneyReload account to Telegram to manage your finances from the bot. Each connection link works once and expires shortly after it is created."}
       </p>
 
       <div className={styles.actions}>
@@ -99,7 +100,11 @@ const TelegramPanel = () => {
           disabled={busy}
           data-testid="telegram-create"
         >
-          {busy ? "Working…" : "Connect Telegram"}
+          {busy
+            ? "Working…"
+            : isConnected
+              ? "Connect another Telegram account"
+              : "Connect Telegram"}
         </button>
         {pairing ? (
           <button

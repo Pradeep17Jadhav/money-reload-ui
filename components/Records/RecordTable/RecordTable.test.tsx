@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { render, screen } from "@testing-library/react";
 
 import RecordTable from "@/components/Records/RecordTable/RecordTable";
@@ -51,5 +53,51 @@ describe("the table caption", () => {
     // With no table there is nothing to name, and the empty message says it all.
     expect(screen.queryByText("loan")).toBeNull();
     expect(screen.getByTestId("records-empty")).toHaveTextContent("No loans yet");
+  });
+});
+
+describe("the narrow-screen record cards", () => {
+  const CARD_COLUMNS: TableColumn<Loan>[] = [
+    { key: "lender", header: "Lender", render: (loan) => loan.lender },
+    { key: "city", header: "City", render: () => "Pune" },
+  ];
+
+  it("labels every cell so it can be read as a field/value pair when the table stacks", () => {
+    render(
+      <RecordTable
+        columns={CARD_COLUMNS}
+        items={[{ id: "1", lender: "Bank" }]}
+        getId={(loan) => loan.id}
+        onEdit={jest.fn()}
+        onDelete={jest.fn()}
+        emptyMessage="No loans yet"
+        caption="loan"
+      />
+    );
+
+    const row = screen.getByTestId("records-row-1");
+    expect([...row.querySelectorAll("td")].map((cell) => cell.getAttribute("data-label"))).toEqual([
+      "Lender",
+      "City",
+      "Actions",
+    ]);
+    // The header row stays in the DOM for assistive technology even though CSS hides it visually.
+    expect(
+      [...row.closest("table")!.querySelectorAll("thead th")].map((cell) => cell.textContent)
+    ).toEqual(["Lender", "City", "Actions"]);
+    // Explicit roles keep table semantics when the phone layout changes `display` to block/grid.
+    expect(screen.getByRole("table")).toHaveAttribute("role", "table");
+    expect(screen.getAllByRole("row")).toHaveLength(2);
+    expect(screen.getAllByRole("cell")).toHaveLength(3);
+  });
+
+  it("reflows rows into labelled cards instead of a sideways-scrolling table", () => {
+    const css = readFileSync(path.join(__dirname, "RecordTable.module.css"), "utf8");
+
+    expect(css).toMatch(/@media\s*\(max-width:\s*700px\)/);
+    expect(css).toMatch(/\.table\s+thead\s*\{[^}]*display:\s*none/);
+    expect(css).toMatch(/content:\s*attr\(data-label\)/);
+    expect(css).toMatch(/grid-template-columns:\s*repeat\(auto-fit/);
+    expect(css).toMatch(/\.wrapper\s*\{[^}]*overflow-x:\s*visible/);
   });
 });
