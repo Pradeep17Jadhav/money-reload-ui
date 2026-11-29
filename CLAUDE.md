@@ -35,7 +35,7 @@ npx eslint .                # use this instead of `npm run lint`
 ```
 
 Baseline: `npm run lint` is broken because Next 16 removed `next lint`, and `npx eslint .` fails on
-an existing circular config. `npm test -- --runInBand` is green: **74 suites / 827 tests**, 0
+an existing circular config. `npm test -- --runInBand` is green: **81 suites / 857 tests**, 0
 failures. Legacy page suites were consolidated into table-driven suites under `app/__tests__/`;
 `tests/utils/renderPageWithProviders.tsx` is the shared page renderer. Keep the suite green.
 

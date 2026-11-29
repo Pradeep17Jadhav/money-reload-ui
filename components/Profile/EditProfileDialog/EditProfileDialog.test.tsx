@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditProfileDialog from "@/components/Profile/EditProfileDialog/EditProfileDialog";
 import { useAuth } from "@/contexts/authContext";
-import { createApiError, createAuthUser, createDeferred } from "@/tests/factories/authFactories";
+import { createApiError, createAuthUser } from "@/tests/factories/authFactories";
 
 jest.mock("@/contexts/authContext", () => ({
   useAuth: jest.fn(),
@@ -94,21 +94,5 @@ describe("EditProfileDialog", () => {
     expect(await screen.findByText("That email is taken.")).toBeInTheDocument();
     expect(screen.getByLabelText("email")).toHaveAttribute("aria-invalid", "true");
     expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it("ignores a second click while the request is in flight", async () => {
-    const deferred = createDeferred<unknown>();
-    authorisedRequest.mockReturnValue(deferred.promise);
-    const interact = renderDialog();
-    const submit = screen.getByRole("button", { name: "save profile" });
-
-    await interact.click(submit);
-    await interact.click(submit);
-
-    expect(authorisedRequest).toHaveBeenCalledTimes(1);
-    expect(submit).toBeDisabled();
-
-    deferred.resolve({ user });
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 });

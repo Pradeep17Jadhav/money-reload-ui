@@ -5,6 +5,7 @@ import {
   recurringDepositValue,
   sipValue,
 } from "@/components/Common/CommonCalculator/helpers/returns";
+import { MAX_STEP_UP } from "@/constants/calculator";
 import { InvestmentStatus, InvestmentType } from "@/types/FinanceTypes";
 import type { Investment } from "@/types/FinanceTypes";
 
@@ -215,6 +216,38 @@ describe("reading an investment", () => {
       expect(projectInvestment(sip, dayjs("2035-01-01"))?.maturityValue).toBe(
         expected * 100
       );
+    });
+
+    it("holds a fifty-year zero-rate SIP at flat deposits even at maximum step-up", () => {
+      /*
+       * At a zero rate the SIP guard returns the flat instalment total before the step-up
+       * branch is ever reached — so the maturity and today's value ignore a 50% step-up.
+       * The invested figure is different: it walks every anniversary and counts what was
+       * actually paid in. The two figures part company dramatically over fifty years.
+       */
+      const sip = investment({
+        type: InvestmentType.SIP,
+        amount: null,
+        monthlyAmount: 100_000, // Rs 1,000 a month, in paise.
+        rate: 0,
+        tenureYears: 50,
+        stepUpPercent: MAX_STEP_UP,
+      });
+
+      const projection = projectInvestment(sip, dayjs("2026-01-01"));
+
+      expect(projection).not.toBeNull();
+      expect(Number.isFinite(projection!.maturityValue)).toBe(true);
+      expect(Number.isFinite(projection!.currentValue)).toBe(true);
+      expect(Number.isFinite(projection!.invested)).toBe(true);
+
+      // Six hundred flat payments of Rs 1,000, and two years of them elapsed by 2026.
+      expect(projection!.maturityValue).toBe(60_000_000);
+      expect(projection!.currentValue).toBe(2_400_000);
+      // 12 payments at 1,000, then each year's instalment rises by half: 12 × 1,000 ×
+      // (1.5^50 - 1) / 0.5 = 15,302,915,981,137.184 units, rounded to paise.
+      expect(projection!.invested).toBe(1_530_291_598_113_718);
+      expect(projection!.invested).toBeGreaterThan(projection!.maturityValue);
     });
   });
 

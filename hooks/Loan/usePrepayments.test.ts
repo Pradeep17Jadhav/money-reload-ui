@@ -1,6 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import dayjs from "dayjs";
-import { usePrepayment, PrepaymentInterval } from "@/hooks/Loan/usePrepayments";
+import {
+  expandPrepayments,
+  getLoanSignature,
+  usePrepayment,
+  PrepaymentInterval,
+} from "@/hooks/Loan/usePrepayments";
 import type { Prepayment } from "@/hooks/Loan/usePrepayments";
 import type { Tenure } from "@/types/ConfigTypes";
 
@@ -128,5 +133,101 @@ describe("usePrepayment with a chosen start month", () => {
 
     expect(prepaymentsByMonth).toEqual({});
     expect(hasPrepayments).toBe(false);
+  });
+});
+
+describe("expandPrepayments over a two-year loan", () => {
+  const twoYears: Tenure = { years: 2, months: 0, days: 0 };
+  const startMonth = "2026-01-01";
+
+  // The loan runs from January 2026 to December 2027: twenty-four instalment months, so a
+  // prepayment in January 2028 is one month too late even though the iteration budget may
+  // still have room in it.
+  const expand = (prepayments: Prepayment[], start: string = startMonth) =>
+    expandPrepayments({ prepayments, tenure: twoYears, startMonth: dayjs(start) });
+
+  it("lands an annual prepayment in the same month of each year only", () => {
+    const byMonth = expand([prepayment(startMonth, PrepaymentInterval.ANNUALLY)]);
+
+    expect(Object.keys(byMonth)).toEqual(["202601", "202701"]);
+    expect(byMonth["202601"]).toBe(10_000);
+    expect(byMonth["202701"]).toBe(10_000);
+    // Two years in, the cap is `years + 1` = 3, but the loan ends after the second one.
+    expect(byMonth["202801"]).toBeUndefined();
+  });
+
+  it("lands a half-annual prepayment every six months of the loan", () => {
+    const byMonth = expand(
+      [prepayment(startMonth, PrepaymentInterval.HALF_ANNUALLY)],
+      startMonth
+    );
+
+    expect(Object.keys(byMonth)).toEqual([
+      "202601",
+      "202607",
+      "202701",
+      "202707",
+    ]);
+    expect(byMonth).toEqual({
+      "202601": 10_000,
+      "202607": 10_000,
+      "202701": 10_000,
+      "202707": 10_000,
+    });
+    // The cap is `years * 2 + 2` = 6, so it is the loan end, not the cap, that stops the
+    // scheduled January 2028 occurrence.
+    expect(byMonth["202801"]).toBeUndefined();
+  });
+
+  it("does not spend the iteration cap on occurrences that fell before the loan began", () => {
+    /*
+     * The prepayment has been running since 2000. Months before the loan starts are skipped
+     * without consuming the budget, so a long-running annual or half-annual prepay still
+     * covers every month it can inside this loan — the same two and four occurrences as above.
+     */
+    const annual = expand([prepayment("2000-01-01", PrepaymentInterval.ANNUALLY)]);
+    const halfAnnual = expand([
+      prepayment("2000-01-01", PrepaymentInterval.HALF_ANNUALLY),
+    ]);
+
+    expect(Object.keys(annual)).toEqual(["202601", "202701"]);
+    expect(Object.keys(halfAnnual)).toEqual([
+      "202601",
+      "202607",
+      "202701",
+      "202707",
+    ]);
+    expect(halfAnnual["202707"]).toBe(10_000);
+  });
+});
+
+describe("getLoanSignature", () => {
+  const loan = {
+    loanAmount: 1_000_000,
+    roi: "8.5",
+    tenure: { years: 20, months: 0, days: 0 },
+    prepaymentsByMonth: { "202603": 10_000, "202601": 5_000 },
+  };
+
+  it("is stable when the prepayment map enumerates its keys in a different order", () => {
+    const reordered = {
+      ...loan,
+      prepaymentsByMonth: { "202601": 5_000, "202603": 10_000 },
+    };
+
+    // The map is sorted by key before being fingerprinted, so the two spellings of the
+    // same month changes must not read as a different loan.
+    expect(getLoanSignature(loan)).toBe(getLoanSignature(reordered));
+    expect(getLoanSignature(loan)).toBe(
+      '[1000000,"8.5",20,0,[["202601",5000],["202603",10000]]]'
+    );
+  });
+
+  it("changes when the rate changes", () => {
+    // A different ROI means a different schedule, so a saved set of month changes must not
+    // be mistaken for the ones belonging to the old rate.
+    expect(getLoanSignature({ ...loan, roi: "9" })).not.toBe(
+      getLoanSignature(loan)
+    );
   });
 });

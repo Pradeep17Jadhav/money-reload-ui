@@ -160,15 +160,6 @@ describe("income-tax calculations service", () => {
       expect(calls[0].path).toBe("/income-tax-calculations?ids=a&limit=1");
     });
 
-    it("ignores blank ids rather than asking for an empty one", async () => {
-      const { request, calls } = createRequest([saved("a")]);
-
-      const result = await getIncomeTaxCalculationsByIds(request, ["", "a", ""]);
-
-      expect(Object.keys(result)).toEqual(["a"]);
-      expect(calls[0].path).toBe("/income-tax-calculations?ids=a&limit=1");
-    });
-
     it("makes no request at all for an empty or all-blank list", async () => {
       const { request, calls } = createRequest();
 

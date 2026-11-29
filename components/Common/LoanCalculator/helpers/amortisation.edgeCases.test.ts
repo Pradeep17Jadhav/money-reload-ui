@@ -147,6 +147,78 @@ describe("month indices beyond the tenure", () => {
   });
 });
 
+describe("zero and extreme schedules", () => {
+  it.each([
+    {
+      name: "a zero rate splits the loan into equal instalments",
+      loanAmount: 100_000,
+      rateOfInterest: 0,
+      tenureMonths: 12,
+      expectedEmi: 100_000 / 12,
+      exactEmi: true,
+      expectedRows: 12,
+      firstInterest: 0,
+      firstBalance: 91_667,
+    },
+    {
+      name: "a zero loan stops after its first row",
+      loanAmount: 0,
+      rateOfInterest: 12,
+      tenureMonths: 12,
+      expectedEmi: 0,
+      exactEmi: true,
+      // The balance starts at zero, so the schedule breaks after the first month.
+      expectedRows: 1,
+      firstInterest: 0,
+      firstBalance: 0,
+    },
+    {
+      name: "a hundred percent annual rate still repays over the term",
+      loanAmount: 100_000,
+      rateOfInterest: 100,
+      tenureMonths: 12,
+      // 100% a year is 8.33% a month, and the reducing-balance instalment is Rs 13,499.58.
+      expectedEmi: 13_499.576988283128,
+      exactEmi: false,
+      expectedRows: 12,
+      firstInterest: 8_333,
+      firstBalance: 94_834,
+    },
+  ])(
+    "$name",
+    ({
+      loanAmount,
+      rateOfInterest,
+      tenureMonths,
+      expectedEmi,
+      exactEmi,
+      expectedRows,
+      firstInterest,
+      firstBalance,
+    }) => {
+      const schedule = build({ loanAmount, rateOfInterest, tenureMonths });
+
+      if (exactEmi) {
+        expect(schedule.baseEmi).toBe(expectedEmi);
+      } else {
+        expect(schedule.baseEmi).toBeCloseTo(expectedEmi, 6);
+      }
+      expect(schedule.monthlyRows).toHaveLength(expectedRows);
+      expect(schedule.monthlyRows[0].interestPaid).toBe(firstInterest);
+      expect(schedule.monthlyRows[0].balance).toBe(firstBalance);
+      expect(schedule.totals.totalPayment).toBeGreaterThanOrEqual(0);
+
+      // Every row carries a real number, and the last row closes the loan at zero.
+      expect(
+        schedule.monthlyRows.every(({ balance }) => Number.isFinite(balance))
+      ).toBe(true);
+      expect(schedule.monthlyRows[schedule.monthlyRows.length - 1].balance).toBe(
+        0
+      );
+    }
+  );
+});
+
 describe("timesPaid with an additional disbursement", () => {
   it("measures the multiple against the sanctioned amount, not the advanced one", () => {
     const disbursement = 50_000;

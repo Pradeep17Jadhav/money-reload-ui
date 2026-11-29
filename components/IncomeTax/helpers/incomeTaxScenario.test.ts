@@ -118,6 +118,41 @@ describe("working out what a saved scenario is worth", () => {
     expect(projection?.tax).toBe(0);
   });
 
+  it("charges a percentage cess on the tax left after relief", () => {
+    /*
+     * The cess is charged on `taxBeforeOtherTaxes`, not on the income: Rs 1,10,000 of slab tax
+     * above, so 4% of that is Rs 4,400 and the bill comes to Rs 1,14,400. The projection is in
+     * paise, so both figures have to be multiplied by 100 on the way out.
+     */
+    const withCess = budget({
+      taxes: [{ name: "Cess", type: "percent", value: 4 }],
+    });
+
+    const projection = projectIncomeTaxScenario(scenario(), [withCess]);
+
+    expect(projection?.tax).toBe(110_000 * 100 + (110_000 * 4 * 100) / 100);
+    expect(projection?.tax).toBe(11_440_000);
+  });
+
+  it("charges no cess when there is no tax for it to sit on", () => {
+    /*
+     * Rs 5,00,000 of income less the Rs 75,000 deduction is Rs 4,25,000, all inside the nil
+     * band. `calculateOtherTaxes` only records a percentage tax when it is non-zero, so a
+     * zero liability produces no cess entry to add on.
+     */
+    const withCess = budget({
+      taxes: [{ name: "Cess", type: "percent", value: 4 }],
+    });
+
+    const projection = projectIncomeTaxScenario(
+      scenario({ annualIncome: 50_000_000 }),
+      [withCess]
+    );
+
+    expect(projection).not.toBeNull();
+    expect(projection?.tax).toBe(0);
+  });
+
   it("agrees with the calculator on the same inputs", () => {
     /*
      * The point of using the same helpers: an imported income shows this figure and the

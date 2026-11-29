@@ -97,20 +97,12 @@ describe("SavedCalculationsSelect", () => {
     jest.clearAllMocks();
   });
 
-  it("is not rendered for an anonymous visitor, who has nothing saved", () => {
+  it("is not rendered for an anonymous visitor and asks for nothing", async () => {
     mockUseAuth.mockReturnValue({ isSignedIn: false, authorisedRequest: jest.fn() });
-    mockListCalculations.mockResolvedValue({ items: [], meta });
 
     renderSelect();
 
     expect(screen.queryByTestId("saved-calculations")).not.toBeInTheDocument();
-  });
-
-  it("asks for no request at all when signed out", async () => {
-    mockUseAuth.mockReturnValue({ isSignedIn: false, authorisedRequest: jest.fn() });
-
-    renderSelect();
-
     await waitFor(() => expect(mockListCalculations).not.toHaveBeenCalled());
   });
 

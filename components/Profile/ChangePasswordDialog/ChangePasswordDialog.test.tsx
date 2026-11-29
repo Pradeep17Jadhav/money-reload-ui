@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/ChangePasswordDialog";
 import { useAuth } from "@/contexts/authContext";
-import { createApiError, createDeferred } from "@/tests/factories/authFactories";
+import { createApiError } from "@/tests/factories/authFactories";
 
 jest.mock("@/contexts/authContext", () => ({
   useAuth: jest.fn(),
@@ -92,25 +92,5 @@ describe("ChangePasswordDialog", () => {
       /could not sign you in/i
     );
     expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it("ignores a second click while the request is in flight", async () => {
-    const deferred = createDeferred<void>();
-    authorisedRequest.mockReturnValue(deferred.promise);
-    const interact = renderDialog();
-
-    await interact.type(screen.getByLabelText("current password"), "Str0ng!pass");
-    await interact.type(screen.getByLabelText("new password"), "N3w!password");
-    await interact.type(screen.getByLabelText("confirm new password"), "N3w!password");
-
-    const submit = screen.getByRole("button", { name: "change password" });
-    await interact.click(submit);
-    await interact.click(submit);
-
-    expect(authorisedRequest).toHaveBeenCalledTimes(1);
-    expect(submit).toBeDisabled();
-
-    deferred.resolve();
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 });

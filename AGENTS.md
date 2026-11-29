@@ -34,7 +34,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 - `npm run lint` is broken: it calls `next lint`, which was removed in Next 16. Use `npx eslint .`.
 - Direct `npx eslint .` currently fails on an existing circular plugin/config reference.
-- `npm test -- --runInBand` is green: **74 suites / 827 tests pass**, 0 failures. The legacy page
+- `npm test -- --runInBand` is green: **81 suites / 857 tests pass**, 0 failures. The legacy page
   suites were consolidated into table-driven suites that mount the real providers; the
   `ImportLoanDialog` assertion drift was corrected to include the user-owned `emiDay: null`. Keep
   the suite green rather than reintroducing "renders without crashing" tests.
@@ -95,7 +95,11 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `helpers/numbers`, `helpers/price` and `services/incomeTax/calculations` are the current set.
 - Cross-route scenarios are tested as chains without mocking the logic: saved calculation payload →
   draft restore → loan projection → linked expense amount
-  (`components/Loans/helpers/savedCalculationChain.test.ts`).
+  (`components/Loans/helpers/savedCalculationChain.test.ts`). The authenticated write seams have
+  dedicated hook tests (`components/Expenses/useAutoLoanInstallments.test.tsx`,
+  `useRecurringExpenses.test.tsx`) and the profile overview aggregation is asserted in
+  `components/Profile/__tests__/ProfilePage.test.tsx`. `contexts/authContext.test.tsx` is the only
+  direct test of the real auth state machine (cross-tab sync, expiry replay, single-flight).
 - Never silence a failing suite by weakening its assertion. Fix the mock/provider setup, or establish
   from the source which side (test or production) is wrong. `jest.setup.ts` provides a no-op
   `IntersectionObserver` for framer-motion; do not stub more of the DOM than a suite needs.

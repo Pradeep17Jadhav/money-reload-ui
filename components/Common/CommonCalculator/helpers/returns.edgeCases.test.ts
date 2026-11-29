@@ -88,6 +88,37 @@ describe("rates outside the ordinary range", () => {
     ).toBe(12_000);
   });
 
+  it("ignores a step-up at a zero SIP rate and keeps the opening amount", () => {
+    /*
+     * The zero-term guard is first, then the zero-rate guard, and only then does the
+     * step-up walk begin. At a zero rate the monthly rate is exactly zero, so the SIP returns
+     * everything paid in plus the opening amount — a 10% step-up cannot change that.
+     */
+    const args = {
+      monthlyAmount: 1_000,
+      rate: 0,
+      tenure: TENURE,
+      initialAmount: 5_000,
+    };
+
+    expect(sipValue({ ...args, stepUpPercent: 10 })).toBe(17_000);
+    expect(sipValue({ ...args, stepUpPercent: 10 })).toBe(sipValue(args));
+    expect(sipValue({ ...args })).toBe(5_000 + 1_000 * 12);
+    // With no opening balance it is just twelve flat instalments.
+    expect(sipValue({ monthlyAmount: 1_000, rate: 0, tenure: TENURE })).toBe(
+      12_000
+    );
+
+    // The zero-term guard still wins before the rate is touched at all.
+    expect(
+      sipValue({
+        ...args,
+        tenure: { years: 0, months: 0, days: 0 },
+        stepUpPercent: 10,
+      })
+    ).toBe(5_000);
+  });
+
   it("shrinks a recurring deposit at a negative rate", () => {
     const value = recurringDepositValue({
       monthlyAmount: 1_000,

@@ -1,0 +1,220 @@
+import { act, renderHook } from "@testing-library/react";
+import { AuthProvider, useAuth } from "@/contexts/authContext";
+import { fetchCurrentUser, refreshSession } from "@/services/auth";
+import { authRequest } from "@/services/apiClient";
+import {
+  AUTH_STORAGE_KEY,
+  clearStoredSession,
+  saveStoredSession,
+} from "@/services/auth/tokenStorage";
+import {
+  createApiError,
+  createAuthResult,
+  createAuthUser,
+  createDeferred,
+} from "@/tests/factories/authFactories";
+import { AuthErrorCode } from "@/types/AuthTypes";
+import type { AuthResult } from "@/types/AuthTypes";
+
+jest.mock("@/services/auth", () => {
+  const actual = jest.requireActual<typeof import("@/services/auth")>("@/services/auth");
+
+  return {
+    ...actual,
+    fetchCurrentUser: jest.fn(),
+    // Keep the real single-flight refresh: only the transport is replaced below,
+    // so the concurrency guarantee being characterised is the shipped one.
+    refreshSession: jest.fn(actual.refreshSession),
+  };
+});
+
+jest.mock("@/services/apiClient", () => {
+  const actual = jest.requireActual<typeof import("@/services/apiClient")>(
+    "@/services/apiClient"
+  );
+
+  return { ...actual, authRequest: jest.fn() };
+});
+
+const realRefreshSession = jest.requireActual<typeof import("@/services/auth")>(
+  "@/services/auth"
+).refreshSession;
+
+const mockFetchCurrentUser = fetchCurrentUser as jest.Mock;
+const mockRefreshSession = refreshSession as jest.Mock;
+const mockAuthRequest = authRequest as jest.Mock;
+
+/** Seed the real storage module the provider reads, without a network call. */
+const seedSession = (
+  overrides: Partial<{ accessToken: string; refreshToken: string; expiresAt: number }> = {}
+) => {
+  saveStoredSession({
+    accessToken: overrides.accessToken ?? "access-token-1",
+    refreshToken: overrides.refreshToken ?? "refresh-token-1",
+    expiresIn: 900,
+    expiresAt: overrides.expiresAt ?? Date.now() + 900_000,
+  });
+};
+
+const renderAuth = () => renderHook(() => useAuth(), { wrapper: AuthProvider });
+
+/** Flush the promise chain behind restore/adopt without advancing fake timers. */
+const flush = async () => {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+};
+
+describe("auth state machine", () => {
+  beforeEach(() => {
+    clearStoredSession();
+    jest.resetAllMocks();
+    mockRefreshSession.mockImplementation(realRefreshSession);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("syncs cross-tab sign-out and a new session only on the auth storage key", async () => {
+    const otherTabUser = createAuthUser({ username: "from-other-tab" });
+    mockFetchCurrentUser.mockResolvedValue(otherTabUser);
+
+    const { result } = renderAuth();
+    expect(result.current.status).toBe("unauthenticated");
+
+    // A clear in another tab: no tokens left, so no request and no session.
+    await act(async () => {
+      window.dispatchEvent(new StorageEvent("storage", { key: AUTH_STORAGE_KEY }));
+    });
+    expect(result.current.status).toBe("unauthenticated");
+    expect(mockFetchCurrentUser).not.toHaveBeenCalled();
+
+    // A sign-in in another tab: adopt the user behind the newly stored tokens.
+    seedSession({ accessToken: "access-token-2" });
+    await act(async () => {
+      window.dispatchEvent(new StorageEvent("storage", { key: AUTH_STORAGE_KEY }));
+    });
+    expect(mockFetchCurrentUser).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe("authenticated");
+    expect(result.current.user).toEqual(otherTabUser);
+
+    await act(async () => {
+      window.dispatchEvent(new StorageEvent("storage", { key: "unrelated-key" }));
+    });
+    expect(mockFetchCurrentUser).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe("authenticated");
+  });
+
+  it("replays an authorised request exactly once on token_expired, with the rotated token", async () => {
+    seedSession();
+    const user = createAuthUser();
+    const renewedUser = createAuthUser({ username: "renewed" });
+    mockFetchCurrentUser.mockResolvedValue(user);
+    mockAuthRequest
+      .mockRejectedValueOnce(createApiError(AuthErrorCode.TOKEN_EXPIRED))
+      .mockResolvedValueOnce({ value: 42 });
+
+    const { result } = renderAuth();
+    await flush();
+    expect(result.current.status).toBe("authenticated");
+
+    mockRefreshSession.mockImplementationOnce(async () => {
+      seedSession({ accessToken: "access-token-2", refreshToken: "refresh-token-2" });
+      return createAuthResult({
+        user: renewedUser,
+        accessToken: "access-token-2",
+        refreshToken: "refresh-token-2",
+      });
+    });
+
+    let data: { value: number } | undefined;
+    await act(async () => {
+      data = await result.current.authorisedRequest<{ value: number }>("/loans", {
+        method: "PATCH",
+        body: { amount: 1000 },
+      });
+    });
+
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1);
+    // fetchCurrentUser is mocked, so these are the two attempts at the original
+    // request: the first with the stored token, the replay with the rotated one.
+    expect(mockAuthRequest).toHaveBeenCalledTimes(2);
+    expect(mockAuthRequest).toHaveBeenNthCalledWith(1, "/loans", {
+      method: "PATCH",
+      body: { amount: 1000 },
+      token: "access-token-1",
+    });
+    expect(mockAuthRequest).toHaveBeenNthCalledWith(2, "/loans", {
+      method: "PATCH",
+      body: { amount: 1000 },
+      token: "access-token-2",
+    });
+    expect(data).toEqual({ value: 42 });
+    expect(result.current.user).toEqual(renewedUser);
+  });
+
+  it("waits for the 60s refresh window and shares one in-flight refresh", async () => {
+    const now = new Date("2026-11-29T10:00:00.000Z").getTime();
+    jest.useFakeTimers();
+    jest.setSystemTime(now);
+
+    seedSession({ expiresAt: now + 120_000 });
+    const user = createAuthUser();
+    mockFetchCurrentUser.mockResolvedValue(user);
+
+    const refreshResponse = createDeferred<AuthResult>();
+    const alreadyExpired = new Set<string>();
+    mockAuthRequest.mockImplementation(
+      async (path: string, options?: { token?: string }) => {
+        if (path === "/auth/me") {
+          return { user };
+        }
+        if (path === "/auth/refresh") {
+          return refreshResponse.promise;
+        }
+        if (!alreadyExpired.has(path)) {
+          alreadyExpired.add(path);
+          throw createApiError(AuthErrorCode.TOKEN_EXPIRED);
+        }
+        return { path, token: options?.token };
+      }
+    );
+
+    const { result } = renderAuth();
+    await flush();
+    expect(result.current.status).toBe("authenticated");
+    expect(mockRefreshSession).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(59_999);
+    });
+    expect(mockRefreshSession).not.toHaveBeenCalled();
+    expect(mockAuthRequest.mock.calls.filter(([path]) => path === "/auth/refresh")).toHaveLength(0);
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(1);
+    });
+    expect(mockRefreshSession).toHaveBeenCalledTimes(1);
+    expect(mockAuthRequest.mock.calls.filter(([path]) => path === "/auth/refresh")).toHaveLength(1);
+
+    // Two requests blocked by token_expired join that refresh instead of starting
+    // another one: single-flight lives in auth.service's refreshSession.
+    const first = result.current.authorisedRequest("/data/1");
+    const second = result.current.authorisedRequest("/data/2");
+    await flush();
+    expect(mockAuthRequest.mock.calls.filter(([path]) => path === "/auth/refresh")).toHaveLength(1);
+
+    await act(async () => {
+      refreshResponse.resolve(
+        createAuthResult({ accessToken: "access-token-2", refreshToken: "refresh-token-2" })
+      );
+      await Promise.resolve();
+    });
+
+    await expect(first).resolves.toEqual({ path: "/data/1", token: "access-token-2" });
+    await expect(second).resolves.toEqual({ path: "/data/2", token: "access-token-2" });
+    expect(mockAuthRequest.mock.calls.filter(([path]) => path === "/auth/refresh")).toHaveLength(1);
+  });
+});

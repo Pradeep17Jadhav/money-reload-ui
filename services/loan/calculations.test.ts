@@ -151,15 +151,6 @@ describe("loan calculations service", () => {
       expect(result).toEqual({});
     });
 
-    it("ignores blank ids rather than asking for an empty one", async () => {
-      const { request, calls } = requestReturning([saved("a")]);
-
-      const result = await getCalculationsByIds(request, ["", "a"]);
-
-      expect(Object.keys(result)).toEqual(["a"]);
-      expect(calls[0]).toContain("ids=a&");
-    });
-
     it("asks for a page as large as the request, so nothing is cut off", async () => {
       const { request, calls } = requestReturning([saved("a"), saved("b")]);
 

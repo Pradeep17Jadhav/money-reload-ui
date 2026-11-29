@@ -32,22 +32,25 @@ describe("route guards", () => {
     replace.mockReset();
   });
 
+  it.each([
+    [RequireAuth, "Private content"],
+    [RequireAnonymous, "The form"],
+  ])("shows a progress affordance rather than the content while checking (%s)", (Guard, child) => {
+    setStatus("initialising");
+    render(<Guard>{child}</Guard>);
+
+    expect(screen.queryByText(child)).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/checking your session/i);
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   describe("RequireAuth", () => {
     it("renders the private content for a signed-in user", () => {
       setStatus("authenticated");
       render(<RequireAuth>Private content</RequireAuth>);
 
       expect(screen.getByText("Private content")).toBeInTheDocument();
-      expect(replace).not.toHaveBeenCalled();
-    });
-
-    it("shows a progress affordance rather than the content while checking", () => {
-      setStatus("initialising");
-      render(<RequireAuth>Private content</RequireAuth>);
-
-      expect(screen.queryByText("Private content")).not.toBeInTheDocument();
-      expect(screen.getByRole("status")).toHaveTextContent(/checking your session/i);
-      expect(screen.getByRole("progressbar")).toBeInTheDocument();
       expect(replace).not.toHaveBeenCalled();
     });
 
@@ -72,14 +75,6 @@ describe("route guards", () => {
 
       expect(screen.getByText("The form")).toBeInTheDocument();
       expect(replace).not.toHaveBeenCalled();
-    });
-
-    it("shows a progress affordance rather than the form while checking", () => {
-      setStatus("initialising");
-      render(<RequireAnonymous>The form</RequireAnonymous>);
-
-      expect(screen.queryByText("The form")).not.toBeInTheDocument();
-      expect(screen.getByRole("status")).toHaveTextContent(/checking your session/i);
     });
 
     it("navigates once for a session that already exists, without a second navigation", () => {
