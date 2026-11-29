@@ -15,6 +15,7 @@ import { formatMonthOnly, formatTimestamp, humaniseEnumValue, todayAsMonth } fro
 import { NO_FILTERS, useRecordSummary } from "@/hooks/Finance/useRecordSummary";
 import EditProfileDialog from "@/components/Profile/EditProfileDialog/EditProfileDialog";
 import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/ChangePasswordDialog";
+import TelegramPanel from "@/components/Profile/TelegramPanel/TelegramPanel";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
 import type { LoanTotals } from "@/components/Loans/useLoanTotals";
 import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
@@ -320,6 +321,8 @@ const ProfilePage = () => {
               </div>
             )}
           </section>
+
+          <TelegramPanel />
 
           <section className={styles.section}>
             <h3 className={styles.sectionTitle}>Your records</h3>

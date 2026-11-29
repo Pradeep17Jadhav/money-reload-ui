@@ -11,13 +11,24 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import { AuthErrorCode } from "@/types/AuthTypes";
-import type { AuthResult, AuthStatus, AuthUser, LoginPayload, RegisterPayload } from "@/types/AuthTypes";
+import type {
+  AuthResult,
+  AuthStatus,
+  AuthUser,
+  LoginPayload,
+  RegisterPayload,
+  TelegramLinksResult,
+  TelegramPairingCode,
+} from "@/types/AuthTypes";
 import {
   clearSession,
+  createTelegramPairingCode,
+  disconnectTelegram,
   fetchCurrentUser,
   getAccessTokenExpiry,
   getStoredTokens,
   isApiError,
+  listTelegramLinks,
   login,
   logout,
   refreshSession,
@@ -85,6 +96,12 @@ type AuthContextValue = {
     path: string,
     options?: { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown }
   ) => Promise<TData>;
+  /** Issue a one-time Telegram deep-link credential for the signed-in user. */
+  createTelegramPairing: () => Promise<TelegramPairingCode>;
+  /** List this user's Telegram identities, including disconnected ones. */
+  getTelegramLinks: () => Promise<TelegramLinksResult>;
+  /** Revoke one Telegram identity owned by this user. */
+  disconnectTelegramLink: (telegramUserId: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -309,6 +326,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     [adoptSession, signOutLocally]
   );
 
+  // Telegram pairing uses the same authenticated transport as every other
+  // feature. No Telegram-specific token handling belongs in the UI.
+  const createTelegramPairing = useCallback(
+    async () => createTelegramPairingCode(authorisedRequest),
+    [authorisedRequest]
+  );
+
+  const getTelegramLinks = useCallback(
+    async () => listTelegramLinks(authorisedRequest),
+    [authorisedRequest]
+  );
+
+  const disconnectTelegramLink = useCallback(
+    async (telegramUserId: string) => disconnectTelegram(authorisedRequest, telegramUserId),
+    [authorisedRequest]
+  );
+
   const contextValue = useMemo(
     () => ({
       status: state.status,
@@ -320,6 +354,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signOut,
       refreshUser,
       authorisedRequest,
+      createTelegramPairing,
+      getTelegramLinks,
+      disconnectTelegramLink,
     }),
     [
       state.status,
@@ -330,6 +367,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signOut,
       refreshUser,
       authorisedRequest,
+      createTelegramPairing,
+      getTelegramLinks,
+      disconnectTelegramLink,
     ]
   );
 

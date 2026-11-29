@@ -55,6 +55,8 @@ const BANNER_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
   [AuthErrorCode.DATABASE_UNAVAILABLE]:
     "Our database is briefly unavailable. Please try again in a moment.",
   [AuthErrorCode.DATABASE_ERROR]: GENERIC_MESSAGE,
+  [AuthErrorCode.TELEGRAM_NOT_CONFIGURED]:
+    "Telegram connection is not available yet. Ask the site administrator to configure the bot secrets.",
   [AuthErrorCode.INTERNAL_ERROR]: GENERIC_MESSAGE,
   [AuthErrorCode.NETWORK_ERROR]:
     "We could not reach the server. Check your connection and try again.",

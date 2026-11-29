@@ -29,6 +29,7 @@ export enum AuthErrorCode {
   INTERNAL_ERROR = "internal_error",
   DATABASE_ERROR = "database_error",
   DATABASE_UNAVAILABLE = "database_unavailable",
+  TELEGRAM_NOT_CONFIGURED = "telegram_not_configured",
   /**
    * Not part of the API catalogue. Raised when the request never produced a
    * response (offline, DNS failure, CORS rejection, abort). Distinguished from
@@ -117,4 +118,28 @@ export type UpdateProfilePayload = {
   lastName?: string;
   country?: string;
   gender?: Gender;
+};
+
+/** A one-time credential issued by the website and redeemed inside Telegram. */
+export type TelegramPairingCode = {
+  /** The base64url deep-link payload. Display/copy only; never logged. */
+  token: string;
+  /** Ready-to-open Telegram link, or null when the bot username is not configured. */
+  deepLink: string | null;
+  /** Lifetime of the credential, in seconds. */
+  expiresIn: number;
+  botUsername: string | null;
+};
+
+export type TelegramLink = {
+  telegramUserId: string;
+  telegramUsername: string | null;
+  linkedAt: string;
+  lastSeenAt: string;
+  /** Null while the link is active; set once disconnected. */
+  revokedAt: string | null;
+};
+
+export type TelegramLinksResult = {
+  links: TelegramLink[];
 };

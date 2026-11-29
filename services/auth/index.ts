@@ -12,3 +12,9 @@ export {
   clearSession,
 } from "./auth.service";
 export { getStoredSession, saveStoredSession, clearStoredSession } from "./tokenStorage";
+export {
+  createTelegramPairingCode,
+  listTelegramLinks,
+  disconnectTelegram,
+} from "./telegram.service";
+export type { TelegramRequest } from "./telegram.service";

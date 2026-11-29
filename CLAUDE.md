@@ -1,115 +1,50 @@
-# Claude / AI Agent Project Guide
+# Claude Code — money-reload-ui
 
-You are working in a **Next.js 15 (App Router) + React 19 + TypeScript** codebase for MoneyReload calculators and an MDX blog.
+This repository's canonical agent contract is **`AGENTS.md`** in this directory. Read it before
+making changes. This file highlights the commands and rules that most often affect Claude Code
+sessions; it does not replace `AGENTS.md`.
 
-Follow the rules below when making changes.
+## Quick reference
 
-## Safety & scope
-
-- Never modify `.next/**` (generated build output).
-- Never commit secrets. Do not add real tokens/keys anywhere.
-- Keep diffs minimal and aligned with existing patterns.
-
-## Key structure (generic)
-
-Use this as the mental model for the app:
-
-```text
-app/
-  page.tsx
-  some-page/
-    PageName.tsx
-    PageName.module.css
-    page.tsx
-    [slug]/
-      PageNameSlug.tsx
-      PageNameSlug.module.css
-      page.tsx
-
-components/
-  common/
-    SomeCommonComponent.tsx
-  charts/
-    SomeChart.tsx
-  ads/
-    SomeAdWidget.tsx
-  blog/
-    SomeBlogCard.tsx
-  layout/
-    SomeLayoutPart.tsx
-
-content/
-  blogs/
-    some-post.mdx
-
-helpers/
-  someHelper.ts
-```
-
-## App page structure rules (required)
-
-- All pages must be under `app/**` (do not use `pages/**`).
-- For a route `/some-page`, the folder must be `app/some-page/`.
-- Each route folder must contain **only**:
-  - `PageName.tsx`
-  - `PageName.module.css` (only if required by `PageName.tsx`)
-  - `page.tsx`
-- A slug segment folder is allowed when needed, e.g. `app/some-page/[slug]/...`.
-
-## Reusable components rules (required)
-
-- All reusable components must be under `components/**`.
-- Do not put reusable components in `app/**` (route folders must follow the strict page structure rules).
-- Organize components into feature/category folders like `components/common`, `components/charts`, `components/ads`, `components/blog`, `components/layout`.
-
-## Styling and types rules (required)
-
-- Write component-specific CSS only in the corresponding `*.module.css` files.
-- Declare component-specific types in `ComponentName.types.ts` alongside the component.
-- If a type is reused in multiple places, move it to the closest shared folder and store it in an appropriately named `*.types.ts` file, then import it.
-- Prefer `type` aliases over `interface` for all new types.
-
-## Testing rules (required)
-
-- If a page or component is defined as `app/some-page/PageName.tsx`:
-  - Put its tests in `app/some-page/__tests__/PageName.test.tsx`.
-  - Put any hardcoded test data/fixtures in `app/some-page/__tests__/PageName.data.tsx`.
-- Keep tests co-located with the code they cover; avoid separate top-level `tests/app/**` hierarchies.
-
-## Formatting and imports (required)
-
-- Use tabs for indentation.
-- Use double quotes for strings.
-- Auto-organize imports before completing changes.
+- Stack: Next.js 16.2.1 App Router, React 19.2.4, TypeScript strict, MUI 6, Jest 29 + jsdom.
+- Style: 2 spaces, double quotes, `@/*` imports, CSS Modules + MUI, inline `type Props`.
+- All authenticated frontend calls go through `useAuth().authorisedRequest` from
+  `contexts/authContext.tsx`. Never call `authRequest` directly from a feature component/service.
+- Tokens live in `localStorage` under `moneyreload.auth` (`services/auth/tokenStorage.ts`). Do not
+  log them or move them into source.
+- The website is the primary product: do not change existing financial calculations, validation,
+  API contracts or login/register/refresh/logout behaviour for Telegram's sake.
+- No AI/LLM code in this phase.
+- Never edit `.next/**` or `tsconfig.tsbuildinfo`.
 
 ## Commands
 
-- `npm install`
-- `npm run dev`
-- `npm run lint`
-- `npm run build`
+```bash
+npm run dev                 # next dev --turbopack
+npx tsc --noEmit
+npm run build               # postbuild runs next-sitemap; set PROD_URL first
+npm test                    # jest
+npm test -- --runInBand
+npx eslint .                # use this instead of `npm run lint`
+```
 
-Prefer running **lint** after code changes; run **build** for changes affecting routing, server/client boundaries, or production behavior.
+Pre-existing baseline to preserve: `npm run lint` is broken because Next 16 removed `next lint`;
+`npx eslint .` fails on an existing circular config; 13 legacy Jest suites fail for unrelated
+reasons (TDZ mocks, missing `AuthProvider`, jsdom canvas, Invalid hook call). Do not fix those
+unless the change directly depends on them.
 
-## Conventions
+## Where things live
 
-- Use TypeScript with `strict: true`.
-- Use the alias `@/*` for imports where appropriate.
-- Prefer Server Components; add `"use client"` only when necessary.
-- Keep MUI patterns consistent with surrounding code.
+- `app/**/page.tsx` → PascalCase `PageName.tsx` (+ `.module.css`, `__tests__/`, `.data.tsx`).
+- `components/<Feature>/Component.tsx` with co-located CSS module and `__tests__/`.
+- `services/apiClient.ts` (transport), `services/auth/*` (auth + Telegram pairing),
+  `services/finance/records.ts` (generic CRUD), `contexts/authContext.tsx`, `helpers/apiErrors.ts`,
+  `types/AuthTypes.ts` / `types/FinanceTypes.ts`, `hooks/Finance/*`.
 
-## Env vars
+## Review checklist before finishing
 
-- `PROD_URL` is used for canonical URLs, metadata, sitemap generation, and footer links.
-- In local dev, a common value is `http://localhost:3000`.
-
-If you add new env vars, update `README.md` and ensure the app works with the variable unset.
-
-## Output expectations
-
-When you complete a task:
-
-- Mention which files changed.
-- Include the exact commands you ran (if any) and their outcome.
-- If you didn’t run verification, say what should be run next (`npm run lint`, `npm run build`).
-
+1. `npx tsc --noEmit` and `npm run build` pass.
+2. Relevant Jest suites pass; new tests follow existing co-location rules.
+3. No new `react-hooks/exhaustive-deps` suppression.
+4. Money stays in integer paise; server-computed fields are never sent.
+5. No existing website or auth behaviour was altered without explicit justification.

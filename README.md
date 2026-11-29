@@ -55,6 +55,13 @@ a time, because concurrent refreshes are treated by the API as token reuse and r
 Because the session lives in the browser, private routes are guarded on the client
 (`components/RequireAuth`) rather than in `middleware.ts`.
 
+### Telegram connection
+
+`/profile` includes a Telegram connection panel. It creates a one-time deep link through the
+authenticated `authorisedRequest` mechanism, lists active and previously disconnected Telegram
+identities, and disconnects only identities owned by the signed-in user. No Telegram credential is
+stored in the browser and no MoneyReload token is sent to Telegram.
+
 ## Financial records
 
 `/loans`, `/income`, `/expenses`, `/goals` and `/cards` each render a summary, a filterable table and a
