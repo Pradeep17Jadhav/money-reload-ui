@@ -121,7 +121,24 @@ const RecurringItemNewPage = () => {
                 ))}
               </Select>
             </FormControl>
-            {form.frequency !== "daily" && (
+            {form.frequency === "weekly" || form.frequency === "biweekly" ? (
+              <FormControl fullWidth size="small">
+                <InputLabel>Day of week</InputLabel>
+                <Select
+                  value={form.frequencyDay || "1"}
+                  label="Day of week"
+                  onChange={(e) => setForm({ ...form, frequencyDay: String(e.target.value) })}
+                >
+                  {["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map(
+                    (name, index) => (
+                      <MenuItem key={name} value={String(index + 1)}>
+                        {name}
+                      </MenuItem>
+                    )
+                  )}
+                </Select>
+              </FormControl>
+            ) : form.frequency !== "daily" ? (
               <TextField
                 label={dayLabel}
                 size="small"
@@ -129,7 +146,7 @@ const RecurringItemNewPage = () => {
                 value={form.frequencyDay}
                 onChange={(e) => setForm({ ...form, frequencyDay: e.target.value })}
               />
-            )}
+            ) : null}
           </div>
         )}
 
