@@ -76,16 +76,6 @@ const AppDialog = ({
     slotProps={{ paper: { "aria-busy": busy || undefined } }}
     data-testid={testId}
   >
-    {onClose && !busy ? (
-      <IconButton
-        aria-label="Close"
-        size="small"
-        onClick={() => onClose({}, "backdropClick")}
-        className={styles.close}
-      >
-        <CloseIcon fontSize="small" />
-      </IconButton>
-    ) : null}
     {children}
   </Dialog>
   );
@@ -103,7 +93,6 @@ export const dialogSx: DialogProps["sx"] = {
     maxHeight: "calc(100dvh - var(--space-6))",
   },
   "& .MuiDialogTitle-root": {
-    paddingRight: "calc(var(--space-7) + var(--space-3))",
     fontWeight: 600,
     letterSpacing: "-0.01em",
   },
