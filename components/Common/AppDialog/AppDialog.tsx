@@ -51,9 +51,9 @@ const AppDialog = ({
     sx={
       isFullScreen
         ? {
-            ...dialogSx,
+            ...(dialogSx as Record<string, unknown>),
             "& .MuiDialog-paper": {
-              ...dialogSx["& .MuiDialog-paper"],
+              ...((dialogSx as Record<string, unknown>)["& .MuiDialog-paper"] as Record<string, unknown>),
               borderRadius: 0,
               margin: 0,
               maxHeight: "100dvh",
@@ -65,7 +65,6 @@ const AppDialog = ({
     scroll={scroll}
     slotProps={{ paper: { "aria-busy": busy || undefined } }}
     data-testid={testId}
-    sx={dialogSx}
   >
     {onClose && !busy ? (
       <IconButton
