@@ -20,15 +20,6 @@
     text-align: center;
 }
 
-.surface {
-    margin-top: var(--space-6);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-primary);
-    background-color: var(--surface-raised);
-    padding: var(--space-5);
-}
-
 /*
  * Separates the filter row from the totals above it and the results below it,
  * using tone rather than a heavy border, as everywhere else in the app.

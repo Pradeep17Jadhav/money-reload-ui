@@ -125,8 +125,7 @@ const RecordsPage = <TItem,>({
         <h1 className={styles.pageTitle}>{title}</h1>
         <h2 className={styles.pageSubtitle}>{subtitle}</h2>
 
-        <div className={styles.surface} data-testid="records-surface">
-          <SummaryTiles
+        <SummaryTiles
             tiles={summaryTiles}
             isLoading={isSummaryLoading}
             error={summaryError}
@@ -225,7 +224,6 @@ const RecordsPage = <TItem,>({
               )}
             </div>
           )}
-        </div>
       </main>
 
       <RecordDialog
