@@ -74,7 +74,7 @@ const ContactsPage = () => {
           ))}
         </div>
       )}
-      <AppDialog open={dialogOpen} onClose={() => setDialogOpen(false)} size="sm">
+      <AppDialog open={dialogOpen} onClose={() => setDialogOpen(false)} size="sm" fullScreen>
         <DialogTitle>{editing ? "Edit contact" : "Add contact"}</DialogTitle>
         <DialogContent>
           <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 8 }}>

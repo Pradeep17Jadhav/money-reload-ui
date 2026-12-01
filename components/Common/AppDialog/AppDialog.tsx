@@ -18,6 +18,8 @@ type Props = {
   testId?: string;
   /** True while a request is in flight: the dialog can no longer be dismissed. */
   busy?: boolean;
+  /** Render as a full-screen dialog (mobile-friendly). */
+  fullScreen?: boolean;
 };
 
 /**
@@ -35,10 +37,12 @@ const AppDialog = ({
   scroll,
   testId,
   busy = false,
+  fullScreen = false,
 }: Props) => (
   <Dialog
     open={open}
     onClose={onClose}
+    fullScreen={fullScreen}
     fullWidth
     maxWidth={size}
     scroll={scroll}

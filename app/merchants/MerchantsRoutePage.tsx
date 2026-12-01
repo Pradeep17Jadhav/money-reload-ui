@@ -73,7 +73,7 @@ const MerchantsPage = () => {
           ))}
         </div>
       )}
-      <AppDialog open={dialogOpen} onClose={() => setDialogOpen(false)} size="sm">
+      <AppDialog open={dialogOpen} onClose={() => setDialogOpen(false)} size="sm" fullScreen>
         <DialogTitle>{editing ? "Edit merchant" : "Add merchant"}</DialogTitle>
         <DialogContent>
           <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 8 }}>
