@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
+import AppShell from "@/components/Navigation/AppShell/AppShell";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import { useRecordSummary } from "@/hooks/Finance/useRecordSummary";
@@ -43,7 +44,8 @@ const CreditCardsPage = () => {
   const columns = useMemo(() => cardColumns(summary.summary ?? null, (_card: Card) => {}), [summary.summary]);
 
   return (
-    <RecordsPage
+    <AppShell>
+      <RecordsPage
       title="Credit Cards"
       subtitle="Credit cards and their monthly bills."
       addLabel="Add credit card"
@@ -61,6 +63,7 @@ const CreditCardsPage = () => {
       collection={collection}
       screen={screen}
     />
+    </AppShell>
   );
 };
 

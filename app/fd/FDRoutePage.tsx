@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
+import AppShell from "@/components/Navigation/AppShell/AppShell";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import {
@@ -35,7 +36,8 @@ const FDPage = () => {
   });
 
   return (
-    <RecordsPage
+    <AppShell>
+      <RecordsPage
       title="Fixed Deposits"
       subtitle="Fixed deposits you hold."
       addLabel="Add fixed deposit"
@@ -53,6 +55,7 @@ const FDPage = () => {
       collection={collection}
       screen={screen}
     />
+    </AppShell>
   );
 };
 
