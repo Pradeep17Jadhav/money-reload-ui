@@ -66,7 +66,9 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 - **Public routes** need no session: every calculator, the blog and the static pages are unchanged.
 - **Sign in**: `/login` · **Register**: `/register`
 - **Private routes**, which require a session and redirect to `/login` without one:
-  `/profile`, `/loans`, `/income`, `/expenses`, `/goals`, `/cards`
+  `/profile`, `/loans`, `/income`, `/expenses`, `/goals`, `/cards`, `/investments`, plus
+  `/recurringDues`, `/recurringItems`, `/recurringItems/new`, `/recurring/[recurrenceId]`,
+  `/merchants`, `/contacts`, `/banks`, `/transactions`, `/fd`, `/rd`, `/creditCards`, `/debitCards`
 
 Tokens are stored in `localStorage` under `moneyreload.auth` and sent as `Authorization: Bearer`.
 They are renewed from `expiresIn` before the access token lapses, and only ever one refresh runs at

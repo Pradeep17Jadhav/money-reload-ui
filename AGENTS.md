@@ -180,6 +180,15 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   locally (e.g. `http://localhost:3500`) when running a build.
 - `NODE_ENV` — framework and the dev-only `/addBlog` guard.
 
+## Shared vocabularies
+
+- `types/contracts/*.generated.ts` are generated from `money-reload-server/contracts/moneyreload.contract.json`.
+  Run `npm run contracts:generate` / `contracts:check`. Do not edit generated files.
+- New private routes: `/recurringDues`, `/recurringItems`, `/recurringItems/new`, `/recurring/[recurrenceId]`,
+  `/merchants`, `/contacts`, `/banks`, `/transactions`, `/fd`, `/rd`, `/creditCards`, `/debitCards`.
+- Desktop navigation uses `components/Navigation/SideDrawer`; mobile uses `MobileTabBar`; new routes use
+  `AppShell` for full-bleed layout. `constants/NAVIGATION_PAGES` drives both.
+
 ## Definition of done
 
 `npx tsc --noEmit` and `npm run build` (with `PROD_URL` set) pass — the build is what validates
