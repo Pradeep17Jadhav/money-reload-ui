@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import AppShell from "@/components/Navigation/AppShell/AppShell";
-import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import EntityCard from "@/components/Common/EntityCard/EntityCard";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import { FieldGroup } from "@/components/Records/Field/Field";
@@ -13,26 +12,52 @@ import DialogActions from "@mui/material/DialogActions";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
 import {
   createCard,
   deleteCard,
+  listBanks,
   listCards,
   updateCard,
 } from "@/services/finance/records";
-import type { Card } from "@/types/FinanceTypes";
+import type { Bank, Card } from "@/types/FinanceTypes";
 import { CardStatus, CardType } from "@/types/FinanceTypes";
-import {
-  CARD_FIELDS,
-  CARD_RULES,
-} from "@/components/Cards/CardsConfig";
+import { buildCardFields, CARD_RULES } from "@/components/Cards/CardsConfig";
+import type { SelectOption } from "@/constants/records";
+import BankLogo from "@/components/Cards/BankLogo";
 
 const DebitCardsPage = () => {
   const baseQuery = useMemo(() => ({ cardType: [CardType.DEBIT] }), []);
-  const collection = useRecordCollection<Card>({ list: listCards, remove: deleteCard, baseQuery, cacheKey: "debitCards" });
+  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) => listBanks(req, { limit: 100 }));
+
+  const bankOptions: SelectOption[] = useMemo(
+    () =>
+      bankAccounts.map((b) => ({
+        value: b.id,
+        label: `${b.name} •••• ${b.accountLast4}`,
+      })),
+    [bankAccounts]
+  );
+
+  const bankNameById = useMemo(() => new Map(bankAccounts.map((b) => [b.id, b.name])), [bankAccounts]);
+  const fields = useMemo(
+    () =>
+      buildCardFields(bankOptions, (value) => (
+        <BankLogo bankName={bankNameById.get(value) ?? ""} size={18} />
+      )),
+    [bankOptions, bankNameById]
+  );
+
+  const collection = useRecordCollection<Card>({
+    list: listCards,
+    remove: deleteCard,
+    baseQuery,
+    cacheKey: "debitCards",
+  });
   const screen = useRecordsScreen<Card>({
-    fields: CARD_FIELDS,
+    fields,
     crossFieldRules: CARD_RULES,
-    createDefaults: { cardType: CardType.DEBIT, status: CardStatus.ACTIVE },
+    createDefaults: { cardType: CardType.DEBIT, status: CardStatus.ACTIVE, bankId: "" },
     recordToValues: (card) => card as unknown as Record<string, unknown>,
     getId: (card) => card.id,
     create: createCard,
@@ -41,13 +66,31 @@ const DebitCardsPage = () => {
     onMutated: collection.refetch,
   });
 
-  const { mode, values, visibleFields, errors, banner, isSubmitting, isDialogOpen, isDeleteOpen } = screen;
+  const { mode, values, visibleFields, errors, banner, isSubmitting, isDialogOpen, isDeleteOpen } =
+    screen;
 
   return (
     <AppShell>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 16,
+        }}
+      >
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Debit Cards</h1>
-        <button onClick={screen.openCreate} style={{ padding: "8px 16px", borderRadius: 8, background: "var(--primary)", color: "#fff", border: "none", cursor: "pointer" }}>
+        <button
+          onClick={screen.openCreate}
+          style={{
+            padding: "8px 16px",
+            borderRadius: 8,
+            background: "var(--primary)",
+            color: "#fff",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
           Add debit card
         </button>
       </div>
@@ -68,7 +111,9 @@ const DebitCardsPage = () => {
               title={card.title}
               meta={
                 <>
-                  <span>{card.bankName} · ····{card.last4}</span>
+                  <span>
+                    {card.bankName} · ····{card.last4}
+                  </span>
                   <span>{card.status}</span>
                   {card.expiry && <span>Expires: {card.expiry}</span>}
                 </>
@@ -87,10 +132,24 @@ const DebitCardsPage = () => {
         isSubmitting={isSubmitting}
         submitLabel={mode === "edit" ? "save changes" : "add debit card"}
         onClose={screen.close}
-        onSubmit={() => { void screen.submit(); }}
+        onSubmit={() => {
+          void screen.submit();
+        }}
       >
-        <form id="record-form" onSubmit={(e) => { e.preventDefault(); void screen.submit(); }}>
-          <FieldGroup fields={visibleFields} values={values} errors={errors} onChange={screen.handleChange} onBlur={screen.handleBlur} />
+        <form
+          id="record-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void screen.submit();
+          }}
+        >
+          <FieldGroup
+            fields={visibleFields}
+            values={values}
+            errors={errors}
+            onChange={screen.handleChange}
+            onBlur={screen.handleBlur}
+          />
         </form>
       </RecordDialog>
 
@@ -100,8 +159,12 @@ const DebitCardsPage = () => {
           <p>This debit card will be removed from your records.</p>
         </DialogContent>
         <DialogActions>
-          <button type="button" onClick={() => screen.closeDelete()} disabled={collection.isMutating}>Cancel</button>
-          <button type="button" onClick={() => void screen.confirmDelete()} disabled={collection.isMutating}>Delete</button>
+          <button type="button" onClick={() => screen.closeDelete()} disabled={collection.isMutating}>
+            Cancel
+          </button>
+          <button type="button" onClick={() => void screen.confirmDelete()} disabled={collection.isMutating}>
+            Delete
+          </button>
         </DialogActions>
       </AppDialog>
     </AppShell>

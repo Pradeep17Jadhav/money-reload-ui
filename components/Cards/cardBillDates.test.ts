@@ -10,6 +10,7 @@ const card = (overrides: Partial<Card> = {}): Card => ({
   title: "Regalia",
   cardType: CardType.CREDIT,
   bankName: "HDFC",
+  bankId: "bank-1",
   last4: "1234",
   maskedNumber: "**** **** **** 1234",
   expiryMonth: 8,

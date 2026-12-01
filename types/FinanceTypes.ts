@@ -251,8 +251,10 @@ export type Card = RecordTimestamps & {
   /** The user's own name for the card — "HDFC Regalia", "Salary account card". */
   title: string;
   cardType: CardType;
-  /** The issuing bank, as a display name. */
+  /** The issuing bank's display name, snapshotted from the linked bank account. */
   bankName: string;
+  /** The linked bank account id. */
+  bankId: string;
   /** Exactly four digits. The only part of the card number this service keeps. */
   last4: string;
   /** `**** **** **** 1234`, built by the API from `last4`. */
@@ -637,7 +639,7 @@ export type UpdateExpensePayload = Partial<CreateExpensePayload>;
 export type CreateCardPayload = {
   title: string;
   cardType: CardType;
-  bankName: string;
+  bankId: string;
   /** Exactly four digits, as a string so a card ending `0123` keeps its leading zero. */
   last4: string;
   expiryMonth?: number;

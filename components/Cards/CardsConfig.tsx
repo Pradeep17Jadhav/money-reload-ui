@@ -4,7 +4,8 @@ import { formatDateOnly, formatMonthOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
 import { Badge, CellStack, Muted } from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
-import { BANK_OPTIONS, EXPIRY_MONTH_OPTIONS } from "@/constants/cards";
+import { EXPIRY_MONTH_OPTIONS, EXPIRY_YEAR_OPTIONS } from "@/constants/cards";
+import type { SelectOption } from "@/constants/records";
 import BankLogo from "@/components/Cards/BankLogo";
 import {
   CARD_SORTS,
@@ -26,10 +27,20 @@ import type {
   CardSummaryEntry,
 } from "@/types/FinanceTypes";
 
-export const CARD_FIELDS: FieldConfig[] = [
+export const buildCardFields = (
+  bankAccountOptions: SelectOption[],
+  bankOptionIcon?: (value: string) => React.ReactNode
+): FieldConfig[] => [
   { kind: "text", name: "title", label: "card name", required: true, minLength: 1, maxLength: 150 },
   { kind: "select", name: "cardType", label: "card type", required: true, options: CARD_TYPE_OPTIONS },
-  { kind: "select", name: "bankName", label: "bank", required: true, options: BANK_OPTIONS, optionIcon: (value) => <BankLogo bankName={value} size={18} /> },
+  {
+    kind: "select",
+    name: "bankId",
+    label: "bank account",
+    required: true,
+    options: bankAccountOptions,
+    ...(bankOptionIcon ? { optionIcon: bankOptionIcon } : {}),
+  },
   {
     kind: "text",
     name: "last4",
@@ -42,7 +53,7 @@ export const CARD_FIELDS: FieldConfig[] = [
     pattern: { regex: /^\d{4}$/, message: "Enter exactly four digits." },
   },
   { kind: "select", name: "expiryMonth", label: "expiry month", options: EXPIRY_MONTH_OPTIONS, numeric: true },
-  { kind: "number", name: "expiryYear", label: "expiry year", min: 2000, max: 2100 },
+  { kind: "select", name: "expiryYear", label: "expiry year", options: EXPIRY_YEAR_OPTIONS, numeric: true },
   {
     kind: "number",
     name: "billGenerationDay",
@@ -65,6 +76,9 @@ export const CARD_FIELDS: FieldConfig[] = [
   { kind: "select", name: "status", label: "status", options: CARD_STATUS_OPTIONS },
   { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
 ];
+
+/** Backward-compatible default; pages should prefer buildCardFields with real bank accounts. */
+export const CARD_FIELDS: FieldConfig[] = buildCardFields([]);
 
 /** Expiry is all-or-nothing: a month without a year describes no date at all. */
 export const CARD_RULES: CrossFieldRule[] = [
@@ -173,7 +187,7 @@ export const cardColumns = (
             secondary={
               entry.overdueAmount > 0 ? (
                 <Badge tone="error">
-                  Overdue · due {formatDateOnly(entry.nextDueDate)}
+                  Overdue — due {formatDateOnly(entry.nextDueDate)}
                 </Badge>
               ) : entry.pendingBills > 0 ? (
                 `Due ${formatDateOnly(entry.nextDueDate)}`
@@ -218,7 +232,6 @@ export const cardColumns = (
 export const CARD_FILTERS: MultiFilter[] = [
   { key: "cardType", label: "Card type", options: CARD_TYPE_OPTIONS },
   { key: "status", label: "Status", options: CARD_STATUS_OPTIONS },
-  { key: "bankName", label: "Bank", options: BANK_OPTIONS },
 ];
 
 export const CARD_SORT_OPTIONS = sortOptions(CARD_SORTS);
@@ -242,7 +255,7 @@ export const cardSummaryTiles = (
     {
       label: "Billed",
       value: formatPaise(bills.totalDue),
-      subValue: `${bills.billCount} bill${bills.billCount === 1 ? "" : "s"} · ${formatMonthOnly(bills.month)}`,
+      subValue: `${bills.billCount} bill${bills.billCount === 1 ? "" : "s"} — ${formatMonthOnly(bills.month)}`,
     },
     {
       label: "Paid",
@@ -283,5 +296,3 @@ export const cardSummaryTiles = (
 
   return tiles;
 };
-
-
