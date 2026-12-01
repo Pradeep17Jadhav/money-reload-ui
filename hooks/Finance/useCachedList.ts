@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
 import { getCached, setCached } from "@/helpers/localCache";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
@@ -11,6 +11,8 @@ export const useCachedList = <T,>(
   fetcher: (request: AuthedRequest) => Promise<{ items?: T[] } | T[]>
 ) => {
   const { authorisedRequest } = useAuth();
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
   const cachedInitial = getCached<T[]>(cacheKey);
   const [items, setItems] = useState<T[]>(cachedInitial ?? []);
   const [loading, setLoading] = useState(cachedInitial === null);
@@ -27,7 +29,7 @@ export const useCachedList = <T,>(
     setError(null);
 
     try {
-      const res = await fetcher(authorisedRequest);
+      const res = await fetcherRef.current(authorisedRequest);
       const list = Array.isArray(res) ? res : res.items ?? [];
       setItems(list);
       setCached(cacheKey, list);
@@ -39,7 +41,7 @@ export const useCachedList = <T,>(
     } finally {
       setLoading(false);
     }
-  }, [authorisedRequest, cacheKey, fetcher]);
+  }, [authorisedRequest, cacheKey]);
 
   useEffect(() => {
     void load();
