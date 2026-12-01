@@ -1,44 +1,67 @@
-export enum LoanType {
-  PERSONAL = "personal",
-  HOME = "home",
-  VEHICLE = "vehicle",
-  EDUCATION = "education",
-  BUSINESS = "business",
-  MORTGAGE = "mortgage",
-  GOLD = "gold",
-  CREDIT_CARD = "credit_card",
-  OTHER = "other",
-}
+import type { TagId, SubtagId } from "@/types/contracts/tagCatalog.generated";
+import {
+  AccountType,
+  AmountMode,
+  CardStatus,
+  CardType,
+  CompoundingFrequency,
+  CounterpartyKind,
+  Destination,
+  DueGroup,
+  DueState,
+  EntityType,
+  ExpenseCategory,
+  GoalCategory,
+  GoalPriority,
+  GoalStatus,
+  IncomeCategory,
+  InstallmentType,
+  InterestType,
+  InvestmentStatus,
+  InvestmentType,
+  LoanStatus,
+  LoanType,
+  MerchantType,
+  PaymentSource,
+  RecurrenceFrequency,
+  RecurringStatus,
+  Relationship,
+  ReminderOffset,
+} from "@/types/contracts/enums.generated";
 
-export enum InterestType {
-  FIXED = "fixed",
-  FLOATING = "floating",
-  REDUCING_BALANCE = "reducing_balance",
-  SIMPLE = "simple",
-}
+export {
+  AccountType,
+  AmountMode,
+  CardStatus,
+  CardType,
+  CompoundingFrequency,
+  CounterpartyKind,
+  Destination,
+  DueGroup,
+  DueState,
+  EntityType,
+  ExpenseCategory,
+  GoalCategory,
+  GoalPriority,
+  GoalStatus,
+  IncomeCategory,
+  InstallmentType,
+  InterestType,
+  InvestmentStatus,
+  InvestmentType,
+  LoanStatus,
+  LoanType,
+  MerchantType,
+  PaymentSource,
+  RecurrenceFrequency,
+  RecurringStatus,
+  Relationship,
+  ReminderOffset,
+} from "@/types/contracts/enums.generated";
 
-export enum LoanStatus {
-  ACTIVE = "active",
-  CLOSED = "closed",
-  PREPAID = "prepaid",
-  FORECLOSED = "foreclosed",
-  OVERDUE = "overdue",
-}
 
-export enum IncomeCategory {
-  SALARY = "salary",
-  FREELANCE = "freelance",
-  BUSINESS = "business",
-  INVESTMENT = "investment",
-  INTEREST = "interest",
-  DIVIDEND = "dividend",
-  RENTAL = "rental",
-  BONUS = "bonus",
-  COMMISSION = "commission",
-  REFUND = "refund",
-  GIFT = "gift",
-  OTHER = "other",
-}
+
+
 
 /**
  * The one vocabulary for how money moves — income, expenses and card-bill payments alike.
@@ -46,100 +69,22 @@ export enum IncomeCategory {
  * `PaymentMode` and `CardPaymentSource` are aliases kept so existing call sites keep their names;
  * both name this same enum and therefore the same values.
  */
-export enum PaymentSource {
-  CASH = "cash",
-  CHEQUE = "cheque",
-  UPI = "upi",
-  NEFT = "neft",
-  IMPS = "imps",
-  /** National Automated Clearing House, the standing-debit rail. */
-  NACH = "nach",
-  NET_BANKING = "net_banking",
-  CARD = "card",
-  DD = "dd",
-  PHONEPE = "phonepe",
-  GPAY = "gpay",
-  PAYTM = "paytm",
-  CRED = "cred",
-  BANK_APP = "bank_app",
-  OTHER = "other",
-}
 
 export const PaymentMode = PaymentSource;
 export type PaymentMode = PaymentSource;
 
 /** Shared by income and expense. */
-export enum Destination {
-  BANK_ACCOUNT = "bank_account",
-  WALLET = "wallet",
-  CASH = "cash",
-  CARD = "card",
-  INVESTMENT = "investment",
-  OTHER = "other",
-}
 
 /** The two kinds of card the API tracks. */
-export enum CardType {
-  CREDIT = "credit",
-  DEBIT = "debit",
-}
 
 /** A card's lifecycle, separate from whether it is past its expiry date. */
-export enum CardStatus {
-  ACTIVE = "active",
-  BLOCKED = "blocked",
-  EXPIRED = "expired",
-  CLOSED = "closed",
-}
 
 export const CardPaymentSource = PaymentSource;
 export type CardPaymentSource = PaymentSource;
 
-export enum RecurrenceFrequency {
-  DAILY = "daily",
-  WEEKLY = "weekly",
-  MONTHLY = "monthly",
-  QUARTERLY = "quarterly",
-  YEARLY = "yearly",
-}
 
-export enum ExpenseCategory {
-  FOOD = "food",
-  TRANSPORT = "transport",
-  HOUSING = "housing",
-  UTILITIES = "utilities",
-  HEALTHCARE = "healthcare",
-  EDUCATION = "education",
-  SHOPPING = "shopping",
-  ENTERTAINMENT = "entertainment",
-  TRAVEL = "travel",
-  INSURANCE = "insurance",
-  INVESTMENT = "investment",
-  LOAN_REPAYMENT = "loan_repayment",
-  /** A payment made against a credit-card statement. */
-  CREDIT_CARD_BILL = "credit_card_bill",
-  /** A single scheduled repayment on a loan. Pairs with `installmentType`. */
-  INSTALLMENT = "installment",
-  GIFT = "gift",
-  DONATION = "donation",
-  FEES = "fees",
-  TAXES = "taxes",
-  OTHER = "other",
-}
 
 /** Which loan an `installment` expense is paying down. */
-export enum InstallmentType {
-  HOME = "home",
-  CAR = "car",
-  PERSONAL = "personal",
-  GOLD = "gold",
-  EDUCATION = "education",
-  BUSINESS = "business",
-  VEHICLE = "vehicle",
-  MORTGAGE = "mortgage",
-  CREDIT_CARD = "credit_card",
-  OTHER = "other",
-}
 
 /**
  * What the user is holding.
@@ -152,39 +97,9 @@ export enum InstallmentType {
  * - **Market-linked** — a price nothing here can predict, so the value *is* stored and the
  *   user maintains it as markets move.
  */
-export enum InvestmentType {
-  FD = "fd",
-  RD = "rd",
-  SIP = "sip",
-  LUMPSUM = "lumpsum",
-  PPF = "ppf",
-  EPF = "epf",
-  NPS = "nps",
-  SAVINGS = "savings",
-  BONDS = "bonds",
-  NSC = "nsc",
-  TLW = "tlw",
-  STOCKS = "stocks",
-  MUTUAL_FUND = "mutual_fund",
-  GOLD = "gold",
-  REAL_ESTATE = "real_estate",
-  CRYPTO = "crypto",
-  OTHER = "other",
-}
 
-export enum InvestmentStatus {
-  ACTIVE = "active",
-  MATURED = "matured",
-  CLOSED = "closed",
-}
 
 /** How many times a year interest is added. */
-export enum CompoundingFrequency {
-  YEARLY = 1,
-  HALF_YEARLY = 2,
-  QUARTERLY = 4,
-  MONTHLY = 12,
-}
 
 export type Investment = RecordTimestamps & {
   /** The user's own name for this holding. Never derived. */
@@ -241,34 +156,8 @@ export type CreateInvestmentPayload = {
  */
 export type UpdateInvestmentPayload = Partial<CreateInvestmentPayload>;
 
-export enum GoalCategory {
-  EMERGENCY_FUND = "emergency_fund",
-  VACATION = "vacation",
-  EDUCATION = "education",
-  HOME = "home",
-  VEHICLE = "vehicle",
-  RETIREMENT = "retirement",
-  INVESTMENT = "investment",
-  BUSINESS = "business",
-  WEDDING = "wedding",
-  DEBT_CLEARANCE = "debt_clearance",
-  OTHER = "other",
-}
 
-export enum GoalPriority {
-  LOW = "low",
-  MEDIUM = "medium",
-  HIGH = "high",
-  CRITICAL = "critical",
-}
 
-export enum GoalStatus {
-  ACTIVE = "active",
-  ACHIEVED = "achieved",
-  PAUSED = "paused",
-  CANCELLED = "cancelled",
-  EXPIRED = "expired",
-}
 
 /** Every record carries these, plus a nullable `deletedAt` for soft deletes. */
 export type RecordTimestamps = {
@@ -794,3 +683,156 @@ export type CreateGoalPayload = {
 };
 
 export type UpdateGoalPayload = Partial<CreateGoalPayload>;
+export type LinkedRecord = { id: string; title: string; };
+
+export type Bank = RecordTimestamps & {
+  name: string;
+  logoKey: string | null;
+  branch: string | null;
+  accountLast4: string;
+  accountHolderName: string;
+  accountType: AccountType;
+  notes: string | null;
+  linkedDebitCards: LinkedRecord[];
+  linkedCreditCards: LinkedRecord[];
+  linkedFDs: LinkedRecord[];
+  linkedRDs: LinkedRecord[];
+};
+
+export type CreateBankPayload = {
+  name: string;
+  logoKey?: string;
+  branch?: string;
+  accountLast4: string;
+  accountHolderName: string;
+  accountType?: AccountType;
+  notes?: string;
+};
+export type UpdateBankPayload = Partial<CreateBankPayload>;
+
+export type Merchant = RecordTimestamps & {
+  name: string;
+  location: string | null;
+  type: MerchantType;
+  notes: string | null;
+};
+export type CreateMerchantPayload = {
+  name: string;
+  location?: string;
+  type?: MerchantType;
+  notes?: string;
+};
+export type UpdateMerchantPayload = Partial<CreateMerchantPayload>;
+
+export type Contact = RecordTimestamps & {
+  name: string;
+  mobile: string | null;
+  email: string | null;
+  city: string | null;
+  country: string;
+  relationship: Relationship;
+  notes: string | null;
+};
+export type CreateContactPayload = {
+  name: string;
+  mobile?: string;
+  email?: string;
+  city?: string;
+  country?: string;
+  relationship?: Relationship;
+  notes?: string;
+};
+export type UpdateContactPayload = Partial<CreateContactPayload>;
+
+export type TagCategory = {
+  id: TagId;
+  label: string;
+  description: string;
+  icon: string;
+  subtags: { id: SubtagId; label: string; icon: string }[];
+};
+
+export type RecurringItem = RecordTimestamps & {
+  title: string;
+  anchorDate: string;
+  frequency: RecurrenceFrequency;
+  frequencyDay: number | null;
+  amountMode: AmountMode;
+  fixedAmount: number | null;
+  counterpartyKind: CounterpartyKind | null;
+  counterpartyId: string | null;
+  tagId: TagId | null;
+  subtagId: SubtagId | null;
+  dueReminder: ReminderOffset;
+  stopReminder: ReminderOffset;
+  status: RecurringStatus;
+  notes: string | null;
+  nextDueDate: string | null;
+  daysUntilDue: number | null;
+  dueState: DueState;
+  paymentCount: number;
+};
+
+export type RecurringPayment = RecordTimestamps & {
+  recurringItemId: string;
+  dueDate: string;
+  amount: number;
+  paymentDate: string | null;
+  paymentSource: PaymentSource | null;
+  notes: string | null;
+};
+
+export type CreateRecurringItemPayload = {
+  title: string;
+  anchorDate?: string;
+  frequency: RecurrenceFrequency;
+  frequencyDay?: number;
+  amountMode?: AmountMode;
+  fixedAmount?: number;
+  counterpartyKind?: CounterpartyKind;
+  counterpartyId?: string;
+  tagId?: TagId;
+  subtagId?: SubtagId;
+  dueReminder?: ReminderOffset;
+  stopReminder?: ReminderOffset;
+  status?: RecurringStatus;
+  notes?: string;
+};
+export type UpdateRecurringItemPayload = Partial<CreateRecurringItemPayload>;
+
+export type CreateRecurringPaymentPayload = {
+  dueDate: string;
+  amount: number;
+  paymentDate?: string;
+  paymentSource?: PaymentSource;
+  notes?: string;
+};
+
+export type RecurringDuesResponse = {
+  items: RecurringItem[];
+  cleared: number;
+  month: string;
+};
+
+export type Transaction = {
+  id: string;
+  type: "expense" | "income";
+  title?: string | null;
+  source?: string | null;
+  amount: number | null;
+  date: string;
+  category?: string | null;
+  paymentMode?: PaymentSource;
+  merchant?: string | null;
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TransactionsSummary = {
+  totalIncome: number;
+  totalExpense: number;
+  net: number;
+  byMonth: { month: string; income: number; expense: number }[];
+  asOf: string;
+};

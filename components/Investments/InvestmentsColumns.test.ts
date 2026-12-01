@@ -240,7 +240,7 @@ describe("one table per kind of holding", () => {
       const monthly = keys.includes("monthly");
 
       expect(monthly).toBe(
-        [InvestmentType.RD, InvestmentType.SIP, InvestmentType.EPF, InvestmentType.NPS].includes(
+        ([InvestmentType.RD, InvestmentType.SIP, InvestmentType.EPF, InvestmentType.NPS] as InvestmentType[]).includes(
           type
         )
       );

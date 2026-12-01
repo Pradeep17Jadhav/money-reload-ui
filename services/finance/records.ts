@@ -1,7 +1,10 @@
 import type { AuthRequestMethod } from "@/services/apiClient.types";
 import type {
+  Bank,
   Card,
   CardBill,
+  Contact,
+  Merchant,
   CardBillsSummary,
   CardsSummary,
   Expense,
@@ -15,6 +18,7 @@ import type {
   ListResponse,
   Loan,
   LoansSummary,
+  TagCategory,
 } from "@/types/FinanceTypes";
 
 /**
@@ -43,6 +47,13 @@ export const RECORD_PATHS = {
   goals: "/goals",
   investments: "/investments",
   cards: "/cards",
+  banks: "/banks",
+  merchants: "/merchants",
+  contacts: "/contacts",
+  recurringItems: "/recurring-items",
+  recurringPayments: "/recurring-payments",
+  transactions: "/transactions",
+  tags: "/tags",
 } as const;
 
 export type ResourceKey = keyof typeof RECORD_PATHS;
@@ -296,3 +307,42 @@ export const deleteCardBill = async (
 ): Promise<void> => {
   await request<void>(cardBillsPath(cardId, billId), { method: "DELETE" });
 };
+
+/* ---------------------------------------------------------------------------------------------
+ * Banks / merchants / contacts (simple CRUD over RECORD_PATHS)
+ * ------------------------------------------------------------------------------------------- */
+export const listBanks = (request: AuthedRequest, query?: ListQuery) =>
+  listRecords<Bank>(request, "banks", query);
+export const getBank = (request: AuthedRequest, id: string) =>
+  getRecord<Bank>(request, "banks", id);
+export const createBank = (request: AuthedRequest, payload: Record<string, unknown>) =>
+  createRecord<Bank, Record<string, unknown>>(request, "banks", compactPayload(payload));
+export const updateBank = (request: AuthedRequest, id: string, payload: Record<string, unknown>) =>
+  updateRecord<Bank, Record<string, unknown>>(request, "banks", id, compactPayload(payload));
+export const deleteBank = (request: AuthedRequest, id: string) =>
+  removeRecord(request, "banks", id);
+
+export const listMerchants = (request: AuthedRequest, query?: ListQuery) =>
+  listRecords<Merchant>(request, "merchants", query);
+export const getMerchant = (request: AuthedRequest, id: string) =>
+  getRecord<Merchant>(request, "merchants", id);
+export const createMerchant = (request: AuthedRequest, payload: Record<string, unknown>) =>
+  createRecord<Merchant, Record<string, unknown>>(request, "merchants", compactPayload(payload));
+export const updateMerchant = (request: AuthedRequest, id: string, payload: Record<string, unknown>) =>
+  updateRecord<Merchant, Record<string, unknown>>(request, "merchants", id, compactPayload(payload));
+export const deleteMerchant = (request: AuthedRequest, id: string) =>
+  removeRecord(request, "merchants", id);
+
+export const listContacts = (request: AuthedRequest, query?: ListQuery) =>
+  listRecords<Contact>(request, "contacts", query);
+export const getContact = (request: AuthedRequest, id: string) =>
+  getRecord<Contact>(request, "contacts", id);
+export const createContact = (request: AuthedRequest, payload: Record<string, unknown>) =>
+  createRecord<Contact, Record<string, unknown>>(request, "contacts", compactPayload(payload));
+export const updateContact = (request: AuthedRequest, id: string, payload: Record<string, unknown>) =>
+  updateRecord<Contact, Record<string, unknown>>(request, "contacts", id, compactPayload(payload));
+export const deleteContact = (request: AuthedRequest, id: string) =>
+  removeRecord(request, "contacts", id);
+
+export const listTags = (request: AuthedRequest, query?: ListQuery) =>
+  listRecords<TagCategory>(request, "tags", query);

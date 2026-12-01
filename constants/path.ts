@@ -22,12 +22,31 @@ export enum PATHS {
   CARDS = "/cards",
   INVESTMENTS = "/investments",
   GOALS = "/goals",
+  RECURRING_DUES = "/recurringDues",
+  RECURRING_ITEMS = "/recurringItems",
+  RECURRING_ITEMS_NEW = "/recurringItems/new",
+  MERCHANTS = "/merchants",
+  CONTACTS = "/contacts",
+  BANKS = "/banks",
+  TRANSACTIONS = "/transactions",
+  FD = "/fd",
+  RD = "/rd",
+  CREDIT_CARDS = "/creditCards",
+  DEBIT_CARDS = "/debitCards",
 }
+
+export type PrivatePageGroup =
+  | "Overview"
+  | "Money"
+  | "Recurring"
+  | "Investments"
+  | "Reference";
 
 export type PrivatePage = {
   to: string;
   label: string;
   tooltip: string;
+  group: PrivatePageGroup;
 };
 
 /**
@@ -38,24 +57,46 @@ export type PrivatePage = {
  * called, and two parallel structures are how they drift apart.
  */
 export const PRIVATE_PAGES: PrivatePage[] = [
-  { to: PATHS.LOANS, label: "Loans", tooltip: "Loans you are tracking" },
-  { to: PATHS.INCOME, label: "Income", tooltip: "Income you have recorded" },
+  { to: PATHS.LOANS, label: "Loans", tooltip: "Loans you are tracking", group: "Money" },
+  { to: PATHS.INCOME, label: "Income", tooltip: "Income you have recorded", group: "Money" },
   {
     to: PATHS.EXPENSES,
     label: "Expenses",
     tooltip: "Expenses you have recorded",
+    group: "Money",
   },
   {
     to: PATHS.CARDS,
     label: "Cards",
     tooltip: "Cards and their monthly bills",
+    group: "Money",
   },
   {
     to: PATHS.INVESTMENTS,
     label: "Investments",
     tooltip: "Savings and investments you hold",
+    group: "Investments",
   },
-  { to: PATHS.GOALS, label: "Goals", tooltip: "Goals you are saving towards" },
+  { to: PATHS.GOALS, label: "Goals", tooltip: "Goals you are saving towards", group: "Money" },
+];
+
+/**
+ * The extended navigation set used by the new left-side drawer on desktop and the mobile tab bar.
+ * Kept separate from `PRIVATE_PAGES` so the existing toolbar/AuthMenu behaviour (and its tests)
+ * is unchanged.
+ */
+export const NAVIGATION_PAGES: PrivatePage[] = [
+  ...PRIVATE_PAGES,
+  { to: PATHS.FD, label: "Fixed Deposits", tooltip: "Fixed deposits you hold", group: "Investments" },
+  { to: PATHS.RD, label: "Recurring Deposits", tooltip: "Recurring deposits you hold", group: "Investments" },
+  { to: PATHS.CREDIT_CARDS, label: "Credit Cards", tooltip: "Credit cards and their bills", group: "Money" },
+  { to: PATHS.DEBIT_CARDS, label: "Debit Cards", tooltip: "Debit cards you hold", group: "Money" },
+  { to: PATHS.TRANSACTIONS, label: "Transactions", tooltip: "All transactions by date", group: "Money" },
+  { to: PATHS.RECURRING_DUES, label: "Recurring Dues", tooltip: "Upcoming, overdue and paid dues", group: "Recurring" },
+  { to: PATHS.RECURRING_ITEMS, label: "Recurring Items", tooltip: "Manage recurring payments", group: "Recurring" },
+  { to: PATHS.MERCHANTS, label: "Merchants", tooltip: "Merchants you pay", group: "Reference" },
+  { to: PATHS.CONTACTS, label: "Contacts", tooltip: "People you pay", group: "Reference" },
+  { to: PATHS.BANKS, label: "Banks", tooltip: "Banks and accounts", group: "Reference" },
 ];
 
 /**

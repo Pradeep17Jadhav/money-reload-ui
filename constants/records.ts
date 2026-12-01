@@ -1,8 +1,12 @@
 import { humaniseEnumValue } from "@/helpers/dates";
 import {
+  AccountType,
+  AmountMode,
   CardStatus,
   CardType,
+  CounterpartyKind,
   Destination,
+  DueState,
   ExpenseCategory,
   GoalCategory,
   GoalPriority,
@@ -12,8 +16,12 @@ import {
   InterestType,
   LoanStatus,
   LoanType,
+  MerchantType,
   PaymentSource,
   RecurrenceFrequency,
+  RecurringStatus,
+  Relationship,
+  ReminderOffset,
 } from "@/types/FinanceTypes";
 
 /**
@@ -65,6 +73,14 @@ export const GOAL_CATEGORY_OPTIONS = optionsFrom(Object.values(GoalCategory));
 export const GOAL_PRIORITY_OPTIONS = optionsFrom(Object.values(GoalPriority));
 export const GOAL_STATUS_OPTIONS = optionsFrom(Object.values(GoalStatus));
 export const CARD_TYPE_OPTIONS = optionsFrom(Object.values(CardType));
+export const ACCOUNT_TYPE_OPTIONS = optionsFrom(Object.values(AccountType));
+export const MERCHANT_TYPE_OPTIONS = optionsFrom(Object.values(MerchantType));
+export const RELATIONSHIP_OPTIONS = optionsFrom(Object.values(Relationship));
+export const REMINDER_OFFSET_OPTIONS = optionsFrom(Object.values(ReminderOffset));
+export const COUNTERPARTY_KIND_OPTIONS = optionsFrom(Object.values(CounterpartyKind));
+export const RECURRING_STATUS_OPTIONS = optionsFrom(Object.values(RecurringStatus));
+export const DUE_STATE_OPTIONS = optionsFrom(Object.values(DueState));
+export const AMOUNT_MODE_OPTIONS = optionsFrom(Object.values(AmountMode));
 export const CARD_STATUS_OPTIONS = optionsFrom(Object.values(CardStatus));
 
 /** Status values that read better with tone than with a plain word. */

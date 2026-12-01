@@ -17,7 +17,9 @@ const MONTH = "2026-11";
 const PATHS = {
   current: "/expenses?from=2026-11-01&to=2026-11-30&limit=100",
   oneMonth: "/expenses?from=2026-10-01&to=2026-10-31&limit=100",
+  twoMonths: "/expenses?from=2026-09-01&to=2026-09-30&limit=100",
   threeMonths: "/expenses?from=2026-08-01&to=2026-08-31&limit=100",
+  sixMonths: "/expenses?from=2026-05-01&to=2026-05-31&limit=100",
   twelveMonths: "/expenses?from=2025-11-01&to=2025-11-30&limit=100",
 } as const;
 
@@ -132,7 +134,9 @@ const fullRequest = () =>
   createRequest({
     [PATHS.current]: [alreadyPresent],
     [PATHS.oneMonth]: [monthlySource, linkedInstalment, nonRecurring],
+    [PATHS.twoMonths]: [],
     [PATHS.threeMonths]: [quarterlySource],
+    [PATHS.sixMonths]: [],
     [PATHS.twelveMonths]: [yearlySource],
   });
 

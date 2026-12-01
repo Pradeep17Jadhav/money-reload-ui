@@ -27,8 +27,11 @@ type Props = {
 const LOOKBACK_MONTHS: Record<RecurrenceFrequency, number> = {
   [RecurrenceFrequency.DAILY]: 1,
   [RecurrenceFrequency.WEEKLY]: 1,
+  [RecurrenceFrequency.BIWEEKLY]: 1,
   [RecurrenceFrequency.MONTHLY]: 1,
+  [RecurrenceFrequency.BIMONTHLY]: 2,
   [RecurrenceFrequency.QUARTERLY]: 3,
+  [RecurrenceFrequency.HALF_YEARLY]: 6,
   [RecurrenceFrequency.YEARLY]: 12,
 };
 
