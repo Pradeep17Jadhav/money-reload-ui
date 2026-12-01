@@ -41,12 +41,26 @@ const AppDialog = ({
   fullScreen = false,
 }: Props) => {
   const isSmallScreen = useMediaQuery("(max-width: 768px)");
+  const isFullScreen = fullScreen && isSmallScreen;
   return (
   <Dialog
     open={open}
     onClose={onClose}
-    fullScreen={fullScreen && isSmallScreen}
+    fullScreen={isFullScreen}
     fullWidth
+    sx={
+      isFullScreen
+        ? {
+            ...dialogSx,
+            "& .MuiDialog-paper": {
+              ...dialogSx["& .MuiDialog-paper"],
+              borderRadius: 0,
+              margin: 0,
+              maxHeight: "100dvh",
+            },
+          }
+        : dialogSx
+    }
     maxWidth={size}
     scroll={scroll}
     slotProps={{ paper: { "aria-busy": busy || undefined } }}
