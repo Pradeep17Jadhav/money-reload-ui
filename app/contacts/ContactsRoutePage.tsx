@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import EmptyState from "@/components/Common/EmptyState/EmptyState";
+import EntityCard from "@/components/Common/EntityCard/EntityCard";
 
 const ContactsPage = () => {
   const { authorisedRequest } = useAuth();
@@ -60,17 +61,20 @@ const ContactsPage = () => {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {items.map((c) => (
-            <div key={c.id} style={{ padding: 16, borderRadius: 12, background: "var(--background-secondary)", border: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div>
-                <div style={{ fontWeight: 600 }}>{c.name}</div>
-                <div style={{ fontSize: "0.85rem", color: "var(--foreground-secondary)" }}>{c.relationship}{c.city ? ` · ${c.city}` : ""}{c.country ? `, ${c.country}` : ""}</div>
-                {c.mobile && <div style={{ fontSize: "0.75rem", color: "var(--foreground-caption)" }}>{c.mobile}</div>}
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => openEdit(c)} style={{ padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "transparent", cursor: "pointer" }}>Edit</button>
-                <button onClick={() => remove(c.id)} style={{ padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "transparent", cursor: "pointer" }}>Delete</button>
-              </div>
-            </div>
+            <EntityCard
+              key={c.id}
+              title={c.name}
+              meta={
+                <>
+                  <span>{c.relationship}</span>
+                  {c.city && <span>{c.city}{c.country ? `, ${c.country}` : ""}</span>}
+                  {c.mobile && <span>{c.mobile}</span>}
+                  {c.email && <span>{c.email}</span>}
+                </>
+              }
+              onEdit={() => openEdit(c)}
+              onDelete={() => remove(c.id)}
+            />
           ))}
         </div>
       )}

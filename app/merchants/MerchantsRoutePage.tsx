@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import EmptyState from "@/components/Common/EmptyState/EmptyState";
+import EntityCard from "@/components/Common/EntityCard/EntityCard";
 
 const MerchantsPage = () => {
   const { authorisedRequest } = useAuth();
@@ -60,16 +61,18 @@ const MerchantsPage = () => {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {items.map((m) => (
-            <div key={m.id} style={{ padding: 16, borderRadius: 12, background: "var(--background-secondary)", border: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div>
-                <div style={{ fontWeight: 600 }}>{m.name}</div>
-                <div style={{ fontSize: "0.85rem", color: "var(--foreground-secondary)" }}>{m.type}{m.location ? ` · ${m.location}` : ""}</div>
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => openEdit(m)} style={{ padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "transparent", cursor: "pointer" }}>Edit</button>
-                <button onClick={() => remove(m.id)} style={{ padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "transparent", cursor: "pointer" }}>Delete</button>
-              </div>
-            </div>
+            <EntityCard
+              key={m.id}
+              title={m.name}
+              meta={
+                <>
+                  <span>{m.type}</span>
+                  {m.location && <span>{m.location}</span>}
+                </>
+              }
+              onEdit={() => openEdit(m)}
+              onDelete={() => remove(m.id)}
+            />
           ))}
         </div>
       )}

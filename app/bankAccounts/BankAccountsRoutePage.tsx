@@ -9,9 +9,6 @@ import type { Bank, CreateBankPayload } from "@/types/FinanceTypes";
 import { AccountType } from "@/types/FinanceTypes";
 import { ACCOUNT_TYPE_OPTIONS } from "@/constants/records";
 import { POPULAR_BANKS } from "@/constants/popularBanks";
-import styles from "./BankAccountsRoutePage.module.css";
-import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit";
 import {
   DialogTitle,
   DialogContent,
@@ -25,6 +22,7 @@ import {
 } from "@mui/material";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import EmptyState from "@/components/Common/EmptyState/EmptyState";
+import EntityCard from "@/components/Common/EntityCard/EntityCard";
 
 const emptyForm: CreateBankPayload = {
   name: "",
@@ -142,68 +140,42 @@ const BankAccountsPage = () => {
           {items.map((bank) => {
             const pb = POPULAR_BANKS.find((b) => b.name === bank.name);
             return (
-              <div key={bank.id} className={styles.item}>
-                <div className={styles.itemBody}>
-                  {pb ? (
+              <EntityCard
+                key={bank.id}
+                title={bank.name}
+                icon={
+                  pb ? (
                     <img
                       src={pb.logoUrl}
                       alt=""
                       width={32}
                       height={32}
-                      style={{ objectFit: "contain", borderRadius: 4, flexShrink: 0 }}
+                      style={{ objectFit: "contain", borderRadius: 4 }}
                       onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")}
                     />
-                  ) : (
-                    <span
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 4,
-                        background: "var(--accent-soft)",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontWeight: 700,
-                        color: "var(--primary)",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {bank.name.charAt(0)}
-                    </span>
-                  )}
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 600 }}>{bank.name}</div>
-                    <div style={{ fontSize: "0.85rem", color: "var(--foreground-secondary)", display: "flex", flexDirection: "column", gap: 2 }}>
-                      <span>{bank.accountHolderName}</span>
-                      <span>····{bank.accountLast4}</span>
-                      <span>{bank.accountType}</span>
-                      {bank.branch && <span>{bank.branch}</span>}
-                    </div>
+                  ) : undefined
+                }
+                meta={
+                  <>
+                    <span>{bank.accountHolderName}</span>
+                    <span>····{bank.accountLast4}</span>
+                    <span>{bank.accountType}</span>
+                    {bank.branch && <span>{bank.branch}</span>}
                     {bank.linkedDebitCards.length +
                       bank.linkedCreditCards.length +
                       bank.linkedFDs.length +
                       bank.linkedRDs.length >
                       0 && (
-                      <div style={{ fontSize: "0.75rem", color: "var(--foreground-caption)", marginTop: 4 }}>
+                      <span>
                         Linked: {bank.linkedDebitCards.length} debit, {bank.linkedCreditCards.length} credit,{" "}
                         {bank.linkedFDs.length} FD, {bank.linkedRDs.length} RD
-                      </div>
+                      </span>
                     )}
-                  </div>
-                </div>
-                <div className={styles.itemActions}>
-                  <button onClick={() => openEdit(bank)} aria-label="Edit" className={styles.iconBtn}>
-                    <EditIcon fontSize="small" />
-                  </button>
-                  <button
-                    onClick={() => remove(bank.id)}
-                    aria-label="Delete"
-                    className={`${styles.iconBtn} ${styles.deleteBtn}`}
-                  >
-                    <DeleteIcon fontSize="small" />
-                  </button>
-                </div>
-              </div>
+                  </>
+                }
+                onEdit={() => openEdit(bank)}
+                onDelete={() => remove(bank.id)}
+              />
             );
           })}
         </div>
