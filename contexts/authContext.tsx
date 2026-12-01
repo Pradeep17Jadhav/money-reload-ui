@@ -276,50 +276,67 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
       }
 
-      try {
-        return await authRequest<TData>(path, { ...options, token: tokens.accessToken });
-      } catch (error) {
-        if (!isApiError(error)) {
-          throw error;
-        }
-
-        // An expired access token is renewable: exchange the refresh token once
-        // and replay the original request exactly once.
-        if (error.code === AuthErrorCode.TOKEN_EXPIRED) {
-          try {
-            const renewed = await refreshSession();
-            adoptSession(renewed.user);
-          } catch (refreshError) {
-            // A transport failure leaves the session alone; the session may
-            // still be good and the user is simply offline.
-            if (
-              isApiError(refreshError) &&
-              refreshError.code !== AuthErrorCode.NETWORK_ERROR
-            ) {
-              signOutLocally();
-            }
-            throw refreshError;
+      const attempt = async (token: string, retriesLeft: number): Promise<TData> => {
+        try {
+          return await authRequest<TData>(path, { ...options, token });
+        } catch (error) {
+          if (
+            isApiError(error) &&
+            error.code === AuthErrorCode.DATABASE_UNAVAILABLE &&
+            retriesLeft > 0
+          ) {
+            await new Promise((resolve) => setTimeout(resolve, 750));
+            return attempt(token, retriesLeft - 1);
           }
 
-          const refreshedTokens = getStoredTokens();
-          if (!refreshedTokens) {
-            throw new ApiError({
-              code: AuthErrorCode.TOKEN_MISSING,
-              message: "The session was lost while renewing the access token.",
+          if (!isApiError(error)) {
+            throw error;
+          }
+
+          // An expired access token is renewable: exchange the refresh token once
+          // and replay the original request exactly once.
+          if (error.code === AuthErrorCode.TOKEN_EXPIRED) {
+            try {
+              const renewed = await refreshSession();
+              adoptSession(renewed.user);
+            } catch (refreshError) {
+              // A transport failure leaves the session alone; the session may
+              // still be good and the user is simply offline.
+              if (
+                isApiError(refreshError) &&
+                refreshError.code !== AuthErrorCode.NETWORK_ERROR
+              ) {
+                signOutLocally();
+              }
+              throw refreshError;
+            }
+
+            const refreshedTokens = getStoredTokens();
+            if (!refreshedTokens) {
+              throw new ApiError({
+                code: AuthErrorCode.TOKEN_MISSING,
+                message: "The session was lost while renewing the access token.",
+              });
+            }
+
+            return authRequest<TData>(path, {
+              ...options,
+              token: refreshedTokens.accessToken,
             });
           }
 
-          return authRequest<TData>(path, {
-            ...options,
-            token: refreshedTokens.accessToken,
-          });
-        }
+          // Nothing to renew. Clear the session and let the guard redirect.
+          if (UNRECOVERABLE.has(error.code)) {
+            signOutLocally();
+          }
 
-        // Nothing to renew. Clear the session and let the guard redirect.
-        if (UNRECOVERABLE.has(error.code)) {
-          signOutLocally();
+          throw error;
         }
+      };
 
+      try {
+        return await attempt(tokens.accessToken, 2);
+      } catch (error) {
         throw error;
       }
     },
