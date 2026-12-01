@@ -16,7 +16,7 @@ type Props = {
 };
 
 const SegmentedTabs = ({ options, value, onChange, className }: Props) => (
-  <div className={className} role="tablist">
+  <div className={className} role="tablist" style={{ display: "flex", justifyContent: "center", width: "100%" }}>
     <div className={styles.root}>
       {options.map((option) => (
         <button
