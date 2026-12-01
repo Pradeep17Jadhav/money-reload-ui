@@ -27,7 +27,7 @@ export enum PATHS {
   RECURRING_ITEMS_NEW = "/recurringItems/new",
   MERCHANTS = "/merchants",
   CONTACTS = "/contacts",
-  BANKS = "/banks",
+  BANK_ACCOUNTS = "/bankAccounts",
   TRANSACTIONS = "/transactions",
   FD = "/fd",
   RD = "/rd",
@@ -96,7 +96,7 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
   { to: PATHS.RECURRING_ITEMS, label: "Recurring Items", tooltip: "Manage recurring payments", group: "Recurring" },
   { to: PATHS.MERCHANTS, label: "Merchants", tooltip: "Merchants you pay", group: "Reference" },
   { to: PATHS.CONTACTS, label: "Contacts", tooltip: "People you pay", group: "Reference" },
-  { to: PATHS.BANKS, label: "Banks", tooltip: "Banks and accounts", group: "Reference" },
+  { to: PATHS.BANK_ACCOUNTS, label: "Bank Accounts", tooltip: "Bank accounts you hold", group: "Reference" },
 ];
 
 /**

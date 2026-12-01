@@ -20,7 +20,7 @@ type Props = {
 const MANAGE_PATH: Record<Props["kind"], string> = {
   merchant: PATHS.MERCHANTS,
   contact: PATHS.CONTACTS,
-  bank: PATHS.BANKS,
+  bank: PATHS.BANK_ACCOUNTS,
 };
 
 const EntityPicker = ({ label, value, onChange, options, kind }: Props) => (
