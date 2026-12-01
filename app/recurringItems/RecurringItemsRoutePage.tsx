@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
 import Link from "next/link";
+import AddIcon from "@mui/icons-material/Add";
 import { PATHS } from "@/constants/path";
 import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
@@ -11,6 +12,7 @@ import EmptyState from "@/components/Common/EmptyState/EmptyState";
 import RecurringItemCard from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
 import { listRecurringItems } from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
+import styles from "./RecurringItemsRoutePage.module.css";
 
 const FREQUENCY_GROUPS = ["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "half_yearly", "yearly"];
 
@@ -43,7 +45,8 @@ const RecurringItemsPage = () => {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Recurring Items</h1>
         {tab === "active" && (
-          <Link href={PATHS.RECURRING_ITEMS_NEW} style={{ padding: "8px 16px", borderRadius: 8, background: "var(--primary)", color: "#fff", textDecoration: "none" }}>
+          <Link href={PATHS.RECURRING_ITEMS_NEW} className={styles.addButton}>
+            <AddIcon fontSize="small" />
             Add a new recurring expense
           </Link>
         )}
