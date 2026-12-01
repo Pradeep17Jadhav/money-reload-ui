@@ -58,6 +58,9 @@ const AppDialog = ({
               margin: 0,
               maxHeight: "100dvh",
             },
+            "& .MuiDialog-container": {
+              padding: 0,
+            },
           }
         : dialogSx
     }
