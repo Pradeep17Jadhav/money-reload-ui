@@ -12,6 +12,7 @@ import EmptyState from "@/components/Common/EmptyState/EmptyState";
 import RecurringItemCard from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
 import { listRecurringItems } from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
+import { getCached, setCached } from "@/helpers/localCache";
 import styles from "./RecurringItemsRoutePage.module.css";
 
 const FREQUENCY_GROUPS = ["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "half_yearly", "yearly"];
@@ -19,16 +20,24 @@ const FREQUENCY_GROUPS = ["daily", "weekly", "biweekly", "monthly", "bimonthly",
 const RecurringItemsPage = () => {
   const { authorisedRequest } = useAuth();
   const [tab, setTab] = useState<"active" | "paused" | "stopped">("active");
-  const [items, setItems] = useState<RecurringItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<RecurringItem[]>(() => getCached<RecurringItem[]>("recurringItems") ?? []);
+  const [loading, setLoading] = useState(() => getCached<RecurringItem[]>("recurringItems") === null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
+    const cached = getCached<RecurringItem[]>("recurringItems");
+    if (cached) {
+      setItems(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+    setError(null);
     try {
       const res = await listRecurringItems(authorisedRequest);
       const list = (res as { items?: RecurringItem[] }).items ?? [];
       setItems(list);
+      setCached("recurringItems", list);
     } catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
     finally { setLoading(false); }
   }, [authorisedRequest]);

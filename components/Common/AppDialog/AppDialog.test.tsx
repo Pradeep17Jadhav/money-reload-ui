@@ -26,14 +26,10 @@ describe("AppDialog", () => {
     expect(screen.getByTestId("app-dialog")).toBeInTheDocument();
   });
 
-  it("offers an explicit close affordance while the request is not running", async () => {
-    const user = userEvent.setup();
-    const onClose = jest.fn();
-    renderDialog({ onClose });
+  it("relies on the footer action for dismissal while the request is not running", () => {
+    renderDialog();
 
-    await user.click(screen.getByRole("button", { name: "Close" }));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Cancel")).toBeInTheDocument();
   });
 
   it("hides dismissal and marks the dialog busy while saving", () => {

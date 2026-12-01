@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
 import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import { contactsService } from "@/services/finance/entities";
@@ -17,22 +18,14 @@ import EntityCard from "@/components/Common/EntityCard/EntityCard";
 
 const ContactsPage = () => {
   const { authorisedRequest } = useAuth();
-  const [items, setItems] = useState<Contact[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { items, loading, error, reload: load } = useCachedList<Contact>(
+    "contacts",
+    (req) => contactsService.list(req) as Promise<{ items?: Contact[] } | Contact[]>
+  );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
   const [form, setForm] = useState<CreateContactPayload>({ name: "", relationship: Relationship.OTHER });
-
-  const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    try {
-      const res = (await contactsService.list(authorisedRequest)) as { items?: Contact[] } | Contact[];
-      setItems(Array.isArray(res) ? res : res.items ?? []);
-    } catch (e) { setError(e instanceof Error ? e.message : "Failed to load contacts"); }
-    finally { setLoading(false); }
-  }, [authorisedRequest]);
-  useEffect(() => { load(); }, [load]);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const openCreate = () => { setEditing(null); setForm({ name: "", relationship: Relationship.OTHER }); setDialogOpen(true); };
   const openEdit = (c: Contact) => { setEditing(c); setForm({ name: c.name, mobile: c.mobile ?? undefined, email: c.email ?? undefined, city: c.city ?? undefined, country: c.country, relationship: c.relationship, notes: c.notes ?? undefined }); setDialogOpen(true); };
@@ -41,12 +34,12 @@ const ContactsPage = () => {
       if (editing) await contactsService.update(authorisedRequest, editing.id, form);
       else await contactsService.create(authorisedRequest, form);
       setDialogOpen(false); load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Save failed"); }
+    } catch (e) { setActionError(e instanceof Error ? e.message : "Save failed"); }
   };
   const remove = async (id: string) => {
     if (!window.confirm("Delete this contact?")) return;
     try { await contactsService.remove(authorisedRequest, id); load(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Delete failed"); }
+    catch (e) { setActionError(e instanceof Error ? e.message : "Delete failed"); }
   };
 
   return (
@@ -55,7 +48,7 @@ const ContactsPage = () => {
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Contacts</h1>
         <button onClick={openCreate} style={{ padding: "8px 16px", borderRadius: 8, background: "var(--primary)", color: "#fff", border: "none", cursor: "pointer" }}>Add contact</button>
       </div>
-      {error && <p style={{ color: "var(--loss)" }}>{error}</p>}
+      {(error || actionError) && <p style={{ color: "var(--loss)" }}>{error || actionError}</p>}
       {loading ? <p>Loading…</p> : items.length === 0 ? (
         <EmptyState title="No contacts yet" description="Add a person you pay." />
       ) : (

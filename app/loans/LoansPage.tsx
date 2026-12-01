@@ -41,6 +41,7 @@ const LoansPage = () => {
   const collection = useRecordCollection<Loan>({
     list: listLoans,
     remove: deleteLoan,
+    cacheKey: "loans",
   });
 
   const screen = useRecordsScreen<Loan>({

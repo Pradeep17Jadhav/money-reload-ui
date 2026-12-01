@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
 import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import { merchantsService } from "@/services/finance/entities";
@@ -17,22 +18,14 @@ import EntityCard from "@/components/Common/EntityCard/EntityCard";
 
 const MerchantsPage = () => {
   const { authorisedRequest } = useAuth();
-  const [items, setItems] = useState<Merchant[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { items, loading, error, reload: load } = useCachedList<Merchant>(
+    "merchants",
+    (req) => merchantsService.list(req) as Promise<{ items?: Merchant[] } | Merchant[]>
+  );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Merchant | null>(null);
   const [form, setForm] = useState<CreateMerchantPayload>({ name: "", type: MerchantType.OTHER });
-
-  const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    try {
-      const res = (await merchantsService.list(authorisedRequest)) as { items?: Merchant[] } | Merchant[];
-      setItems(Array.isArray(res) ? res : res.items ?? []);
-    } catch (e) { setError(e instanceof Error ? e.message : "Failed to load merchants"); }
-    finally { setLoading(false); }
-  }, [authorisedRequest]);
-  useEffect(() => { load(); }, [load]);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const openCreate = () => { setEditing(null); setForm({ name: "", type: MerchantType.OTHER }); setDialogOpen(true); };
   const openEdit = (m: Merchant) => { setEditing(m); setForm({ name: m.name, location: m.location ?? undefined, type: m.type, notes: m.notes ?? undefined }); setDialogOpen(true); };
@@ -41,12 +34,12 @@ const MerchantsPage = () => {
       if (editing) await merchantsService.update(authorisedRequest, editing.id, form);
       else await merchantsService.create(authorisedRequest, form);
       setDialogOpen(false); load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Save failed"); }
+    } catch (e) { setActionError(e instanceof Error ? e.message : "Save failed"); }
   };
   const remove = async (id: string) => {
     if (!window.confirm("Delete this merchant?")) return;
     try { await merchantsService.remove(authorisedRequest, id); load(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Delete failed"); }
+    catch (e) { setActionError(e instanceof Error ? e.message : "Delete failed"); }
   };
 
   return (
@@ -55,7 +48,7 @@ const MerchantsPage = () => {
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Merchants</h1>
         <button onClick={openCreate} style={{ padding: "8px 16px", borderRadius: 8, background: "var(--primary)", color: "#fff", border: "none", cursor: "pointer" }}>Add merchant</button>
       </div>
-      {error && <p style={{ color: "var(--loss)" }}>{error}</p>}
+      {(error || actionError) && <p style={{ color: "var(--loss)" }}>{error || actionError}</p>}
       {loading ? <p>Loading…</p> : items.length === 0 ? (
         <EmptyState title="No merchants yet" description="Add a merchant you pay." />
       ) : (

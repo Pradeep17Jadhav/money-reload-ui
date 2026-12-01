@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { getCached, setCached } from "@/helpers/localCache";
 import type { AuthedRequest } from "@/services/finance/records";
 import type { ListMeta, ListQuery, ListResponse } from "@/types/FinanceTypes";
 
@@ -53,9 +54,14 @@ export const useRecordCollection = <TItem,>(config: {
    * toolbar narrows within the tab instead of escaping it.
    */
   baseQuery?: ListQuery;
+  /**
+   * Optional cache key. When provided, the list is cached in localStorage and served
+   * stale-while-revalidate: cached rows show immediately, then refresh in the background.
+   */
+  cacheKey?: string;
 }) => {
   const { authorisedRequest } = useAuth();
-  const { list, remove: removeRecord, baseQuery } = config;
+  const { list, remove: removeRecord, baseQuery, cacheKey } = config;
 
   /*
    * Seeded once. Re-seeding on every `baseQuery` change would throw away the user's page,
@@ -66,20 +72,30 @@ export const useRecordCollection = <TItem,>(config: {
     ...DEFAULT_QUERY,
     ...baseQuery,
   });
-  const [items, setItems] = useState<TItem[]>([]);
-  const [meta, setMeta] = useState<ListMeta | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const cacheKeyFull = cacheKey ? `${cacheKey}::${JSON.stringify({ ...DEFAULT_QUERY, ...baseQuery })}` : null;
+  const cachedInitial = cacheKeyFull ? getCached<{ items: TItem[]; meta: ListMeta | null }>(cacheKeyFull) : null;
+  const [items, setItems] = useState<TItem[]>(cachedInitial?.items ?? []);
+  const [meta, setMeta] = useState<ListMeta | null>(cachedInitial?.meta ?? null);
+  const [isLoading, setIsLoading] = useState(cachedInitial === null);
   const [isMutating, setIsMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    const fullKey = cacheKey ? `${cacheKey}::${JSON.stringify(query)}` : null;
+    const cached = fullKey ? getCached<{ items: TItem[]; meta: ListMeta | null }>(fullKey) : null;
+
+    if (cached) {
+      setItems(cached.items);
+      setMeta(cached.meta);
+      setIsLoading(false);
+    } else {
+      setIsLoading(true);
+    }
+    setError(null);
 
     const run = async () => {
-      setIsLoading(true);
-      setError(null);
-
       try {
         const result = await list(authorisedRequest, query);
         if (cancelled) {
@@ -88,13 +104,18 @@ export const useRecordCollection = <TItem,>(config: {
 
         setItems(result.items);
         setMeta(result.meta);
+        if (fullKey) {
+          setCached(fullKey, { items: result.items, meta: result.meta });
+        }
       } catch (thrown) {
         if (cancelled) {
           return;
         }
 
-        setItems([]);
-        setMeta(null);
+        if (!cached) {
+          setItems([]);
+          setMeta(null);
+        }
         setError(getAuthErrorCopy(thrown).banner);
       } finally {
         if (!cancelled) {
@@ -108,7 +129,7 @@ export const useRecordCollection = <TItem,>(config: {
     return () => {
       cancelled = true;
     };
-  }, [authorisedRequest, list, query, reloadToken]);
+  }, [authorisedRequest, list, query, reloadToken, cacheKey]);
 
   const updateQuery = useCallback((updater: (current: ListQuery) => ListQuery) => {
     setQuery((current) => ({ ...updater(current), page: 1 }));

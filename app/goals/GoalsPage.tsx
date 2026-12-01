@@ -24,6 +24,7 @@ const GoalsPage = () => {
   const collection = useRecordCollection<Goal>({
     list: listGoals,
     remove: deleteGoal,
+    cacheKey: "goals",
   });
 
   const screen = useRecordsScreen<Goal>({

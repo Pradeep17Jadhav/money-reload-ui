@@ -10,6 +10,7 @@ import EmptyState from "@/components/Common/EmptyState/EmptyState";
 import RecurringItemCard from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
 import { listRecurringDues } from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
+import { getCached, setCached } from "@/helpers/localCache";
 
 const RecurringDuesPage = () => {
   const { authorisedRequest } = useAuth();
@@ -25,11 +26,21 @@ const RecurringDuesPage = () => {
   const monthStr = useMemo(() => `${year}-${String(month).padStart(2, "0")}`, [year, month]);
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
+    const key = `recurringDues::${monthStr}::${tab}`;
+    const cached = getCached<{ items: RecurringItem[]; cleared: number }>(key);
+    if (cached) {
+      setItems(cached.items);
+      setCleared(cached.cleared);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+    setError(null);
     try {
       const res = await listRecurringDues(authorisedRequest, { month: monthStr, status: tab });
       setItems(res.items ?? []);
       setCleared(res.cleared ?? 0);
+      setCached(key, { items: res.items ?? [], cleared: res.cleared ?? 0 });
     } catch (e) { setError(e instanceof Error ? e.message : "Failed to load dues"); }
     finally { setLoading(false); }
   }, [authorisedRequest, monthStr, tab]);

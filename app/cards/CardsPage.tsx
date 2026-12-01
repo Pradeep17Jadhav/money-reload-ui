@@ -31,6 +31,7 @@ const CardsPage = () => {
   const collection = useRecordCollection<Card>({
     list: listCards,
     remove: deleteCard,
+    cacheKey: "cards",
   });
 
   const screen = useRecordsScreen<Card>({

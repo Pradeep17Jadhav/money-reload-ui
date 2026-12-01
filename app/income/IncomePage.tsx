@@ -50,6 +50,7 @@ const IncomePage = ({ incomeTaxConfig }: { incomeTaxConfig: Config["incomeTax"] 
     list: listIncomes,
     remove: deleteIncome,
     baseQuery,
+    cacheKey: "income",
   });
 
   const screen = useRecordsScreen<Income>({

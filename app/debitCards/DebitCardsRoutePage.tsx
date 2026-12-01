@@ -26,7 +26,7 @@ import {
 
 const DebitCardsPage = () => {
   const baseQuery = useMemo(() => ({ cardType: [CardType.DEBIT] }), []);
-  const collection = useRecordCollection<Card>({ list: listCards, remove: deleteCard, baseQuery });
+  const collection = useRecordCollection<Card>({ list: listCards, remove: deleteCard, baseQuery, cacheKey: "debitCards" });
   const screen = useRecordsScreen<Card>({
     fields: CARD_FIELDS,
     crossFieldRules: CARD_RULES,

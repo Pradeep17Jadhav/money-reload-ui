@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
 import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import { banksService } from "@/services/finance/entities";
@@ -34,32 +35,16 @@ const emptyForm: CreateBankPayload = {
 
 const BankAccountsPage = () => {
   const { authorisedRequest } = useAuth();
-  const [items, setItems] = useState<Bank[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { items, loading, error, reload: load, setItems } = useCachedList<Bank>(
+    "bankAccounts",
+    (req) => banksService.list(req) as Promise<{ items?: Bank[] } | Bank[]>
+  );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Bank | null>(null);
   const [form, setForm] = useState<CreateBankPayload>({ ...emptyForm });
   const [customMode, setCustomMode] = useState(false);
   const [touched, setTouched] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = (await banksService.list(authorisedRequest)) as { items?: Bank[] } | Bank[];
-      const list = Array.isArray(res) ? res : res.items ?? [];
-      setItems(list);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load bank accounts");
-    } finally {
-      setLoading(false);
-    }
-  }, [authorisedRequest]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const openCreate = () => {
     setEditing(null);
@@ -103,7 +88,7 @@ const BankAccountsPage = () => {
       setDialogOpen(false);
       load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Save failed");
+      setActionError(e instanceof Error ? e.message : "Save failed");
     }
   };
 
@@ -113,7 +98,7 @@ const BankAccountsPage = () => {
       await banksService.remove(authorisedRequest, id);
       load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Delete failed");
+      setActionError(e instanceof Error ? e.message : "Delete failed");
     }
   };
 
@@ -130,7 +115,7 @@ const BankAccountsPage = () => {
           Add bank account
         </button>
       </div>
-      {error && <p style={{ color: "var(--loss)" }}>{error}</p>}
+      {(error || actionError) && <p style={{ color: "var(--loss)" }}>{error || actionError}</p>}
       {loading ? (
         <p>Loading…</p>
       ) : items.length === 0 ? (

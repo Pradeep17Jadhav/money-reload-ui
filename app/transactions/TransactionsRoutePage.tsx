@@ -8,22 +8,32 @@ import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import EmptyState from "@/components/Common/EmptyState/EmptyState";
 import { listTransactions, getTransactionsSummary } from "@/services/finance/transactions";
 import type { Transaction } from "@/types/FinanceTypes";
+import { getCached, setCached } from "@/helpers/localCache";
 import { formatPaise } from "@/helpers/money";
 
 const TransactionsPage = () => {
   const { authorisedRequest } = useAuth();
   const [tab, setTab] = useState<"all" | "expense" | "income">("all");
-  const [items, setItems] = useState<Transaction[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<Transaction[]>(() => getCached<Transaction[]>("transactions") ?? []);
+  const [loading, setLoading] = useState(() => getCached<Transaction[]>("transactions") === null);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ totalIncome: number; totalExpense: number; net: number } | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
+    const cached = getCached<Transaction[]>("transactions");
+    if (cached) {
+      setItems(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+    setError(null);
     try {
       const type = tab === "all" ? undefined : tab;
       const res = await listTransactions(authorisedRequest, { type });
-      setItems((res as { items?: Transaction[] }).items ?? []);
+      const list = (res as { items?: Transaction[] }).items ?? [];
+      setItems(list);
+      setCached("transactions", list);
       const s = await getTransactionsSummary(authorisedRequest, {});
       setSummary({ totalIncome: s.totalIncome, totalExpense: s.totalExpense, net: s.net });
     } catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }

@@ -104,6 +104,7 @@ const InvestmentsPage = () => {
   const collection = useRecordCollection<Investment>({
     list: listInvestments,
     remove: deleteInvestment,
+    cacheKey: "investments",
     /**
      * Narrowing goes into the query rather than filtering rows in the browser, so the server
      * does the work and **pagination stays correct**. Filtering client-side would page through

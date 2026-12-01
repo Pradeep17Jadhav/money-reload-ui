@@ -22,7 +22,7 @@ import { projectInvestment } from "@/components/Investments/helpers/investmentPr
 
 const RDPage = () => {
   const baseQuery = useMemo(() => ({ type: [InvestmentType.RD] }), []);
-  const collection = useRecordCollection<Investment>({ list: listInvestments, remove: deleteInvestment, baseQuery });
+  const collection = useRecordCollection<Investment>({ list: listInvestments, remove: deleteInvestment, baseQuery, cacheKey: "rd" });
   const screen = useRecordsScreen<Investment>({
     fields: INVESTMENT_FIELDS,
     createDefaults: { type: InvestmentType.RD, status: "active" },
