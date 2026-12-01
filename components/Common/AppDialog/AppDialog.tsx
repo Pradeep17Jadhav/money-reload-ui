@@ -61,6 +61,13 @@ const AppDialog = ({
             "& .MuiDialog-container": {
               padding: 0,
             },
+            "@media (max-width: 600px)": {
+              "& .MuiDialog-paper": {
+                borderRadius: 0,
+                maxWidth: "100%",
+                maxHeight: "100dvh",
+              },
+            },
           }
         : dialogSx
     }

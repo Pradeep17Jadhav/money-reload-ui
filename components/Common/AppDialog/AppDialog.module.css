@@ -1,11 +1,11 @@
 .close {
     position: absolute;
-    top: var(--space-2);
-    right: var(--space-2);
+    top: var(--space-3);
+    right: var(--space-3);
     z-index: 2;
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
     padding: 0;
     color: var(--foreground-secondary);
     border-radius: var(--radius-pill);
