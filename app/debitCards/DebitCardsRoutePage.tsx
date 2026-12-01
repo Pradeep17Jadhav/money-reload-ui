@@ -1,16 +1,21 @@
 "use client";
 
 import { useMemo } from "react";
-import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import AppShell from "@/components/Navigation/AppShell/AppShell";
+import RequireAuth from "@/components/RequireAuth/RequireAuth";
+import EntityCard from "@/components/Common/EntityCard/EntityCard";
+import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
+import { FieldGroup } from "@/components/Records/Field/Field";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import CircularProgress from "@mui/material/CircularProgress";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
-import { useRecordSummary } from "@/hooks/Finance/useRecordSummary";
-import { NO_FILTERS } from "@/hooks/Finance/useRecordSummary";
 import {
   createCard,
   deleteCard,
-  getCardsSummary,
   listCards,
   updateCard,
 } from "@/services/finance/records";
@@ -18,11 +23,7 @@ import type { Card } from "@/types/FinanceTypes";
 import { CardStatus, CardType } from "@/types/FinanceTypes";
 import {
   CARD_FIELDS,
-  CARD_FILTERS,
   CARD_RULES,
-  CARD_SORT_OPTIONS,
-  cardColumns,
-  cardSummaryTiles,
 } from "@/components/Cards/CardsConfig";
 
 const DebitCardsPage = () => {
@@ -39,29 +40,70 @@ const DebitCardsPage = () => {
     remove: deleteCard,
     onMutated: collection.refetch,
   });
-  const summary = useRecordSummary(getCardsSummary, NO_FILTERS, collection.reloadToken);
-  const columns = useMemo(() => cardColumns(summary.summary ?? null, (_card: Card) => {}), [summary.summary]);
+
+  const { mode, values, visibleFields, errors, banner, isSubmitting, isDialogOpen, isDeleteOpen } = screen;
 
   return (
     <AppShell>
-      <RecordsPage
-      title="Debit Cards"
-      subtitle="Debit cards you hold."
-      addLabel="Add debit card"
-      submitLabel="add debit card"
-      editSubmitLabel="save changes"
-      emptyMessage="No debit cards yet."
-      caption="debit card"
-      deleteMessage="This debit card will be removed."
-      columns={columns}
-      sortOptions={CARD_SORT_OPTIONS}
-      filters={CARD_FILTERS}
-      summaryTiles={cardSummaryTiles(null, null)}
-      summaryError={summary.error}
-      isSummaryLoading={summary.isLoading}
-      collection={collection}
-      screen={screen}
-    />
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+        <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Debit Cards</h1>
+        <button onClick={screen.openCreate} style={{ padding: "8px 16px", borderRadius: 8, background: "var(--primary)", color: "#fff", border: "none", cursor: "pointer" }}>
+          Add debit card
+        </button>
+      </div>
+
+      {collection.error && <p style={{ color: "var(--loss)" }}>{collection.error}</p>}
+
+      {collection.isLoading ? (
+        <div style={{ display: "flex", justifyContent: "center", padding: 32 }}>
+          <CircularProgress size={28} />
+        </div>
+      ) : collection.items.length === 0 ? (
+        <p style={{ color: "var(--foreground-secondary)" }}>No debit cards yet.</p>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {collection.items.map((card) => (
+            <EntityCard
+              key={card.id}
+              title={card.title}
+              meta={
+                <>
+                  <span>{card.bankName} · ····{card.last4}</span>
+                  <span>{card.status}</span>
+                  {card.expiry && <span>Expires: {card.expiry}</span>}
+                </>
+              }
+              onEdit={() => screen.openEdit(card)}
+              onDelete={() => screen.askDelete(card)}
+            />
+          ))}
+        </div>
+      )}
+
+      <RecordDialog
+        open={isDialogOpen}
+        title={mode === "edit" ? "Edit debit card" : "Add debit card"}
+        banner={banner}
+        isSubmitting={isSubmitting}
+        submitLabel={mode === "edit" ? "save changes" : "add debit card"}
+        onClose={screen.close}
+        onSubmit={() => { void screen.submit(); }}
+      >
+        <form id="record-form" onSubmit={(e) => { e.preventDefault(); void screen.submit(); }}>
+          <FieldGroup fields={visibleFields} values={values} errors={errors} onChange={screen.handleChange} onBlur={screen.handleBlur} />
+        </form>
+      </RecordDialog>
+
+      <AppDialog open={isDeleteOpen} onClose={() => screen.closeDelete()} size="sm" fullScreen>
+        <DialogTitle>Delete debit card</DialogTitle>
+        <DialogContent>
+          <p>This debit card will be removed from your records.</p>
+        </DialogContent>
+        <DialogActions>
+          <button type="button" onClick={() => screen.closeDelete()} disabled={collection.isMutating}>Cancel</button>
+          <button type="button" onClick={() => void screen.confirmDelete()} disabled={collection.isMutating}>Delete</button>
+        </DialogActions>
+      </AppDialog>
     </AppShell>
   );
 };
