@@ -40,6 +40,7 @@ const RecordDialog = ({
       scroll="paper"
       testId="record-dialog"
       busy={isSubmitting}
+      fullScreen
     >
       <DialogTitle className={styles.dialogTitle}>{title}</DialogTitle>
 

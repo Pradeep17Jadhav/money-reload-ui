@@ -261,6 +261,7 @@ const RecordsPage = <TItem,>({
         onClose={screen.closeDelete}
         size="xs"
         testId="delete-record-dialog"
+        fullScreen
       >
         <DialogTitle>Delete {caption}</DialogTitle>
         <DialogContent data-testid="delete-confirm-body">

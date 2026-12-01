@@ -49,6 +49,8 @@ type FieldBase = {
    * date with no start date has nothing to count from, so it is shown but cannot be set.
    */
   enabledWhen?: { name: string };
+  /** Consecutive fields sharing the same rowGroup are rendered on one horizontal row. */
+  rowGroup?: string;
 };
 
 export type TextFieldConfig = FieldBase & {

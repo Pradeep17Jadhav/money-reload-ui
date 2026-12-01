@@ -125,6 +125,7 @@ export type Investment = RecordTimestamps & {
    */
   currentValue: number | null;
   institution: string | null;
+  bankId: string | null;
   reference: string | null;
   notes: string | null;
   status: InvestmentStatus;
@@ -144,6 +145,7 @@ export type CreateInvestmentPayload = {
   stepUpPercent?: number;
   currentValue?: number;
   institution?: string;
+  bankId?: string | null;
   reference?: string;
   notes?: string;
   status?: InvestmentStatus;

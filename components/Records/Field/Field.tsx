@@ -241,8 +241,25 @@ const toRows = (fields: FieldConfig[]): FieldConfig[][] => {
   for (const field of fields) {
     const current = rows[rows.length - 1];
     const previous = current?.[current.length - 1];
+    const sameGroup = !!field.rowGroup && !!previous?.rowGroup && field.rowGroup === previous.rowGroup;
 
-    if (!current || current.length === 2 || isWide(field) || (previous && isWide(previous))) {
+    if (sameGroup) {
+      current.push(field);
+      continue;
+    }
+
+    if (
+      !current ||
+      (!previous?.rowGroup && current.length === 2) ||
+      isWide(field) ||
+      (previous && isWide(previous)) ||
+      (!!previous?.rowGroup && previous.rowGroup !== field.rowGroup)
+    ) {
+      rows.push([field]);
+      continue;
+    }
+
+    if (field.rowGroup) {
       rows.push([field]);
       continue;
     }
@@ -272,7 +289,10 @@ const FieldGroup = ({
   return (
     <div className={styles.formGrid}>
       {rows.map((row, rowIndex) => (
-        <div className={row.length > 1 ? styles.row : undefined} key={`row-${rowIndex}`}>
+        <div
+          className={row.length === 3 ? styles.row3 : row.length > 1 ? styles.row : undefined}
+          key={`row-${rowIndex}`}
+        >
           {row.map((field) => (
             <Field
               key={field.name}

@@ -28,6 +28,7 @@ const holding = (overrides: Partial<Investment> = {}): Investment => ({
   stepUpPercent: null,
   currentValue: null,
   institution: "HDFC Bank",
+  bankId: null,
   reference: null,
   notes: null,
   status: InvestmentStatus.ACTIVE,
