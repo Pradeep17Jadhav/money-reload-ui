@@ -173,8 +173,11 @@ const BankAccountsPage = () => {
                   )}
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontWeight: 600 }}>{bank.name}</div>
-                    <div style={{ fontSize: "0.85rem", color: "var(--foreground-secondary)" }}>
-                      {bank.accountHolderName} · ····{bank.accountLast4} · {bank.accountType}
+                    <div style={{ fontSize: "0.85rem", color: "var(--foreground-secondary)", display: "flex", flexDirection: "column", gap: 2 }}>
+                      <span>{bank.accountHolderName}</span>
+                      <span>····{bank.accountLast4}</span>
+                      <span>{bank.accountType}</span>
+                      {bank.branch && <span>{bank.branch}</span>}
                     </div>
                     {bank.linkedDebitCards.length +
                       bank.linkedCreditCards.length +

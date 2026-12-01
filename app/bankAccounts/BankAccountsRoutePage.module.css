@@ -15,7 +15,8 @@
     flex-direction: column;
     align-items: flex-start;
     width: 360px;
-    min-height: auto;
+    height: 360px;
+    justify-content: space-between;
   }
 }
 
