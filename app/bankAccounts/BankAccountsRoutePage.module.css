@@ -1,0 +1,63 @@
+.item {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--background-secondary);
+  border: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 96px;
+}
+
+@media (min-width: 768px) {
+  .item {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 360px;
+    min-height: auto;
+  }
+}
+
+.itemBody {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+@media (min-width: 768px) {
+  .itemBody {
+    width: 100%;
+  }
+}
+
+.itemActions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .itemActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deleteBtn {
+  color: var(--loss);
+}

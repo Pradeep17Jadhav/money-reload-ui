@@ -9,6 +9,9 @@ import type { Bank, CreateBankPayload } from "@/types/FinanceTypes";
 import { AccountType } from "@/types/FinanceTypes";
 import { ACCOUNT_TYPE_OPTIONS } from "@/constants/records";
 import { POPULAR_BANKS } from "@/constants/popularBanks";
+import styles from "./BankAccountsRoutePage.module.css";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 import {
   DialogTitle,
   DialogContent,
@@ -139,20 +142,8 @@ const BankAccountsPage = () => {
           {items.map((bank) => {
             const pb = POPULAR_BANKS.find((b) => b.name === bank.name);
             return (
-              <div
-                key={bank.id}
-                style={{
-                  padding: 16,
-                  borderRadius: 12,
-                  background: "var(--background-secondary)",
-                  border: "1px solid var(--border-color)",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 12,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+              <div key={bank.id} className={styles.item}>
+                <div className={styles.itemBody}>
                   {pb ? (
                     <img
                       src={pb.logoUrl}
@@ -197,41 +188,16 @@ const BankAccountsPage = () => {
                     )}
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-                  <button
-                    onClick={() => openEdit(bank)}
-                    aria-label="Edit"
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 8,
-                      border: "1px solid var(--border-color)",
-                      background: "transparent",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    ✎
+                <div className={styles.itemActions}>
+                  <button onClick={() => openEdit(bank)} aria-label="Edit" className={styles.iconBtn}>
+                    <EditIcon fontSize="small" />
                   </button>
                   <button
                     onClick={() => remove(bank.id)}
                     aria-label="Delete"
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 8,
-                      border: "1px solid var(--border-color)",
-                      background: "transparent",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "var(--loss)",
-                    }}
+                    className={`${styles.iconBtn} ${styles.deleteBtn}`}
                   >
-                    ✕
+                    <DeleteIcon fontSize="small" />
                   </button>
                 </div>
               </div>
