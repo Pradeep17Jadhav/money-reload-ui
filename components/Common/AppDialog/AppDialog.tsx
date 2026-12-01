@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Dialog from "@mui/material/Dialog";
 import type { DialogProps } from "@mui/material/Dialog";
 import IconButton from "@mui/material/IconButton";
@@ -38,11 +39,13 @@ const AppDialog = ({
   testId,
   busy = false,
   fullScreen = false,
-}: Props) => (
+}: Props) => {
+  const isSmallScreen = useMediaQuery("(max-width: 768px)");
+  return (
   <Dialog
     open={open}
     onClose={onClose}
-    fullScreen={fullScreen}
+    fullScreen={fullScreen && isSmallScreen}
     fullWidth
     maxWidth={size}
     scroll={scroll}
@@ -62,7 +65,8 @@ const AppDialog = ({
     ) : null}
     {children}
   </Dialog>
-);
+  );
+};
 
 /** Theme-aware surface, scrim and small-screen geometry in one place. */
 export const dialogSx: DialogProps["sx"] = {
