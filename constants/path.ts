@@ -59,6 +59,7 @@ export enum PATHS {
 export type PrivatePageGroup =
   | "Overview"
   | "Money"
+  | "Cards"
   | "Recurring"
   | "Investments"
   | "Reference"
@@ -90,8 +91,8 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
   ...PRIVATE_PAGES,
   { to: PATHS.FD, label: "Fixed Deposits", tooltip: "Fixed deposits you hold", group: "Investments", icon: SavingsOutlinedIcon },
   { to: PATHS.RD, label: "Recurring Deposits", tooltip: "Recurring deposits you hold", group: "Investments", icon: AutorenewOutlinedIcon },
-  { to: PATHS.CREDIT_CARDS, label: "Credit Cards", tooltip: "Credit cards and their bills", group: "Money", icon: CreditCardOutlinedIcon },
-  { to: PATHS.DEBIT_CARDS, label: "Debit Cards", tooltip: "Debit cards you hold", group: "Money", icon: PaymentOutlinedIcon },
+  { to: PATHS.CREDIT_CARDS, label: "Credit Cards", tooltip: "Credit cards and their bills", group: "Cards", icon: CreditCardOutlinedIcon },
+  { to: PATHS.DEBIT_CARDS, label: "Debit Cards", tooltip: "Debit cards you hold", group: "Cards", icon: PaymentOutlinedIcon },
   { to: PATHS.TRANSACTIONS, label: "Transactions", tooltip: "All transactions by date", group: "Money", icon: SwapHorizOutlinedIcon },
   { to: PATHS.RECURRING_DUES, label: "Recurring Dues", tooltip: "Upcoming, overdue and paid dues", group: "Recurring", icon: EventRepeatOutlinedIcon },
   { to: PATHS.RECURRING_ITEMS, label: "Recurring Items", tooltip: "Manage recurring payments", group: "Recurring", icon: RepeatOutlinedIcon },
