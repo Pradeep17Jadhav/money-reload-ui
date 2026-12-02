@@ -78,23 +78,13 @@ describe("AppBar", () => {
       setAuth("unauthenticated");
     });
 
-    it("lists every tool on the toolbar", () => {
+    it("shows only the Tools menu on the toolbar", () => {
       render(<AppBar />);
 
-      expect(toolbarLinks()).toEqual(
-        expect.arrayContaining([
-          "/calculators",
-          "/blog",
-          "/sip-calculator",
-          "/lumpsum-calculator",
-          "/fd-calculator",
-          "/rd-calculator",
-          "/mortgage-calculator",
-        ])
+      expect(screen.getByRole("button", { name: "Tools" })).toBeInTheDocument();
+      expect(toolbarLinks()).not.toEqual(
+        expect.arrayContaining(["/sip-calculator", "/lumpsum-calculator", "/fd-calculator"])
       );
-
-      // Income Tax is INR only, so it stays out for everyone else.
-      expect(toolbarLinks()).not.toContain("/income-tax-calculator");
     });
 
     it("offers a single sign-in action, with no separate registration one", () => {
@@ -103,12 +93,6 @@ describe("AppBar", () => {
       expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
       expect(screen.queryByRole("link", { name: /create account/i })).not.toBeInTheDocument();
       expect(screen.queryByRole("menuitem", { name: /create account/i })).not.toBeInTheDocument();
-    });
-
-    it("keeps the tools flat rather than behind a menu", () => {
-      render(<AppBar />);
-
-      expect(screen.queryByRole("button", { name: "Tools" })).not.toBeInTheDocument();
     });
   });
 
@@ -170,16 +154,11 @@ describe("AppBar", () => {
   });
 
   describe("tools dropdown", () => {
-    it("keeps the dropdown outside the horizontally scrollable link strip", () => {
+    it("renders the Tools trigger in the navbar", () => {
       setAuth("authenticated");
       render(<AppBar />);
 
-      const strip = screen.getByTestId("nav-link-strip");
-
-      // The account links scroll on their own; the dropdown must not be a child of that
-      // scroll container, or the panel is clipped and the menu appears dead.
-      expect(strip).toContainElement(screen.getByRole("link", { name: /loans you are tracking/i }));
-      expect(strip).not.toContainElement(toolsTrigger());
+      expect(toolsTrigger()).toBeInTheDocument();
     });
 
     it("does not put an overflow clip on the dropdown host", () => {
@@ -191,36 +170,13 @@ describe("AppBar", () => {
   });
 
   describe("account pages", () => {
-    it("lists the signed-in user's own pages on the toolbar", () => {
+    it("keeps account pages out of the toolbar (they live in the shell)", () => {
       setAuth("authenticated");
       render(<AppBar />);
 
-      expect(toolbarLinks()).toEqual(
-        expect.arrayContaining([
-          "/loans",
-          "/income",
-          "/expenses",
-          "/goals",
-        ])
-      );
-    });
-
-    it("places them after Tools, so the tools come first", () => {
-      setAuth("authenticated");
-      render(<AppBar />);
-
-      const hrefs = toolbarLinks();
-      const firstAccountLink = hrefs.indexOf("/loans");
-
-      expect(firstAccountLink).toBeGreaterThan(0);
-      expect(hrefs.slice(firstAccountLink)).toEqual([
-        "/loans",
-        "/income",
-        "/expenses",
-        "/cards",
-        "/investments",
-        "/goals",
-      ]);
+      for (const path of ["/loans", "/income", "/expenses", "/cards", "/investments", "/goals"]) {
+        expect(toolbarLinks()).not.toContain(path);
+      }
     });
 
     it("hides every one of them while signed out", () => {

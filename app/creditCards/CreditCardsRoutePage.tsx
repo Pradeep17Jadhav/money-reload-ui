@@ -19,6 +19,7 @@ import { useCachedList } from "@/hooks/Finance/useCachedList";
 import {
   createCard,
   deleteCard,
+  getCardBillsSummary,
   getCardsSummary,
   listBanks,
   listCards,
@@ -32,6 +33,7 @@ import {
   cardSummaryTiles,
 } from "@/components/Cards/CardsConfig";
 import { formatPaise } from "@/helpers/money";
+import { todayAsMonth } from "@/helpers/dates";
 import type { SelectOption } from "@/constants/records";
 import BankLogo from "@/components/Cards/BankLogo";
 
@@ -74,7 +76,10 @@ const CreditCardsPage = () => {
     remove: deleteCard,
     onMutated: collection.refetch,
   });
-  const summary = useRecordSummary(getCardsSummary, NO_FILTERS, collection.reloadToken);
+  const cardsSummary = useRecordSummary(getCardsSummary, NO_FILTERS, collection.reloadToken);
+  const currentMonth = useMemo(() => todayAsMonth(), []);
+  const billsQuery = useMemo(() => ({ month: currentMonth }), [currentMonth]);
+  const billsSummary = useRecordSummary(getCardBillsSummary, billsQuery, collection.reloadToken);
 
   const { mode, values, visibleFields, errors, banner, isSubmitting, isDialogOpen, isDeleteOpen } =
     screen;
@@ -106,9 +111,9 @@ const CreditCardsPage = () => {
       </div>
 
       <SummaryTiles
-        tiles={cardSummaryTiles(null, summary.summary)}
-        isLoading={summary.isLoading}
-        error={summary.error}
+        tiles={cardSummaryTiles(billsSummary.summary, cardsSummary.summary)}
+        isLoading={billsSummary.isLoading || cardsSummary.isLoading}
+        error={billsSummary.error ?? cardsSummary.error}
       />
 
       {collection.error && <p style={{ color: "var(--loss)" }}>{collection.error}</p>}

@@ -1,21 +1,5 @@
-import CardsPage from "./CardsPage";
+import { redirect } from "next/navigation";
 
-const title = "Cards - MoneyReload";
-const description = "Track the cards you hold and their monthly bills.";
-const keywords = "track cards, credit card bills, moneyreload cards";
-
-export const metadata = {
-  title,
-  description,
-  keywords,
-  robots: {
-    index: false,
-    follow: false,
-  },
-  openGraph: {
-    description,
-    keywords,
-  },
-};
-
-export default CardsPage;
+export default function CardsPage() {
+  redirect("/creditCards");
+}

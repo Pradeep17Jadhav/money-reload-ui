@@ -41,7 +41,6 @@ export enum PATHS {
   LOANS = "/loans",
   INCOME = "/income",
   EXPENSES = "/expenses",
-  CARDS = "/cards",
   INVESTMENTS = "/investments",
   GOALS = "/goals",
   RECURRING_DUES = "/recurringDues",
@@ -80,7 +79,6 @@ export const PRIVATE_PAGES: PrivatePage[] = [
   { to: PATHS.LOANS, label: "Loans", tooltip: "Loans you are tracking", group: "Money", icon: AccountBalanceWalletOutlinedIcon },
   { to: PATHS.INCOME, label: "Income", tooltip: "Income you have recorded", group: "Money", icon: TrendingUpOutlinedIcon },
   { to: PATHS.EXPENSES, label: "Expenses", tooltip: "Expenses you have recorded", group: "Money", icon: ReceiptLongOutlinedIcon },
-  { to: PATHS.CARDS, label: "Cards", tooltip: "Cards and their monthly bills", group: "Money", icon: CreditCardOutlinedIcon },
   { to: PATHS.INVESTMENTS, label: "Investments", tooltip: "Savings and investments you hold", group: "Investments", icon: ShowChartOutlinedIcon },
   { to: PATHS.GOALS, label: "Goals", tooltip: "Goals you are saving towards", group: "Money", icon: FlagOutlinedIcon },
 ];
