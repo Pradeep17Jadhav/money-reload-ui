@@ -68,7 +68,7 @@ const InvestmentsPage = () => {
               const width = maxInvested > 0 ? Math.max(4, (bucket.totalInvested / maxInvested) * 100) : 0;
               const profit = bucket.totalProfit;
               return (
-                <div key={type} className={styles.typeCard}>
+                <div key={type} className={styles.typeCard} data-testid="investment-type-card">
                   <div className={styles.typeHead}>
                     <div>
                       <div className={styles.typeName}>{labelForEnumValue(type)}</div>

@@ -1,0 +1,17 @@
+.card {
+  width: 360px;
+  max-width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--background-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .card {
+    width: 100%;
+  }
+}

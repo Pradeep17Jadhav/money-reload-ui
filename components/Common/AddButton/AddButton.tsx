@@ -15,10 +15,14 @@ type Props = {
 
 const AddButton = ({ children, onClick, href, className }: Props) => {
   const cls = [styles.addButton, className].filter(Boolean).join(" ");
+  const label =
+    typeof children === "string"
+      ? children.charAt(0).toUpperCase() + children.slice(1).toLowerCase()
+      : children;
   const content = (
     <>
       <AddIcon fontSize="small" />
-      <span>{children}</span>
+      <span>{label}</span>
     </>
   );
 

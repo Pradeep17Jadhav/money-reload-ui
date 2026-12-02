@@ -14,7 +14,7 @@ type Props = {
 };
 
 const EntityCard = ({ title, icon, meta, extra, onEdit, onDelete }: Props) => (
-  <div className={styles.card}>
+  <div className={styles.card} data-testid="entity-card">
     <div className={styles.body}>
       {icon ?? (
         <span className={styles.iconWrap}>{title.charAt(0)}</span>

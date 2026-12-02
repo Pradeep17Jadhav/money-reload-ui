@@ -12,8 +12,6 @@
 }
 
 .appbarToolbar {
-    max-width: var(--page-max);
-    margin: auto;
     gap: var(--space-1);
 }
 

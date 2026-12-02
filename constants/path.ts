@@ -11,6 +11,7 @@ import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 import EventRepeatOutlinedIcon from "@mui/icons-material/EventRepeatOutlined";
 import RepeatOutlinedIcon from "@mui/icons-material/RepeatOutlined";
+import SubscriptionsOutlinedIcon from "@mui/icons-material/SubscriptionsOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
@@ -46,6 +47,7 @@ export enum PATHS {
   RECURRING_DUES = "/recurringDues",
   RECURRING_ITEMS = "/recurringItems",
   RECURRING_ITEMS_NEW = "/recurringItems/new",
+  SUBSCRIPTIONS = "/subscriptions",
   MERCHANTS = "/merchants",
   CONTACTS = "/contacts",
   BANK_ACCOUNTS = "/bankAccounts",
@@ -96,6 +98,7 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
   { to: PATHS.TRANSACTIONS, label: "Transactions", tooltip: "All transactions by date", group: "Money", icon: SwapHorizOutlinedIcon },
   { to: PATHS.RECURRING_DUES, label: "Recurring Dues", tooltip: "Upcoming, overdue and paid dues", group: "Recurring", icon: EventRepeatOutlinedIcon },
   { to: PATHS.RECURRING_ITEMS, label: "Recurring Items", tooltip: "Manage recurring payments", group: "Recurring", icon: RepeatOutlinedIcon },
+  { to: PATHS.SUBSCRIPTIONS, label: "Subscriptions", tooltip: "Manage subscriptions", group: "Recurring", icon: SubscriptionsOutlinedIcon },
   { to: PATHS.MERCHANTS, label: "Merchants", tooltip: "Merchants you pay", group: "Reference", icon: StorefrontOutlinedIcon },
   { to: PATHS.CONTACTS, label: "Contacts", tooltip: "People you pay", group: "Reference", icon: PeopleAltOutlinedIcon },
   { to: PATHS.BANK_ACCOUNTS, label: "Bank Accounts", tooltip: "Bank accounts you hold", group: "Reference", icon: AccountBalanceOutlinedIcon },

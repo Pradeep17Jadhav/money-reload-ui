@@ -29,6 +29,7 @@ const RecurringItemCard = ({ item }: Props) => {
     <Link
       href={`/recurring/${item.id}`}
       className={classnames(styles.card, { [styles.overdue]: overdue })}
+      data-testid="recurring-item-card"
     >
       <div className={styles.iconWrap} aria-hidden>
         ↻
