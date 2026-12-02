@@ -52,7 +52,7 @@ const RecurringItemsPage = () => {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Recurring Items</h1>
         {tab === "active" && (
-          <AddButton href={PATHS.RECURRING_ITEMS_NEW}>Add new</AddButton>
+          <AddButton href={PATHS.RECURRING_ITEMS_NEW}>Add Recurring Item</AddButton>
         )}
       </div>
       <SegmentedTabs
