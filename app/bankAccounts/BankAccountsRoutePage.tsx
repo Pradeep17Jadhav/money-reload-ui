@@ -121,7 +121,7 @@ const BankAccountsPage = () => {
       ) : items.length === 0 ? (
         <EmptyState title="No bank accounts yet" description="Add a bank account to link cards and deposits." />
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "stretch" }}>
           {items.map((bank) => {
             const pb = POPULAR_BANKS.find((b) => b.name === bank.name);
             return (

@@ -52,7 +52,7 @@ const ContactsPage = () => {
       {loading ? <p>Loading…</p> : items.length === 0 ? (
         <EmptyState title="No contacts yet" description="Add a person you pay." />
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "stretch" }}>
           {items.map((c) => (
             <EntityCard
               key={c.id}

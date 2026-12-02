@@ -125,7 +125,7 @@ const CreditCardsPage = () => {
       ) : collection.items.length === 0 ? (
         <p style={{ color: "var(--foreground-secondary)" }}>No credit cards yet.</p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "stretch" }}>
           {collection.items.map((card) => (
             <EntityCard
               key={card.id}
