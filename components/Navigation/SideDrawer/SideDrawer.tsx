@@ -21,17 +21,21 @@ const SideDrawer = () => {
       {Object.entries(groups).map(([group, pages]) => (
         <div key={group} className={styles.group}>
           <div className={styles.groupTitle}>{group}</div>
-          {pages.map((page) => (
-            <Link
-              key={page.to}
-              href={page.to}
-              className={classnames(styles.link, {
-                [styles.active]: pathname === page.to || pathname.startsWith(`${page.to}/`),
-              })}
-            >
-              {page.label}
-            </Link>
-          ))}
+          {pages.map((page) => {
+            const Icon = page.icon;
+            return (
+              <Link
+                key={page.to}
+                href={page.to}
+                className={classnames(styles.link, {
+                  [styles.active]: pathname === page.to || pathname.startsWith(`${page.to}/`),
+                })}
+              >
+                <Icon className={styles.icon} fontSize="small" />
+                <span>{page.label}</span>
+              </Link>
+            );
+          })}
         </div>
       ))}
     </aside>
