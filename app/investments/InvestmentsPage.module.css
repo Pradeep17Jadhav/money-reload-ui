@@ -1,0 +1,169 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--foreground-secondary);
+  margin: 0;
+}
+
+.hero {
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--background-secondary);
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.heroMain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.heroLabel {
+  font-size: 0.85rem;
+  color: var(--foreground-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.heroValue {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.stat {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--background);
+  border: 1px solid var(--border-color);
+}
+
+.statLabel {
+  font-size: 0.8rem;
+  color: var(--foreground-secondary);
+  margin-bottom: 6px;
+}
+
+.statValue {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.profitPositive {
+  color: var(--profit, #16a34a);
+}
+
+.profitNegative {
+  color: var(--loss, #dc2626);
+}
+
+.sectionTitle {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.typeCard {
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--background-secondary);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.typeHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.typeName {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.typeCount {
+  font-size: 0.8rem;
+  color: var(--foreground-secondary);
+}
+
+.typeWorth {
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.barTrack {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.typeStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.typeStatLabel {
+  font-size: 0.75rem;
+  color: var(--foreground-secondary);
+  margin-bottom: 2px;
+}
+
+.typeStatValue {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.empty {
+  color: var(--foreground-secondary);
+  padding: 24px 0;
+}
+
+@media (max-width: 600px) {
+  .typeStats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
