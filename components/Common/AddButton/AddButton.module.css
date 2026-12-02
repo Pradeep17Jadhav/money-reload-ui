@@ -3,18 +3,25 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 100%;
   padding: 10px 16px;
   border-radius: 8px;
   background: var(--primary);
   color: #fff;
+  border: none;
+  cursor: pointer;
   text-decoration: none;
   font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-@media (min-width: 768px) {
+.addButton:hover {
+  filter: brightness(0.96);
+}
+
+@media (max-width: 768px) {
   .addButton {
-    width: auto;
-    max-width: 420px;
+    width: 100%;
   }
 }

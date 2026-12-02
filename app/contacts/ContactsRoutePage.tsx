@@ -15,6 +15,7 @@ import {
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import EmptyState from "@/components/Common/EmptyState/EmptyState";
 import EntityCard from "@/components/Common/EntityCard/EntityCard";
+import AddButton from "@/components/Common/AddButton/AddButton";
 
 const ContactsPage = () => {
   const { authorisedRequest } = useAuth();
@@ -44,9 +45,9 @@ const ContactsPage = () => {
 
   return (
     <AppShell>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Contacts</h1>
-        <button onClick={openCreate} style={{ padding: "8px 16px", borderRadius: 8, background: "var(--primary)", color: "#fff", border: "none", cursor: "pointer" }}>Add contact</button>
+        <AddButton onClick={openCreate}>Add contact</AddButton>
       </div>
       {(error || actionError) && <p style={{ color: "var(--loss)" }}>{error || actionError}</p>}
       {loading ? <p>Loading…</p> : items.length === 0 ? (

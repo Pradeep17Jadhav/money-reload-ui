@@ -25,6 +25,7 @@ import { CardStatus, CardType } from "@/types/FinanceTypes";
 import { buildCardFields, CARD_RULES } from "@/components/Cards/CardsConfig";
 import type { SelectOption } from "@/constants/records";
 import BankLogo from "@/components/Cards/BankLogo";
+import AddButton from "@/components/Common/AddButton/AddButton";
 
 const DebitCardsPage = () => {
   const baseQuery = useMemo(() => ({ cardType: [CardType.DEBIT] }), []);
@@ -80,19 +81,7 @@ const DebitCardsPage = () => {
         }}
       >
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Debit Cards</h1>
-        <button
-          onClick={screen.openCreate}
-          style={{
-            padding: "8px 16px",
-            borderRadius: 8,
-            background: "var(--primary)",
-            color: "#fff",
-            border: "none",
-            cursor: "pointer",
-          }}
-        >
-          Add debit card
-        </button>
+        <AddButton onClick={screen.openCreate}>Add debit card</AddButton>
       </div>
 
       {collection.error && <p style={{ color: "var(--loss)" }}>{collection.error}</p>}

@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
-import Link from "next/link";
-import AddIcon from "@mui/icons-material/Add";
 import { PATHS } from "@/constants/path";
+import AddButton from "@/components/Common/AddButton/AddButton";
 import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
@@ -13,7 +12,6 @@ import RecurringItemCard from "@/components/Recurring/RecurringItemCard/Recurrin
 import { listRecurringItems } from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
 import { getCached, setCached } from "@/helpers/localCache";
-import styles from "./RecurringItemsRoutePage.module.css";
 
 const FREQUENCY_GROUPS = ["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "half_yearly", "yearly"];
 
@@ -54,10 +52,7 @@ const RecurringItemsPage = () => {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Recurring Items</h1>
         {tab === "active" && (
-          <Link href={PATHS.RECURRING_ITEMS_NEW} className={styles.addButton}>
-            <AddIcon fontSize="small" />
-            Add a new recurring expense
-          </Link>
+          <AddButton href={PATHS.RECURRING_ITEMS_NEW}>Add a new recurring expense</AddButton>
         )}
       </div>
       <SegmentedTabs

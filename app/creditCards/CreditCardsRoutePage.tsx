@@ -36,6 +36,7 @@ import { formatPaise } from "@/helpers/money";
 import { todayAsMonth } from "@/helpers/dates";
 import type { SelectOption } from "@/constants/records";
 import BankLogo from "@/components/Cards/BankLogo";
+import AddButton from "@/components/Common/AddButton/AddButton";
 
 const CreditCardsPage = () => {
   const baseQuery = useMemo(() => ({ cardType: [CardType.CREDIT] }), []);
@@ -95,19 +96,7 @@ const CreditCardsPage = () => {
         }}
       >
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Credit Cards</h1>
-        <button
-          onClick={screen.openCreate}
-          style={{
-            padding: "8px 16px",
-            borderRadius: 8,
-            background: "var(--primary)",
-            color: "#fff",
-            border: "none",
-            cursor: "pointer",
-          }}
-        >
-          Add credit card
-        </button>
+        <AddButton onClick={screen.openCreate}>Add credit card</AddButton>
       </div>
 
       <SummaryTiles
