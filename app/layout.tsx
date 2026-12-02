@@ -3,6 +3,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import Script from "next/script";
 import AppBar from "@/components/AppBar/AppBar";
 import ThemeProvider from "@/components/ThemeProvider/ThemeProvider";
+import AppShellGate from "@/components/Navigation/AppShellGate/AppShellGate";
 import Footer from "@/components/Footer/Footer";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import { CurrencyProvider } from "@/contexts/currency";
@@ -136,7 +137,9 @@ export default function RootLayout({
           <CurrencyProvider>
             <AuthProvider>
               <AppBar />
-              <AppRouterCacheProvider>{children}</AppRouterCacheProvider>
+              <AppRouterCacheProvider>
+                <AppShellGate>{children}</AppShellGate>
+              </AppRouterCacheProvider>
               <Footer />
               <ScrollToTop />
             </AuthProvider>

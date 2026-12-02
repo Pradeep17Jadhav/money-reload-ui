@@ -40,7 +40,8 @@ export type PrivatePageGroup =
   | "Money"
   | "Recurring"
   | "Investments"
-  | "Reference";
+  | "Reference"
+  | "General";
 
 export type PrivatePage = {
   to: string;
@@ -97,6 +98,11 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
   { to: PATHS.MERCHANTS, label: "Merchants", tooltip: "Merchants you pay", group: "Reference" },
   { to: PATHS.CONTACTS, label: "Contacts", tooltip: "People you pay", group: "Reference" },
   { to: PATHS.BANK_ACCOUNTS, label: "Bank Accounts", tooltip: "Bank accounts you hold", group: "Reference" },
+  { to: PATHS.BLOG, label: "Blog", tooltip: "Read our blogs", group: "General" },
+  { to: PATHS.ABOUT_US, label: "About", tooltip: "About MoneyReload", group: "General" },
+  { to: PATHS.PRIVACY_POLICY, label: "Privacy", tooltip: "Privacy policy", group: "General" },
+  { to: PATHS.TERMS_AND_CONDITIONS, label: "Terms", tooltip: "Terms and conditions", group: "General" },
+  { to: PATHS.LEGAL, label: "Legal", tooltip: "Legal and regulatory", group: "General" },
 ];
 
 /**
