@@ -16,7 +16,7 @@ Next.js (App Router) site containing financial calculators (SIP, FD/RD, lumpsum,
 ## Local development
 
 Requirements: Node.js 20.9+ (22+ recommended) and a running API from the `money-reload-server`
-repository (default `http://localhost:7000`).
+repository (default `http://localhost:3600`).
 
 ```bash
 npm install
@@ -42,7 +42,7 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 
 | Variable              | Local                                           | Production (Vercel)                                     | Purpose |
 | --------------------- | ----------------------------------------------- | ------------------------------------------------------- | ------- |
-| `NEXT_PUBLIC_API_URL` | optional; defaults to `http://localhost:7000`   | **required**: `https://api.moneyreload.pradeepjadhav.com` | API base URL, read only in `services/apiClient.ts`. Must be `NEXT_PUBLIC_` because the Bearer token lives in browser storage and there is no server session. Inlined at build time — redeploy after changing it. |
+| `NEXT_PUBLIC_API_URL` | optional; defaults to `http://localhost:3600`   | **required**: `https://api.moneyreload.pradeepjadhav.com` | API base URL, read only in `services/apiClient.ts`. Must be `NEXT_PUBLIC_` because the Bearer token lives in browser storage and there is no server session. Inlined at build time — redeploy after changing it. |
 | `PROD_URL`            | recommended: `http://localhost:3500`            | **required**: `https://moneyreload.pradeepjadhav.com`   | Canonical URLs, `metadataBase`, Open Graph/Twitter images, footer links and `next-sitemap` during `postbuild`. Also inlined at build time. |
 | `NODE_ENV`            | set by Next.js (`development`)                  | set by Vercel (`production`)                            | Do not set manually in the UI project. |
 

@@ -1,12 +1,9 @@
-import { Avatar } from "@mui/material";
+"use client";
 
-/**
- * A small, self-contained bank badge.
- *
- * There are no bank logo assets shipped with this app, and the build runs offline, so each issuer
- * is represented by its brand colour and a short abbreviation. That keeps the list visually
- * scannable without depending on an external logo service that may be unreachable.
- */
+import { useEffect, useState } from "react";
+import { Avatar } from "@mui/material";
+import { findPopularBank } from "@/constants/popularBanks";
+
 const BANK_BRAND: Record<string, { color: string; initials: string }> = {
   "HDFC Bank": { color: "#004C8F", initials: "HDFC" },
   "ICICI Bank": { color: "#F58220", initials: "ICICI" },
@@ -28,17 +25,14 @@ const BANK_BRAND: Record<string, { color: string; initials: string }> = {
 
 const fallback = (bankName: string): { color: string; initials: string } => {
   const trimmed = bankName.trim();
-
   if (trimmed.length === 0) {
     return { color: "#6b7280", initials: "BK" };
   }
-
   const words = trimmed.split(/\s+/).filter(Boolean);
   const initials = words
     .slice(0, 2)
     .map((word) => word.charAt(0).toUpperCase())
     .join("");
-
   return { color: "#6b7280", initials: initials || trimmed.slice(0, 2).toUpperCase() };
 };
 
@@ -48,19 +42,36 @@ type Props = {
 };
 
 const BankLogo = ({ bankName, size = 24 }: Props) => {
+  const [imgError, setImgError] = useState(false);
+  const popular = findPopularBank(bankName);
   const brand = BANK_BRAND[bankName] ?? fallback(bankName);
   const fontSize = Math.max(8, Math.round(size * 0.34));
+  const logoUrl = popular?.logoUrl && !imgError ? popular.logoUrl : undefined;
+
+  useEffect(() => {
+    setImgError(false);
+  }, [bankName]);
 
   return (
     <Avatar
+      src={logoUrl}
+      alt=""
+      slotProps={{
+        img: {
+          loading: "lazy",
+          onError: () => setImgError(true),
+          style: { objectFit: "contain", padding: 2 },
+        },
+      }}
       sx={{
         width: size,
         height: size,
-        bgcolor: brand.color,
+        bgcolor: logoUrl ? "transparent" : brand.color,
         color: "#ffffff",
         fontSize,
         fontWeight: 700,
         letterSpacing: 0,
+        "& img": { objectFit: "contain" },
       }}
       aria-hidden="true"
     >

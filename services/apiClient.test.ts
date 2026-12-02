@@ -25,7 +25,7 @@ describe("auth api client", () => {
   describe("base url", () => {
     it("defaults to the local API and ignores a trailing slash", () => {
       delete process.env.NEXT_PUBLIC_API_URL;
-      expect(getApiBaseUrl()).toBe("http://localhost:7000");
+      expect(getApiBaseUrl()).toBe("http://localhost:3600");
 
       process.env.NEXT_PUBLIC_API_URL = "https://api.example.com/";
       expect(getApiBaseUrl()).toBe("https://api.example.com");

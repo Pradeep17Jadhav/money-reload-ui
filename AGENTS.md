@@ -143,7 +143,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `services/apiClient.ts` is the single HTTP transport: `authRequest<T>()` sets
   `Authorization: Bearer …`, `credentials: "omit"`, unwraps `{success:true,data}`, and maps errors
   to `ApiError` with a stable `code`. Base URL comes from `NEXT_PUBLIC_API_URL` (default
-  `http://localhost:7000`).
+  `http://localhost:3600`).
 - `services/auth/tokenStorage.ts` stores `{accessToken, refreshToken, expiresIn, expiresAt}` in
   `localStorage` under `moneyreload.auth`; all access is SSR-guarded.
 - `services/auth/auth.service.ts` implements register/login/refresh/logout/`fetchCurrentUser`;
@@ -175,7 +175,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 ## Environment
 
 - `NEXT_PUBLIC_API_URL` — backend base URL, read only in `services/apiClient.ts`, default
-  `http://localhost:7000`. The backend CORS allow-list must include this origin.
+  `http://localhost:3600`. The backend CORS allow-list must include this origin.
 - `PROD_URL` — canonical URLs, metadata, Open Graph, sitemap (`postbuild`) and footer links. Set it
   locally (e.g. `http://localhost:3500`) when running a build.
 - `NODE_ENV` — framework and the dev-only `/addBlog` guard.

@@ -2,7 +2,7 @@ import { AuthErrorCode } from "@/types/AuthTypes";
 import type { AuthErrorDetail } from "@/types/AuthTypes";
 import type { ApiEnvelope, AuthRequestOptions } from "./apiClient.types";
 
-const DEFAULT_API_BASE_URL = "http://localhost:7000";
+const DEFAULT_API_BASE_URL = "http://localhost:3600";
 
 /**
  * The single place the API's location is resolved. Everything else in the app

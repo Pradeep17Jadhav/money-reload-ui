@@ -16,8 +16,8 @@ type Props = {
 const AddButton = ({ children, onClick, href, className }: Props) => {
   const cls = [styles.addButton, className].filter(Boolean).join(" ");
   const label =
-    typeof children === "string"
-      ? children.charAt(0).toUpperCase() + children.slice(1).toLowerCase()
+    typeof children === "string" && children.length > 0
+      ? children.charAt(0).toUpperCase() + children.slice(1)
       : children;
   const content = (
     <>

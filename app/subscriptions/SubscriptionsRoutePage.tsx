@@ -106,19 +106,26 @@ const SubscriptionsPage = () => {
   };
 
   const save = async () => {
+    setError(null);
+    const title = form.title.trim();
+    const amount = Number(form.amount);
+    if (!title) { setError("Title is required."); return; }
+    if (!Number.isFinite(amount) || amount <= 0) { setError("Amount must be greater than 0."); return; }
+    const monthBased = ["monthly", "bimonthly", "quarterly", "half_yearly", "yearly"].includes(form.frequency);
+    const weekBased = ["weekly", "biweekly"].includes(form.frequency);
+    const frequencyDay = monthBased || weekBased ? Number(form.frequencyDay) : undefined;
+    if ((monthBased || weekBased) && (!Number.isFinite(frequencyDay) || !frequencyDay)) { setError("Frequency day is required."); return; }
+
     setSaving(true);
     try {
-      const preset = getSubscriptionPreset(form.title);
-      const monthBased = ["monthly", "bimonthly", "quarterly", "half_yearly", "yearly"].includes(form.frequency);
-      const weekBased = ["weekly", "biweekly"].includes(form.frequency);
-      const frequencyDay = monthBased || weekBased ? Number(form.frequencyDay) : undefined;
+      const preset = getSubscriptionPreset(title);
       const payload: CreateRecurringItemPayload = {
-        title: form.title.trim(),
+        title,
         anchorDate: form.anchorDate,
         frequency: form.frequency,
         ...(frequencyDay ? { frequencyDay } : {}),
         amountMode: AmountMode.FIXED,
-        fixedAmount: Math.round(Number(form.amount) * 100),
+        fixedAmount: Math.round(amount * 100),
         tagId: "subscriptions",
         subtagId: preset?.subtagId,
         dueReminder: form.dueReminder,
