@@ -158,12 +158,21 @@ describe("buildAmortisation", () => {
       expect(months).toBeGreaterThan(3);
     });
 
-    it("leaves the loan unpaid at the end of the tenure when it goes down", () => {
+    it("runs past the tenure until the loan is paid when it goes down", () => {
       const lowered = Math.round(BASE_EMI * 0.5);
       const changed = build({ 3: { emi: lowered } });
 
-      expect(changed.monthlyRows).toHaveLength(12);
+      expect(changed.monthlyRows.length).toBeGreaterThan(12);
       expect(changed.monthlyRows[11].balance).toBeGreaterThan(0);
+      expect(changed.monthlyRows[changed.monthlyRows.length - 1].balance).toBe(0);
+      expect(changed.unpaidBalance).toBe(0);
+    });
+
+    it("stops and reports what is owed when the EMI cannot cover the interest", () => {
+      const changed = build({ 3: { emi: 1 } });
+
+      expect(changed.monthlyRows).toHaveLength(12);
+      expect(changed.unpaidBalance).toBeGreaterThan(0);
     });
   });
 
@@ -232,15 +241,10 @@ describe("buildAmortisation", () => {
     it("lengthens the loan, since there is more to repay", () => {
       const plain = build();
 
-      expect(build({ 0: { disbursement: 500_000 } }).monthlyRows.length).toBe(
-        plain.monthlyRows.length
-      );
-
-      // Not enough to close it out early, but enough that it no longer clears on
-      // the original EMI within the tenure.
+      // The EMI is not resized, so the extra money is repaid in months past the tenure.
       const raised = build({ 0: { disbursement: 200_000 } });
-      const plainBalance = plain.monthlyRows[plain.monthlyRows.length - 1].balance;
-      expect(raised.monthlyRows[raised.monthlyRows.length - 1].balance).toBeGreaterThanOrEqual(plainBalance);
+      expect(raised.monthlyRows.length).toBeGreaterThan(plain.monthlyRows.length);
+      expect(raised.monthlyRows[raised.monthlyRows.length - 1].balance).toBe(0);
     });
 
     it("counts against the sanctioned amount when working out what is repaid", () => {
@@ -253,7 +257,7 @@ describe("buildAmortisation", () => {
       }
     });
 
-    it("leaves the extra money outstanding, since the instalment is not resized", () => {
+    it("still owes the extra money at the original tenure, since the instalment is not resized", () => {
       const plain = build();
 
       // The EMI stays at the sanctioned amount, so advancing more money means the
@@ -261,7 +265,7 @@ describe("buildAmortisation", () => {
       // prepayment shortens a loan rather than being paid off with it.
       const schedule = build({ 0: { disbursement: 200_000 } });
 
-      expect(schedule.monthlyRows).toHaveLength(plain.monthlyRows.length);
+      expect(schedule.monthlyRows.length).toBeGreaterThan(plain.monthlyRows.length);
       expect(schedule.monthlyRows[11].balance).toBeGreaterThan(0);
       expect(schedule.monthlyRows[11].balance).toBeGreaterThan(
         plain.monthlyRows[11].balance

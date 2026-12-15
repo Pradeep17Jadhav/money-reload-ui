@@ -27,3 +27,26 @@ if (typeof globalThis.IntersectionObserver === "undefined") {
     unobserve() {}
   } as unknown as typeof IntersectionObserver;
 }
+
+/*
+ * The auth provider calls `useRouter()`/`usePathname()`, which throw outside a mounted App
+ * Router. Page tests render the real provider, so give every test a stable stand-in router;
+ * a test file that needs to assert on navigation still declares its own `jest.mock`.
+ */
+jest.mock("next/navigation", () => {
+  const actual = jest.requireActual<typeof import("next/navigation")>("next/navigation");
+  const router = {
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+    forward: jest.fn(),
+    refresh: jest.fn(),
+    prefetch: jest.fn(),
+  };
+  return {
+    ...actual,
+    useRouter: () => router,
+    usePathname: () => "/",
+    useSearchParams: () => new URLSearchParams(),
+  };
+});

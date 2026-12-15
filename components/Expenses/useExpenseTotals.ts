@@ -6,7 +6,7 @@ import { listExpenses } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
 import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
-import type { Expense } from "@/types/FinanceTypes";
+import { ExpenseCategory, type Expense } from "@/types/FinanceTypes";
 
 const EMPTY: ExpenseTotals = {
   totalExpense: 0,
@@ -14,6 +14,8 @@ const EMPTY: ExpenseTotals = {
   nonEssentialTotal: 0,
   recordCount: 0,
   linkedExpenses: 0,
+  cardBillCount: 0,
+  cardBillTotal: 0,
   unresolved: 0,
   isLoading: true,
   error: null,
@@ -91,8 +93,20 @@ export const useExpenseTotals = (
     let totalExpense = 0;
     let essentialTotal = 0;
     let linkedExpenses = 0;
+    let cardBillCount = 0;
+    let cardBillTotal = 0;
+    let recordCount = 0;
 
     for (const expense of expenses) {
+      // A credit card bill payment settles card purchases that are already expenses of their
+      // own. Counting it as spending as well would count that money twice.
+      if (expense.category === ExpenseCategory.CREDIT_CARD_BILL) {
+        cardBillCount += 1;
+        cardBillTotal += expense.amount ?? 0;
+        continue;
+      }
+      recordCount += 1;
+
       const figures = figuresFor(expense);
 
       if (figures.isImported) {
@@ -114,8 +128,10 @@ export const useExpenseTotals = (
       essentialTotal,
       // Derived rather than summed separately, so the two parts cannot disagree with the whole.
       nonEssentialTotal: totalExpense - essentialTotal,
-      recordCount: expenses.length,
+      recordCount,
       linkedExpenses,
+      cardBillCount,
+      cardBillTotal,
       unresolved,
       isLoading: false,
       error,

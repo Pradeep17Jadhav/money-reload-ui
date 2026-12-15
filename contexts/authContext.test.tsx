@@ -16,6 +16,12 @@ import {
 import { AuthErrorCode } from "@/types/AuthTypes";
 import type { AuthResult } from "@/types/AuthTypes";
 
+jest.mock("next/navigation", () => {
+  // A stable object, like the real App Router instance.
+  const router = { replace: jest.fn(), push: jest.fn() };
+  return { useRouter: () => router, usePathname: () => "/expenses" };
+});
+
 jest.mock("@/services/auth", () => {
   const actual = jest.requireActual<typeof import("@/services/auth")>("@/services/auth");
 
@@ -159,6 +165,9 @@ describe("auth state machine", () => {
     const now = new Date("2026-11-29T10:00:00.000Z").getTime();
     jest.useFakeTimers();
     jest.setSystemTime(now);
+    // The refresh timer adds up to 20s of cross-tab jitter; pin it to zero so the 60s skew
+    // window is asserted exactly.
+    const randomSpy = jest.spyOn(Math, "random").mockReturnValue(0);
 
     seedSession({ expiresAt: now + 120_000 });
     const user = createAuthUser();
@@ -216,5 +225,6 @@ describe("auth state machine", () => {
     await expect(first).resolves.toEqual({ path: "/data/1", token: "access-token-2" });
     await expect(second).resolves.toEqual({ path: "/data/2", token: "access-token-2" });
     expect(mockAuthRequest.mock.calls.filter(([path]) => path === "/auth/refresh")).toHaveLength(1);
+    randomSpy.mockRestore();
   });
 });

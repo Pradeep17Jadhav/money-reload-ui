@@ -82,9 +82,11 @@ export const useIncomeTax = (
         const incomeOverRebate = taxableIncome - rebate.amount;
         if (applyMarginalRelief && applicableTax > incomeOverRebate) {
           marginalRelief = applicableTax - incomeOverRebate;
-          setMarginalRelief(applicableTax - incomeOverRebate);
         }
       }
+      // Always written, so a relief from a previous calculation never lingers on screen once
+      // the new figures no longer qualify for it.
+      setMarginalRelief(marginalRelief);
 
       const taxBeforeOtherTaxes =
         applicableTax - applicableRebate - marginalRelief;

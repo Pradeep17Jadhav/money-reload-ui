@@ -86,13 +86,16 @@ export const useCalculator = ({ calculatorType }: Props) => {
       stepUpPercent: haveStepUp && stepUp > 0 ? stepUp : 0,
     });
 
-    const totalInvested = initialInvestment + investment * totalMonths;
+    // The opening amount only counts while its checkbox is ticked — the maturity above already
+    // leaves it out otherwise, so counting it here would report a loss that does not exist.
+    const totalInvested =
+      (haveInitialInvestment ? initialInvestment : 0) + investment * totalMonths;
     const updatedProfit = combinedMaturityValue - totalInvested;
 
     calculateTotalInvestment();
     setMaturityValue(combinedMaturityValue);
     setProfit(updatedProfit);
-    setTimesMultiplied(toDecimal(combinedMaturityValue / totalInvested));
+    setTimesMultiplied(totalInvested > 0 ? toDecimal(combinedMaturityValue / totalInvested) : 0);
   }, [
     roi,
     tenure,
@@ -119,7 +122,7 @@ export const useCalculator = ({ calculatorType }: Props) => {
 
     setMaturityValue(maturityValue);
     setProfit(profit);
-    setTimesMultiplied(toDecimal(maturityValue / investment));
+    setTimesMultiplied(investment > 0 ? toDecimal(maturityValue / investment) : 0);
   }, [tenure, roi, investment]);
 
   const calculateRD = useCallback(() => {
@@ -137,7 +140,9 @@ export const useCalculator = ({ calculatorType }: Props) => {
     setMaturityValue(Math.round(totalMaturityValue));
     setProfit(Math.round(profit));
     setTotalInvestment(totalInvestment);
-    setTimesMultiplied(toDecimal(totalMaturityValue / totalInvestment));
+    setTimesMultiplied(
+      totalInvestment > 0 ? toDecimal(totalMaturityValue / totalInvestment) : 0
+    );
   }, [tenure, roi, initialInvestment, investment]);
 
   const calculateLumpsum = useCallback(() => {
@@ -156,7 +161,7 @@ export const useCalculator = ({ calculatorType }: Props) => {
 
     setMaturityValue(maturityValue);
     setProfit(profit);
-    setTimesMultiplied(toDecimal(maturityValue / investment));
+    setTimesMultiplied(investment > 0 ? toDecimal(maturityValue / investment) : 0);
   }, [roi, tenure, investment]);
 
   const calculate = useCallback(() => {

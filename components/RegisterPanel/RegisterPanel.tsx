@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import classnames from "classnames";
 import Link from "next/link";
 import { Checkbox, FormControlLabel } from "@mui/material";
@@ -40,6 +40,14 @@ const RegisterPanel = () => {
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [banner, setBanner] = useState<string | null>(sessionRestoreMessage);
+
+  // The session can expire while this panel is already on screen (sign-out in another tab, a
+  // refresh that fails). Read only at mount, that message never appeared.
+  useEffect(() => {
+    if (sessionRestoreMessage !== null) {
+      setBanner(sessionRestoreMessage);
+    }
+  }, [sessionRestoreMessage]);
   const [serverFieldErrors, setServerFieldErrors] = useState<Record<string, string>>({});
 
   const errors = useMemo(() => validateRegisterForm(values), [values]);

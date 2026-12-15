@@ -1,3 +1,4 @@
+import { MAX_PAGE_LIMIT } from "@/constants/records";
 import type { AuthRequestMethod } from "@/services/apiClient.types";
 import type {
   Bank,
@@ -86,8 +87,36 @@ export const listRecords = async <TItem>(
 ): Promise<ListResponse<TItem>> => {
   // Every list response nests the array under `items`, never under a
   // resource-named key. An empty result is `items: []`, never null.
-  return request<ListResponse<TItem>>(`${RECORD_PATHS[resource]}${toSearchParams(query)}`);
+  const first = await request<ListResponse<TItem>>(
+    `${RECORD_PATHS[resource]}${toSearchParams(query)}`
+  );
+
+  // A caller that asks for the largest page and names no page wants *every* record — totals,
+  // instalment matching and the recurring view all read the list this way. The API caps a page
+  // at MAX_PAGE_LIMIT, so stopping after the first page silently dropped everything past the
+  // 100th record and under-reported every total built from it.
+  if (query.page !== undefined || query.limit !== MAX_PAGE_LIMIT || !first.meta?.hasNextPage) {
+    return first;
+  }
+
+  const items = [...first.items];
+  let meta = first.meta;
+  let page = 1;
+
+  while (meta.hasNextPage && page < MAX_AUTO_PAGES) {
+    page += 1;
+    const next = await request<ListResponse<TItem>>(
+      `${RECORD_PATHS[resource]}${toSearchParams({ ...query, page })}`
+    );
+    items.push(...next.items);
+    meta = next.meta;
+  }
+
+  return { items, meta };
 };
+
+/** Upper bound on pages fetched for an "every record" read: 50 × 100 = 5,000 records. */
+const MAX_AUTO_PAGES = 50;
 
 /** Single endpoints use a resource-named key, which differs from `items` above. */
 export const getSummary = async <TSummary>(

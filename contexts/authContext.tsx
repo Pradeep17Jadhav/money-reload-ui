@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { AuthErrorCode } from "@/types/AuthTypes";
 import type {
   AuthResult,
@@ -37,9 +38,11 @@ import {
 import { ApiError, authRequest } from "@/services/apiClient";
 import { AUTH_STORAGE_KEY } from "@/services/auth/tokenStorage";
 import { getSessionRestoreMessage } from "@/helpers/apiErrors";
+import { PATHS } from "@/constants/path";
 
 /** Renew a little before the access token actually lapses. */
 const REFRESH_SKEW_MS = 60_000;
+const REFRESH_JITTER_MS = 20_000;
 
 /** A transport blip should not end a session, but it should not retry forever. */
 const REFRESH_RETRY_MS = 10_000;
@@ -108,10 +111,19 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<AuthState>(INITIAL_STATE);
+  const router = useRouter();
+  const pathname = usePathname();
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryCountRef = useRef(0);
   /** Lets the recursive retry call the latest callback without reading it before it exists. */
   const refreshNowRef = useRef<() => Promise<void>>(async () => {});
+  // Read through a ref so `signOutLocally` keeps a stable identity. When it depended on
+  // `pathname` directly, every navigation gave it (and `refreshNow`) a new identity, which
+  // re-ran the session-restore effect and refetched `/auth/me` on every route change.
+  const pathnameRef = useRef(pathname);
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
 
   const clearRefreshTimer = useCallback(() => {
     if (refreshTimerRef.current) {
@@ -125,7 +137,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     retryCountRef.current = 0;
     clearSession();
     setState({ ...INITIAL_STATE, status: "unauthenticated", sessionRestoreMessage: message });
-  }, [clearRefreshTimer]);
+    const current = pathnameRef.current;
+    if (current !== PATHS.LOGIN && current !== PATHS.REGISTER) {
+      router.replace(PATHS.LOGIN);
+    }
+  }, [clearRefreshTimer, router]);
 
   const adoptSession = useCallback((user: AuthUser) => {
     retryCountRef.current = 0;
@@ -232,9 +248,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
+    // Every open tab reads the same stored expiry, so without jitter all tabs would fire their
+    // refresh in the same instant with the same refresh token. The server treats the second
+    // presentation of a rotated token as theft and revokes every session, signing the person
+    // out everywhere. A random spread lets the first tab rotate; the others see the new tokens
+    // through the storage event (which re-schedules them) or skip below.
+    const jitter = Math.floor(Math.random() * REFRESH_JITTER_MS);
     refreshTimerRef.current = setTimeout(() => {
+      const latestExpiry = getAccessTokenExpiry();
+      if (latestExpiry !== null && latestExpiry > expiresAt) {
+        // Another tab already rotated the session; adopt its expiry instead of rotating again.
+        setState((previous) => ({ ...previous, sessionAt: Date.now() }));
+        return;
+      }
       void refreshNow();
-    }, Math.max(0, expiresAt - Date.now() - REFRESH_SKEW_MS));
+    }, Math.max(0, expiresAt - Date.now() - REFRESH_SKEW_MS - jitter));
 
     return clearRefreshTimer;
   }, [state.status, state.sessionAt, clearRefreshTimer, refreshNow]);
@@ -254,8 +282,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [adoptSession]);
 
   const signOut = useCallback(async () => {
+    // `logout()` reads the stored access token synchronously before its first await, so it must
+    // start *before* `signOutLocally()` wipes storage. In the old order the token was already
+    // gone, the server call was skipped, and the server-side session stayed alive.
+    const pending = logout();
     signOutLocally();
-    await logout();
+    await pending;
   }, [signOutLocally]);
 
   const refreshUser = useCallback(async () => {
@@ -270,6 +302,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const tokens = getStoredTokens();
 
       if (!tokens) {
+        signOutLocally();
         throw new ApiError({
           code: AuthErrorCode.TOKEN_MISSING,
           message: "There is no stored session.",
@@ -313,6 +346,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
             const refreshedTokens = getStoredTokens();
             if (!refreshedTokens) {
+              signOutLocally();
               throw new ApiError({
                 code: AuthErrorCode.TOKEN_MISSING,
                 message: "The session was lost while renewing the access token.",
@@ -334,11 +368,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       };
 
-      try {
-        return await attempt(tokens.accessToken, 2);
-      } catch (error) {
-        throw error;
-      }
+      return attempt(tokens.accessToken, 2);
     },
     [adoptSession, signOutLocally]
   );

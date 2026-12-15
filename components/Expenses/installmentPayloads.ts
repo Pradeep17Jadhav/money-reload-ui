@@ -80,7 +80,12 @@ export const installmentPayloadsForMonth = (
         title: `${loan.title} EMI`,
         date,
         loanId: loan.id,
-        paymentMode: PaymentMode.NACH,
+        // NACH is a bank debit, and the API requires a bank-funded expense to name its account.
+        // Without one every auto-generated instalment was rejected (and the failure swallowed),
+        // so fall back to "other" when the loan has no linked account.
+        ...(loan.bankId
+          ? { paymentMode: PaymentMode.NACH, bankId: loan.bankId }
+          : { paymentMode: PaymentMode.OTHER }),
         destination: Destination.BANK_ACCOUNT,
         isEssential: true,
         isRecurring: true,

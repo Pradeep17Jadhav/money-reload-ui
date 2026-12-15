@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AuthPanel from "@/components/AuthPanel/AuthPanel";
 import AuthField from "@/components/AuthField/AuthField";
 import { useAuth } from "@/contexts/authContext";
@@ -25,6 +25,14 @@ const LoginPanel = () => {
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [banner, setBanner] = useState<string | null>(sessionRestoreMessage);
+
+  // The session can expire while this panel is already on screen (sign-out in another tab, a
+  // refresh that fails). Read only at mount, that message never appeared.
+  useEffect(() => {
+    if (sessionRestoreMessage !== null) {
+      setBanner(sessionRestoreMessage);
+    }
+  }, [sessionRestoreMessage]);
   const [serverFieldErrors, setServerFieldErrors] = useState<Record<string, string>>({});
 
   const errors = useMemo(() => validateLoginForm(values), [values]);

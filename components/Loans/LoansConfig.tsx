@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatDateOnly } from "@/helpers/dates";
 import { formatPaise, formatPercent } from "@/helpers/money";
 import { Badge, CellStack } from "@/components/Records/RecordTable/RecordTable";
@@ -42,9 +43,19 @@ const storedFigures = (loan: Loan): ResolvedLoan => ({
  * The API has no repayment ledger, so any such number would be invented rather
  * than read. Only what the record stores is shown.
  */
-export const LOAN_FIELDS: FieldConfig[] = [
+export const buildLoanFields = (
+  bankAccountOptions: { value: string; label: string }[] = [],
+  optionIcon?: (value: string) => ReactNode
+): FieldConfig[] => [
   { kind: "text", name: "title", label: "title", required: true, minLength: 1, maxLength: 150 },
-  { kind: "text", name: "lender", label: "lender", required: true, minLength: 1, maxLength: 120 },
+  {
+    kind: "select",
+    name: "bankId",
+    label: "lender",
+    required: true,
+    options: bankAccountOptions,
+    ...(optionIcon ? { optionIcon } : {}),
+  },
   { kind: "select", name: "loanType", label: "loan type", required: true, options: LOAN_TYPE_OPTIONS },
   { kind: "money", name: "principal", label: "principal", required: true },
   { kind: "percent", name: "interestRate", label: "interest rate", required: true },
@@ -64,6 +75,8 @@ export const LOAN_FIELDS: FieldConfig[] = [
   { kind: "text", name: "reference", label: "reference", maxLength: 60 },
   { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
 ];
+
+export const LOAN_FIELDS: FieldConfig[] = buildLoanFields();
 
 /**
  * The table's columns, given a way to read a loan's figures.

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatDateOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
 import { Badge, CellStack } from "@/components/Records/RecordTable/RecordTable";
@@ -18,7 +19,14 @@ import type { FieldConfig } from "@/types/RecordFormTypes";
 import type { Expense } from "@/types/FinanceTypes";
 import type { ResolvedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
 
-export const EXPENSE_FIELDS: FieldConfig[] = [
+export const BANK_ACCOUNT_PAYMENT_MODES = ["cheque", "upi", "neft", "imps", "nach", "net_banking", "dd", "bank_app", "phonepe", "gpay", "paytm", "cred"] as const;
+export const CARD_PAYMENT_MODES = ["card"] as const;
+
+export const buildExpenseFields = (
+  bankAccountOptions: { value: string; label: string }[] = [],
+  cardOptions: { value: string; label: string }[] = [],
+  optionIcon?: (value: string) => ReactNode
+): FieldConfig[] => [
   { kind: "text", name: "title", label: "title", required: true, minLength: 1, maxLength: 150 },
   { kind: "money", name: "amount", label: "amount", required: true },
   { kind: "date", name: "date", label: "date", required: true },
@@ -35,10 +43,26 @@ export const EXPENSE_FIELDS: FieldConfig[] = [
     label: "loan type",
     required: true,
     options: INSTALLMENT_TYPE_OPTIONS,
-    // Only meaningful for an instalment, and required once that is chosen.
     visibleWhen: { name: "category", equals: "installment" },
   },
   { kind: "select", name: "paymentMode", label: "payment mode", required: true, options: PAYMENT_MODE_OPTIONS },
+  {
+    kind: "select",
+    name: "bankId",
+    label: "bank account",
+    required: true,
+    options: bankAccountOptions,
+    ...(optionIcon ? { optionIcon } : {}),
+    visibleWhen: { name: "paymentMode", equals: [...BANK_ACCOUNT_PAYMENT_MODES] },
+  },
+  {
+    kind: "select",
+    name: "cardId",
+    label: "card",
+    required: true,
+    options: cardOptions,
+    visibleWhen: { name: "paymentMode", equals: [...CARD_PAYMENT_MODES] },
+  },
   { kind: "text", name: "merchant", label: "merchant", maxLength: 120 },
   { kind: "select", name: "destination", label: "destination", options: DESTINATION_OPTIONS },
   { kind: "switch", name: "isEssential", label: "This is an essential expense" },
@@ -55,6 +79,8 @@ export const EXPENSE_FIELDS: FieldConfig[] = [
   { kind: "text", name: "reason", label: "reason", maxLength: 300 },
   { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
 ];
+
+export const EXPENSE_FIELDS: FieldConfig[] = buildExpenseFields();
 
 /**
  * The table's columns, given a way to read an expense's figures.
@@ -150,6 +176,9 @@ export type ExpenseTotals = {
   recordCount: number;
   /** Linked expenses, whose amounts come from a loan rather than the record. */
   linkedExpenses: number;
+  /** Credit card bill payments, left out of every total above (the purchases already count). */
+  cardBillCount: number;
+  cardBillTotal: number;
   /** Of those, how many could not be read at all. */
   unresolved: number;
   isLoading: boolean;
@@ -192,6 +221,14 @@ export const expenseSummaryTiles = (totals: ExpenseTotals): SummaryTile[] => {
         totals.unresolved > 0
           ? `${totals.unresolved} could not be read`
           : "instalments from linked loans",
+    });
+  }
+
+  if (totals.cardBillCount > 0) {
+    tiles.push({
+      label: "Card bills paid",
+      value: formatPaise(totals.cardBillTotal),
+      subValue: "not counted again in totals",
     });
   }
 

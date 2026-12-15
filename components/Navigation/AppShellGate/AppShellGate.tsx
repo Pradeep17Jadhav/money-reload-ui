@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import AppShell from "../AppShell/AppShell";
+import { useAuth } from "@/contexts/authContext";
 
 const TOOL_ROUTE_PREFIXES = [
   "/calculators",
@@ -20,6 +21,8 @@ const isToolRoute = (pathname: string) =>
 
 export default function AppShellGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { status } = useAuth();
   if (isToolRoute(pathname)) return <>{children}</>;
+  if (status !== "authenticated") return <>{children}</>;
   return <AppShell>{children}</AppShell>;
 }

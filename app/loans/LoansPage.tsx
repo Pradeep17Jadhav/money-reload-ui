@@ -1,20 +1,22 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import ImportLoanDialog from "@/components/Loans/ImportLoanDialog/ImportLoanDialog";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
-import { createLoan, deleteLoan, listLoans, updateLoan } from "@/services/finance/records";
-import type { Loan } from "@/types/FinanceTypes";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
+import { createLoan, deleteLoan, listBanks, listLoans, updateLoan } from "@/services/finance/records";
+import type { Bank, Loan } from "@/types/FinanceTypes";
 import type { CrossFieldRule } from "@/types/RecordFormTypes";
 import {
-  LOAN_FIELDS,
+  buildLoanFields,
   LOAN_FILTERS,
   LOAN_SORT_OPTIONS,
   loanColumns,
   loanSummaryTiles,
 } from "@/components/Loans/LoansConfig";
+import BankLogo from "@/components/Cards/BankLogo";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
 
@@ -44,13 +46,40 @@ const LoansPage = () => {
     cacheKey: "loans",
   });
 
+  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) => listBanks(req, { limit: 100 }));
+  const bankById = useMemo(() => new Map(bankAccounts.map((b) => [b.id, b])), [bankAccounts]);
+  const bankOptions = useMemo(
+    () => bankAccounts.map((b) => ({ value: b.id, label: `${b.name} •••• ${b.accountLast4}` })),
+    [bankAccounts]
+  );
+  const fields = useMemo(
+    () => buildLoanFields(bankOptions, (value) => <BankLogo bankName={bankById.get(value)?.name ?? ""} size={18} />),
+    [bankOptions, bankById]
+  );
+
+  const withLender = useCallback(
+    (payload: Record<string, unknown>) => {
+      const bankId = typeof payload.bankId === "string" ? payload.bankId : "";
+      const bank = bankById.get(bankId);
+      return { ...payload, lender: bank?.name ?? (typeof payload.lender === "string" ? payload.lender : "") };
+    },
+    [bankById]
+  );
+
   const screen = useRecordsScreen<Loan>({
-    fields: LOAN_FIELDS,
+    fields,
     crossFieldRules: LOAN_RULES,
     recordToValues: (loan) => loan as unknown as Record<string, unknown>,
+    applyChange: ({ name, value, current }) => {
+      if (name === "bankId" && typeof value === "string") {
+        const bank = bankById.get(value);
+        return { ...current, lender: bank?.name ?? current.lender };
+      }
+      return current;
+    },
     getId: (loan) => loan.id,
-    create: createLoan,
-    update: updateLoan,
+    create: (req, payload) => createLoan(req, withLender(payload) as any),
+    update: (req, id, payload) => updateLoan(req, id, withLender(payload) as any),
     remove: deleteLoan,
     onMutated: collection.refetch,
   });

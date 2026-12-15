@@ -26,6 +26,10 @@ import {
   labelForEnumValue,
 } from "@/constants/records";
 import { CellStack } from "@/components/Records/RecordTable/RecordTable";
+import {
+  BANK_ACCOUNT_PAYMENT_MODES,
+  CARD_PAYMENT_MODES,
+} from "@/components/Expenses/ExpenseConfig";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
 import { ExpenseCategory, RecurrenceFrequency } from "@/types/FinanceTypes";
 import type { Expense, Loan, PaymentMode } from "@/types/FinanceTypes";
@@ -247,6 +251,23 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       nextErrors.paymentMode = "How was this paid?";
     }
 
+    // A bank- or card-funded mode must name its account. Reuse the one already on the expense,
+    // or the selected loan's bank account; otherwise the save would be refused by the API.
+    const selectedLoan = loans.find((loan) => loan.id === selectedId);
+    const needsBank = (BANK_ACCOUNT_PAYMENT_MODES as readonly string[]).includes(paymentMode);
+    const needsCard = (CARD_PAYMENT_MODES as readonly string[]).includes(paymentMode);
+    const bankId = needsBank ? (expense.bankId ?? selectedLoan?.bankId ?? null) : null;
+    const cardId = needsCard ? (expense.cardId ?? null) : null;
+
+    if (paymentMode && needsBank && !bankId) {
+      nextErrors.paymentMode =
+        "This mode needs a bank account. Pick another mode, or set the account in the expense form.";
+    }
+    if (paymentMode && needsCard && !cardId) {
+      nextErrors.paymentMode =
+        "This mode needs a card. Pick another mode, or set the card in the expense form.";
+    }
+
     if (!derived) {
       setBanner("Pick a loan to record an instalment for.");
 
@@ -276,6 +297,8 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       title,
       date: derived.date,
       paymentMode: paymentMode as PaymentMode,
+      bankId,
+      cardId,
       isEssential: values.isEssential === true,
       loanId: selectedId.length > 0 ? selectedId : null,
       ...(String(values.notes).trim() ? { notes: String(values.notes).trim() } : {}),

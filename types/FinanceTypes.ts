@@ -178,6 +178,8 @@ export type Loan = RecordTimestamps & {
    */
   title: string;
   lender: string;
+  /** The user's bank account the loan is with; its EMIs are debited from it. */
+  bankId?: string | null;
   loanType: LoanType;
   /**
    * Integer paise. `null` on an imported loan, which reads its figures from
@@ -311,13 +313,13 @@ export type Expense = RecordTimestamps & {
    * Integer paise, or `null` on an expense linked to a loan.
    *
    * A linked expense's amount is read from that loan's amortisation **at this expense's own
-   * month** — not at the current month, and never re-read at display time from whatever the
+   * month** - not at the current month, and never re-read at display time from whatever the
    * loan says now. A client that reads a null here must resolve it from `loanId` and `date`.
    */
   amount: number | null;
   /**
    * Which month this expense belongs to. The anchor the amount is resolved at, and the one
-   * thing about this payment the loan cannot know — which of its months were actually paid.
+   * thing about this payment the loan cannot know - which of its months were actually paid.
    */
   date: string;
   /** `null` on a linked expense, which is an `installment` by definition. */
@@ -333,6 +335,8 @@ export type Expense = RecordTimestamps & {
    */
   loanId: string | null;
   paymentMode: PaymentMode;
+  bankId: string | null;
+  cardId: string | null;
   destination: Destination;
   merchant: string | null;
   reason: string | null;
@@ -562,6 +566,7 @@ export type CardBillsSummary = {
 export type CreateLoanPayload = {
   title: string;
   lender: string;
+  bankId?: string | null;
   loanType: LoanType;
   interestType: InterestType;
   /** Always sent, and always from the calculation on an import. */
@@ -626,6 +631,8 @@ export type CreateExpensePayload = {
    */
   loanId?: string | null;
   paymentMode: PaymentMode;
+  bankId?: string | null;
+  cardId?: string | null;
   destination?: Destination;
   merchant?: string;
   reason?: string;

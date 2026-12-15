@@ -152,6 +152,10 @@ export const useRecurringExpenses = ({
                 date: `${month}-${pad(safeDay)}`,
                 category: source.category,
                 paymentMode: source.paymentMode,
+                // The API requires a bank- or card-funded expense to name its account; a copy
+                // without them was rejected, so the next month's entry was never created.
+                ...(source.bankId ? { bankId: source.bankId } : {}),
+                ...(source.cardId ? { cardId: source.cardId } : {}),
                 destination: source.destination,
                 ...(source.merchant ? { merchant: source.merchant } : {}),
                 ...(source.reason ? { reason: source.reason } : {}),

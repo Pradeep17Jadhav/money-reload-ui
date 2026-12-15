@@ -58,9 +58,12 @@ const LoanCalculatorSummary = ({
   const barsData: BarData[] = useMemo(
     () => [
       {
-        label: "Loan Amount",
+        // Principal repaid through EMIs. Prepayments are the rest of the principal, shown as
+        // their own segment — stacking the full loan amount *and* the prepayments counted the
+        // prepaid principal twice, so the bar overstated the total repayment.
+        label: "Principal",
         fill: "var(--primary-blue)",
-        value: loanAmount,
+        value: principalPaid,
       },
       {
         label: "Prepayments",
@@ -73,7 +76,7 @@ const LoanCalculatorSummary = ({
         value: interestPaid,
       },
     ],
-    [interestPaid, loanAmount, prepayments]
+    [interestPaid, principalPaid, prepayments]
   );
 
   return (

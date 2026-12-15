@@ -246,4 +246,17 @@ describe("LoginPanel", () => {
       "/register"
     );
   });
+
+  it("shows a session-expired message that arrives after the panel is on screen", () => {
+    const { rerender } = render(<LoginPanel />);
+    expect(screen.queryByText("Your session expired.")).toBeNull();
+
+    mockUseAuth.mockReturnValue({
+      ...mockUseAuth(),
+      sessionRestoreMessage: "Your session expired.",
+    });
+    rerender(<LoginPanel />);
+
+    expect(screen.getByText("Your session expired.")).toBeTruthy();
+  });
 });

@@ -96,6 +96,8 @@ const expense = (overrides: Partial<Expense> = {}): Expense => ({
   installmentType: null,
   loanId: LOAN_ID,
   paymentMode: PaymentMode.UPI,
+  bankId: null,
+  cardId: null,
   destination: Destination.BANK_ACCOUNT,
   merchant: null,
   reason: null,

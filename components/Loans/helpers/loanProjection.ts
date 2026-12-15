@@ -174,7 +174,7 @@ const summarise = (
     activeMonth: startMonth.add(activeMonthIndex, "month"),
     activeMonthIndex,
     principal: toPaise(draft.loanAmount + totalDisbursed),
-    interestRate: change?.roi ?? Number(draft.roi) ?? 0,
+    interestRate: change?.roi ?? (Number(draft.roi) || 0),
     emi: toPaise(change?.emi ?? schedule.baseEmi),
     tenureMonths: monthlyRows.length,
     monthlyRows,

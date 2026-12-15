@@ -78,6 +78,8 @@ const expense = (overrides: Partial<Expense> = {}): Expense => ({
   installmentType: null,
   loanId: "loan-active",
   paymentMode: PaymentMode.NACH,
+  bankId: null,
+  cardId: null,
   destination: Destination.BANK_ACCOUNT,
   merchant: null,
   reason: null,
@@ -187,12 +189,13 @@ describe("seeding the month's loan instalments", () => {
     });
 
     const posts = callsWithMethod(request, "POST");
+    // These loans have no linked bank account, so the instalment cannot be a NACH debit.
     expect(posts.map(([, options]) => options?.body)).toEqual([
       {
         title: "Home EMI",
         date: "2026-11-10",
         loanId: "loan-active",
-        paymentMode: PaymentMode.NACH,
+        paymentMode: PaymentMode.OTHER,
         destination: Destination.BANK_ACCOUNT,
         isEssential: true,
         isRecurring: true,
@@ -203,7 +206,7 @@ describe("seeding the month's loan instalments", () => {
         title: "Car EMI",
         date: "2026-11-10",
         loanId: "loan-imported",
-        paymentMode: PaymentMode.NACH,
+        paymentMode: PaymentMode.OTHER,
         destination: Destination.BANK_ACCOUNT,
         isEssential: true,
         isRecurring: true,
@@ -243,7 +246,8 @@ describe("seeding the month's loan instalments", () => {
 
   it("moves an existing row's date only, and posts nothing when no instalment is missing", async () => {
     const request = createRequest({
-      loans: [storedLoan],
+      // The loan's EMI date was changed after the instalment was saved.
+      loans: [{ ...storedLoan, updatedAt: "2026-11-06T00:00:00.000Z" }],
       expenses: [expense({ id: "exp-1", loanId: "loan-active", date: "2026-11-05" })],
     });
     mockUseAuth.mockReturnValue({ authorisedRequest: request });
@@ -313,5 +317,31 @@ describe("seeding the month's loan instalments", () => {
     expect(callsWithMethod(request, "PATCH")).toEqual([]);
     expect(onSeeded).toHaveBeenCalledTimes(1);
     expect(replacement).not.toHaveBeenCalled();
+  });
+
+  it("keeps a date the user set on the instalment after the loan last changed", async () => {
+    const request = createRequest({
+      loans: [{ ...storedLoan, updatedAt: "2026-10-01T00:00:00.000Z" }],
+      expenses: [
+        expense({
+          id: "exp-1",
+          loanId: "loan-active",
+          date: "2026-11-03",
+          updatedAt: "2026-11-03T00:00:00.000Z",
+        }),
+      ],
+    });
+    mockUseAuth.mockReturnValue({ authorisedRequest: request });
+    const onSeeded = jest.fn();
+
+    renderSeed(onSeeded);
+
+    await waitFor(() => {
+      expect(request).toHaveBeenCalled();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(callsWithMethod(request, "PATCH")).toEqual([]);
+    expect(onSeeded).not.toHaveBeenCalled();
   });
 });

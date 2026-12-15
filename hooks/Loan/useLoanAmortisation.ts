@@ -209,6 +209,7 @@ export const useLoanAmortisation = (
     timesPaidActual: schedule.totals.timesPaid,
     totalPaidActual: schedule.totals.totalPayment,
     baseEmi: schedule.baseEmi,
+    unpaidBalance: schedule.unpaidBalance,
     overrides,
     hasManualChanges,
     applyMonthChange,

@@ -6,6 +6,7 @@ import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import LoanExpenseDialog from "@/components/Expenses/LoanExpenseDialog/LoanExpenseDialog";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
 import { useExpenseTotals } from "@/components/Expenses/useExpenseTotals";
 import { useAutoLoanInstallments } from "@/components/Expenses/useAutoLoanInstallments";
@@ -13,17 +14,20 @@ import { useRecurringExpenses } from "@/components/Expenses/useRecurringExpenses
 import {
   createExpense,
   deleteExpense,
+  listBanks,
+  listCards,
   listExpenses,
   updateExpense,
 } from "@/services/finance/records";
-import type { Expense } from "@/types/FinanceTypes";
+import type { Bank, Card, Expense } from "@/types/FinanceTypes";
 import {
-  EXPENSE_FIELDS,
+  buildExpenseFields,
   EXPENSE_FILTERS,
   EXPENSE_SORT_OPTIONS,
   expenseColumns,
   expenseSummaryTiles,
 } from "@/components/Expenses/ExpenseConfig";
+import BankLogo from "@/components/Cards/BankLogo";
 
 const ExpensePage = () => {
   const now = new Date();
@@ -40,6 +44,22 @@ const ExpensePage = () => {
     };
   }, [selectedMonth, selectedYear]);
 
+  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) => listBanks(req, { limit: 100 }));
+  const { items: cards } = useCachedList<Card>("cards", (req) => listCards(req, { limit: 100 }));
+  const bankById = useMemo(() => new Map(bankAccounts.map((b) => [b.id, b])), [bankAccounts]);
+  const bankOptions = useMemo(
+    () => bankAccounts.map((b) => ({ value: b.id, label: `${b.name} •••• ${b.accountLast4}` })),
+    [bankAccounts]
+  );
+  const cardOptions = useMemo(
+    () => cards.map((c) => ({ value: c.id, label: `${c.title} •••• ${c.last4} (${c.cardType})` })),
+    [cards]
+  );
+  const fields = useMemo(
+    () => buildExpenseFields(bankOptions, cardOptions, (value) => <BankLogo bankName={bankById.get(value)?.name ?? ""} size={18} />),
+    [bankOptions, cardOptions, bankById]
+  );
+
   const collection = useRecordCollection<Expense>({
     list: listExpenses,
     remove: deleteExpense,
@@ -47,7 +67,7 @@ const ExpensePage = () => {
   });
 
   const screen = useRecordsScreen<Expense>({
-    fields: EXPENSE_FIELDS,
+    fields,
     // Local calendar date, not `toISOString`, which shifts the day west of UTC.
     createDefaults: { date: todayAsDateOnly() },
     recordToValues: (expense) => expense as unknown as Record<string, unknown>,

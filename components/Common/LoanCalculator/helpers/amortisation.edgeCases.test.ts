@@ -234,6 +234,7 @@ describe("timesPaid with an additional disbursement", () => {
     expect(Number((totals.totalPayment / 150_000).toFixed(2))).not.toBe(
       totals.timesPaid
     );
-    expect(totals.monthsPaid).toBe(12);
+    // The extra 50,000 is repaid on the same EMI, in months past the 12-month tenure.
+    expect(totals.monthsPaid).toBeGreaterThan(12);
   });
 });

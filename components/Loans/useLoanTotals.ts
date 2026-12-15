@@ -122,7 +122,10 @@ export const useLoanTotals = (reloadToken = 0): LoanTotals => {
 
             const figures = figuresFor(loan);
             totalPrincipal += figures.principal ?? 0;
-            totalEmi += figures.emiAmount ?? 0;
+            // Only a loan still being repaid has an EMI going out each month.
+            if (loan.status === LoanStatus.ACTIVE) {
+                totalEmi += figures.emiAmount ?? 0;
+            }
         }
 
         return {

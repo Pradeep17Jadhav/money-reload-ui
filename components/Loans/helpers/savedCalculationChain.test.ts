@@ -83,6 +83,8 @@ const expense = (date: string): Expense => ({
   installmentType: null,
   loanId: "loan-1",
   paymentMode: PaymentMode.NACH,
+  bankId: null,
+  cardId: null,
   destination: Destination.BANK_ACCOUNT,
   merchant: null,
   reason: null,

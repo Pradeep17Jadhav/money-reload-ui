@@ -45,7 +45,8 @@ const pad = (value: number): string => String(value).padStart(2, "0");
  *
  * - create an installment for any active loan with an EMI date that has none yet (a user can set
  *   an EMI date on a second loan after the first has already been seeded);
- * - move an existing installment's date when the loan's EMI date changed.
+ * - move an existing installment's date when the loan's EMI date changed since the installment
+ *   was last saved (a date the user set on the installment afterwards is left alone).
  *
  * A linked expense deliberately stores no amount: its figure is resolved from the loan on every
  * read, so a changed EMI is already reflected without a write. Only the date, which the expense
@@ -165,9 +166,20 @@ export const useAutoLoanInstallments = ({
             continue;
           }
 
-          const date = `${month}-${pad(loan.emiDay)}`;
+          // Clamp to the month's length: an EMI on the 31st falls on 28/29 Feb, 30 Apr, ...
+          // Unclamped, "2027-02-31" was sent and rejected, so the instalment never moved.
+          const [year, monthNumber] = month.split("-").map(Number);
+          const lastDay = new Date(year, monthNumber, 0).getDate();
+          const date = `${month}-${pad(Math.min(loan.emiDay, lastDay))}`;
 
-          if (expense.date !== date) {
+          /*
+           * Only a loan changed after the instalment was last saved can have a newer EMI date
+           * to follow. An instalment edited after its loan was a date the user picked by hand
+           * (paid early, paid late), and moving it back would undo their edit on every visit.
+           */
+          const loanIsNewer = Date.parse(loan.updatedAt) > Date.parse(expense.updatedAt);
+
+          if (expense.date !== date && loanIsNewer) {
             moved.push({ id: expense.id, date });
           }
         }

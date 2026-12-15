@@ -155,3 +155,36 @@ describe("finance records service", () => {
     expect(compactPayload({ a: 0, b: undefined, c: false })).toEqual({ a: 0, c: false });
   });
 });
+describe("reading every record", () => {
+  const pageOf = (page: number, totalPages: number) => ({
+    items: [{ id: `expense-${page}` }],
+    meta: { page, limit: 100, total: totalPages, totalPages, hasNextPage: page < totalPages },
+  });
+
+  it("follows every page when the largest page is asked for with no page number", async () => {
+    const paths: string[] = [];
+    const request = (async <TData,>(path: string): Promise<TData> => {
+      paths.push(path);
+      const page = Number(new URL(`http://x${path}`).searchParams.get("page") ?? "1");
+      return pageOf(page, 3) as TData;
+    }) as AuthedRequest;
+
+    const { items } = await listExpenses(request, { limit: 100 });
+
+    expect(items.map((item) => item.id)).toEqual(["expense-1", "expense-2", "expense-3"]);
+    expect(paths).toHaveLength(3);
+  });
+
+  it("returns only the requested page when a page is named", async () => {
+    const paths: string[] = [];
+    const request = (async <TData,>(path: string): Promise<TData> => {
+      paths.push(path);
+      return pageOf(2, 3) as TData;
+    }) as AuthedRequest;
+
+    const { items } = await listExpenses(request, { limit: 100, page: 2 });
+
+    expect(items).toHaveLength(1);
+    expect(paths).toHaveLength(1);
+  });
+});

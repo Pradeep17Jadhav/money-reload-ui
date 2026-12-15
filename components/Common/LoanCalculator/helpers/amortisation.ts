@@ -33,6 +33,11 @@ export type AmortisationSchedule = {
   yearlyRows: AmortisationRow[];
   /** The EMI the loan starts with, before any change. */
   baseEmi: number;
+  /**
+   * Balance still owed when the schedule stops. Zero for a loan that is paid off. Above zero
+   * only when the EMI in force cannot cover the interest, so the loan never closes.
+   */
+  unpaidBalance: number;
   totals: AmortisationTotals;
 };
 
@@ -111,6 +116,13 @@ export const resolveOverride = (
 const round = (value: number): number => Math.round(value);
 
 /**
+ * How far past the original tenure a schedule may run. A lowered EMI or a raised rate makes the
+ * loan take longer than planned; the schedule follows it to the end rather than stopping at the
+ * original tenure with money still owed. The cap only guards against a loan that never closes.
+ */
+export const MAX_SCHEDULE_MONTHS = 1200;
+
+/**
  * Builds the schedule. Pure, so the arithmetic can be tested without React.
  *
  * With no overrides this reproduces the original calculation exactly; the changes
@@ -136,7 +148,16 @@ export const buildAmortisation = (
   // measured against, since more money is owed than was originally sanctioned.
   let disbursedToDate = 0;
 
-  for (let index = 0; index < tenureMonths; index += 1) {
+  /*
+   * The schedule runs for the tenure and then on until the balance is cleared. Stopping at the
+   * original tenure left a balance unpaid whenever the EMI had been lowered or the rate raised
+   * mid-loan, and every total read as if the loan had closed.
+   */
+  for (
+    let index = 0;
+    index < tenureMonths || (balance > 0.5 && index < MAX_SCHEDULE_MONTHS);
+    index += 1
+  ) {
     const emiDate = baseDate.add(index, "month");
     const monthYear = Number(emiDate.format("YYYYMM"));
 
@@ -160,6 +181,12 @@ export const buildAmortisation = (
 
     const interest = balance * monthlyRate;
     const amountCanBeGivenToPrincipal = emi - interest;
+
+    // Past the tenure, an EMI that does not even cover the interest never closes the loan.
+    // Stop there and report what is still owed, instead of running to the cap.
+    if (index >= tenureMonths && amountCanBeGivenToPrincipal <= 0 && availablePrepayment <= 0) {
+      break;
+    }
     const isBalanceFullyPaid = amountCanBeGivenToPrincipal >= balance;
     const isBalanceFullyPaidWithPrepayment =
       amountCanBeGivenToPrincipal + availablePrepayment >= balance;
@@ -206,7 +233,13 @@ export const buildAmortisation = (
   const yearlyRows = buildYearlyRows(monthlyRows);
   const totals = buildTotals(yearlyRows, loanAmount, monthlyRows.length);
 
-  return { monthlyRows, yearlyRows, baseEmi, totals };
+  return {
+    monthlyRows,
+    yearlyRows,
+    baseEmi,
+    unpaidBalance: round(Math.max(0, balance)),
+    totals,
+  };
 };
 
 type YearAccumulator = {

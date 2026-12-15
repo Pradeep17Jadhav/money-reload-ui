@@ -54,7 +54,11 @@ jest.mock("@/app/blog/[blogUrl]/BlogPage", () => ({
   ),
 }));
 
+const mockRouter = { push: jest.fn(), replace: jest.fn() };
+
 jest.mock("next/navigation", () => ({
+  useRouter: () => mockRouter,
+  usePathname: () => "/blog",
   notFound: jest.fn(() => {
     throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
   }),

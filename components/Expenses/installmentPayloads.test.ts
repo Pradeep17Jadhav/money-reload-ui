@@ -59,7 +59,7 @@ const savedCalculation = (
 
 describe("installmentPayloadsForMonth", () => {
   it("sends the link, the month and only the facts the loan cannot derive", () => {
-    const payloads = installmentPayloadsForMonth([loan()], {}, "2026-03");
+    const payloads = installmentPayloadsForMonth([loan({ bankId: "bank-1" })], {}, "2026-03");
 
     expect(payloads).toEqual([
       {
@@ -69,6 +69,7 @@ describe("installmentPayloadsForMonth", () => {
           date: "2026-03-10",
           loanId: "loan-1",
           paymentMode: PaymentMode.NACH,
+          bankId: "bank-1",
           destination: Destination.BANK_ACCOUNT,
           isEssential: true,
           isRecurring: true,
@@ -82,6 +83,7 @@ describe("installmentPayloadsForMonth", () => {
     // resolved from the loan on every read, so sending them would be refused.
     expect(Object.keys(payloads[0].payload).sort()).toEqual(
       [
+        "bankId",
         "date",
         "destination",
         "isEssential",
@@ -96,6 +98,13 @@ describe("installmentPayloadsForMonth", () => {
     for (const forbidden of ["amount", "category", "installmentType"]) {
       expect(payloads[0].payload).not.toHaveProperty(forbidden);
     }
+  });
+
+  it("falls back to 'other' when the loan has no bank account, since NACH needs one", () => {
+    const [entry] = installmentPayloadsForMonth([loan({ bankId: null })], {}, "2026-03");
+
+    expect(entry.payload.paymentMode).toBe(PaymentMode.OTHER);
+    expect(entry.payload).not.toHaveProperty("bankId");
   });
 
   it.each([
