@@ -50,12 +50,44 @@ const PortfolioHero = ({ summary }: Props) => (
           <small>{signedPercent(summary.dayChangePercent)}</small>
         </dd>
       </div>
+      {summary.realisedPnl !== 0 || summary.dividends !== 0 ? (
+        <div className={styles.stat}>
+          <dt>Realised + dividends</dt>
+          <dd
+            data-tone={
+              summary.realisedPnl + summary.dividends >= 0 ? "up" : "down"
+            }
+          >
+            {signed(summary.realisedPnl + summary.dividends)}
+          </dd>
+        </div>
+      ) : null}
+      <div className={styles.stat}>
+        <dt>XIRR</dt>
+        <dd
+          data-tone={
+            summary.xirrPercent === null
+              ? undefined
+              : summary.xirrPercent >= 0
+                ? "up"
+                : "down"
+          }
+          data-testid="stocks-xirr"
+        >
+          {summary.xirrPercent === null
+            ? "-"
+            : `${summary.xirrPercent > 0 ? "+" : ""}${formatPercent(summary.xirrPercent)}`}
+        </dd>
+      </div>
       <div className={styles.stat}>
         <dt>Holdings</dt>
         <dd>
           {summary.holdingsCount}
           {summary.unpricedCount > 0 ? (
             <small> ({summary.unpricedCount} unpriced)</small>
+          ) : null}
+          {summary.closedCount > 0 ? (
+            <small> · {summary.closedCount} sold out</small>
           ) : null}
         </dd>
       </div>

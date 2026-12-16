@@ -16,7 +16,7 @@ import {
   formatHoldingPeriod,
   formatShares,
 } from "@/components/Stocks/Figures";
-import { sortHoldings } from "@/sdk/finance/stocks";
+import { sortHoldings, yearRangePosition } from "@/sdk/finance/stocks";
 import type { SortableStockColumn } from "@/sdk/finance/stocks";
 import { formatPercent } from "@/helpers/money";
 import type { StockHolding } from "@/types/StockTypes";
@@ -106,6 +106,65 @@ const COLUMNS: Column[] = [
     header: "Day %",
     sortKey: "dayChangePercent",
     render: (h) => <SignedPercent value={h.figures.dayChangePercent} />,
+  },
+  {
+    key: "xirr",
+    header: "XIRR",
+    sortKey: "xirrPercent",
+    render: (h) =>
+      h.figures.xirrPercent === null ? (
+        <span className={shared.muted}>-</span>
+      ) : (
+        <SignedPercent value={h.figures.xirrPercent} />
+      ),
+  },
+  {
+    key: "realisedPnl",
+    header: "Realised",
+    sortKey: "realisedPnl",
+    detailedOnly: true,
+    render: (h) => <SignedMoney paise={h.figures.realisedPnl} />,
+  },
+  {
+    key: "dividends",
+    header: "Dividends",
+    detailedOnly: true,
+    render: (h) => <Money paise={h.figures.dividends} />,
+  },
+  {
+    key: "totalReturn",
+    header: "Total return",
+    sortKey: "totalReturn",
+    detailedOnly: true,
+    render: (h) => <SignedMoney paise={h.figures.totalReturn} />,
+  },
+  {
+    key: "yearRange",
+    header: "52W range",
+    detailedOnly: true,
+    render: (h) => {
+      const position = yearRangePosition(h);
+      if (position === null) return <span className={shared.muted}>-</span>;
+      return (
+        <span
+          className={styles.yearRange}
+          title={`52-week low ${((h.quote?.yearLow ?? 0) / 100).toFixed(2)} · high ${((h.quote?.yearHigh ?? 0) / 100).toFixed(2)}`}
+        >
+          <Money paise={h.quote?.yearLow} />
+          <span
+            className={styles.yearTrack}
+            role="img"
+            aria-label={`${Math.round(position)}% of the way from the 52-week low to the high`}
+          >
+            <span
+              className={styles.yearMarker}
+              style={{ left: `${position}%` }}
+            />
+          </span>
+          <Money paise={h.quote?.yearHigh} />
+        </span>
+      );
+    },
   },
   {
     key: "dayOnInvestment",

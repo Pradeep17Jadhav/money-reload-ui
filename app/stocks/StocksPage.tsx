@@ -5,6 +5,7 @@ import Link from "next/link";
 import CandlestickChartOutlinedIcon from "@mui/icons-material/CandlestickChartOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
@@ -21,6 +22,10 @@ import HoldingsTable from "@/components/Stocks/HoldingsTable/HoldingsTable";
 import MarketInsights from "@/components/Stocks/MarketInsights/MarketInsights";
 import PurchaseGroups from "@/components/Stocks/PurchaseGroups/PurchaseGroups";
 import ImportDialog from "@/components/Stocks/ImportDialog/ImportDialog";
+import Watchlist from "@/components/Stocks/Watchlist/Watchlist";
+import { downloadText } from "@/helpers/download";
+import { todayAsDateOnly } from "@/helpers/dates";
+import { holdingsToCsv } from "@/sdk/finance/stocks";
 import { useStockPortfolio } from "@/hooks/Finance/useStockPortfolio";
 import { PATHS } from "@/constants/path";
 
@@ -30,6 +35,7 @@ const VIEWS = [
   { value: "holdings", label: "Holdings" },
   { value: "insights", label: "Today" },
   { value: "purchases", label: "Purchases" },
+  { value: "watchlist", label: "Watchlist" },
 ];
 
 /** `/stocks`: the share portfolio at live prices, with today's movers and purchase history. */
@@ -40,7 +46,14 @@ const StocksPage = () => {
   const [importOpen, setImportOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const holdings = portfolio?.items ?? [];
+  const [showSoldOut, setShowSoldOut] = useState(false);
+
+  const allHoldings = portfolio?.items ?? [];
+  // Fully sold holdings stay for their realised P&L but are out of the way by default.
+  const holdings = allHoldings.filter(
+    (holding) => holding.figures.quantity > 0,
+  );
+  const soldOut = allHoldings.length - holdings.length;
 
   return (
     <RequireAuth>
@@ -59,6 +72,21 @@ const StocksPage = () => {
               <RefreshRoundedIcon fontSize="small" />
               <span>{isRefreshing ? "Refreshing…" : "Refresh"}</span>
             </button>
+            {allHoldings.length > 0 ? (
+              <button
+                type="button"
+                className={styles.ghostButton}
+                onClick={() =>
+                  downloadText(
+                    `stocks-${todayAsDateOnly()}.csv`,
+                    holdingsToCsv(allHoldings),
+                  )
+                }
+              >
+                <FileDownloadOutlinedIcon fontSize="small" />
+                <span>Export</span>
+              </button>
+            ) : null}
             <button
               type="button"
               className={styles.ghostButton}
@@ -78,7 +106,7 @@ const StocksPage = () => {
 
           {isLoading ? (
             <LoadingState label="Loading your portfolio" />
-          ) : holdings.length === 0 ? (
+          ) : allHoldings.length === 0 ? (
             <EmptyState
               icon={<CandlestickChartOutlinedIcon />}
               title="No stocks yet."
@@ -102,7 +130,22 @@ const StocksPage = () => {
                 ariaLabel="Stocks view"
               />
               {view === "holdings" ? (
-                <HoldingsTable holdings={holdings} />
+                <>
+                  <HoldingsTable
+                    holdings={showSoldOut ? allHoldings : holdings}
+                  />
+                  {soldOut > 0 ? (
+                    <button
+                      type="button"
+                      className={styles.linkButton}
+                      onClick={() => setShowSoldOut((current) => !current)}
+                    >
+                      {showSoldOut
+                        ? "Hide sold-out holdings"
+                        : `Show ${soldOut} sold-out holding${soldOut === 1 ? "" : "s"}`}
+                    </button>
+                  ) : null}
+                </>
               ) : null}
               {view === "insights" ? (
                 <MarketInsights
@@ -111,13 +154,15 @@ const StocksPage = () => {
                 />
               ) : null}
               {view === "purchases" ? (
-                <PurchaseGroups holdings={holdings} />
+                <PurchaseGroups holdings={allHoldings} />
               ) : null}
+              {view === "watchlist" ? <Watchlist /> : null}
               <p className={styles.footnote}>
                 Prices come from a public market feed and may be delayed.
                 Holdings without a price are left out of the current value and
                 P&amp;L. See{" "}
-                <Link href={PATHS.INVESTMENTS}>all investments</Link>.
+                <Link href={PATHS.INVESTMENTS}>all investments</Link>,{" "}
+                <Link href={PATHS.PORTFOLIO}>portfolio and capital gains</Link>.
               </p>
             </>
           ) : null}

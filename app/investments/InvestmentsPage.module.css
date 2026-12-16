@@ -205,3 +205,15 @@
 .shortcutChevron {
   color: var(--foreground-caption);
 }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-3);
+}
+
+.tilesNote {
+  margin: var(--space-2) 0 0;
+  color: var(--foreground-secondary);
+  font-size: var(--text-xs, 12px);
+}

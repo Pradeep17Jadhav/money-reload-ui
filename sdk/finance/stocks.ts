@@ -97,7 +97,10 @@ export type SortableStockColumn =
   | "pnlPercent"
   | "dayChangePercent"
   | "totalDayChange"
-  | "daysHeld";
+  | "daysHeld"
+  | "xirrPercent"
+  | "realisedPnl"
+  | "totalReturn";
 
 /** Sort holdings by a column; holdings without a value for it always go last. */
 export const sortHoldings = (
@@ -248,3 +251,73 @@ export const parseHoldingsCsv = (text: string): ParsedImport =>
       .split(/\r?\n/)
       .map(splitCsvLine),
   );
+
+/** One CSV cell: quoted when it holds a comma, quote or line break. */
+export const csvCell = (value: string | number | null | undefined): string => {
+  if (value === null || value === undefined) return "";
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+
+/** Rows of cells into CSV text (CRLF, as spreadsheets expect). */
+export const toCsv = (
+  rows: readonly (readonly (string | number | null | undefined)[])[],
+): string => rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+
+const rupees = (paise: number | null) =>
+  paise === null ? null : (paise / 100).toFixed(2);
+
+/**
+ * Holdings as a spreadsheet: one row per holding with plain numbers (rupees, two decimals),
+ * so the file opens cleanly in Excel or Sheets. Fully sold holdings are included.
+ */
+export const holdingsToCsv = (holdings: readonly StockHolding[]): string =>
+  toCsv([
+    [
+      "Symbol",
+      "Exchange",
+      "Name",
+      "Quantity",
+      "Average price",
+      "Invested",
+      "Last price",
+      "Current value",
+      "Unrealised P&L",
+      "Unrealised %",
+      "Realised P&L",
+      "Dividends",
+      "Total return",
+      "XIRR %",
+      "52W low",
+      "52W high",
+      "Days held",
+    ],
+    ...holdings.map((holding) => [
+      holding.symbol,
+      holding.exchange,
+      holding.name,
+      holding.figures.quantity,
+      rupees(holding.figures.averagePrice),
+      rupees(holding.figures.invested),
+      rupees(holding.figures.lastPrice),
+      rupees(holding.figures.currentValue),
+      rupees(holding.figures.pnl),
+      holding.figures.pnlPercent,
+      rupees(holding.figures.realisedPnl),
+      rupees(holding.figures.dividends),
+      rupees(holding.figures.totalReturn),
+      holding.figures.xirrPercent,
+      rupees(holding.quote?.yearLow ?? null),
+      rupees(holding.quote?.yearHigh ?? null),
+      holding.figures.daysHeld,
+    ]),
+  ]);
+
+/** Where today's price sits between the 52-week low (0) and high (100), or `null`. */
+export const yearRangePosition = (holding: StockHolding): number | null => {
+  const low = holding.quote?.yearLow;
+  const high = holding.quote?.yearHigh;
+  const last = holding.figures.lastPrice;
+  if (low == null || high == null || last === null || high <= low) return null;
+  return Math.min(100, Math.max(0, ((last - low) / (high - low)) * 100));
+};

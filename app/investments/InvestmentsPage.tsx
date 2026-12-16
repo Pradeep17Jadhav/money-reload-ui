@@ -9,7 +9,9 @@ import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
-import StocksTile from "@/components/Stocks/StocksTile/StocksTile";
+import StocksTile, {
+  FundsTile,
+} from "@/components/Stocks/StocksTile/StocksTile";
 import {
   EmptyState,
   LoadingState,
@@ -78,8 +80,17 @@ const InvestmentsPage = () => {
           </section>
 
           <section>
-            <h2 className={styles.sectionTitle}>Stocks</h2>
-            <StocksTile />
+            <h2 className={styles.sectionTitle}>Market investments</h2>
+            <div className={styles.tiles}>
+              <StocksTile />
+              <FundsTile />
+            </div>
+            <p className={styles.tilesNote}>
+              Valued at live prices and NAVs, separately from the totals above.{" "}
+              <Link href={PATHS.PORTFOLIO}>
+                Allocation, growth and capital gains
+              </Link>
+            </p>
           </section>
 
           <section>

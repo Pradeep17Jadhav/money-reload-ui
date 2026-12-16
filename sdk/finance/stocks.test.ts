@@ -3,6 +3,9 @@ import {
   parseHoldingsCsv,
   sortHoldings,
   splitCsvLine,
+  csvCell,
+  holdingsToCsv,
+  yearRangePosition,
 } from "@/sdk/finance/stocks";
 import type { StockHolding, StockLot } from "@/types/StockTypes";
 
@@ -171,5 +174,49 @@ describe("parseHoldingsCsv", () => {
 
   it("says so when the file has no recognisable header", () => {
     expect(parseHoldingsCsv("a,b,c\n1,2,3").recognised).toBe(false);
+  });
+});
+
+describe("holdingsToCsv", () => {
+  it("writes one row per holding in rupees and quotes awkward cells", () => {
+    const csv = holdingsToCsv([
+      holding("INFY", [], {
+        quantity: 10,
+        invested: 1_000_000,
+        averagePrice: 100_000,
+        lastPrice: 150_000,
+        currentValue: 1_500_000,
+        pnl: 500_000,
+        pnlPercent: 50,
+        realisedPnl: 12_345,
+        xirrPercent: 21.5,
+      }),
+    ]).split("\r\n");
+    expect(csv[0]).toMatch(/^Symbol,Exchange,Name,Quantity,Average price/);
+    expect(csv[1]).toBe(
+      "INFY,NSE,,10,1000.00,10000.00,1500.00,15000.00,5000.00,50,123.45,0.00,,21.5,,,0",
+    );
+    expect(csvCell('Tata, "Motors"')).toBe('"Tata, ""Motors"""');
+  });
+
+  it("places today's price inside the 52-week range", () => {
+    const base = holding("A", [], { lastPrice: 150 });
+    expect(yearRangePosition(base)).toBeNull();
+    expect(
+      yearRangePosition({
+        ...base,
+        quote: {
+          lastPrice: 150,
+          previousClose: null,
+          dayHigh: null,
+          dayLow: null,
+          yearHigh: 200,
+          yearLow: 100,
+          marketTime: null,
+          fetchedAt: "2026-12-16T00:00:00.000Z",
+          stale: false,
+        },
+      }),
+    ).toBe(50);
   });
 });

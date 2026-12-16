@@ -49,3 +49,15 @@
 .footnote a {
   color: var(--primary);
 }
+
+.linkButton {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--foreground-secondary);
+  font: inherit;
+  font-size: var(--text-xs, 12px);
+  text-decoration: underline;
+  cursor: pointer;
+}
