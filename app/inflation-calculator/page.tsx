@@ -1,9 +1,9 @@
-import QuickCalculatorPage, {
-  quickCalculatorMetadata,
-} from "@/components/Calculator/QuickCalculatorPage/QuickCalculatorPage";
+import EnginePage, {
+  engineMetadata,
+} from "@/components/Calculators/EnginePage";
 
-export const metadata = quickCalculatorMetadata("inflation");
+export const metadata = engineMetadata("inflation");
 
-const Page = () => <QuickCalculatorPage id="inflation" />;
+const Page = () => <EnginePage id="inflation" />;
 
 export default Page;

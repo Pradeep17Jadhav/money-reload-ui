@@ -1,368 +1,349 @@
 import type { ElementType } from "react";
 import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
+import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
 import AutoGraphRoundedIcon from "@mui/icons-material/AutoGraphRounded";
+import BadgeRoundedIcon from "@mui/icons-material/BadgeRounded";
 import BeachAccessRoundedIcon from "@mui/icons-material/BeachAccessRounded";
 import CalculateRoundedIcon from "@mui/icons-material/CalculateRounded";
-import ChildCareRoundedIcon from "@mui/icons-material/ChildCareRounded";
+import CompareArrowsRoundedIcon from "@mui/icons-material/CompareArrowsRounded";
 import CreditCardRoundedIcon from "@mui/icons-material/CreditCardRounded";
 import ElderlyRoundedIcon from "@mui/icons-material/ElderlyRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import HomeWorkRoundedIcon from "@mui/icons-material/HomeWorkRounded";
-import HouseRoundedIcon from "@mui/icons-material/HouseRounded";
-import LocalOfferRoundedIcon from "@mui/icons-material/LocalOfferRounded";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
+import LockClockRoundedIcon from "@mui/icons-material/LockClockRounded";
 import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import PercentRoundedIcon from "@mui/icons-material/PercentRounded";
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
+import PriceChangeRoundedIcon from "@mui/icons-material/PriceChangeRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
-import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import ShowChartRoundedIcon from "@mui/icons-material/ShowChartRounded";
-import TrendingDownRoundedIcon from "@mui/icons-material/TrendingDownRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
+import VerifiedRoundedIcon from "@mui/icons-material/VerifiedRounded";
+import VolunteerActivismRoundedIcon from "@mui/icons-material/VolunteerActivismRounded";
 import WorkHistoryRoundedIcon from "@mui/icons-material/WorkHistoryRounded";
-import WalletRoundedIcon from "@mui/icons-material/WalletRounded";
-import CardGiftcardRoundedIcon from "@mui/icons-material/CardGiftcardRounded";
 
-/**
- * Every calculator the site offers, in one list.
- *
- * Menus, the calculators hub, the command palette, related-calculator rows and the footer
- * all read from here, so a new calculator is registered once and shows up everywhere.
- */
-
-export type CalculatorCategory =
-  | "Investing"
-  | "Saving"
-  | "Retirement"
-  | "Planning"
-  | "Borrowing"
-  | "Tax & salary";
-
-export const CALCULATOR_CATEGORY_ORDER: CalculatorCategory[] = [
+/** The shelves calculators sit on, in display order. */
+export const CALCULATOR_CATEGORIES = [
   "Investing",
   "Saving",
   "Retirement",
-  "Planning",
   "Borrowing",
   "Tax & salary",
-];
+  "Everyday maths",
+] as const;
 
-/** Where a calculator applies: everywhere, or only to Indian rupee visitors. */
-export type CalculatorRegion = "all" | "IN";
+export type CalculatorCategory = (typeof CALCULATOR_CATEGORIES)[number];
 
-export type CalculatorEntry = {
+/**
+ * Where a calculator applies. "IN" tools model Indian schemes or tax rules and are only
+ * offered when the visitor uses rupees. The loan tool is a "Mortgage" in dollars and a
+ * "Loan EMI" everywhere else.
+ */
+export type CalculatorRegion = "any" | "IN" | "USD" | "notUSD";
+
+export type CatalogEntry = {
   path: string;
-  /** Full name, e.g. "PPF calculator". */
-  name: string;
-  /** Short label for dense menus, e.g. "PPF". */
-  shortName: string;
+  /** Full name for cards and page titles, e.g. "SIP Calculator". */
+  title: string;
+  /** Short name for menus, e.g. "SIP" or "Rent vs buy". */
+  label: string;
   description: string;
   category: CalculatorCategory;
   icon: ElementType;
   region: CalculatorRegion;
-  /** Extra words the search should match. */
+  /** Extra words that should find it in search. */
   keywords?: string;
-  /** Added in v2; shown with a "New" tag for a while. */
-  isNew?: boolean;
+  /** Shown in the "Popular" row of the launcher. */
+  popular?: boolean;
 };
 
-export const CALCULATORS: CalculatorEntry[] = [
+/** Every calculator MoneyReload offers. The one list every menu, search and hub reads. */
+export const CALCULATOR_CATALOG: CatalogEntry[] = [
   // Investing
   {
     path: "/sip-calculator",
-    name: "SIP calculator",
-    shortName: "SIP",
+    title: "SIP Calculator",
+    label: "SIP",
     description: "Monthly investing with step-ups",
     category: "Investing",
     icon: TrendingUpRoundedIcon,
-    region: "all",
-    keywords: "mutual fund systematic investment plan step up",
+    region: "any",
+    keywords: "mutual fund systematic investment",
+    popular: true,
   },
   {
     path: "/lumpsum-calculator",
-    name: "Lumpsum calculator",
-    shortName: "Lumpsum",
+    title: "Lumpsum Calculator",
+    label: "Lumpsum",
     description: "One-time investment growth",
     category: "Investing",
     icon: SavingsRoundedIcon,
-    region: "all",
+    region: "any",
     keywords: "one time mutual fund",
   },
   {
+    path: "/goal-sip-calculator",
+    title: "Goal Planner",
+    label: "Goal planner",
+    description: "What to invest to reach a target",
+    category: "Investing",
+    icon: FlagRoundedIcon,
+    region: "any",
+    keywords: "target goal reverse sip",
+    popular: true,
+  },
+  {
     path: "/swp-calculator",
-    name: "SWP calculator",
-    shortName: "SWP",
-    description: "Monthly withdrawals from a corpus",
+    title: "SWP Calculator",
+    label: "SWP",
+    description: "How long withdrawals will last",
     category: "Investing",
     icon: PaymentsRoundedIcon,
-    region: "all",
-    keywords: "systematic withdrawal plan income pension drawdown",
-    isNew: true,
+    region: "any",
+    keywords: "systematic withdrawal plan income",
   },
   {
     path: "/cagr-calculator",
-    name: "CAGR calculator",
-    shortName: "CAGR",
-    description: "Annual growth rate between two values",
+    title: "CAGR Calculator",
+    label: "CAGR",
+    description: "Yearly growth rate of an investment",
     category: "Investing",
     icon: ShowChartRoundedIcon,
-    region: "all",
+    region: "any",
     keywords: "compound annual growth rate return",
-    isNew: true,
   },
   // Saving
   {
     path: "/fd-calculator",
-    name: "Fixed deposit calculator",
-    shortName: "Fixed Deposit",
+    title: "Fixed Deposit (FD) Calculator",
+    label: "Fixed Deposit",
     description: "Maturity value and interest",
     category: "Saving",
     icon: AccountBalanceRoundedIcon,
-    region: "all",
+    region: "any",
     keywords: "fd bank deposit",
   },
   {
     path: "/rd-calculator",
-    name: "Recurring deposit calculator",
-    shortName: "Recurring Deposit",
+    title: "Recurring Deposit (RD) Calculator",
+    label: "Recurring Deposit",
     description: "Monthly deposit returns",
     category: "Saving",
     icon: EventRepeatRoundedIcon,
-    region: "all",
+    region: "any",
     keywords: "rd bank deposit",
   },
   {
     path: "/ppf-calculator",
-    name: "PPF calculator",
-    shortName: "PPF",
-    description: "15-year Public Provident Fund",
+    title: "PPF Calculator",
+    label: "PPF",
+    description: "Public Provident Fund maturity",
     category: "Saving",
-    icon: ShieldRoundedIcon,
+    icon: LockClockRoundedIcon,
     region: "IN",
     keywords: "public provident fund tax free",
-    isNew: true,
+    popular: true,
   },
   {
     path: "/sukanya-samriddhi-calculator",
-    name: "Sukanya Samriddhi calculator",
-    shortName: "Sukanya Samriddhi",
-    description: "SSY maturity for your daughter",
+    title: "Sukanya Samriddhi Calculator",
+    label: "Sukanya Samriddhi",
+    description: "SSY maturity for a daughter",
     category: "Saving",
-    icon: ChildCareRoundedIcon,
+    icon: VolunteerActivismRoundedIcon,
     region: "IN",
-    keywords: "ssy girl child daughter",
-    isNew: true,
-  },
-  {
-    path: "/compound-interest-calculator",
-    name: "Compound interest calculator",
-    shortName: "Compound Interest",
-    description: "Interest on interest, any frequency",
-    category: "Saving",
-    icon: AutoGraphRoundedIcon,
-    region: "all",
-    keywords: "ci compounding",
-    isNew: true,
-  },
-  {
-    path: "/simple-interest-calculator",
-    name: "Simple interest calculator",
-    shortName: "Simple Interest",
-    description: "Interest on the principal only",
-    category: "Saving",
-    icon: PercentRoundedIcon,
-    region: "all",
-    keywords: "si",
-    isNew: true,
+    keywords: "ssy girl child",
   },
   // Retirement
   {
     path: "/retirement-calculator",
-    name: "Retirement planner",
-    shortName: "Retirement",
-    description: "Corpus and monthly saving you need",
+    title: "Retirement Planner",
+    label: "Retirement planner",
+    description: "Corpus and monthly savings needed",
     category: "Retirement",
     icon: BeachAccessRoundedIcon,
-    region: "all",
-    keywords: "retire corpus fire pension",
-    isNew: true,
+    region: "any",
+    keywords: "fire pension corpus",
+    popular: true,
   },
   {
     path: "/epf-calculator",
-    name: "EPF calculator",
-    shortName: "EPF",
-    description: "Provident fund balance at retirement",
+    title: "EPF Calculator",
+    label: "EPF",
+    description: "Provident fund at retirement",
     category: "Retirement",
-    icon: WorkHistoryRoundedIcon,
+    icon: BadgeRoundedIcon,
     region: "IN",
-    keywords: "employee provident fund pf",
-    isNew: true,
+    keywords: "pf provident fund vpf employee",
   },
   {
     path: "/nps-calculator",
-    name: "NPS calculator",
-    shortName: "NPS",
-    description: "Pension corpus and monthly annuity",
+    title: "NPS Calculator",
+    label: "NPS",
+    description: "Pension, lump sum and annuity",
     category: "Retirement",
     icon: ElderlyRoundedIcon,
     region: "IN",
     keywords: "national pension system annuity",
-    isNew: true,
-  },
-  // Planning
-  {
-    path: "/goal-planner",
-    name: "Goal planner",
-    shortName: "Goal",
-    description: "SIP or lump sum to reach a goal",
-    category: "Planning",
-    icon: FlagRoundedIcon,
-    region: "all",
-    keywords: "target education house car wedding",
-    isNew: true,
   },
   {
-    path: "/inflation-calculator",
-    name: "Inflation calculator",
-    shortName: "Inflation",
-    description: "Future cost and purchasing power",
-    category: "Planning",
-    icon: TrendingDownRoundedIcon,
-    region: "all",
-    keywords: "purchasing power future value price rise",
-    isNew: true,
+    path: "/gratuity-calculator",
+    title: "Gratuity Calculator",
+    label: "Gratuity",
+    description: "Gratuity on leaving a job",
+    category: "Retirement",
+    icon: WorkHistoryRoundedIcon,
+    region: "IN",
+    keywords: "salary service years",
   },
   // Borrowing
   {
     path: "/loan-emi-calculator",
-    name: "Loan EMI calculator",
-    shortName: "Loan",
+    title: "Loan Calculator",
+    label: "Loan EMI",
     description: "EMI, tenure or rate, with prepayments",
     category: "Borrowing",
     icon: CalculateRoundedIcon,
-    region: "all",
-    keywords: "emi home car loan amortisation prepayment",
+    region: "notUSD",
+    keywords: "home car loan emi",
+    popular: true,
   },
   {
     path: "/mortgage-calculator",
-    name: "Mortgage calculator",
-    shortName: "Mortgage",
-    description: "Home loan repayments",
+    title: "Mortgage Calculator",
+    label: "Mortgage",
+    description: "Monthly payment, with prepayments",
     category: "Borrowing",
     icon: HomeWorkRoundedIcon,
-    region: "all",
-    keywords: "home loan house",
+    region: "USD",
+    keywords: "home loan payment",
+    popular: true,
   },
   {
     path: "/personal-loan-calculator",
-    name: "Personal loan calculator",
-    shortName: "Personal Loan",
-    description: "Compare personal loan EMIs",
+    title: "Personal Loan Calculator",
+    label: "Personal loan",
+    description: "Personal loan EMI and interest",
     category: "Borrowing",
-    icon: WalletRoundedIcon,
-    region: "all",
+    icon: PersonRoundedIcon,
+    region: "any",
     keywords: "emi",
   },
   {
+    path: "/loan-eligibility-calculator",
+    title: "Loan Eligibility Calculator",
+    label: "Loan eligibility",
+    description: "How much you can borrow",
+    category: "Borrowing",
+    icon: VerifiedRoundedIcon,
+    region: "any",
+    keywords: "home loan affordability foir income",
+  },
+  {
+    path: "/prepay-vs-invest-calculator",
+    title: "Prepay or Invest Calculator",
+    label: "Prepay or invest",
+    description: "Pay down the loan or invest the money",
+    category: "Borrowing",
+    icon: CompareArrowsRoundedIcon,
+    region: "any",
+    keywords: "prepayment part payment home loan",
+  },
+  {
     path: "/credit-card-payoff-calculator",
-    name: "Credit card payoff calculator",
-    shortName: "Credit Card Payoff",
+    title: "Credit Card Payoff Calculator",
+    label: "Credit card payoff",
     description: "Months to clear a card balance",
     category: "Borrowing",
     icon: CreditCardRoundedIcon,
-    region: "all",
-    keywords: "debt revolving interest apr",
-    isNew: true,
+    region: "any",
+    keywords: "debt payoff interest",
+  },
+  {
+    path: "/rent-vs-buy-calculator",
+    title: "Rent vs Buy Calculator",
+    label: "Rent vs buy",
+    description: "Is buying a home worth it",
+    category: "Borrowing",
+    icon: ApartmentRoundedIcon,
+    region: "any",
+    keywords: "house home rent buy",
   },
   // Tax & salary
   {
     path: "/income-tax-calculator",
-    name: "Income tax calculator",
-    shortName: "Income Tax",
+    title: "Income Tax Calculator",
+    label: "Income Tax",
     description: "Old vs new regime",
     category: "Tax & salary",
     icon: ReceiptLongRoundedIcon,
     region: "IN",
-    keywords: "itr slab regime",
+    keywords: "tax slab regime",
+    popular: true,
   },
   {
     path: "/hra-calculator",
-    name: "HRA exemption calculator",
-    shortName: "HRA",
+    title: "HRA Exemption Calculator",
+    label: "HRA exemption",
     description: "Tax-free part of your HRA",
     category: "Tax & salary",
-    icon: HouseRoundedIcon,
+    icon: KeyRoundedIcon,
     region: "IN",
-    keywords: "house rent allowance exemption",
-    isNew: true,
-  },
-  {
-    path: "/gratuity-calculator",
-    name: "Gratuity calculator",
-    shortName: "Gratuity",
-    description: "Gratuity due when you leave",
-    category: "Tax & salary",
-    icon: CardGiftcardRoundedIcon,
-    region: "IN",
-    keywords: "resignation retirement employer",
-    isNew: true,
+    keywords: "house rent allowance tax",
   },
   {
     path: "/gst-calculator",
-    name: "GST calculator",
-    shortName: "GST",
+    title: "GST Calculator",
+    label: "GST",
     description: "Add or remove GST from a price",
     category: "Tax & salary",
-    icon: LocalOfferRoundedIcon,
+    icon: PercentRoundedIcon,
     region: "IN",
     keywords: "goods services tax cgst sgst",
-    isNew: true,
+  },
+  // Everyday maths
+  {
+    path: "/compound-interest-calculator",
+    title: "Compound Interest Calculator",
+    label: "Compound interest",
+    description: "Interest on interest, any frequency",
+    category: "Everyday maths",
+    icon: AutoGraphRoundedIcon,
+    region: "any",
+    keywords: "simple interest",
+  },
+  {
+    path: "/inflation-calculator",
+    title: "Inflation Calculator",
+    label: "Inflation",
+    description: "Future cost and buying power",
+    category: "Everyday maths",
+    icon: PriceChangeRoundedIcon,
+    region: "any",
+    keywords: "purchasing power future value",
   },
 ];
 
-export const CALCULATORS_HUB_PATH = "/calculators";
-
-/** The most used calculators, for short lists such as the mobile menu and the footer. */
-export const POPULAR_CALCULATOR_PATHS = [
-  "/sip-calculator",
-  "/loan-emi-calculator",
-  "/income-tax-calculator",
-  "/fd-calculator",
-  "/ppf-calculator",
-  "/goal-planner",
-  "/retirement-calculator",
-];
-
-/** The calculators that apply to a visitor's currency, in catalog order. */
-export const calculatorsFor = (isINR: boolean): CalculatorEntry[] =>
-  CALCULATORS.filter((entry) => entry.region === "all" || isINR);
-
-export const findCalculator = (path: string | null | undefined) =>
-  CALCULATORS.find((entry) => entry.path === path);
-
-export type CalculatorGroup = {
-  category: CalculatorCategory;
-  entries: CalculatorEntry[];
+/** The calculators offered to a visitor using `currency`. */
+export const catalogFor = ({
+  currency,
+  isINR,
+}: {
+  currency: string;
+  isINR: boolean;
+}): CatalogEntry[] => {
+  const isUSD = currency === "USD";
+  return CALCULATOR_CATALOG.filter(
+    (entry) =>
+      entry.region === "any" ||
+      (entry.region === "IN" && isINR) ||
+      (entry.region === "USD" && isUSD) ||
+      (entry.region === "notUSD" && !isUSD),
+  );
 };
 
-/** Entries shelved by category, in display order, empty categories dropped. */
-export const groupCalculators = (entries: CalculatorEntry[]): CalculatorGroup[] =>
-  CALCULATOR_CATEGORY_ORDER.map((category) => ({
-    category,
-    entries: entries.filter((entry) => entry.category === category),
-  })).filter((group) => group.entries.length > 0);
-
-/** A few calculators in the same category first, then the most popular ones. */
-export const relatedCalculators = (
-  path: string,
-  entries: CalculatorEntry[],
-  limit = 6,
-): CalculatorEntry[] => {
-  const current = findCalculator(path);
-  const others = entries.filter((entry) => entry.path !== path);
-  const sameCategory = current
-    ? others.filter((entry) => entry.category === current.category)
-    : [];
-  const rest = others.filter((entry) => !sameCategory.includes(entry));
-  return [...sameCategory, ...rest].slice(0, limit);
-};
+export const catalogEntry = (path: string): CatalogEntry | undefined =>
+  CALCULATOR_CATALOG.find((entry) => entry.path === path);

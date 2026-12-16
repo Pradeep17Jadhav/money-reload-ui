@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, useCallback, useId, useMemo } from "react";
+import classnames from "classnames";
 import { amountInWords } from "@/helpers/words";
 import InputAdornment from "@mui/material/InputAdornment/InputAdornment";
 import TextField from "@mui/material/TextField/TextField";
@@ -169,7 +170,13 @@ const InputElement = ({
         />
       )}
 
-      {(words || hint) && <div className={styles.caption}>{words ?? hint}</div>}
+      {(words || hint) && (
+        <div
+          className={classnames(styles.caption, { [styles.words]: !!words })}
+        >
+          {words ?? hint}
+        </div>
+      )}
 
       {showChips && (
         <SelectionButtonsSet

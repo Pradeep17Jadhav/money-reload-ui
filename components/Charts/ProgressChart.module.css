@@ -1,3 +1,8 @@
+/* Lets the chart lay itself out by its own width, not the viewport's. */
+.wrap {
+    container-type: inline-size;
+}
+
 .chart {
     display: grid;
     grid-template-columns: 168px minmax(0, 1fr);
@@ -61,9 +66,19 @@
 
 .legendLabel {
     color: var(--foreground-secondary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
+}
+
+/* In a narrow card the legend goes under the ring, so its labels have room. */
+@container (max-width: 460px) {
+    .chart {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+    }
+
+    .legend {
+        width: 100%;
+    }
 }
 
 .legendValue {

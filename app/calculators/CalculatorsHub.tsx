@@ -3,51 +3,54 @@
 import { useMemo, useState } from "react";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import CalculatorBannerItem from "@/components/CalculatorBannerItem/CalculatorBannerItem";
-import { findCalculator } from "@/constants/calculatorCatalog";
-import { CALCULATOR_CATEGORIES, CALCULATOR_CATEGORY_ORDER } from "./constants";
+import { buildHubTiles, HUB_CATEGORY_ORDER, type ConfigTile } from "./hubTiles";
 
 import styles from "./CalculatorsPage.module.css";
 
-export type HubTile = {
-  path: string;
-  label: string;
-  /** A config-supplied image; used only for tools the catalog has no icon for. */
-  imgSrc?: string;
-  description?: string;
-};
-
 const ALL = "All";
 
-/** The searchable, filterable shelves of calculators on `/calculators`. */
-const CalculatorsHub = ({ tiles }: { tiles: HubTile[] }) => {
+type Props = {
+  /** The illustrated tiles from the remote config. */
+  configTiles: ConfigTile[];
+  /** Fallback copy for configured tiles that have none. */
+  hints?: Record<string, string>;
+};
+
+/**
+ * The searchable, filterable shelves of calculators on `/calculators`. Built here, on the
+ * client, because the catalog's icons are components and cannot cross from the server page.
+ */
+const CalculatorsHub = ({ configTiles, hints }: Props) => {
+  const tiles = useMemo(
+    () => buildHubTiles(configTiles, hints),
+    [configTiles, hints],
+  );
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
 
-  const categoryOf = (tile: HubTile) =>
-    CALCULATOR_CATEGORIES[tile.path] ?? "More tools";
-
   const categories = useMemo(
     () =>
-      CALCULATOR_CATEGORY_ORDER.filter((name) =>
-        tiles.some((tile) => categoryOf(tile) === name),
+      HUB_CATEGORY_ORDER.filter((name) =>
+        tiles.some((tile) => tile.category === name),
       ),
     [tiles],
   );
 
   const shelves = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const visible = tiles.filter(
       (tile) =>
-        (category === ALL || categoryOf(tile) === category) &&
-        (!q ||
-          `${tile.label} ${tile.description ?? ""} ${categoryOf(tile)}`
+        (category === ALL || tile.category === category) &&
+        words.every((word) =>
+          `${tile.label} ${tile.description ?? ""} ${tile.category} ${tile.keywords ?? ""}`
             .toLowerCase()
-            .includes(q)),
+            .includes(word),
+        ),
     );
     return categories
       .map((name) => ({
         name,
-        tiles: visible.filter((tile) => categoryOf(tile) === name),
+        tiles: visible.filter((tile) => tile.category === name),
       }))
       .filter((shelf) => shelf.tiles.length > 0);
   }, [tiles, categories, category, query]);
@@ -87,22 +90,17 @@ const CalculatorsHub = ({ tiles }: { tiles: HubTile[] }) => {
           <section key={shelf.name} className={styles.shelf}>
             <h2 className={styles.shelfTitle}>{shelf.name}</h2>
             <div className={styles.grid}>
-              {shelf.tiles.map((tile) => {
-                const entry = findCalculator(tile.path);
-                const Icon = entry?.icon;
-                return (
-                  <CalculatorBannerItem
-                    key={tile.path}
-                    className={styles.calculatorBannerItem}
-                    img={tile.imgSrc}
-                    icon={Icon ? <Icon /> : undefined}
-                    badge={entry?.isNew ? "New" : undefined}
-                    label={tile.label}
-                    desciption={tile.description}
-                    path={tile.path}
-                  />
-                );
-              })}
+              {shelf.tiles.map((tile) => (
+                <CalculatorBannerItem
+                  key={tile.path}
+                  className={styles.calculatorBannerItem}
+                  img={tile.imgSrc}
+                  icon={tile.icon}
+                  label={tile.label}
+                  desciption={tile.description}
+                  path={tile.path}
+                />
+              ))}
             </div>
           </section>
         ))}

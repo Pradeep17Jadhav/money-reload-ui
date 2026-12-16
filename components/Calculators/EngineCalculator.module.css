@@ -1,0 +1,14 @@
+.currencyNote {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    box-shadow: var(--ring), var(--shadow-xs);
+    font-size: var(--text-sm);
+    color: var(--foreground-secondary);
+}

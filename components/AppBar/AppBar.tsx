@@ -23,10 +23,6 @@ import {
   isAppRoute,
 } from "@/constants/path";
 import { useToolLinks } from "@/hooks/Navigation/useToolLinks";
-import {
-  CALCULATORS_HUB_PATH,
-  POPULAR_CALCULATOR_PATHS,
-} from "@/constants/calculatorCatalog";
 import { AnalyticsEventType, trackEvent } from "@/helpers/analytics";
 
 import styles from "./AppBar.module.css";
@@ -39,12 +35,6 @@ const AppBar = () => {
   const isAuthenticated = status === "authenticated";
 
   const toolPages = useToolLinks();
-  // The phone menu stays short: the hub plus the most used calculators.
-  const sheetTools = toolPages.filter(
-    (tool) =>
-      tool.to === CALCULATORS_HUB_PATH ||
-      POPULAR_CALCULATOR_PATHS.includes(tool.to),
-  );
 
   const openMenu = useCallback(() => setIsMenuOpen(true), []);
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
@@ -120,7 +110,7 @@ const AppBar = () => {
           <section aria-label="Tools">
             <h2 className={styles.sheetSectionTitle}>Tools</h2>
             <ul className={styles.sheetTools}>
-              {sheetTools.map((tool) => {
+              {toolPages.map((tool) => {
                 const Icon = tool.icon;
                 const active = isActivePath(pathname, tool.to);
                 return (

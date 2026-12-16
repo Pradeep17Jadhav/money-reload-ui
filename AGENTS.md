@@ -143,6 +143,18 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   rendered by `GrowthChart`/`GrowthTable`; the loan calculator adds `LoanBalanceChart`.
   `/calculators` is the client `CalculatorsHub` (search, category chips, shelves from
   `CALCULATOR_CATEGORIES`).
+- Calculator catalog: `constants/calculatorCatalog.ts` is the one list of calculators (path,
+  title, short label, category, icon, region `any`/`IN`/`USD`/`notUSD`, keywords, popular).
+  `getToolLinks` (menus, Ctrl+K, related cards) and the `/calculators` hub both read it; add a
+  calculator there first. The sidebar no longer lists calculators: it has one "Calculators"
+  link, and the top bar / public navbar open `ToolsMenu`, a categorised mega menu with a filter,
+  recent (`helpers/recentCalculators.ts`, paths only) or popular shortcuts.
+- Engine calculators: simple calculators are declarative. A definition in
+  `components/Calculators/definitions/*` lists fields and a pure `compute` (maths from `sdk/`)
+  that returns headline, stats, breakdown, details, chart and table; `CalculatorEngine` renders
+  it in the Workbench. Register it in `components/Calculators/registry.ts`, add copy and FAQs in
+  `components/Calculators/content.ts`, and a two-line `app/<path>/page.tsx` using `EnginePage`.
+  `registry.test.ts` checks every definition answers from its defaults in ₹ and $.
 - Workspace screens use `components/Workspace` (`WorkspacePage`, `PageHeader`, `RecordCard`,
   `CardGrid`, `StatusPill`, `EmptyState`, `LoadingState`, `ErrorBanner`, `ConfirmDialog`,
   `FormStack`) and `hooks/Common/usePendingDelete` — never `window.confirm` or inline styles.

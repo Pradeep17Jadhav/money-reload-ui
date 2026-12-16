@@ -47,6 +47,17 @@
   }
 }
 
+.calculators {
+  display: none !important;
+  flex: 0 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .calculators {
+    display: flex !important;
+  }
+}
+
 .quickLinks {
   display: none;
 }

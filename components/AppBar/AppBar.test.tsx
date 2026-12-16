@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AppBar from "@/components/AppBar/AppBar";
 import { useAuth } from "@/contexts/authContext";
@@ -42,7 +42,11 @@ jest.mock("@/contexts/authContext", () => ({
 
 // The real provider looks the visitor's country up over the network on mount.
 jest.mock("@/contexts/currency", () => ({
-  useCurrency: () => ({ currency: "USD", isINR: false, setCurrency: jest.fn() }),
+  useCurrency: () => ({
+    currency: "USD",
+    isINR: false,
+    setCurrency: jest.fn(),
+  }),
 }));
 
 const mockUseAuth = useAuth as unknown as jest.Mock;
@@ -83,16 +87,27 @@ describe("AppBar", () => {
 
       expect(screen.getByRole("button", { name: "Tools" })).toBeInTheDocument();
       expect(toolbarLinks()).not.toEqual(
-        expect.arrayContaining(["/sip-calculator", "/lumpsum-calculator", "/fd-calculator"])
+        expect.arrayContaining([
+          "/sip-calculator",
+          "/lumpsum-calculator",
+          "/fd-calculator",
+        ]),
       );
     });
 
     it("offers a single sign-in action, with no separate registration one", () => {
       render(<AppBar />);
 
-      expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
-      expect(screen.queryByRole("link", { name: /create account/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole("menuitem", { name: /create account/i })).not.toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+        "href",
+        "/login",
+      );
+      expect(
+        screen.queryByRole("link", { name: /create account/i }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("menuitem", { name: /create account/i }),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -105,8 +120,12 @@ describe("AppBar", () => {
       render(<AppBar />);
 
       expect(toolsTrigger()).toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Calculators" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Blog" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "Calculators" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "Blog" }),
+      ).not.toBeInTheDocument();
     });
 
     it("expands the tool links on hover and collapses them again", async () => {
@@ -118,20 +137,37 @@ describe("AppBar", () => {
       await user.hover(toolsTrigger());
 
       expect(toolsTrigger()).toHaveAttribute("aria-expanded", "true");
-      expect(screen.getByRole("link", { name: "Calculators" })).toHaveAttribute("href", "/calculators");
-      expect(screen.getByRole("link", { name: "Fixed Deposit" })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Mortgage" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: "All calculators" }),
+      ).toHaveAttribute("href", "/calculators");
+      expect(
+        screen.getByRole("link", { name: "Fixed Deposit" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: "Mortgage" }),
+      ).toBeInTheDocument();
+      // Grouped by category, with a filter box.
+      expect(
+        screen.getByRole("heading", { name: "Borrowing" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("searchbox", { name: "Filter calculators" }),
+      ).toBeInTheDocument();
 
       await user.unhover(toolsTrigger());
 
       expect(toolsTrigger()).toHaveAttribute("aria-expanded", "false");
-      expect(screen.queryByRole("link", { name: "Calculators" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "All calculators" }),
+      ).not.toBeInTheDocument();
     });
 
     it("leaves no sign-out button on the toolbar itself", () => {
       render(<AppBar />);
 
-      expect(screen.queryByRole("button", { name: /sign out/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /sign out/i }),
+      ).not.toBeInTheDocument();
       expect(screen.queryByText("Probe One")).not.toBeInTheDocument();
     });
 
@@ -154,6 +190,42 @@ describe("AppBar", () => {
   });
 
   describe("tools dropdown", () => {
+    it("filters the calculators as you type", async () => {
+      const user = userEvent.setup();
+      setAuth("unauthenticated");
+      render(<AppBar />);
+
+      await user.hover(toolsTrigger());
+      fireEvent.change(
+        screen.getByRole("searchbox", { name: "Filter calculators" }),
+        {
+          target: { value: "rent" },
+        },
+      );
+
+      expect(
+        screen.getByRole("link", { name: "Rent vs buy" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "Fixed Deposit" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("leaves out India-only calculators for a dollar visitor", async () => {
+      const user = userEvent.setup();
+      setAuth("unauthenticated");
+      render(<AppBar />);
+
+      await user.hover(toolsTrigger());
+
+      expect(
+        screen.queryByRole("link", { name: "PPF" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "Income Tax" }),
+      ).not.toBeInTheDocument();
+    });
+
     it("renders the Tools trigger in the navbar", () => {
       setAuth("authenticated");
       render(<AppBar />);
@@ -162,7 +234,10 @@ describe("AppBar", () => {
     });
 
     it("does not put an overflow clip on the dropdown host", () => {
-      const css = readFileSync(path.join(__dirname, "AppBar.module.css"), "utf8");
+      const css = readFileSync(
+        path.join(__dirname, "AppBar.module.css"),
+        "utf8",
+      );
 
       expect(css).toMatch(/\.linkStrip\s*\{[^}]*overflow-x:\s*auto/);
       expect(css).not.toMatch(/\.navLinkContainer\s*\{[^}]*overflow/);
@@ -174,7 +249,14 @@ describe("AppBar", () => {
       setAuth("authenticated");
       render(<AppBar />);
 
-      for (const path of ["/loans", "/income", "/expenses", "/cards", "/investments", "/goals"]) {
+      for (const path of [
+        "/loans",
+        "/income",
+        "/expenses",
+        "/cards",
+        "/investments",
+        "/goals",
+      ]) {
         expect(toolbarLinks()).not.toContain(path);
       }
     });
@@ -183,7 +265,13 @@ describe("AppBar", () => {
       setAuth("unauthenticated");
       render(<AppBar />);
 
-      for (const path of ["/loans", "/income", "/expenses", "/goals", "/profile"]) {
+      for (const path of [
+        "/loans",
+        "/income",
+        "/expenses",
+        "/goals",
+        "/profile",
+      ]) {
         expect(toolbarLinks()).not.toContain(path);
       }
     });
@@ -205,7 +293,13 @@ describe("AppBar", () => {
         .map((link) => link.getAttribute("href"));
 
       expect(toolsPanelHrefs).toContain("/calculators");
-      for (const path of ["/loans", "/income", "/expenses", "/goals", "/profile"]) {
+      for (const path of [
+        "/loans",
+        "/income",
+        "/expenses",
+        "/goals",
+        "/profile",
+      ]) {
         expect(toolsPanelHrefs).not.toContain(path);
       }
     });
@@ -216,7 +310,13 @@ describe("AppBar", () => {
       setAuth("initialising");
       render(<AppBar />);
 
-      for (const path of ["/loans", "/income", "/expenses", "/goals", "/profile"]) {
+      for (const path of [
+        "/loans",
+        "/income",
+        "/expenses",
+        "/goals",
+        "/profile",
+      ]) {
         expect(toolbarLinks()).not.toContain(path);
       }
     });

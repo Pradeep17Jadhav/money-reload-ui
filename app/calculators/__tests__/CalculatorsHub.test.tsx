@@ -1,25 +1,23 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import CalculatorsHub, { HubTile } from "../CalculatorsHub";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import CalculatorsHub from "../CalculatorsHub";
+import { buildHubTiles, MORE_TOOLS } from "../hubTiles";
+import { CALCULATOR_CATALOG } from "@/constants/calculatorCatalog";
 
-const tiles: HubTile[] = [
+jest.mock("next/image", () => ({
+  __esModule: true,
+  default: ({ src, alt }: { src: string; alt: string }) => (
+    <img src={src} alt={alt} />
+  ),
+}));
+
+const configTiles = [
   {
     path: "/sip-calculator",
     label: "SIP Calculator",
     imgSrc: "/sip.png",
     description: "Monthly investing",
   },
-  {
-    path: "/fd-calculator",
-    label: "FD Calculator",
-    imgSrc: "/fd.png",
-    description: "Fixed deposits",
-  },
-  {
-    path: "/loan-emi-calculator",
-    label: "Loan EMI Calculator",
-    imgSrc: "/loan.png",
-    description: "Monthly instalments",
-  },
+  { path: "/new-tool", label: "New Tool", imgSrc: "/new.png" },
 ];
 
 const shelfNames = () =>
@@ -27,37 +25,81 @@ const shelfNames = () =>
     .queryAllByRole("heading", { level: 2 })
     .map((heading) => heading.textContent);
 
-describe("CalculatorsHub", () => {
-  it("groups the calculators into category shelves, in category order", () => {
-    render(<CalculatorsHub tiles={tiles} />);
+describe("buildHubTiles", () => {
+  it("lists every catalog calculator, using the config's label, image and copy when present", () => {
+    const tiles = buildHubTiles(configTiles);
+    const sip = tiles.find((tile) => tile.path === "/sip-calculator");
+    const ppf = tiles.find((tile) => tile.path === "/ppf-calculator");
 
-    expect(shelfNames()).toEqual(["Investing", "Saving", "Borrowing"]);
+    expect(tiles).toHaveLength(CALCULATOR_CATALOG.length + 1);
+    expect(sip).toMatchObject({
+      label: "SIP Calculator",
+      imgSrc: "/sip.png",
+      description: "Monthly investing",
+      category: "Investing",
+    });
+    expect(ppf).toMatchObject({
+      label: "PPF Calculator",
+      category: "Saving",
+      indiaOnly: true,
+    });
+    expect(ppf?.imgSrc).toBeUndefined();
+    expect(ppf?.icon).toBeDefined();
+  });
+
+  it("keeps configured tiles the catalog does not know, under More tools", () => {
+    const extra = buildHubTiles(configTiles).find(
+      (tile) => tile.path === "/new-tool",
+    );
+    expect(extra).toMatchObject({ label: "New Tool", category: MORE_TOOLS });
+  });
+});
+
+describe("CalculatorsHub", () => {
+  it("groups every calculator into category shelves, in category order", () => {
+    render(<CalculatorsHub configTiles={configTiles} />);
+
+    expect(shelfNames()).toEqual([
+      "Investing",
+      "Saving",
+      "Retirement",
+      "Borrowing",
+      "Tax & salary",
+      "Everyday maths",
+      "More tools",
+    ]);
     expect(
       screen.getByRole("link", { name: /SIP Calculator/ }),
     ).toHaveAttribute("href", "/sip-calculator");
+    expect(
+      screen.getByRole("link", { name: /Rent vs Buy Calculator/ }),
+    ).toHaveAttribute("href", "/rent-vs-buy-calculator");
   });
 
-  it("offers a chip per category present, and filters to one when pressed", () => {
-    render(<CalculatorsHub tiles={tiles} />);
+  it("filters to one category when its chip is pressed", () => {
+    render(<CalculatorsHub configTiles={configTiles} />);
 
-    expect(
-      screen.queryByRole("button", { name: "Tax" }),
-    ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Saving" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retirement" }));
 
-    expect(screen.getByRole("button", { name: "Saving" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Retirement" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(shelfNames()).toEqual(["Saving"]);
+    expect(shelfNames()).toEqual(["Retirement"]);
+    const shelf = screen
+      .getByRole("heading", { name: "Retirement" })
+      .closest("section") as HTMLElement;
+    expect(
+      within(shelf).getByRole("link", { name: /EPF Calculator/ }),
+    ).toBeInTheDocument();
   });
 
-  it("searches labels and descriptions, and says when nothing matches", () => {
-    render(<CalculatorsHub tiles={tiles} />);
+  it("searches labels, descriptions and keywords, and says when nothing matches", () => {
+    render(<CalculatorsHub configTiles={configTiles} />);
     const search = screen.getByRole("searchbox", { name: "Find a calculator" });
 
-    fireEvent.change(search, { target: { value: "instalments" } });
-    expect(shelfNames()).toEqual(["Borrowing"]);
+    fireEvent.change(search, { target: { value: "rent allowance" } });
+    expect(shelfNames()).toEqual(["Tax & salary"]);
 
     fireEvent.change(search, { target: { value: "crypto" } });
     expect(shelfNames()).toEqual([]);

@@ -1,37 +1,27 @@
 "use client";
 
-import type { ReactNode } from "react";
 import Image from "next/image";
 import classnames from "classnames";
 import Link from "next/link";
+import type { ElementType } from "react";
 import { useTheme } from "@mui/material";
 
 import styles from "./CalculatorBannerItem.module.css";
 
 type Props = {
   className?: string;
-  /** An illustration; ignored when `icon` is given. */
+  /** An illustration. Calculators without one show `icon` instead. */
   img?: string;
-  /** A glyph drawn in the brand colour, preferred over the image. */
-  icon?: ReactNode;
-  /** A short tag next to the label, such as "New". */
-  badge?: string;
+  icon?: ElementType;
   label: string;
   path: string;
   desciption?: string;
   shape?: "square" | "rectangular";
 };
-
-const convertImgSrcToDark = (img: string) => {
-  const parts = img.split(".");
-  return `${parts[0]}-dark.${parts[1]}`;
-};
-
 const CalculatorBannerItem = ({
   className,
   img,
-  icon,
-  badge,
+  icon: Icon,
   label,
   path,
   desciption,
@@ -39,15 +29,16 @@ const CalculatorBannerItem = ({
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
 
+  const convertImgSrcToDark = (img: string) => {
+    const parts = img.split(".");
+    return `${parts[0]}-dark.${parts[1]}`;
+  };
+
   return (
     <Link href={path} passHref className={styles.link}>
       <div className={classnames(styles.container, className)}>
-        {icon ? (
-          <span className={classnames(styles.icon, styles.glyph)} aria-hidden="true">
-            {icon}
-          </span>
-        ) : img ? (
-          <span className={styles.icon}>
+        <span className={styles.icon}>
+          {img ? (
             <Image
               className={styles.img}
               src={isDark ? convertImgSrcToDark(img) : img}
@@ -55,12 +46,11 @@ const CalculatorBannerItem = ({
               width="64"
               height="64"
             />
-          </span>
-        ) : null}
-        <h5 className={styles.label}>
-          {label}
-          {badge && <span className={styles.badge}>{badge}</span>}
-        </h5>
+          ) : Icon ? (
+            <Icon className={styles.glyph} aria-hidden="true" />
+          ) : null}
+        </span>
+        <h5 className={styles.label}>{label}</h5>
         {!!desciption && <p className={styles.description}>{desciption}</p>}
       </div>
     </Link>

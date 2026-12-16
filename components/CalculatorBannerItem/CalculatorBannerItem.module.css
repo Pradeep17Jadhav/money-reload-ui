@@ -78,30 +78,13 @@
 }
 
 .glyph {
+    font-size: 30px !important;
     color: var(--primary);
-}
-
-.glyph svg {
-    font-size: 28px;
     transition: transform var(--motion-base);
 }
 
-.link:hover .glyph svg {
+.link:hover .glyph {
     transform: scale(1.08);
-}
-
-.badge {
-    display: inline-block;
-    margin-left: var(--space-2);
-    padding: 2px 8px;
-    vertical-align: middle;
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--primary);
-    background: var(--accent-soft);
-    border-radius: var(--radius-pill);
 }
 
 .img {
@@ -110,7 +93,17 @@
     transition: transform var(--motion-base), opacity var(--motion-base);
 }
 
-.link:hover .img {
+.link:hover .glyph {
+    font-size: 30px !important;
+    color: var(--primary);
+    transition: transform var(--motion-base);
+}
+
+.link:hover .glyph {
+    transform: scale(1.08);
+}
+
+.img {
     transform: scale(1.08);
     opacity: 1;
 }

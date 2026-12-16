@@ -1,35 +1,45 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ArrowOutwardRoundedIcon from "@mui/icons-material/ArrowOutwardRounded";
-import { useCurrency } from "@/contexts/currency";
-import {
-  calculatorsFor,
-  relatedCalculators,
-} from "@/constants/calculatorCatalog";
-import { recordRecentCalculator } from "@/hooks/Navigation/useRecentCalculators";
+import { useToolLinks } from "@/hooks/Navigation/useToolLinks";
+import { rememberCalculator } from "@/helpers/recentCalculators";
+import type { ToolLink } from "@/constants/tools";
 
 import styles from "./RelatedCalculators.module.css";
 
-/**
- * Other calculators to try, as a row of cards under the current one: the same category
- * first, then the rest. Also remembers this calculator as recently used, so the topbar
- * launcher can offer it again.
- */
+export const MAX_RELATED = 6;
+
+/** Same-shelf calculators first, then popular ones, then the rest; never the current one. */
+export const pickRelated = (
+  tools: ToolLink[],
+  pathname: string | null,
+): ToolLink[] => {
+  const candidates = tools.filter(
+    (tool) => tool.category && tool.to !== pathname,
+  );
+  const current = tools.find((tool) => tool.to === pathname);
+  const rank = (tool: ToolLink) =>
+    (current?.category && tool.category === current.category ? 0 : 2) +
+    (tool.popular ? 0 : 1);
+  return candidates
+    .map((tool, order) => ({ tool, order }))
+    .sort((a, b) => rank(a.tool) - rank(b.tool) || a.order - b.order)
+    .slice(0, MAX_RELATED)
+    .map(({ tool }) => tool);
+};
+
+/** Other calculators worth trying next, as a row of cards under the current one. */
 const RelatedCalculators = () => {
   const pathname = usePathname();
-  const { isINR } = useCurrency();
+  const tools = pickRelated(useToolLinks(), pathname);
 
+  // Remember this calculator for the "Recent" row of the calculators menu.
   useEffect(() => {
-    recordRecentCalculator(pathname);
+    if (pathname) rememberCalculator(pathname);
   }, [pathname]);
-
-  const tools = useMemo(
-    () => relatedCalculators(pathname ?? "", calculatorsFor(isINR)),
-    [pathname, isINR],
-  );
 
   if (!tools.length) return null;
 
@@ -47,16 +57,19 @@ const RelatedCalculators = () => {
         {tools.map((tool) => {
           const Icon = tool.icon;
           return (
-            <li key={tool.path}>
-              <Link href={tool.path} className={styles.card}>
+            <li key={tool.to}>
+              <Link href={tool.to} className={styles.card}>
                 <span className={styles.icon}>
                   <Icon fontSize="small" />
                 </span>
                 <span className={styles.text}>
-                  <span className={styles.label}>{tool.shortName}</span>
+                  <span className={styles.label}>{tool.label}</span>
                   <span className={styles.hint}>{tool.description}</span>
                 </span>
-                <ArrowOutwardRoundedIcon className={styles.arrow} fontSize="small" />
+                <ArrowOutwardRoundedIcon
+                  className={styles.arrow}
+                  fontSize="small"
+                />
               </Link>
             </li>
           );

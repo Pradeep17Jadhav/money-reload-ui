@@ -53,7 +53,9 @@ failures. Legacy page suites were consolidated into table-driven suites under `a
   `components/Navigation/*` — `SiteFrame` picks the frame: signed-in users get the app shell
   (fixed ink sidebar, topbar, quick links) everywhere except login/register (`showsAppFrame`);
   `components/CommandPalette/*` — Ctrl/Cmd+K search; `components/Calculator/*` — calculator
-  page shell, `Workbench` layout, growth charts/tables and shared summaries.
+  page shell, `Workbench` layout, growth charts/tables and shared summaries;
+  `components/Calculator/Engine` + `components/Calculators/*` — declarative calculators
+  (definition + content + `EnginePage`); `constants/calculatorCatalog.ts` — the calculator list.
 
 ## Review checklist before finishing
 

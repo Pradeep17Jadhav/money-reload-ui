@@ -39,61 +39,66 @@ const ProgressChart = ({
   }
 
   return (
-    <figure className={styles.chart} data-testid={`breakdown-${id}`}>
-      <div className={styles.ring}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={parts}
-              dataKey="value"
-              nameKey="label"
-              innerRadius="68%"
-              outerRadius="100%"
-              paddingAngle={parts.length > 1 ? 2 : 0}
-              cornerRadius={6}
-              stroke="none"
-              isAnimationActive={false}
-            >
-              {parts.map((part) => (
-                <Cell key={part.label} fill={part.fill} />
-              ))}
-            </Pie>
-            <Tooltip
-              formatter={(value: number, name: string) => [
-                formatAmount(value),
-                name,
-              ]}
-              contentStyle={{
-                borderRadius: 12,
-                border: "1px solid var(--border-color)",
-                background: "var(--surface-raised)",
-                boxShadow: "var(--shadow-md)",
-                fontSize: 13,
-              }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className={styles.center} aria-hidden="true">
-          <span className={styles.centerLabel}>{centerLabel}</span>
-          <span className={styles.centerValue}>{formatAmount(total, 0)}</span>
+    <div className={styles.wrap}>
+      <figure className={styles.chart} data-testid={`breakdown-${id}`}>
+        <div className={styles.ring}>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={parts}
+                dataKey="value"
+                nameKey="label"
+                innerRadius="68%"
+                outerRadius="100%"
+                paddingAngle={parts.length > 1 ? 2 : 0}
+                cornerRadius={6}
+                stroke="none"
+                isAnimationActive={false}
+              >
+                {parts.map((part) => (
+                  <Cell key={part.label} fill={part.fill} />
+                ))}
+              </Pie>
+              <Tooltip
+                formatter={(value: number, name: string) => [
+                  formatAmount(value),
+                  name,
+                ]}
+                contentStyle={{
+                  borderRadius: 12,
+                  border: "1px solid var(--border-color)",
+                  background: "var(--surface-raised)",
+                  boxShadow: "var(--shadow-md)",
+                  fontSize: 13,
+                }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className={styles.center} aria-hidden="true">
+            <span className={styles.centerLabel}>{centerLabel}</span>
+            <span className={styles.centerValue}>{formatAmount(total, 0)}</span>
+          </div>
         </div>
-      </div>
 
-      <ul className={styles.legend}>
-        {parts.map((part) => (
-          <li key={part.label} className={styles.legendItem}>
-            <span className={styles.swatch} style={{ background: part.fill }} />
-            <span className={styles.legendLabel}>{part.label}</span>
-            <span className={styles.legendValue}>
-              {formatAmount(part.value, 0)}
-            </span>
-            <span className={styles.legendShare}>
-              {((part.value / total) * 100).toFixed(1)}%
-            </span>
-          </li>
-        ))}
-      </ul>
-    </figure>
+        <ul className={styles.legend}>
+          {parts.map((part) => (
+            <li key={part.label} className={styles.legendItem}>
+              <span
+                className={styles.swatch}
+                style={{ background: part.fill }}
+              />
+              <span className={styles.legendLabel}>{part.label}</span>
+              <span className={styles.legendValue}>
+                {formatAmount(part.value, 0)}
+              </span>
+              <span className={styles.legendShare}>
+                {((part.value / total) * 100).toFixed(1)}%
+              </span>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    </div>
   );
 };
 

@@ -1,92 +1,240 @@
 /**
- * Revolving debt: how long a credit card balance takes to clear at a fixed monthly payment.
- *
- * Card issuers charge interest monthly on the outstanding balance at APR / 12. No new
- * spending is assumed.
+ * Borrowing decisions: paying off a card, how much loan an income supports, prepaying versus
+ * investing, and renting versus buying. Pure functions, amounts in the visitor's currency.
  */
+import { calculateEmi } from "./loan";
+import { effectiveMonthlyRate } from "./planning";
 
-export type CardPayoffInput = {
-  balance: number;
-  /** Annual percentage rate. Indian cards are commonly 36–48%. */
-  apr: number;
-  monthlyPayment: number;
-};
+/** The longest payoff this module will walk (50 years), so a tiny payment cannot loop forever. */
+export const MAX_PAYOFF_MONTHS = 600;
 
-export type CardPayoffRow = {
-  /** 1-based month, or the year when the schedule is summarised yearly. */
-  period: number;
+export type PayoffYearRow = {
+  year: number;
   paid: number;
   interest: number;
   balance: number;
 };
 
-export type CardPayoffResult =
-  | {
-      ok: true;
-      months: number;
-      totalInterest: number;
-      totalPaid: number;
-      /** One row per year. */
-      yearly: CardPayoffRow[];
-    }
-  | { ok: false; reason: "invalid_input" | "payment_too_low"; minimumPayment: number };
-
-/** Payments longer than this are treated as never clearing the balance. */
-export const MAX_PAYOFF_MONTHS = 600;
-
+/**
+ * Paying a fixed amount every month off a balance that accrues interest monthly at APR/12.
+ * `months` is null when the payment never clears it (it does not even cover the interest).
+ */
 export const creditCardPayoff = ({
   balance,
   apr,
   monthlyPayment,
-}: CardPayoffInput): CardPayoffResult => {
-  const monthlyRate = apr / 12 / 100;
-  const firstInterest = balance * monthlyRate;
-  if (!(balance > 0) || !(monthlyPayment > 0) || !(apr >= 0)) {
-    return { ok: false, reason: "invalid_input", minimumPayment: Math.ceil(firstInterest) + 1 };
-  }
-  if (monthlyPayment <= firstInterest) {
-    return { ok: false, reason: "payment_too_low", minimumPayment: Math.ceil(firstInterest) + 1 };
+}: {
+  balance: number;
+  apr: number;
+  monthlyPayment: number;
+}) => {
+  const i = apr / 100 / 12;
+  const rows: PayoffYearRow[] = [];
+  let owed = balance;
+  let paid = 0;
+  let interest = 0;
+  let month = 0;
+
+  if (monthlyPayment <= owed * i + 1e-6 || monthlyPayment <= 0) {
+    return { months: null, totalInterest: null, totalPaid: null, rows };
   }
 
-  let remaining = balance;
-  let months = 0;
-  let totalInterest = 0;
-  let totalPaid = 0;
-  const yearly: CardPayoffRow[] = [];
-  let yearPaid = 0;
-  let yearInterest = 0;
-
-  while (remaining > 0.005 && months < MAX_PAYOFF_MONTHS) {
-    months += 1;
-    const interest = remaining * monthlyRate;
-    const due = remaining + interest;
-    const payment = Math.min(monthlyPayment, due);
-    remaining = due - payment;
-    totalInterest += interest;
-    totalPaid += payment;
-    yearPaid += payment;
-    yearInterest += interest;
-    if (months % 12 === 0 || remaining <= 0.005) {
-      yearly.push({
-        period: Math.ceil(months / 12),
-        paid: Math.round(yearPaid),
-        interest: Math.round(yearInterest),
-        balance: Math.round(Math.max(0, remaining)),
+  while (owed > 0.005 && month < MAX_PAYOFF_MONTHS) {
+    month += 1;
+    const charge = owed * i;
+    interest += charge;
+    owed += charge;
+    const payment = Math.min(monthlyPayment, owed);
+    owed -= payment;
+    paid += payment;
+    if (month % 12 === 0 || owed <= 0.005) {
+      rows.push({
+        year: Math.ceil(month / 12),
+        paid: Math.round(paid),
+        interest: Math.round(interest),
+        balance: Math.round(Math.max(0, owed)),
       });
-      yearPaid = 0;
-      yearInterest = 0;
     }
   }
 
-  if (remaining > 0.005) {
-    return { ok: false, reason: "payment_too_low", minimumPayment: Math.ceil(firstInterest) + 1 };
-  }
+  return {
+    months: owed > 0.005 ? null : month,
+    totalInterest: Math.round(interest),
+    totalPaid: Math.round(paid),
+    rows,
+  };
+};
+
+/** Present value of `months` level payments at a monthly rate `i` (paid at month end). */
+const presentValueOf = (payment: number, i: number, months: number) =>
+  i === 0 ? payment * months : (payment * (1 - Math.pow(1 + i, -months))) / i;
+
+/**
+ * How much a lender is likely to lend: EMIs may take up to `foirPercent` of monthly income,
+ * less any EMIs already being paid.
+ */
+export const loanEligibility = ({
+  monthlyIncome,
+  existingEmis = 0,
+  rate,
+  years,
+  foirPercent = 50,
+}: {
+  monthlyIncome: number;
+  existingEmis?: number;
+  rate: number;
+  years: number;
+  foirPercent?: number;
+}) => {
+  const maxEmi = Math.max(
+    0,
+    monthlyIncome * (foirPercent / 100) - existingEmis,
+  );
+  const months = Math.round(years * 12);
+  const loan = presentValueOf(maxEmi, rate / 100 / 12, months);
+  return {
+    maxEmi: Math.round(maxEmi),
+    loanAmount: Math.round(loan),
+    totalPayable: Math.round(maxEmi * months),
+    totalInterest: Math.round(maxEmi * months - loan),
+  };
+};
+
+/** Months to clear `principal` with a fixed `emi` at monthly rate `i`. */
+const monthsToClear = (principal: number, emi: number, i: number) => {
+  if (principal <= 0) return 0;
+  if (i === 0) return Math.ceil(principal / emi);
+  const x = 1 - (principal * i) / emi;
+  if (x <= 0) return Infinity;
+  return Math.ceil(-Math.log(x) / Math.log(1 + i));
+};
+
+/**
+ * Put a spare lump sum into the loan, or invest it? Both paths pay the same EMI. Prepaying
+ * keeps the EMI and ends the loan early, after which the EMI is invested every month until
+ * the original end date. Investing puts the lump sum to work on day one. Compares what each
+ * path holds when the original loan would have ended. Tax on gains is ignored.
+ */
+export const prepayVsInvest = ({
+  outstanding,
+  loanRate,
+  remainingYears,
+  lumpSum,
+  investReturn,
+}: {
+  outstanding: number;
+  loanRate: number;
+  remainingYears: number;
+  lumpSum: number;
+  investReturn: number;
+}) => {
+  const months = Math.round(remainingYears * 12);
+  const i = loanRate / 100 / 12;
+  const emi = calculateEmi(outstanding, loanRate, months);
+  const extra = Math.min(lumpSum, outstanding);
+  const monthsAfter = monthsToClear(outstanding - extra, emi, i);
+  const monthsSaved = Math.max(0, months - monthsAfter);
+  const interestBefore = emi * months - outstanding;
+  const interestAfter = Math.max(0, emi * monthsAfter - (outstanding - extra));
+  const g = effectiveMonthlyRate(investReturn);
+  // Freed EMIs invested at month end after the loan closes.
+  const freedValue =
+    g === 0
+      ? emi * monthsSaved
+      : (emi * (Math.pow(1 + g, monthsSaved) - 1)) / g;
+  const investedValue = extra * Math.pow(1 + g, months);
 
   return {
-    ok: true,
-    months,
-    totalInterest: Math.round(totalInterest),
-    totalPaid: Math.round(totalPaid),
-    yearly,
+    emi: Math.round(emi),
+    monthsSaved,
+    interestSaved: Math.round(Math.max(0, interestBefore - interestAfter)),
+    prepayWealth: Math.round(freedValue),
+    investWealth: Math.round(investedValue),
+    better:
+      freedValue >= investedValue ? ("prepay" as const) : ("invest" as const),
+    difference: Math.round(Math.abs(freedValue - investedValue)),
+  };
+};
+
+export type RentBuyYearRow = {
+  year: number;
+  buyWealth: number;
+  rentWealth: number;
+};
+
+/**
+ * Buying (down payment plus EMI, home appreciating) against renting (the down payment and
+ * the monthly difference between EMI and rent invested). Wealth is home value less the loan
+ * still owed for the buyer, and the investments for the renter. Ignores stamp duty, upkeep
+ * and taxes, which the page says.
+ */
+export const rentVsBuy = ({
+  homePrice,
+  downPaymentPercent,
+  loanRate,
+  loanYears,
+  monthlyRent,
+  rentIncrease,
+  appreciation,
+  investReturn,
+  horizonYears,
+}: {
+  homePrice: number;
+  downPaymentPercent: number;
+  loanRate: number;
+  loanYears: number;
+  monthlyRent: number;
+  rentIncrease: number;
+  appreciation: number;
+  investReturn: number;
+  horizonYears: number;
+}) => {
+  const down = homePrice * (downPaymentPercent / 100);
+  const principal = homePrice - down;
+  const loanMonths = Math.round(loanYears * 12);
+  const i = loanRate / 100 / 12;
+  const emi = principal > 0 ? calculateEmi(principal, loanRate, loanMonths) : 0;
+  const g = effectiveMonthlyRate(investReturn);
+  const horizon = Math.round(horizonYears * 12);
+
+  let owed = principal;
+  let rent = monthlyRent;
+  let investments = down;
+  let totalRent = 0;
+  const rows: RentBuyYearRow[] = [];
+
+  for (let month = 1; month <= horizon; month += 1) {
+    const payment =
+      month <= loanMonths && owed > 0 ? Math.min(emi, owed * (1 + i)) : 0;
+    if (owed > 0) owed = Math.max(0, owed * (1 + i) - payment);
+    investments = investments * (1 + g) + (payment - rent);
+    totalRent += rent;
+    if (month % 12 === 0) {
+      rent *= 1 + rentIncrease / 100;
+    }
+    if (month % 12 === 0 || month === horizon) {
+      const years = month / 12;
+      const homeValue = homePrice * Math.pow(1 + appreciation / 100, years);
+      rows.push({
+        year: Math.ceil(years),
+        buyWealth: Math.round(homeValue - owed),
+        rentWealth: Math.round(investments),
+      });
+    }
+  }
+
+  const last = rows[rows.length - 1] ?? { buyWealth: down, rentWealth: down };
+  return {
+    emi: Math.round(emi),
+    downPayment: Math.round(down),
+    rows,
+    buyWealth: last.buyWealth,
+    rentWealth: last.rentWealth,
+    totalRent: Math.round(totalRent),
+    homeValue: Math.round(
+      homePrice * Math.pow(1 + appreciation / 100, horizonYears),
+    ),
+    better:
+      last.buyWealth >= last.rentWealth ? ("buy" as const) : ("rent" as const),
   };
 };

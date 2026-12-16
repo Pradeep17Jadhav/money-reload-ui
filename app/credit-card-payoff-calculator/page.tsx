@@ -1,9 +1,9 @@
-import QuickCalculatorPage, {
-  quickCalculatorMetadata,
-} from "@/components/Calculator/QuickCalculatorPage/QuickCalculatorPage";
+import EnginePage, {
+  engineMetadata,
+} from "@/components/Calculators/EnginePage";
 
-export const metadata = quickCalculatorMetadata("credit-card-payoff");
+export const metadata = engineMetadata("credit-card-payoff");
 
-const Page = () => <QuickCalculatorPage id="credit-card-payoff" />;
+const Page = () => <EnginePage id="credit-card-payoff" />;
 
 export default Page;

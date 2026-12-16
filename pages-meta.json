@@ -16,15 +16,17 @@
     "/ppf-calculator": "2026-12-16",
     "/sukanya-samriddhi-calculator": "2026-12-16",
     "/compound-interest-calculator": "2026-12-16",
-    "/simple-interest-calculator": "2026-12-16",
     "/retirement-calculator": "2026-12-16",
     "/epf-calculator": "2026-12-16",
     "/nps-calculator": "2026-12-16",
-    "/goal-planner": "2026-12-16",
     "/inflation-calculator": "2026-12-16",
     "/credit-card-payoff-calculator": "2026-12-16",
     "/hra-calculator": "2026-12-16",
     "/gratuity-calculator": "2026-12-16",
     "/gst-calculator": "2026-12-16",
-    "/calculators": "2026-12-16"
+    "/calculators": "2026-12-16",
+    "/goal-sip-calculator": "2026-12-16",
+    "/rent-vs-buy-calculator": "2026-12-16",
+    "/prepay-vs-invest-calculator": "2026-12-16",
+    "/loan-eligibility-calculator": "2026-12-16"
 }
