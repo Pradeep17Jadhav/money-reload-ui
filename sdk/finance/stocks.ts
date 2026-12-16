@@ -183,14 +183,14 @@ const parseNumber = (cell: string | undefined): number | null => {
 };
 
 /**
- * Read a broker holdings export saved as CSV (Zerodha Console "Download: CSV", Kite holdings,
- * or any file with Symbol, Quantity and Average Price columns). Prices become integer paise;
- * an `-EQ` style series suffix is left for the server to strip.
+ * Read a broker holdings export already split into rows of cells (from a CSV or an Excel
+ * sheet): Zerodha Console, Kite holdings, or any table with Symbol, Quantity and Average Price
+ * columns. Prices become integer paise; an `-EQ` style series suffix is left for the server
+ * to strip. Lines are reported 1-based.
  */
-export const parseHoldingsCsv = (text: string): ParsedImport => {
-  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
-  const headerIndex = lines.findIndex((line) => {
-    const headers = splitCsvLine(line).map(normaliseHeader);
+export const parseHoldingsRows = (table: string[][]): ParsedImport => {
+  const headerIndex = table.findIndex((cells) => {
+    const headers = cells.map(normaliseHeader);
     return (
       findColumn(headers, SYMBOL_HEADERS) >= 0 &&
       findColumn(headers, QUANTITY_HEADERS) >= 0 &&
@@ -201,7 +201,7 @@ export const parseHoldingsCsv = (text: string): ParsedImport => {
     return { rows: [], skippedLines: [], recognised: false };
   }
 
-  const headers = splitCsvLine(lines[headerIndex] ?? "").map(normaliseHeader);
+  const headers = (table[headerIndex] ?? []).map(normaliseHeader);
   const symbolAt = findColumn(headers, SYMBOL_HEADERS);
   const quantityAt = findColumn(headers, QUANTITY_HEADERS);
   const priceAt = findColumn(headers, PRICE_HEADERS);
@@ -210,11 +210,10 @@ export const parseHoldingsCsv = (text: string): ParsedImport => {
 
   const rows: StockImportRow[] = [];
   const skippedLines: number[] = [];
-  for (let index = headerIndex + 1; index < lines.length; index += 1) {
-    const line = lines[index] ?? "";
-    if (line.trim() === "" || /^,*$/.test(line.trim())) continue;
-    const cells = splitCsvLine(line);
-    const symbol = (cells[symbolAt] ?? "").trim().toUpperCase();
+  for (let index = headerIndex + 1; index < table.length; index += 1) {
+    const cells = (table[index] ?? []).map((cell) => cell.trim());
+    if (cells.every((cell) => cell === "")) continue;
+    const symbol = (cells[symbolAt] ?? "").toUpperCase();
     const quantity = parseNumber(cells[quantityAt]);
     const price = parseNumber(cells[priceAt]);
     if (
@@ -240,3 +239,12 @@ export const parseHoldingsCsv = (text: string): ParsedImport => {
   }
   return { rows, skippedLines, recognised: true };
 };
+
+/** {@link parseHoldingsRows} for the text of a CSV export. */
+export const parseHoldingsCsv = (text: string): ParsedImport =>
+  parseHoldingsRows(
+    text
+      .replace(/^\uFEFF/, "")
+      .split(/\r?\n/)
+      .map(splitCsvLine),
+  );

@@ -11,7 +11,8 @@ import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
-import { parseHoldingsCsv } from "@/sdk/finance/stocks";
+import { readXlsxRows } from "@/helpers/xlsx";
+import { parseHoldingsCsv, parseHoldingsRows } from "@/sdk/finance/stocks";
 import type { ParsedImport } from "@/sdk/finance/stocks";
 import { importStockHoldings } from "@/services/finance/stocks";
 import type { StockImportResult } from "@/types/StockTypes";
@@ -53,13 +54,26 @@ const ImportDialog = ({ open, onClose, onImported }: Props) => {
     reset();
     if (!file) return;
     setFileName(file.name);
-    if (!/\.csv$/i.test(file.name)) {
-      setBanner(
-        "Choose the CSV version of the holdings file. Excel (.xlsx) files are not read here.",
-      );
+    let result: ParsedImport;
+    if (/\.xlsx$/i.test(file.name)) {
+      try {
+        result = parseHoldingsRows(
+          await readXlsxRows(await file.arrayBuffer()),
+        );
+      } catch (thrown) {
+        setBanner(
+          thrown instanceof Error
+            ? thrown.message
+            : "This Excel file could not be read.",
+        );
+        return;
+      }
+    } else if (/\.csv$/i.test(file.name)) {
+      result = parseHoldingsCsv(await file.text());
+    } else {
+      setBanner("Choose the holdings file as Excel (.xlsx) or CSV.");
       return;
     }
-    const result = parseHoldingsCsv(await file.text());
     setParsed(result);
     if (!result.recognised) {
       setBanner("This file has no Symbol, Quantity and Average Price columns.");
@@ -105,7 +119,8 @@ const ImportDialog = ({ open, onClose, onImported }: Props) => {
           <ol className={styles.steps}>
             <li>
               Open Zerodha Console → Portfolio → Holdings (or Kite → Holdings)
-              and download the holdings as <strong>CSV</strong>.
+              and download the holdings as <strong>Excel (.xlsx)</strong> or{" "}
+              <strong>CSV</strong>.
             </li>
             <li>Choose that file below and check the preview.</li>
             <li>
@@ -116,14 +131,14 @@ const ImportDialog = ({ open, onClose, onImported }: Props) => {
           <label className={styles.fileLabel}>
             <input
               type="file"
-              accept=".csv,text/csv"
+              accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               className={styles.fileInput}
               disabled={busy}
               onChange={(event) => void readFile(event.target.files?.[0])}
               data-testid="stock-import-file"
             />
             <span className={shared.secondaryButton}>
-              {fileName ? `Change file (${fileName})` : "Choose CSV file"}
+              {fileName ? `Change file (${fileName})` : "Choose holdings file"}
             </span>
           </label>
           <DialogBanner message={banner} />
