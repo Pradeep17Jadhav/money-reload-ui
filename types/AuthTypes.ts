@@ -32,6 +32,11 @@ export enum AuthErrorCode {
   TELEGRAM_NOT_CONFIGURED = "telegram_not_configured",
   STOCK_HOLDING_NOT_FOUND = "stock_holding_not_found",
   STOCK_SPLIT_FRACTIONAL = "stock_split_fractional",
+  MUTUAL_FUND_HOLDING_NOT_FOUND = "mutual_fund_holding_not_found",
+  HOLDING_ENTRY_NOT_FOUND = "holding_entry_not_found",
+  FUND_SCHEME_NOT_FOUND = "fund_scheme_not_found",
+  SALE_EXCEEDS_HOLDING = "sale_exceeds_holding",
+  FUND_NAV_UNAVAILABLE = "fund_nav_unavailable",
   /**
    * Not part of the API catalogue. Raised when the request never produced a
    * response (offline, DNS failure, CORS rejection, abort). Distinguished from

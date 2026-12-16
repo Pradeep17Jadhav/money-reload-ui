@@ -62,6 +62,16 @@ const BANNER_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
     "This holding is no longer available. It may have been deleted.",
   [AuthErrorCode.STOCK_SPLIT_FRACTIONAL]:
     "That ratio would leave a fraction of a share in at least one purchase. Check the ratio and try again.",
+  [AuthErrorCode.MUTUAL_FUND_HOLDING_NOT_FOUND]:
+    "This fund holding is no longer available. It may have been deleted.",
+  [AuthErrorCode.HOLDING_ENTRY_NOT_FOUND]:
+    "That entry is no longer there. Refresh the page and try again.",
+  [AuthErrorCode.FUND_SCHEME_NOT_FOUND]:
+    "No mutual fund has that scheme code. Pick the fund from the search.",
+  [AuthErrorCode.SALE_EXCEEDS_HOLDING]:
+    "That would sell more than you held on that date. Check the date and quantity, or the purchases recorded before it.",
+  [AuthErrorCode.FUND_NAV_UNAVAILABLE]:
+    "No NAV is known for that date. Enter the units allotted from your statement.",
   [AuthErrorCode.NETWORK_ERROR]:
     "We could not reach the server. Check your connection and try again.",
 };

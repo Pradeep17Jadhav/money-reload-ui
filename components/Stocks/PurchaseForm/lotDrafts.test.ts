@@ -57,6 +57,7 @@ describe("draftsToLots", () => {
       quantity: 3,
       price: 99_950,
       amount: 299_850,
+      openQuantity: 3,
       isGift: false,
       isIPO: false,
       figures: {

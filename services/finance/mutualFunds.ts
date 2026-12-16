@@ -1,0 +1,122 @@
+import type { AuthedRequest } from "@/services/finance/records";
+import type {
+  FundHolding,
+  FundImportResult,
+  FundImportRow,
+  FundPortfolio,
+  FundPurchaseInput,
+  FundTaxClass,
+  RedemptionInput,
+  SchemeMatch,
+  SchemeNav,
+  SipInput,
+} from "@/types/MutualFundTypes";
+import type { DividendInput } from "@/types/StockTypes";
+
+/** Transport for `/mutual-funds`; receives `authorisedRequest` like the other services. */
+
+const path = (id: string) => `/mutual-funds/${encodeURIComponent(id)}`;
+type HoldingReply = { holding: FundHolding };
+
+export const getFundPortfolio = (request: AuthedRequest, refresh = true) =>
+  request<FundPortfolio>(`/mutual-funds${refresh ? "" : "?refresh=false"}`);
+
+export const searchSchemes = (request: AuthedRequest, query: string) =>
+  request<{ items: SchemeMatch[] }>(
+    `/mutual-funds/search?q=${encodeURIComponent(query)}`,
+  );
+
+export const getSchemeNav = (
+  request: AuthedRequest,
+  schemeCode: string,
+  date?: string,
+) =>
+  request<SchemeNav>(
+    `/mutual-funds/schemes/${encodeURIComponent(schemeCode)}/nav${
+      date ? `?date=${encodeURIComponent(date)}` : ""
+    }`,
+  );
+
+export const getFundHolding = (request: AuthedRequest, id: string) =>
+  request<HoldingReply>(path(id));
+
+export const addFundPurchase = (
+  request: AuthedRequest,
+  payload: { schemeCode: string; purchases: FundPurchaseInput[] },
+) =>
+  request<HoldingReply & { created: boolean }>("/mutual-funds", {
+    method: "POST",
+    body: payload,
+  });
+
+export const updateFundHolding = (
+  request: AuthedRequest,
+  id: string,
+  patch: {
+    name?: string;
+    notes?: string | null;
+    taxClass?: FundTaxClass | null;
+    purchases?: FundPurchaseInput[];
+  },
+) => request<HoldingReply>(path(id), { method: "PATCH", body: patch });
+
+export const deleteFundHolding = (request: AuthedRequest, id: string) =>
+  request<void>(path(id), { method: "DELETE" });
+
+export const addSip = (request: AuthedRequest, id: string, sip: SipInput) =>
+  request<HoldingReply & { instalments: number }>(`${path(id)}/sip`, {
+    method: "POST",
+    body: sip,
+  });
+
+export const addRedemption = (
+  request: AuthedRequest,
+  id: string,
+  redemption: RedemptionInput,
+) =>
+  request<HoldingReply>(`${path(id)}/redemptions`, {
+    method: "POST",
+    body: redemption,
+  });
+
+export const deleteRedemption = (
+  request: AuthedRequest,
+  id: string,
+  entryId: string,
+) =>
+  request<HoldingReply>(
+    `${path(id)}/redemptions/${encodeURIComponent(entryId)}`,
+    { method: "DELETE" },
+  );
+
+export const addFundDividend = (
+  request: AuthedRequest,
+  id: string,
+  dividend: DividendInput,
+) =>
+  request<HoldingReply>(`${path(id)}/dividends`, {
+    method: "POST",
+    body: dividend,
+  });
+
+export const deleteFundDividend = (
+  request: AuthedRequest,
+  id: string,
+  entryId: string,
+) =>
+  request<HoldingReply>(
+    `${path(id)}/dividends/${encodeURIComponent(entryId)}`,
+    {
+      method: "DELETE",
+    },
+  );
+
+export const importFundHoldings = (
+  request: AuthedRequest,
+  rows: FundImportRow[],
+  mode: "replace" | "append",
+) =>
+  request<FundImportResult>("/mutual-funds/import", {
+    method: "POST",
+    body: { rows, mode },
+  });

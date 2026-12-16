@@ -26,7 +26,32 @@ export type StockLot = {
   amount: number;
   isGift: boolean;
   isIPO: boolean;
+  /** Shares of this purchase not yet sold (first in, first out). */
+  openQuantity: number;
+  /** Valuation of the unsold shares only. */
   figures: StockLotFigures;
+};
+
+export type StockSale = {
+  id: string;
+  date: string;
+  quantity: number;
+  /** Per-share price before charges, paise. */
+  price: number;
+  charges: number;
+  /** Net proceeds, paise. */
+  amount: number;
+  /** FIFO cost of the shares sold. */
+  cost: number | null;
+  realisedPnl: number | null;
+  /** Shares of this sale held over twelve months. */
+  longTermQuantity: number;
+};
+
+export type StockDividend = {
+  id: string;
+  date: string;
+  amount: number;
 };
 
 export type StockQuote = {
@@ -43,7 +68,10 @@ export type StockQuote = {
 };
 
 export type StockHoldingFigures = {
+  /** Shares still held. */
   quantity: number;
+  soldQuantity: number;
+  /** Cost of the shares still held. */
   invested: number;
   averagePrice: number;
   lastPrice: number | null;
@@ -57,6 +85,11 @@ export type StockHoldingFigures = {
   dayChangeOnInvestmentPercent: number | null;
   daysHeld: number;
   cagrPercent: number | null;
+  realisedPnl: number;
+  dividends: number;
+  /** Unrealised + realised + dividends. */
+  totalReturn: number | null;
+  xirrPercent: number | null;
 };
 
 export type StockHolding = {
@@ -66,6 +99,8 @@ export type StockHolding = {
   name: string | null;
   notes: string | null;
   lots: StockLot[];
+  sales: StockSale[];
+  dividends: StockDividend[];
   quote: StockQuote | null;
   figures: StockHoldingFigures;
   deletedAt: string | null;
@@ -87,7 +122,10 @@ export type RankedHolding = {
 };
 
 export type PortfolioSummary = {
+  /** Holdings with shares still held. */
   holdingsCount: number;
+  /** Holdings fully sold. */
+  closedCount: number;
   pricedCount: number;
   unpricedCount: number;
   invested: number;
@@ -106,6 +144,10 @@ export type PortfolioSummary = {
   topLosers: RankedHolding[];
   topProfits: RankedHolding[];
   topLosses: RankedHolding[];
+  realisedPnl: number;
+  dividends: number;
+  totalReturn: number;
+  xirrPercent: number | null;
   quotesAsOf: string | null;
   stale: boolean;
 };
@@ -168,4 +210,39 @@ export type StockImportResult = {
   created: number;
   updated: number;
   rows: number;
+};
+
+export type StockSaleInput = {
+  date: string;
+  quantity: number;
+  /** Paise per share. */
+  price: number;
+  /** Paise. */
+  charges?: number;
+};
+
+export type DividendInput = {
+  date: string;
+  /** Total credited, paise. */
+  amount: number;
+};
+
+export type WatchlistItem = {
+  id: string;
+  symbol: string;
+  exchange: StockExchange;
+  name: string | null;
+  quote: {
+    lastPrice: number;
+    previousClose: number | null;
+    change: number | null;
+    changePercent: number | null;
+    dayHigh: number | null;
+    dayLow: number | null;
+    yearHigh: number | null;
+    yearLow: number | null;
+    fetchedAt: string;
+    stale: boolean;
+  } | null;
+  createdAt: string;
 };
