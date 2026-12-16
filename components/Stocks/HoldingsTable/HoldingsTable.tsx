@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import classnames from "classnames";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
-import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
+import ViewColumnOutlinedIcon from "@mui/icons-material/ViewColumnOutlined";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Popover from "@mui/material/Popover";
 import {
   Money,
   SignedMoney,
@@ -25,6 +28,7 @@ type Column = {
   key: string;
   header: string;
   sortKey?: SortableStockColumn;
+  /** Hidden until the user turns it on in the column chooser. */
   detailedOnly?: boolean;
   render: (holding: StockHolding) => React.ReactNode;
 };
@@ -131,29 +135,77 @@ const COLUMNS: Column[] = [
   },
 ];
 
-const VIEW_OPTIONS = [
-  { value: "compact", label: "Compact" },
-  { value: "detailed", label: "Detailed" },
-];
+/** localStorage key for the chosen columns; the stock column is always shown. */
+export const HOLDINGS_COLUMNS_KEY = "moneyreload.stocks.columns";
+
+const DEFAULT_COLUMNS = COLUMNS.filter((column) => !column.detailedOnly).map(
+  (column) => column.key,
+);
+const ALL_COLUMNS = COLUMNS.map((column) => column.key);
+
+const readStoredColumns = (): string[] | null => {
+  try {
+    const raw = window.localStorage.getItem(HOLDINGS_COLUMNS_KEY);
+    if (raw === null) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const known = parsed.filter(
+      (key): key is string =>
+        typeof key === "string" && ALL_COLUMNS.includes(key),
+    );
+    return known.length > 0 ? known : null;
+  } catch {
+    return null;
+  }
+};
+
+const storeColumns = (keys: string[]) => {
+  try {
+    window.localStorage.setItem(HOLDINGS_COLUMNS_KEY, JSON.stringify(keys));
+  } catch {
+    // Storage full or blocked: the choice simply lasts for this visit.
+  }
+};
 
 type Props = {
   holdings: StockHolding[];
 };
 
 /**
- * Every holding with its live valuation. Columns sort on click; the "Detailed" view adds the
- * figures a quick glance does not need (day move against cost, holding period, CAGR). Rows
- * reflow into labelled cards on phones.
+ * Every holding with its live valuation. Columns sort on click, and the column chooser picks
+ * which figures show (remembered in this browser). Rows reflow into labelled cards on phones.
  */
 const HoldingsTable = ({ holdings }: Props) => {
-  const [view, setView] = useState("compact");
+  const [visible, setVisible] = useState<string[]>(DEFAULT_COLUMNS);
+  const [chooserAnchor, setChooserAnchor] = useState<HTMLElement | null>(null);
   const [sort, setSort] = useState<{
     column: SortableStockColumn;
     direction: "asc" | "desc";
   }>({ column: "currentValue", direction: "desc" });
 
+  // Read after mount so the server render and the first client render agree.
+  useEffect(() => {
+    const stored = readStoredColumns();
+    if (stored) setVisible(stored);
+  }, []);
+
+  const chooseColumns = (keys: string[]) => {
+    const next = ALL_COLUMNS.filter(
+      (key) => key === "symbol" || keys.includes(key),
+    );
+    setVisible(next);
+    storeColumns(next);
+  };
+
+  const toggleColumn = (key: string) =>
+    chooseColumns(
+      visible.includes(key)
+        ? visible.filter((item) => item !== key)
+        : [...visible, key],
+    );
+
   const columns = COLUMNS.filter(
-    (column) => view === "detailed" || !column.detailedOnly,
+    (column) => column.key === "symbol" || visible.includes(column.key),
   );
   const rows = useMemo(
     () => sortHoldings(holdings, sort.column, sort.direction),
@@ -174,13 +226,64 @@ const HoldingsTable = ({ holdings }: Props) => {
           {holdings.length} holding{holdings.length === 1 ? "" : "s"} · click a
           column to sort
         </span>
-        <SegmentedTabs
-          options={VIEW_OPTIONS}
-          value={view}
-          onChange={setView}
-          align="start"
-          ariaLabel="Table columns"
-        />
+        <button
+          type="button"
+          className={classnames(shared.secondaryButton, styles.columnsButton)}
+          aria-haspopup="dialog"
+          aria-expanded={chooserAnchor !== null}
+          onClick={(event) => setChooserAnchor(event.currentTarget)}
+          data-testid="holdings-columns-button"
+        >
+          <ViewColumnOutlinedIcon fontSize="small" />
+          Columns
+        </button>
+        <Popover
+          open={chooserAnchor !== null}
+          anchorEl={chooserAnchor}
+          onClose={() => setChooserAnchor(null)}
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          transformOrigin={{ vertical: "top", horizontal: "right" }}
+        >
+          <div
+            className={styles.chooser}
+            role="group"
+            aria-label="Columns to show"
+            data-testid="holdings-columns"
+          >
+            <div className={styles.chooserPresets}>
+              <button
+                type="button"
+                className={styles.chooserPreset}
+                onClick={() => chooseColumns(DEFAULT_COLUMNS)}
+              >
+                Compact
+              </button>
+              <button
+                type="button"
+                className={styles.chooserPreset}
+                onClick={() => chooseColumns(ALL_COLUMNS)}
+              >
+                All columns
+              </button>
+            </div>
+            {COLUMNS.filter((column) => column.key !== "symbol").map(
+              (column) => (
+                <FormControlLabel
+                  key={column.key}
+                  className={styles.chooserOption}
+                  control={
+                    <Checkbox
+                      size="small"
+                      checked={visible.includes(column.key)}
+                      onChange={() => toggleColumn(column.key)}
+                    />
+                  }
+                  label={column.header}
+                />
+              ),
+            )}
+          </div>
+        </Popover>
       </div>
       <div className={styles.wrapper}>
         <table className={styles.table} data-testid="holdings-table">
