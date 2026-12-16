@@ -4,6 +4,8 @@ import { useState } from "react";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import TextField from "@mui/material/TextField";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { FormStack } from "@/components/Workspace";
@@ -36,6 +38,8 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
   const { authorisedRequest } = useAuth();
   const [from, setFrom] = useState("1");
   const [to, setTo] = useState("2");
+  const [allExchanges, setAllExchanges] = useState(false);
+  const otherExchange = holding.exchange === "NSE" ? "BSE" : "NSE";
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -55,6 +59,7 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
       const result = await splitStockHolding(authorisedRequest, holding.id, {
         from: fromValue,
         to: toValue,
+        allExchanges,
       });
       onSplit(result.holding);
     } catch (thrown) {
@@ -103,6 +108,17 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
               error={toValue === null}
             />
           </div>
+          <FormControlLabel
+            control={
+              <Checkbox
+                size="small"
+                checked={allExchanges}
+                disabled={busy}
+                onChange={(event) => setAllExchanges(event.target.checked)}
+              />
+            }
+            label={`Also split ${holding.symbol} on ${otherExchange}, if you hold it there`}
+          />
           <p data-testid="split-preview">
             {preview === null
               ? "Enter two different whole numbers."

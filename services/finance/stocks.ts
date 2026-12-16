@@ -57,9 +57,9 @@ export const updateStockHolding = (
 export const splitStockHolding = (
   request: AuthedRequest,
   id: string,
-  ratio: { from: number; to: number },
+  ratio: { from: number; to: number; allExchanges?: boolean },
 ) =>
-  request<{ holding: StockHolding }>(
+  request<{ holding: StockHolding; splitCount: number }>(
     `/stocks/${encodeURIComponent(id)}/split`,
     { method: "POST", body: ratio },
   );
