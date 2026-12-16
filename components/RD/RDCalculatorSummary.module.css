@@ -1,3 +1,0 @@
-.container {
-    composes: summaryStack from "../Common/PageStyles/PageStyles.module.css";
-}
