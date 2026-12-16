@@ -9,6 +9,7 @@ import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
+import StocksTile from "@/components/Stocks/StocksTile/StocksTile";
 import {
   EmptyState,
   LoadingState,
@@ -74,6 +75,11 @@ const InvestmentsPage = () => {
                 </div>
               </div>
             </div>
+          </section>
+
+          <section>
+            <h2 className={styles.sectionTitle}>Stocks</h2>
+            <StocksTile />
           </section>
 
           <section>

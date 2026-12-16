@@ -21,6 +21,7 @@ import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
 import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
+import CandlestickChartOutlinedIcon from "@mui/icons-material/CandlestickChartOutlined";
 
 export const BLOG_PATH = "/blog";
 export const ABOUT_US_PATH = "/about-us";
@@ -55,6 +56,8 @@ export enum PATHS {
   TRANSACTIONS = "/transactions",
   FD = "/fd",
   RD = "/rd",
+  STOCKS = "/stocks",
+  STOCKS_NEW = "/stocks/new",
   CREDIT_CARDS = "/creditCards",
   DEBIT_CARDS = "/debitCards",
 }
@@ -136,6 +139,13 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     tooltip: "Recurring deposits you hold",
     group: "Investments",
     icon: AutorenewOutlinedIcon,
+  },
+  {
+    to: PATHS.STOCKS,
+    label: "Stocks",
+    tooltip: "Shares you hold, at live prices",
+    group: "Investments",
+    icon: CandlestickChartOutlinedIcon,
   },
   {
     to: PATHS.CREDIT_CARDS,
