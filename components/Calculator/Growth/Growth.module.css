@@ -60,6 +60,10 @@
   color: var(--profit);
 }
 
+.loss {
+  color: var(--loss);
+}
+
 .value {
   font-weight: 700;
   color: var(--foreground-strongest);

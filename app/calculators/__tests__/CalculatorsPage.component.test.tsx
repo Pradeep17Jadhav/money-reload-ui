@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import CalculatorsPage from "@/app/calculators/CalculatorsPage";
+import CalculatorsPage, { buildHubTiles } from "@/app/calculators/CalculatorsPage";
+import { CALCULATORS } from "@/constants/calculatorCatalog";
 
 jest.mock("next/link", () => ({
   __esModule: true,
@@ -62,13 +63,11 @@ describe("CalculatorsPage component", () => {
       "/fd-calculator"
     );
     expect(screen.getByText("Plan monthly investments")).toBeInTheDocument();
-    // Configured copy wins; a known calculator without config copy still gets a short hint.
-    expect(
-      screen.getByText("Check fixed deposit maturity and interest.")
-    ).toBeInTheDocument();
+    // Configured copy wins; a known calculator without config copy gets the catalog's hint.
+    expect(screen.getByText("Maturity value and interest")).toBeInTheDocument();
   });
 
-  it("renders an empty grid when the config has no tiles", async () => {
+  it("still lists every catalog calculator when the config has no tiles", async () => {
     mockGetConfig.mockResolvedValue({});
 
     render(await CalculatorsPage());
@@ -76,6 +75,21 @@ describe("CalculatorsPage component", () => {
     expect(
       screen.getByRole("heading", { name: /our finance calculators/i })
     ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Calculator/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(CALCULATORS.length);
+    expect(screen.getByRole("link", { name: /PPF calculator/ })).toHaveAttribute(
+      "href",
+      "/ppf-calculator"
+    );
+  });
+
+  it("keeps config tiles the catalog does not know, at the end", () => {
+    const built = buildHubTiles([
+      ...tiles,
+      { label: "Brand new tool", imgSrc: "/x.png", path: "/brand-new" },
+    ]);
+
+    expect(built).toHaveLength(CALCULATORS.length + 1);
+    expect(built[built.length - 1]).toMatchObject({ path: "/brand-new", imgSrc: "/x.png" });
+    expect(built.find((tile) => tile.path === "/sip-calculator")?.label).toBe("SIP Calculator");
   });
 });

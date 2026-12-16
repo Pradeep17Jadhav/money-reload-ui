@@ -3,9 +3,8 @@ import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ArrowOutwardRoundedIcon from "@mui/icons-material/ArrowOutwardRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import CalculateRoundedIcon from "@mui/icons-material/CalculateRounded";
-import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
 import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
-import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
+import BeachAccessRoundedIcon from "@mui/icons-material/BeachAccessRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import HomeWorkRoundedIcon from "@mui/icons-material/HomeWorkRounded";
 import ReceiptOutlinedIcon from "@mui/icons-material/ReceiptOutlined";
@@ -14,6 +13,7 @@ import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import TelegramIcon from "@mui/icons-material/Telegram";
 import ShowChartRoundedIcon from "@mui/icons-material/ShowChartRounded";
+import { CALCULATORS } from "@/constants/calculatorCatalog";
 import QuickCalc from "./QuickCalc";
 import HeroActions from "./HeroActions";
 
@@ -47,16 +47,16 @@ const TOOLS = [
     icon: AccountBalanceRoundedIcon,
   },
   {
-    href: "/rd-calculator",
-    title: "Recurring deposit",
-    text: "What monthly deposits grow into.",
-    icon: EventRepeatRoundedIcon,
+    href: "/goal-planner",
+    title: "Goal planner",
+    text: "The SIP or lump sum that reaches a goal, after inflation.",
+    icon: FlagRoundedIcon,
   },
   {
-    href: "/lumpsum-calculator",
-    title: "Lumpsum",
-    text: "Growth of a one-time investment.",
-    icon: SavingsRoundedIcon,
+    href: "/retirement-calculator",
+    title: "Retirement",
+    text: "The corpus you need and the monthly saving that builds it.",
+    icon: BeachAccessRoundedIcon,
   },
   {
     href: "/mortgage-calculator",
@@ -159,7 +159,9 @@ const HomePage = () => (
           );
         })}
         <Link href="/calculators" className={`${styles.tile} ${styles.tileAll}`}>
-          <span className={styles.tileTitle}>See every calculator</span>
+          <span className={styles.tileTitle}>
+            See all {CALCULATORS.length} calculators
+          </span>
           <ArrowOutwardRoundedIcon className={styles.tileArrow} aria-hidden="true" />
         </Link>
       </div>

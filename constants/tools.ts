@@ -1,21 +1,26 @@
 import type { ElementType } from "react";
-import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
-import CalculateRoundedIcon from "@mui/icons-material/CalculateRounded";
-import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
-import HomeWorkRoundedIcon from "@mui/icons-material/HomeWorkRounded";
-import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
-import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
-import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 import type { PrivatePage } from "./path";
+import {
+  CALCULATORS_HUB_PATH,
+  calculatorsFor,
+} from "./calculatorCatalog";
+import type { CalculatorCategory } from "./calculatorCatalog";
 
-/** One destination in the Tools menu (desktop) and the mobile menu. */
+/** One destination in the Tools menu, the launcher, the palette and the mobile menu. */
 export type ToolLink = {
   to: string;
+  /** Short label for dense menus. */
   label: string;
+  /** Full name, e.g. "SIP calculator". */
+  title: string;
   description: string;
   icon: ElementType;
+  /** The calculator's shelf; absent for the hub and non-calculator tools. */
+  group?: CalculatorCategory;
+  keywords?: string;
+  isNew?: boolean;
 };
 
 type ToolContext = {
@@ -25,88 +30,60 @@ type ToolContext = {
 };
 
 /**
- * The tools the app bar offers, resolved for the visitor's currency. The
- * account pages are deliberately not here: they live in the workspace shell.
+ * The tools on offer, resolved for the visitor's currency: the calculators hub first, then
+ * every calculator from the catalog. The account pages are deliberately not here: they live
+ * in the workspace shell.
  */
 export const getToolLinks = ({
-  currency,
   isINR,
   isDevelopment = false,
-}: ToolContext): ToolLink[] => {
-  const isUSD = currency === "USD";
-  const tools: (ToolLink & { enabled: boolean })[] = [
-    {
-      to: "/calculators",
-      label: "Calculators",
-      description: "Browse every calculator",
-      icon: GridViewRoundedIcon,
-      enabled: true,
-    },
-    {
-      to: "/income-tax-calculator",
-      label: "Income Tax",
-      description: "Old vs new regime",
-      icon: ReceiptLongRoundedIcon,
-      enabled: isINR,
-    },
-    {
-      to: "/sip-calculator",
-      label: "SIP",
-      description: "Monthly investing with step-ups",
-      icon: TrendingUpRoundedIcon,
-      enabled: true,
-    },
-    {
-      to: "/lumpsum-calculator",
-      label: "Lumpsum",
-      description: "One-time investment growth",
-      icon: SavingsRoundedIcon,
-      enabled: true,
-    },
-    {
-      to: "/fd-calculator",
-      label: "Fixed Deposit",
-      description: "Maturity value and interest",
-      icon: AccountBalanceRoundedIcon,
-      enabled: true,
-    },
-    {
-      to: "/rd-calculator",
-      label: "Recurring Deposit",
-      description: "Monthly deposit returns",
-      icon: EventRepeatRoundedIcon,
-      enabled: true,
-    },
-    {
-      to: isUSD ? "/mortgage-calculator" : "/loan-emi-calculator",
-      label: isUSD ? "Mortgage" : "Loan",
-      description: "EMI, tenure or rate, with prepayments",
-      icon: isUSD ? HomeWorkRoundedIcon : CalculateRoundedIcon,
-      enabled: true,
-    },
-    {
-      to: "/addBlog",
-      label: "Add Blog",
-      description: "Write a new post",
-      icon: EditNoteRoundedIcon,
-      enabled: isDevelopment,
-    },
-  ];
+}: ToolContext): ToolLink[] => [
+  {
+    to: CALCULATORS_HUB_PATH,
+    label: "Calculators",
+    title: "All calculators",
+    description: "Browse every calculator",
+    icon: GridViewRoundedIcon,
+  },
+  ...calculatorsFor(isINR).map<ToolLink>((entry) => ({
+    to: entry.path,
+    label: entry.shortName,
+    title: entry.name,
+    description: entry.description,
+    icon: entry.icon,
+    group: entry.category,
+    keywords: entry.keywords,
+    isNew: entry.isNew,
+  })),
+  ...(isDevelopment
+    ? [
+        {
+          to: "/addBlog",
+          label: "Add Blog",
+          title: "Add blog",
+          description: "Write a new post",
+          icon: EditNoteRoundedIcon,
+        },
+      ]
+    : []),
+];
 
-  return tools
-    .filter((tool) => tool.enabled)
-    .map(({ enabled: _enabled, ...tool }) => tool);
-};
+/** Only the actual calculators, without the hub or authoring tools. */
+export const onlyCalculators = (tools: ToolLink[]) =>
+  tools.filter((tool) => Boolean(tool.group));
 
-/** The tools as sidebar entries, in the "Tools" group after the workspace pages. */
+/**
+ * The sidebar's "Tools" group. With twenty-odd calculators a list would bury the workspace
+ * pages, so the sidebar carries a single entry to the hub; individual calculators are one
+ * keystroke away in the topbar's calculator launcher and the command palette.
+ */
 export const toolNavPages = (tools: ToolLink[]): PrivatePage[] =>
-  tools.map((tool) => ({
-    to: tool.to,
-    label:
-      tool.to === "/calculators"
-        ? "All calculators"
-        : `${tool.label} calculator`,
-    tooltip: tool.description,
-    group: "Tools",
-    icon: tool.icon,
-  }));
+  tools
+    .filter((tool) => tool.to === CALCULATORS_HUB_PATH)
+    .map((tool) => ({
+      to: tool.to,
+      label: "Calculators",
+      tooltip: tool.description,
+      group: "Tools",
+      icon: tool.icon,
+    }));

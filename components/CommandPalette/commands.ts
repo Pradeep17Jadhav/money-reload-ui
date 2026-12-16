@@ -32,11 +32,13 @@ export const buildCommandItems = ({
     : []),
   ...tools.map<CommandItem>((tool) => ({
     to: tool.to,
-    label: tool.to === "/calculators" ? "All calculators" : `${tool.label} calculator`,
+    label: tool.title,
     hint: tool.description,
     section: "Calculators",
     icon: tool.icon,
-    keywords: "calculator tool",
+    keywords: ["calculator tool", tool.label, tool.group, tool.keywords]
+      .filter(Boolean)
+      .join(" "),
   })),
   ...NAVIGATION_PAGES.filter((page) => page.group === "General").map<CommandItem>(
     (page) => ({

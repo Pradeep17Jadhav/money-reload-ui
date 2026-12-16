@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import CalculatorBannerItem from "@/components/CalculatorBannerItem/CalculatorBannerItem";
+import { findCalculator } from "@/constants/calculatorCatalog";
 import { CALCULATOR_CATEGORIES, CALCULATOR_CATEGORY_ORDER } from "./constants";
 
 import styles from "./CalculatorsPage.module.css";
@@ -10,7 +11,8 @@ import styles from "./CalculatorsPage.module.css";
 export type HubTile = {
   path: string;
   label: string;
-  imgSrc: string;
+  /** A config-supplied image; used only for tools the catalog has no icon for. */
+  imgSrc?: string;
   description?: string;
 };
 
@@ -85,16 +87,22 @@ const CalculatorsHub = ({ tiles }: { tiles: HubTile[] }) => {
           <section key={shelf.name} className={styles.shelf}>
             <h2 className={styles.shelfTitle}>{shelf.name}</h2>
             <div className={styles.grid}>
-              {shelf.tiles.map((tile) => (
-                <CalculatorBannerItem
-                  key={tile.path}
-                  className={styles.calculatorBannerItem}
-                  img={tile.imgSrc}
-                  label={tile.label}
-                  desciption={tile.description}
-                  path={tile.path}
-                />
-              ))}
+              {shelf.tiles.map((tile) => {
+                const entry = findCalculator(tile.path);
+                const Icon = entry?.icon;
+                return (
+                  <CalculatorBannerItem
+                    key={tile.path}
+                    className={styles.calculatorBannerItem}
+                    img={tile.imgSrc}
+                    icon={Icon ? <Icon /> : undefined}
+                    badge={entry?.isNew ? "New" : undefined}
+                    label={tile.label}
+                    desciption={tile.description}
+                    path={tile.path}
+                  />
+                );
+              })}
             </div>
           </section>
         ))}

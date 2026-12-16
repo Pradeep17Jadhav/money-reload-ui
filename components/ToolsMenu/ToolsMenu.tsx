@@ -5,12 +5,15 @@ import Link from "next/link";
 import classnames from "classnames";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { AnalyticsEventType, trackEvent } from "@/helpers/analytics";
+import { CALCULATORS_HUB_PATH } from "@/constants/calculatorCatalog";
+import CalculatorDirectory from "@/components/Navigation/CalculatorDirectory/CalculatorDirectory";
 
 import styles from "./ToolsMenu.module.css";
 import type { ToolsMenuProps } from "./ToolsMenu.types";
 
 /**
- * The tools the navbar would otherwise list one by one, behind a single item.
+ * The tools the navbar would otherwise list one by one, behind a single item: a mega menu
+ * with the calculators hub on top and every calculator shelved by category.
  *
  * It opens on hover and on keyboard focus, closes on Escape and when focus
  * leaves it, and is rendered in place rather than in a portal so the pointer
@@ -54,6 +57,8 @@ const ToolsMenu = ({ items, activePath }: ToolsMenuProps) => {
   }, [close]);
 
   const hasActiveItem = items.some((item) => item.to === activePath);
+  const hub = items.find((item) => item.to === CALCULATORS_HUB_PATH);
+  const entries = items.filter((item) => item.to !== CALCULATORS_HUB_PATH);
 
   return (
     <div
@@ -84,47 +89,26 @@ const ToolsMenu = ({ items, activePath }: ToolsMenuProps) => {
       </button>
 
       {isOpen ? (
-        <ul className={styles.panel}>
-          {items.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.to === activePath;
-            const descriptionId = item.description
-              ? `tool-${item.to.replace(/\W+/g, "-")}-hint`
-              : undefined;
-
-            return (
-              <li
-                key={item.to}
-                className={classnames(styles.panelItem, {
-                  [styles.activePanelLink]: isActive,
-                })}
+        <div className={styles.panel}>
+          {hub ? (
+            <div className={styles.hubRow}>
+              <Link
+                href={hub.to}
+                onClick={handleNavLinkClick}
+                aria-current={hub.to === activePath ? "page" : undefined}
+                className={styles.hubLink}
               >
-                {Icon ? (
-                  <span className={styles.panelIcon} aria-hidden="true">
-                    <Icon fontSize="small" />
-                  </span>
-                ) : null}
-                <span className={styles.panelText}>
-                  {/* The link holds only the label, so its accessible name stays the tool's name. */}
-                  <Link
-                    href={item.to}
-                    onClick={handleNavLinkClick}
-                    aria-current={isActive ? "page" : undefined}
-                    aria-describedby={descriptionId}
-                    className={styles.panelLink}
-                  >
-                    {item.label}
-                  </Link>
-                  {item.description ? (
-                    <span id={descriptionId} className={styles.panelHint}>
-                      {item.description}
-                    </span>
-                  ) : null}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+                {hub.label}
+              </Link>
+              <span className={styles.hubHint}>{hub.description}</span>
+            </div>
+          ) : null}
+          <CalculatorDirectory
+            items={entries}
+            activePath={activePath}
+            onNavigate={handleNavLinkClick}
+          />
+        </div>
       ) : null}
     </div>
   );

@@ -19,3 +19,7 @@ export type {
 } from "./finance/amortisation";
 export * from "./finance/recurring";
 export * from "./finance/growth";
+export * from "./finance/planning";
+export * from "./finance/schemes";
+export * from "./finance/salary";
+export * from "./finance/debt";

@@ -13,7 +13,8 @@ type Props = {
 };
 
 /**
- * Everything the signed-in sidebar links to: the workspace pages, then every calculator.
+ * Everything the signed-in sidebar links to: the workspace pages, then one entry for the
+ * calculators hub. Individual calculators live in the topbar launcher and the palette.
  * Shared by the fixed desktop sidebar and the mobile slide-over so they cannot drift.
  */
 const SidebarNav = ({ collapsed = false, onNavigate }: Props) => {

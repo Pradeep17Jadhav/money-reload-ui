@@ -11,13 +11,14 @@ import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
 import AuthMenu from "@/components/AuthMenu/AuthMenu";
 import SearchTrigger from "@/components/CommandPalette/SearchTrigger";
 import QuickLinks from "../QuickLinks/QuickLinks";
+import CalculatorLauncher from "../CalculatorLauncher/CalculatorLauncher";
 import SidebarNav from "../SidebarNav/SidebarNav";
 
 import styles from "./AppTopbar.module.css";
 
 /**
  * The signed-in top bar: search (the command palette) front and centre, a row of quick
- * links to the busiest pages, then currency and the account menu. On phones and tablets it
+ * links to the busiest pages, the calculator launcher, then currency and the account menu. On phones and tablets it
  * also carries the logo and the menu button that slides the full sidebar in.
  */
 const AppTopbar = () => {
@@ -51,6 +52,7 @@ const AppTopbar = () => {
       <QuickLinks className={styles.quickLinks} />
 
       <div className={styles.actions}>
+        <CalculatorLauncher />
         <CurrencySelector />
         <AuthMenu variant="bar" />
       </div>
