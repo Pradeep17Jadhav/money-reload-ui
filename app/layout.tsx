@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import Script from "next/script";
-import AppBar from "@/components/AppBar/AppBar";
 import ThemeProvider from "@/components/ThemeProvider/ThemeProvider";
-import AppShellGate from "@/components/Navigation/AppShellGate/AppShellGate";
-import Footer from "@/components/Footer/Footer";
+import SiteFrame from "@/components/Navigation/SiteFrame/SiteFrame";
+import { CommandPaletteProvider } from "@/components/CommandPalette/CommandPaletteProvider";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import { CurrencyProvider } from "@/contexts/currency";
 import { AuthProvider } from "@/contexts/authContext";
 import CanonicalTag from "@/components/System/CanonicalTag/CanonicalTag";
-import { inter } from "./fonts";
+import { inter, manrope } from "./fonts";
 
 import "./globals.css";
 
 export const viewport = {
-  themeColor: "#000000",
+  themeColor: "#0a1511",
 };
 
 export const metadata: Metadata = {
@@ -58,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.className}`}>
+    <html lang="en" className={`${inter.className} ${manrope.variable}`}>
       <head>
         {/* Google Analytics */}
         <Script
@@ -138,10 +137,10 @@ export default function RootLayout({
             <AuthProvider>
               {/* One emotion cache for everything MUI renders, so server and client styles match. */}
               <AppRouterCacheProvider>
-                <AppBar />
-                <AppShellGate>{children}</AppShellGate>
-                <Footer />
-                <ScrollToTop />
+                <CommandPaletteProvider>
+                  <SiteFrame>{children}</SiteFrame>
+                  <ScrollToTop />
+                </CommandPaletteProvider>
               </AppRouterCacheProvider>
             </AuthProvider>
           </CurrencyProvider>

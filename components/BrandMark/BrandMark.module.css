@@ -32,3 +32,11 @@
 .highlighted {
   color: var(--primary);
 }
+
+.onDark {
+  color: #ffffff;
+}
+
+.onDark .highlighted {
+  color: var(--primary);
+}

@@ -1,20 +1,28 @@
+/* A floating pill navbar: sticky, inset from the edges, glass over the page. */
 .appbarContainer {
     position: sticky;
     top: 0;
     z-index: 50;
     width: 100%;
-    background-color: var(--surface-glass);
-    backdrop-filter: saturate(180%) blur(16px);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
-    border-bottom: 1px solid var(--border-color);
+    padding: var(--space-3) var(--gutter) 0;
+    pointer-events: none;
 }
 
 .appbarToolbar {
+    pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    height: var(--appbar-height);
-    padding: 0 var(--space-5);
+    gap: var(--space-3);
+    width: 100%;
+    max-width: var(--page-max);
+    height: 60px;
+    margin: 0 auto;
+    padding: 0 var(--space-2) 0 var(--space-5);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow: var(--ring), var(--shadow-md);
 }
 
 .logoContainer {
@@ -102,8 +110,12 @@
 }
 
 @media (max-width: 600px) {
+    .appbarContainer {
+        padding: var(--space-2) var(--space-2) 0;
+    }
+
     .appbarToolbar {
-        padding: 0 var(--space-3);
+        padding: 0 var(--space-1) 0 var(--space-4);
         gap: var(--space-1);
     }
 }
@@ -191,4 +203,15 @@
 .sheetFooter {
     padding: var(--space-4);
     border-top: 1px solid var(--border-color);
+}
+
+/* Small phones: tighten the actions so the wordmark keeps clear space. */
+@media (max-width: 420px) {
+    .actions {
+        gap: 0;
+    }
+
+    .logoContainer {
+        margin-right: var(--space-2);
+    }
 }

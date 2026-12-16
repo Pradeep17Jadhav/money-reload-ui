@@ -18,3 +18,4 @@ export type {
   PrepaymentsByMonth,
 } from "./finance/amortisation";
 export * from "./finance/recurring";
+export * from "./finance/growth";

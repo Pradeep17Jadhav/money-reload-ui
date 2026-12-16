@@ -1,10 +1,9 @@
 .container {
-    width: 360px;
-    max-width: 100%;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-color);
+    width: 100%;
+    border-radius: var(--radius-xl);
     overflow: hidden;
-    transition: box-shadow 0.3s ease-in-out;
+    box-shadow: var(--ring), var(--shadow-sm);
+    transition: box-shadow var(--motion-base), transform var(--motion-base);
     line-height: normal;
     background-color: var(--background-secondary);
 }
@@ -38,8 +37,8 @@
 }
 
 .container:hover {
-    box-shadow: var(--shadow-spread);
-    border-bottom: 1px solid var(--primary);
+    box-shadow: var(--ring), var(--shadow-md);
+    transform: translateY(-3px);
 }
 
 .container:hover .img {
@@ -49,7 +48,7 @@
 .title {
     font-weight: 500;
     margin-bottom: 16px;
-    text-align: center;
+    text-align: left;
     height: 40px;
 }
 
@@ -66,7 +65,7 @@
     font-size: 0.9em;
     font-weight: 300;
     margin-bottom: 16px;
-    text-align: center;
+    text-align: left;
     overflow: hidden;
 }
 

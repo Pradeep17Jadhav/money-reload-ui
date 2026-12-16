@@ -1,0 +1,91 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--appbar-height);
+  padding: 0 var(--gutter);
+  background: var(--surface-glass);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mobileStart {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 0 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .mobileStart {
+    display: none;
+  }
+}
+
+.search {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+}
+
+.searchIcon {
+  display: none !important;
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .searchField {
+    display: none !important;
+  }
+
+  .searchIcon {
+    display: inline-grid !important;
+  }
+}
+
+.quickLinks {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .quickLinks {
+    display: flex;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+.sheet {
+  width: min(320px, 88vw);
+  background: var(--ink) !important;
+  color: var(--ink-text);
+  border-radius: 0 var(--radius-xl) var(--radius-xl) 0 !important;
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--appbar-height);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border-bottom: 1px solid var(--ink-line);
+}
+
+.sheetClose {
+  color: var(--ink-text) !important;
+}
+
+.sheetBody {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-3) var(--space-6);
+}

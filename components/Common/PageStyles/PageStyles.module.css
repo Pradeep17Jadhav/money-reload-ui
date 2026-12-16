@@ -5,7 +5,7 @@
     width: 100%;
     max-width: var(--page-max);
     margin-inline: auto;
-    padding: var(--space-6) var(--space-5) var(--space-8);
+    padding: var(--space-6) var(--gutter) var(--space-8);
 }
 
 .pageHeader {
@@ -33,9 +33,10 @@
     text-align: center;
 }
 
+/* Long-form text keeps a readable measure even on very wide monitors. */
 .contentContainer {
     width: 100%;
-    max-width: var(--page-max);
+    max-width: 1040px;
     margin: var(--space-7) auto;
     padding: var(--space-5);
     border-radius: var(--radius-lg);

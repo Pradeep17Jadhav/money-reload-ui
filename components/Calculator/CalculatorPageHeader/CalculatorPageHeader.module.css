@@ -1,8 +1,18 @@
+/* A compact band: identity on the left, feature chips on the right. */
 .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
+    margin-bottom: calc(var(--space-2) * -1);
+}
+
+.identity {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    margin-bottom: var(--space-6);
+    min-width: 0;
 }
 
 .breadcrumb {
@@ -40,16 +50,16 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     border-radius: var(--radius-lg);
     background: var(--gradient-hero);
-    color: #ffffff;
-    box-shadow: var(--shadow-brand);
+    color: var(--ink-active);
+    box-shadow: var(--shadow-md);
 }
 
-.icon :global(svg) {
-    font-size: 30px;
+.icon svg {
+    font-size: 1.9rem;
 }
 
 .titles {
@@ -58,14 +68,16 @@
 
 .title {
     font-size: var(--text-3xl);
-    letter-spacing: -0.03em;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-align: left;
 }
 
 .subtitle {
-    margin-top: var(--space-1);
-    font-size: var(--text-lg);
-    line-height: var(--leading-normal);
+    margin-top: 4px;
+    font-size: var(--text-base);
     color: var(--foreground-secondary);
+    text-align: left;
 }
 
 .highlights {
@@ -76,32 +88,34 @@
 }
 
 .highlights li {
-    padding: 4px 12px;
-    border: 1px solid var(--accent-border);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
     border-radius: var(--radius-pill);
-    background: var(--accent-soft);
-    color: var(--primary);
-    font-size: var(--text-xs);
+    background: var(--surface-raised);
+    box-shadow: var(--ring), var(--shadow-xs);
+    font-size: var(--text-sm);
     font-weight: 600;
-    line-height: 1.6;
+    color: var(--foreground-secondary);
+}
+
+.highlights li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
 }
 
 @media (max-width: 600px) {
-    .header {
-        margin-bottom: var(--space-5);
-    }
-
     .icon {
-        width: 44px;
-        height: 44px;
+        width: 48px;
+        height: 48px;
         border-radius: var(--radius-md);
     }
 
-    .icon :global(svg) {
-        font-size: 24px;
-    }
-
-    .subtitle {
-        font-size: var(--text-base);
+    .icon svg {
+        font-size: 1.5rem;
     }
 }

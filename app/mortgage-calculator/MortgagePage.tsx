@@ -18,6 +18,7 @@ const MortgagePage = async () => {
         "Prepayments",
         "Editable schedule",
       ]}
+      learn={<MortgagePageInformation />}
     >
       <SavedCalculationsProvider>
         <PrepaymentsProvider>
@@ -27,7 +28,6 @@ const MortgagePage = async () => {
           />
         </PrepaymentsProvider>
       </SavedCalculationsProvider>
-      <MortgagePageInformation />
     </CalculatorPageShell>
   );
 };

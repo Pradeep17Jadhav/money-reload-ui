@@ -19,14 +19,14 @@ const FDPage = async () => {
       subtitle="Calculate Fixed Deposit Interest & Maturity Value"
       icon={<AccountBalanceRoundedIcon />}
       highlights={["Quarterly compounding", "Months and years", "Live results"]}
+      learn={<FDPageInformation />}
+      faqs={<FAQs faqs={faqs} />}
+      afterCalculator={<UnderCalculatorAd />}
     >
       <CommonCalculator
         calculatorType={CalculatorType.FD}
         Summary={FDCalculatorSummary}
       />
-      <UnderCalculatorAd />
-      <FDPageInformation />
-      <FAQs faqs={faqs} />
     </CalculatorPageShell>
   );
 };

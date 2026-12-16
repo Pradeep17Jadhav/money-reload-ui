@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import classnames from "classnames";
@@ -14,7 +14,7 @@ import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
 import AuthMenu from "@/components/AuthMenu/AuthMenu";
 import ToolsMenu from "@/components/ToolsMenu/ToolsMenu";
 import NavList from "@/components/Navigation/NavList/NavList";
-import { useCurrency } from "@/contexts/currency";
+import SearchTrigger from "@/components/CommandPalette/SearchTrigger";
 import { useAuth } from "@/contexts/authContext";
 import {
   APP_NAV_PAGES,
@@ -22,28 +22,19 @@ import {
   isActivePath,
   isAppRoute,
 } from "@/constants/path";
-import { getToolLinks } from "@/constants/tools";
+import { useToolLinks } from "@/hooks/Navigation/useToolLinks";
 import { AnalyticsEventType, trackEvent } from "@/helpers/analytics";
 
 import styles from "./AppBar.module.css";
 
 const AppBar = () => {
-  const { isINR, currency } = useCurrency();
   const { status } = useAuth();
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const isAuthenticated = status === "authenticated";
 
-  const toolPages = useMemo(
-    () =>
-      getToolLinks({
-        currency,
-        isINR,
-        isDevelopment: process.env.NODE_ENV === "development",
-      }),
-    [currency, isINR],
-  );
+  const toolPages = useToolLinks();
 
   const openMenu = useCallback(() => setIsMenuOpen(true), []);
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
@@ -83,6 +74,7 @@ const AppBar = () => {
         </nav>
 
         <div className={styles.actions}>
+          <SearchTrigger variant="icon" />
           <CurrencySelector />
           <div className={styles.desktopOnly}>
             <AuthMenu variant="bar" />

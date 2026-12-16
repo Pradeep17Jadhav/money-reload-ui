@@ -6,7 +6,10 @@ import SummaryBlock from "@/components/Summary/SummaryBlock/SummaryBlock";
 import SummaryItem from "@/components/Summary/SummaryItem/SummaryItem";
 import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
 import ProgressChart, { BarData } from "@/components/Charts/ProgressChart";
+import GrowthChart from "@/components/Calculator/Growth/GrowthChart";
+import GrowthTable from "@/components/Calculator/Growth/GrowthTable";
 import { useCurrency } from "@/contexts/currency";
+import type { GrowthRow } from "@/sdk/finance/growth";
 
 import styles from "./ReturnsSummary.module.css";
 
@@ -31,12 +34,15 @@ type Props = {
   timesMultiplied: number;
   /** The inputs, restated: monthly amount, step-up and so on. */
   investmentLines: SummaryLine[];
+  /** Year-by-year values for the growth chart and table. */
+  schedule?: GrowthRow[];
   ref?: Ref<HTMLDivElement>;
 };
 
 /**
- * The result panel shared by the SIP, lumpsum, FD and RD calculators: the maturity value
- * as the headline, then how it splits between money paid in and money earned.
+ * The results workspace shared by the SIP, lumpsum, FD and RD calculators:
+ * the maturity value as the headline, a breakdown card and a growth chart side by side
+ * (they sit next to each other on wide screens), and the year-by-year table below.
  */
 const ReturnsSummary = ({
   id,
@@ -49,6 +55,7 @@ const ReturnsSummary = ({
   returnsLabel,
   timesMultiplied,
   investmentLines,
+  schedule = [],
   ref,
 }: Props) => {
   const { formatAmount } = useCurrency();
@@ -73,42 +80,83 @@ const ReturnsSummary = ({
             ? [
                 { label: investedLabel, value: formatAmount(invested, 0) },
                 { label: returnsLabel, value: formatAmount(returns, 0) },
+                {
+                  label: "Money multiplied",
+                  value: `${timesMultiplied}×`,
+                },
               ]
             : undefined
         }
       />
-      <Section title="Summary of Returns" autoHeight>
-        <ProgressChart
-          show={showResults}
-          id={id}
-          barsData={barsData}
-          centerLabel="Maturity"
-        />
-        <div className={styles.blocks}>
-          <SummaryBlock title="Investment Details">
-            {investmentLines.map((line) => (
-              <SummaryItem
-                key={line.label}
-                left={line.label}
-                right={line.value}
-              />
-            ))}
-          </SummaryBlock>
-          {showResults && (
-            <SummaryBlock title="Profit Details">
-              <SummaryItem
-                left={`Total ${returnsLabel}`}
-                right={formatAmount(returns)}
-                profit={returns > 0}
-              />
-              <SummaryItem
-                left="Investment Multiplied"
-                right={`${timesMultiplied} times`}
-              />
+
+      <div className={styles.panels}>
+        <Section
+          title="Summary of Returns"
+          subtitle="Where the maturity amount comes from"
+          autoHeight
+          className={styles.summaryCard}
+        >
+          <ProgressChart
+            show={showResults}
+            id={id}
+            barsData={barsData}
+            centerLabel="Maturity"
+          />
+          <div className={styles.blocks}>
+            <SummaryBlock title="Investment Details">
+              {investmentLines.map((line) => (
+                <SummaryItem
+                  key={line.label}
+                  left={line.label}
+                  right={line.value}
+                />
+              ))}
             </SummaryBlock>
-          )}
-        </div>
-      </Section>
+            {showResults && (
+              <SummaryBlock title="Profit Details">
+                <SummaryItem
+                  left={`Total ${returnsLabel}`}
+                  right={formatAmount(returns)}
+                  profit={returns > 0}
+                />
+                <SummaryItem
+                  left="Investment Multiplied"
+                  right={`${timesMultiplied} times`}
+                />
+              </SummaryBlock>
+            )}
+          </div>
+        </Section>
+
+        {showResults && schedule.length > 0 && (
+          <Section
+            title="Growth over time"
+            subtitle={`${investedLabel} and ${returnsLabel.toLowerCase()} at the end of each year`}
+            autoHeight
+          >
+            <GrowthChart
+              rows={schedule}
+              investedLabel={investedLabel}
+              gainLabel={returnsLabel}
+            />
+          </Section>
+        )}
+      </div>
+
+      {showResults && schedule.length > 0 && (
+        <Section
+          title="Year by year"
+          subtitle="The full schedule behind the chart"
+          autoHeight
+        >
+          <GrowthTable
+            rows={schedule}
+            investedLabel={investedLabel}
+            gainLabel={returnsLabel}
+            valueLabel="Value"
+          />
+        </Section>
+      )}
     </div>
   );
 };

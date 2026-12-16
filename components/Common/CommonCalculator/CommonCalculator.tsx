@@ -2,7 +2,9 @@
 
 import { useCallback, useMemo, useRef } from "react";
 import CommonCalculatorInput from "../CommonCalculatorInput/CommonCalculatorInput";
-import TwoColumnContainer from "@/components/Common/TwoColumnContainer/TwoColumnContainer";
+import Workbench from "@/components/Calculator/Workbench/Workbench";
+import { growthSchedule } from "@/sdk/finance/growth";
+import type { GrowthKind } from "@/sdk/finance/growth";
 import { useCalculator } from "@/hooks/Common/useCalculator";
 import { CalculatorType } from "@/types/ConfigTypes";
 import { LumpsumCalculatorSummaryProps } from "@/components/Lumpsum/LumpsumCalculatorSummary";
@@ -26,6 +28,13 @@ import {
 } from "./constants";
 
 import styles from "./CommonCalculator.module.css";
+
+const GROWTH_KIND: Record<string, GrowthKind> = {
+  [CalculatorType.SIP]: "sip",
+  [CalculatorType.LUMPSUM]: "lumpsum",
+  [CalculatorType.FD]: "fd",
+  [CalculatorType.RD]: "rd",
+};
 
 type Props = {
   calculatorType: CalculatorType;
@@ -71,6 +80,42 @@ const CommonCalculator = ({ calculatorType, Summary }: Props) => {
       behavior: "smooth",
     });
   }, [calculate]);
+
+  /*
+   * The year-by-year schedule, built from the same inputs and the same sdk maths as the
+   * headline, so the table's last row is the maturity value shown above it. Mirrors
+   * `useCalculator`: a SIP's opening amount only counts while its toggle is on; an RD's
+   * always does.
+   */
+  const schedule = useMemo(() => {
+    const kind = GROWTH_KIND[calculatorType];
+    if (!kind || !resultsReady || !isValidForm) return [];
+    const stepUp = parseFloat(stepUpPercentage);
+    return growthSchedule({
+      kind,
+      amount: investment,
+      initialAmount:
+        kind === "rd"
+          ? initialInvestment
+          : kind === "sip" && haveInitialInvestment
+            ? initialInvestment
+            : 0,
+      rate: parseFloat(roi),
+      tenure,
+      stepUpPercent: kind === "sip" && haveStepUp && stepUp > 0 ? stepUp : 0,
+    });
+  }, [
+    calculatorType,
+    resultsReady,
+    isValidForm,
+    investment,
+    initialInvestment,
+    haveInitialInvestment,
+    roi,
+    tenure,
+    stepUpPercentage,
+    haveStepUp,
+  ]);
 
   const minAmount =
     calculatorType === CalculatorType.SIP ||
@@ -139,11 +184,11 @@ const CommonCalculator = ({ calculatorType, Summary }: Props) => {
 
   return (
     <div className={styles.container}>
-      <TwoColumnContainer
-        stickyRight
-        leftColumn={input}
-        rightColumn={
+      <Workbench
+        inputs={input}
+        results={
           <Summary
+            schedule={schedule}
             isValidForm={isValidForm}
             resultsReady={resultsReady}
             haveInitialInvestment={haveInitialInvestment}

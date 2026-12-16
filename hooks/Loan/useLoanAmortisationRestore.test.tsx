@@ -9,8 +9,14 @@ import { CurrencyContext } from "@/contexts/currency";
 import type { Currency } from "@/contexts/currency";
 import CommonLoanCalculator from "@/components/Common/LoanCalculator/CommonLoanCalculator/CommonLoanCalculator";
 import LoanCalculatorSummary from "@/components/Loan/LoanCalculatorSummary";
-import { listCalculations, createCalculation } from "@/services/loan/calculations";
-import { CalculationPrepaymentInterval, CalculationType } from "@/types/Loan/CalculationTypes";
+import {
+  listCalculations,
+  createCalculation,
+} from "@/services/loan/calculations";
+import {
+  CalculationPrepaymentInterval,
+  CalculationType,
+} from "@/types/Loan/CalculationTypes";
 import type { SavedLoanCalculation } from "@/types/Loan/CalculationTypes";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
 
@@ -32,6 +38,10 @@ jest.mock("@/components/Charts/ProgressChart", () => ({
   __esModule: true,
   default: () => <div data-testid="progress-chart" />,
 }));
+jest.mock("@/components/Calculator/Growth/LoanBalanceChart", () => ({
+  __esModule: true,
+  default: () => <div data-testid="loan-balance-chart" />,
+}));
 jest.mock("@/components/Summary/AmountBanner/AmountBanner", () => ({
   __esModule: true,
   default: () => <div data-testid="amount-banner" />,
@@ -51,7 +61,7 @@ const meta = {
 };
 
 const saved = (
-  overrides: Partial<SavedLoanCalculation> = {}
+  overrides: Partial<SavedLoanCalculation> = {},
 ): SavedLoanCalculation => ({
   id: "calculation-1",
   name: "HDB plan with top-up",
@@ -130,11 +140,13 @@ const TestCurrencyProvider = ({ children }: { children: React.ReactNode }) => {
       setCurrency,
       formatAmount: (amount: number) => `$${amount}`,
     }),
-    [currency]
+    [currency],
   );
 
   return (
-    <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>
+    <CurrencyContext.Provider value={value}>
+      {children}
+    </CurrencyContext.Provider>
   );
 };
 
@@ -150,10 +162,12 @@ const renderCalculator = () =>
           />
         </PrepaymentsProvider>
       </SavedCalculationsProvider>
-    </TestCurrencyProvider>
+    </TestCurrencyProvider>,
   );
 
-const pickSavedCalculation = async (user: ReturnType<typeof userEvent.setup>) => {
+const pickSavedCalculation = async (
+  user: ReturnType<typeof userEvent.setup>,
+) => {
   /*
    * Scoped to the dropdown, because the calculator's own interval selects are
    * comboboxes too and `findByRole` would refuse to guess between them.
@@ -161,7 +175,9 @@ const pickSavedCalculation = async (user: ReturnType<typeof userEvent.setup>) =>
   const dropdown = screen.getByTestId("saved-calculations");
 
   await user.click(await within(dropdown).findByRole("combobox"));
-  await user.click(await screen.findByRole("option", { name: "HDB plan with top-up" }));
+  await user.click(
+    await screen.findByRole("option", { name: "HDB plan with top-up" }),
+  );
 };
 
 describe("applying a saved calculation to the calculator", () => {
@@ -213,13 +229,15 @@ describe("applying a saved calculation to the calculator", () => {
     renderCalculator();
 
     /*
- * Asserted off the summary's start date rather than the end date. Prepayments and the
- * scenario's month changes both shorten the loan, so the end date depends on far more
- * than the start month alone — which would make this a test of the maths.
- */
+     * Asserted off the summary's start date rather than the end date. Prepayments and the
+     * scenario's month changes both shorten the loan, so the end date depends on far more
+     * than the start month alone — which would make this a test of the maths.
+     */
     await pickSavedCalculation(user);
 
-    await waitFor(() => expect(screen.getByText("Mar 2024")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Mar 2024")).toBeInTheDocument(),
+    );
   });
 
   it("overwrites the prepayments, rather than adding to what was there", async () => {
@@ -247,7 +265,7 @@ describe("applying a saved calculation to the calculator", () => {
     // held, so this is the direct evidence the scenario's change survived the loan change
     // that installed it — which is exactly what the clear-on-loan-change rule would drop.
     await waitFor(() =>
-      expect(screen.getByText("Schedule changed by hand")).toBeInTheDocument()
+      expect(screen.getByText("Schedule changed by hand")).toBeInTheDocument(),
     );
   });
 
@@ -258,7 +276,7 @@ describe("applying a saved calculation to the calculator", () => {
     await pickSavedCalculation(user);
 
     await waitFor(() =>
-      expect(screen.getByText("Savings with Prepayments")).toBeInTheDocument()
+      expect(screen.getByText("Savings with Prepayments")).toBeInTheDocument(),
     );
   });
 
@@ -290,8 +308,12 @@ describe("applying a saved calculation to the calculator", () => {
      * be the calculator's default leaking through as if the user had saved it.
      */
     expect(prepaymentAmounts()).toHaveLength(0);
-    expect(screen.queryByText("Schedule changed by hand")).not.toBeInTheDocument();
-    expect(screen.queryByText("Savings with Prepayments")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Schedule changed by hand"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Savings with Prepayments"),
+    ).not.toBeInTheDocument();
   });
 
   it("switches the app currency to the one the scenario was saved in", async () => {

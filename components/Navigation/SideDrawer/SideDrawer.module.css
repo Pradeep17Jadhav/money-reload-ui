@@ -1,14 +1,19 @@
+/*
+ * Fixed to the viewport, so it never scrolls with the page (the v1/round-1 sticky drawer
+ * scrolled away on long pages). The shell offsets its content by the same width.
+ */
 .drawer {
   display: none;
   flex-direction: column;
-  flex-shrink: 0;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 60;
   width: var(--drawer-width);
-  position: sticky;
-  top: var(--appbar-height);
-  align-self: flex-start;
-  height: calc(100vh - var(--appbar-height));
-  background: var(--background-secondary);
-  border-right: 1px solid var(--border-color);
+  background:
+    radial-gradient(120% 40% at 0% 0%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
+    var(--ink);
+  color: var(--ink-text);
+  border-right: 1px solid var(--ink-line);
   transition: width var(--motion-base);
 }
 
@@ -22,18 +27,32 @@
   width: var(--drawer-width-collapsed);
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  height: var(--appbar-height);
+  flex: 0 0 auto;
+  padding: 0 var(--space-5);
+}
+
+.collapsed .brand {
+  justify-content: center;
+  padding: 0;
+}
+
 .scroll {
   flex: 1 1 auto;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-5);
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
 }
 
 .footer {
   display: flex;
   justify-content: flex-end;
-  padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--border-color);
+  padding: var(--space-3);
+  border-top: 1px solid var(--ink-line);
 }
 
 .collapsed .footer {
@@ -41,5 +60,10 @@
 }
 
 .toggle {
-  color: var(--foreground-secondary);
+  color: var(--ink-muted) !important;
+}
+
+.toggle:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.06) !important;
 }

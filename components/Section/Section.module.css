@@ -3,16 +3,10 @@
     flex-direction: column;
     position: relative;
     min-width: 0;
-    padding: var(--space-5);
-    border: 1px solid var(--border-color);
+    padding: var(--space-6);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--ring), var(--shadow-sm);
     background-color: var(--surface-raised);
-    transition: box-shadow var(--motion-base), border-color var(--motion-base);
-}
-
-.section:hover {
-    box-shadow: var(--shadow-md);
 }
 
 .fullHeight {
@@ -32,9 +26,9 @@
 }
 
 .title {
-    font-size: var(--text-lg);
-    font-weight: 650;
-    letter-spacing: -0.015em;
+    font-size: var(--text-xl);
+    font-weight: 750;
+    letter-spacing: -0.025em;
 }
 
 .subtitle {

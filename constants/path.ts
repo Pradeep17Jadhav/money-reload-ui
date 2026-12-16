@@ -66,6 +66,7 @@ export type PrivatePageGroup =
   | "Recurring"
   | "Investments"
   | "Reference"
+  | "Tools"
   | "General";
 
 export type PrivatePage = {
@@ -255,6 +256,7 @@ export const APP_NAV_GROUP_ORDER: PrivatePageGroup[] = [
   "Cards",
   "Recurring",
   "Reference",
+  "Tools",
 ];
 
 /**
@@ -289,3 +291,15 @@ export const isAppRoute = (pathname: string | null | undefined) =>
   [...APP_NAV_PAGES.map((page) => page.to), ...EXTRA_APP_ROUTES].some((to) =>
     isActivePath(pathname, to),
   );
+
+/** Routes that never get the signed-in frame, even with a session: the auth screens. */
+const FRAMELESS_ROUTES = [LOGIN_PATH, REGISTER_PATH];
+
+/**
+ * Whether a signed-in visitor sees the app frame (sidebar, top bar, tab bar) on a route.
+ *
+ * v2 round 2: the workspace is reachable from everywhere once signed in — calculators, the
+ * blog and the landing page included — so only the sign-in screens are left frameless.
+ */
+export const showsAppFrame = (pathname: string | null | undefined) =>
+  !FRAMELESS_ROUTES.some((to) => isActivePath(pathname, to));

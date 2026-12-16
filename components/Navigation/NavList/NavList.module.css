@@ -104,3 +104,43 @@
 .collapsed .label {
   display: none;
 }
+
+/* ---------- Ink (dark sidebar) tone ---------- */
+.dark .groupTitle {
+  color: var(--ink-muted);
+}
+
+.dark .link {
+  color: var(--ink-text);
+}
+
+.dark .link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.dark .link.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 26%, transparent), color-mix(in srgb, var(--primary) 8%, transparent));
+  color: #ffffff;
+}
+
+.dark .link.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ink-active);
+}
+
+.dark .link.active .iconWrap {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px var(--primary);
+}
+
+.dark.collapsed .groupTitle {
+  background: var(--ink-line);
+}

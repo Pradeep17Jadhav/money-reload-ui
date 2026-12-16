@@ -3,8 +3,11 @@
 import { Ref } from "react";
 import ReturnsSummary from "@/components/Calculator/ReturnsSummary/ReturnsSummary";
 import { useCurrency } from "@/contexts/currency";
+import type { GrowthRow } from "@/sdk/finance/growth";
 
 export type LumpsumCalculatorSummaryProps = {
+  /** Year-by-year values for the growth chart and table. */
+  schedule?: GrowthRow[];
   isValidForm: boolean;
   resultsReady: boolean;
   investment: number;
@@ -21,12 +24,14 @@ const LumpsumCalculatorSummary = ({
   profit,
   maturityValue,
   timesMultiplied,
+  schedule,
   ref,
 }: LumpsumCalculatorSummaryProps) => {
   const { formatAmount } = useCurrency();
 
   return (
     <ReturnsSummary
+      schedule={schedule}
       id="lumpsumCalculator"
       ref={ref}
       isValidForm={isValidForm}

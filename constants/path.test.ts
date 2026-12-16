@@ -4,6 +4,7 @@ import {
   isActivePath,
   isAppRoute,
   PATHS,
+  showsAppFrame,
 } from "@/constants/path";
 
 describe("isAppRoute", () => {
@@ -68,5 +69,28 @@ describe("APP_NAV_PAGES", () => {
       "Reference",
     ]);
     expect(groups.every((group) => group.pages.length > 0)).toBe(true);
+  });
+});
+
+describe("showsAppFrame", () => {
+  it("keeps the signed-in frame on workspace, calculator and content pages", () => {
+    for (const path of [
+      PATHS.PROFILE,
+      "/expenses",
+      "/sip-calculator",
+      "/calculators",
+      "/blog/some-post",
+      "/",
+    ]) {
+      expect({ path, frame: showsAppFrame(path) }).toEqual({
+        path,
+        frame: true,
+      });
+    }
+  });
+
+  it("drops the frame on the sign-in and sign-up pages", () => {
+    expect(showsAppFrame(PATHS.LOGIN)).toBe(false);
+    expect(showsAppFrame(PATHS.REGISTER)).toBe(false);
   });
 });

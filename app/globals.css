@@ -1,55 +1,70 @@
 /*
- * MoneyReload v2 design tokens.
+ * MoneyReload v2 design tokens (round 2).
  *
- * The brand green (`--primary`) is the one fixed point. Everything else — neutrals,
- * shadows, radii and the semantic colours — is the v2 palette. Components read these
- * variables only; no component hard-codes a colour, so light and dark stay in step.
+ * The brand green (`--primary`) is the one fixed point. Everything else is the v2 language:
+ * a warm sage "paper" canvas, white floating surfaces with large radii, a deep ink sidebar,
+ * pill buttons and tonal (filled) inputs. Components read these variables only, so light and
+ * dark stay in step.
  */
 :root {
   /* Brand */
   --primary: #06b26b;
   --primary-light: #06b26bca;
-  --primary-strong: #05975b;
-  --primary-soft: #e7f8f0;
+  --primary-strong: #04955a;
+  --primary-bright: #2fd58f;
+  --primary-soft: #e3f7ec;
   --on-primary: #ffffff;
-  --primary-blue: #2e90fa;
-  --primary-blue-light: #2e90facc;
+  --primary-blue: #3b82f6;
+  --primary-blue-light: #3b82f6cc;
   --primary-green: #9ec22d;
-  --accent-violet: #7a5af8;
-  --accent-amber: #f79009;
+  --accent-violet: #8b5cf6;
+  --accent-amber: #f59e0b;
+  --accent-teal: #14b8a6;
+  --accent-rose: #f43f5e;
   --hover-background: color-mix(in srgb, var(--primary) 8%, transparent);
 
   /* Semantic */
-  --profit: #12b76a;
-  --loss: #f04438;
-  --warning: #f79009;
-  --info: #2e90fa;
+  --profit: #10b26a;
+  --loss: #ef4444;
+  --warning: #f59e0b;
+  --info: #3b82f6;
 
-  /* Surfaces */
-  --background: #f5f7fa;
+  /* Surfaces: a tinted canvas, crisp white cards on top. */
+  --background: #eef2ee;
   --background-secondary: #ffffff;
-  --background-ternary: #f1f4f8;
-  --foreground: #101828;
-  --foreground-secondary: #475467;
-  --foreground-caption: #8a94a6;
-  --foreground-strongest: #0b1220;
+  --background-ternary: #f4f7f4;
+  --foreground: #13201b;
+  --foreground-primary: var(--foreground);
+  --foreground-secondary: #52615b;
+  --foreground-caption: #8b9893;
+  --foreground-strongest: #07120e;
 
-  /* Elevation: soft, layered and tinted with the ink colour rather than pure black. */
-  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-md: 0 10px 28px -8px rgba(16, 24, 40, 0.12), 0 2px 6px -2px rgba(16, 24, 40, 0.05);
-  --shadow-lg: 0 28px 56px -16px rgba(16, 24, 40, 0.22), 0 6px 16px -6px rgba(16, 24, 40, 0.08);
+  /* The ink used by the sidebar and the dark hero surfaces, in both colour schemes. */
+  --ink: #0a1511;
+  --ink-raised: #12201a;
+  --ink-line: rgba(255, 255, 255, 0.07);
+  --ink-text: #c4d2cb;
+  --ink-muted: #7c8f86;
+  --ink-active: #3ee79b;
+
+  /* Elevation: soft, wide and tinted with the ink colour rather than pure black. */
+  --shadow-xs: 0 1px 2px rgba(10, 21, 17, 0.05);
+  --shadow-sm: 0 1px 2px rgba(10, 21, 17, 0.04), 0 4px 12px -2px rgba(10, 21, 17, 0.06);
+  --shadow-md: 0 2px 4px rgba(10, 21, 17, 0.03), 0 16px 36px -12px rgba(10, 21, 17, 0.14);
+  --shadow-lg: 0 4px 10px rgba(10, 21, 17, 0.05), 0 36px 72px -24px rgba(10, 21, 17, 0.28);
   --shadow-primary: var(--shadow-sm);
   --shadow-spread: var(--shadow-md);
   --shadow-elevated: var(--shadow-lg);
-  --shadow-brand: 0 10px 24px -10px color-mix(in srgb, var(--primary) 70%, transparent);
+  --shadow-brand: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 24px -10px color-mix(in srgb, var(--primary) 80%, transparent);
+  --ring: 0 0 0 1px rgba(10, 21, 17, 0.06);
 
   /* Component specific */
   --banner-shadow: #ffffffee;
 
   /* Lines */
-  --border-color: #e4e7ec;
-  --border-strong: #d0d5dd;
+  --border-color: #e2e8e3;
+  --border-subtle: #edf1ed;
+  --border-strong: #cdd6d0;
 
   /* Shared scale. One source of truth for every component. */
   --space-1: 4px;
@@ -60,12 +75,14 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
+  --space-9: 96px;
 
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
   --radius-pill: 999px;
 
   --text-xs: 0.75rem;
@@ -73,11 +90,13 @@
   --text-base: 1rem;
   --text-lg: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
   --text-xl: clamp(1.125rem, 1.05rem + 0.4vw, 1.3rem);
-  --text-2xl: clamp(1.35rem, 1.2rem + 0.8vw, 1.65rem);
-  --text-3xl: clamp(1.65rem, 1.4rem + 1.2vw, 2.25rem);
-  --text-display: clamp(2.25rem, 1.5rem + 3.6vw, 4rem);
+  --text-2xl: clamp(1.35rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-3xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-display: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
 
-  --leading-tight: 1.18;
+  --font-display: var(--font-manrope), "Inter", Helvetica, sans-serif;
+
+  --leading-tight: 1.12;
   --leading-normal: 1.55;
   --leading-relaxed: 1.7;
 
@@ -89,38 +108,47 @@
 
   --surface-raised: var(--background-secondary);
   --surface-muted: var(--background-ternary);
-  --surface-glass: color-mix(in srgb, var(--background-secondary) 90%, transparent);
-  --accent-soft: color-mix(in srgb, var(--primary) 10%, transparent);
-  --accent-border: color-mix(in srgb, var(--primary) 35%, transparent);
+  --surface-input: #f1f5f2;
+  --surface-glass: color-mix(in srgb, var(--background) 78%, transparent);
+  --accent-soft: color-mix(in srgb, var(--primary) 11%, transparent);
+  --accent-border: color-mix(in srgb, var(--primary) 38%, transparent);
   --danger-soft: color-mix(in srgb, var(--loss) 10%, transparent);
   --danger-border: color-mix(in srgb, var(--loss) 35%, transparent);
   --info-soft: color-mix(in srgb, var(--info) 10%, transparent);
-  --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, transparent);
   --gradient-brand: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--primary) 16%, transparent),
-    color-mix(in srgb, var(--primary-blue) 10%, transparent)
+    color-mix(in srgb, var(--primary) 18%, transparent),
+    color-mix(in srgb, var(--accent-teal) 10%, transparent)
   );
-  --gradient-hero: linear-gradient(135deg, #06b26b 0%, #049a74 45%, #0b7f7a 100%);
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+  /* Deep ink with a green glow: the hero surface of results and balances. */
+  --gradient-hero:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 55%, transparent) 0%, transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--accent-teal) 35%, transparent) 0%, transparent 60%),
+    linear-gradient(160deg, #0e2a20 0%, #0a1511 100%);
+  --gradient-button: linear-gradient(180deg, #14c47c 0%, #06b26b 55%, #05a462 100%);
+  --focus-ring: 0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent);
 
   /* Chart palette, in the order series are assigned. */
   --chart-1: var(--primary);
-  --chart-2: var(--primary-blue);
+  --chart-2: #1f3b33;
   --chart-3: var(--accent-amber);
   --chart-4: var(--accent-violet);
   --chart-5: var(--loss);
 
   /* Layout */
-  --appbar-height: 64px;
-  --drawer-width: 264px;
-  --drawer-width-collapsed: 76px;
-  --mobile-tabbar-height: 64px;
+  --appbar-height: 68px;
+  --drawer-width: 272px;
+  --drawer-width-collapsed: 84px;
+  --mobile-tabbar-height: 68px;
+  --gutter: clamp(16px, 2.6vw, 48px);
+  /* Wide monitors get the room: content is fluid up to a very generous cap. */
+  --page-max: 2200px;
+  --reading-max: 760px;
 
   /* Aliases for tokens older components already refer to. */
   --background-primary: var(--background);
   --error: var(--loss);
-  --page-max: 1200px;
 }
 
 iframe {
@@ -129,37 +157,43 @@ iframe {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --primary-soft: #0c2a1e;
+    --primary-soft: #0d2a1f;
     --on-primary: #ffffff;
 
-    --background: #0b0e13;
-    --background-secondary: #12171f;
-    --background-ternary: #19202a;
-    --foreground: #eef1f5;
-    --foreground-secondary: #a3adbb;
-    --foreground-caption: #6f7a8a;
+    --background: #070c0a;
+    --background-secondary: #0f1714;
+    --background-ternary: #15201b;
+    --foreground: #e8efec;
+    --foreground-secondary: #9fb0a8;
+    --foreground-caption: #6a7c74;
     --foreground-strongest: #ffffff;
 
+    --ink: #050a08;
+    --ink-raised: #0d1612;
+
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 12px 28px -10px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 28px 56px -16px rgba(0, 0, 0, 0.75), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 16px 36px -12px rgba(0, 0, 0, 0.65), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 36px 72px -24px rgba(0, 0, 0, 0.8), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+    --ring: 0 0 0 1px rgba(255, 255, 255, 0.06);
 
     --banner-shadow: #000000ee;
 
-    --border-color: #232a35;
-    --border-strong: #303846;
+    --border-color: #1e2b25;
+    --border-subtle: #18231e;
+    --border-strong: #2b3a33;
 
+    --surface-input: #15201b;
     --accent-soft: color-mix(in srgb, var(--primary) 16%, transparent);
     --accent-border: color-mix(in srgb, var(--primary) 42%, transparent);
-    --surface-glass: color-mix(in srgb, var(--background-secondary) 88%, transparent);
+    --surface-glass: color-mix(in srgb, var(--background) 76%, transparent);
+    --chart-2: #9fb0a8;
   }
 
   iframe {
     color-scheme: light !important;
   }
 }
-
 html {
   color-scheme: light;
 }
@@ -178,19 +212,13 @@ body {
 body {
   color: var(--foreground);
   background-color: var(--background);
-  /* Ambient brand wash. Decorative only: content always sits on its own surface. */
-  background-image:
-    radial-gradient(
-      ellipse 60% 38% at 50% -8%,
-      color-mix(in srgb, var(--primary) 8%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 40% 30% at 100% 12%,
-      color-mix(in srgb, var(--primary-blue) 5%, transparent),
-      transparent 70%
-    );
-  background-repeat: no-repeat;
+  /* A faint dot grid over the canvas. Decorative only: content always sits on a surface. */
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--foreground) 7%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+  background-attachment: fixed;
   font-family: "Inter", Helvetica, sans-serif;
   font-size: var(--text-base);
   line-height: var(--leading-normal);
@@ -207,17 +235,18 @@ h3,
 h4,
 h5,
 h6 {
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-weight: 700;
   line-height: var(--leading-tight);
-  letter-spacing: -0.022em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
   color: var(--foreground-strongest);
 }
 
 h1 {
   font-size: var(--text-display);
-  font-weight: 750;
-  letter-spacing: -0.035em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 h2 {
@@ -322,4 +351,25 @@ table {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- Shared surface primitives (v2) ---------- */
+
+/* The one card surface: white, large radius, hairline ring and a wide soft shadow. */
+.mr-surface {
+  background: var(--surface-raised);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ring), var(--shadow-sm);
+}
+
+/* Eyebrow text above section titles. */
+.mr-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-strong);
 }

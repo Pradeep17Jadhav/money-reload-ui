@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import TwoColumnContainer from "@/components/Common/TwoColumnContainer/TwoColumnContainer";
+import Workbench from "@/components/Calculator/Workbench/Workbench";
+import Section from "@/components/Section/Section";
+import LoanBalanceChart from "@/components/Calculator/Growth/LoanBalanceChart";
 import { useLoanCalculator } from "@/hooks/Loan/useLoanCalculator";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
 import { LoanCalculatorProps } from "@/components/Loan/LoanCalculatorSummary";
@@ -503,10 +505,9 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
 
   return (
     <div className={styles.container}>
-      <TwoColumnContainer
-        stickyRight
-        leftColumn={input}
-        rightColumn={
+      <Workbench
+        inputs={input}
+        results={
           <Summary
             ref={resultRef}
             resultsReady={resultsReady}
@@ -517,6 +518,19 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
             solveFor={solveFor}
             tenureMonths={monthlyAmortisationData.length}
             {...summaryLoanProps}
+            extraPanel={
+              isValidForm &&
+              resultsReady &&
+              yearlyAmortisationData.length > 1 && (
+                <Section
+                  title="Loan over time"
+                  subtitle="Principal and interest paid each year, and the balance left"
+                  autoHeight
+                >
+                  <LoanBalanceChart rows={yearlyAmortisationData} />
+                </Section>
+              )
+            }
           />
         }
       />

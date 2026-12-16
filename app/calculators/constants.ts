@@ -16,3 +16,23 @@ export const CALCULATOR_HINTS: Record<string, string> = {
   "/mortgage-calculator": "Plan your home loan repayments.",
   "/personal-loan-calculator": "Compare personal loan EMIs.",
 };
+
+/** Which shelf each calculator sits on in the hub. Unknown paths land under "More tools". */
+export const CALCULATOR_CATEGORIES: Record<string, string> = {
+  "/sip-calculator": "Investing",
+  "/lumpsum-calculator": "Investing",
+  "/fd-calculator": "Saving",
+  "/rd-calculator": "Saving",
+  "/loan-emi-calculator": "Borrowing",
+  "/mortgage-calculator": "Borrowing",
+  "/personal-loan-calculator": "Borrowing",
+  "/income-tax-calculator": "Tax",
+};
+
+export const CALCULATOR_CATEGORY_ORDER = [
+  "Investing",
+  "Saving",
+  "Borrowing",
+  "Tax",
+  "More tools",
+];

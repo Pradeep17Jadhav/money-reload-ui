@@ -19,14 +19,14 @@ const SIPPage = async () => {
       subtitle="Calculate SIP Returns With Annual Step up and Initial Investment"
       icon={<TrendingUpRoundedIcon />}
       highlights={["Annual step-up", "Initial investment", "Live results"]}
+      learn={<SIPPageInformation />}
+      faqs={<FAQs faqs={faqs} />}
+      afterCalculator={<UnderCalculatorAd />}
     >
       <CommonCalculator
         calculatorType={CalculatorType.SIP}
         Summary={SIPCalculatorSummary}
       />
-      <UnderCalculatorAd />
-      <SIPPageInformation />
-      <FAQs faqs={faqs} />
     </CalculatorPageShell>
   );
 };

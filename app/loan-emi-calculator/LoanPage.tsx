@@ -21,12 +21,12 @@ const LoanPage = async () => {
         "Prepayments",
         "Editable schedule",
       ]}
+      learn={<LoanPageInformation />}
+      faqs={<FAQs faqs={faqs} />}
     >
       <SavedCalculationsProvider>
         <LoanCalculatorWithSavedCalculations subtitle="Calculate Home, Personal & Car Loans With Prepayment" />
       </SavedCalculationsProvider>
-      <LoanPageInformation />
-      <FAQs faqs={faqs} />
     </CalculatorPageShell>
   );
 };

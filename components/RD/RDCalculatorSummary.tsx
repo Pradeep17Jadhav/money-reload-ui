@@ -3,8 +3,11 @@
 import { Ref } from "react";
 import ReturnsSummary from "@/components/Calculator/ReturnsSummary/ReturnsSummary";
 import { useCurrency } from "@/contexts/currency";
+import type { GrowthRow } from "@/sdk/finance/growth";
 
 export type RDCalculatorSummaryProps = {
+  /** Year-by-year values for the growth chart and table. */
+  schedule?: GrowthRow[];
   isValidForm: boolean;
   resultsReady: boolean;
   investment: number;
@@ -25,12 +28,14 @@ const RDCalculatorSummary = ({
   profit,
   maturityValue,
   timesMultiplied,
+  schedule,
   ref,
 }: RDCalculatorSummaryProps) => {
   const { formatAmount } = useCurrency();
 
   return (
     <ReturnsSummary
+      schedule={schedule}
       id="rdCalculator"
       ref={ref}
       isValidForm={isValidForm}

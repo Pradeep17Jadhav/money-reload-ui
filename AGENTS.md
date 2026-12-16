@@ -119,21 +119,39 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - Headings use fluid `clamp()` scales, body copy uses `--leading-*`, interactive elements get a
   visible `:focus-visible` ring, and `prefers-reduced-motion` disables animation. The ambient
   background wash is decorative and derived from theme tokens — do not hard-code light/dark values.
-- Shell: `components/Navigation/AppShellGate` wraps a page in the workspace shell (collapsible
-  `SideDrawer`, `MobileTabBar` with a "More" sheet) **only** when the session is authenticated and
-  `isAppRoute(pathname)` from `constants/path.ts` is true. Public pages (landing, calculators,
-  blog, legal, auth) never get the shell. Route pages must not wrap themselves in `AppShell`.
-  Workspace links come from `APP_NAV_PAGES`; `NavList` renders them for the drawer, the More
-  sheet and the app bar's mobile menu.
+- Round 2 visual language: sage canvas `--background` with a dot grid, white cards drawn with
+  `--ring` plus a soft shadow (no borders), ink surfaces (`--ink*`, `--gradient-hero`) for the
+  sidebar, footer and heroes, pill buttons (`--gradient-button`), tonal filled inputs
+  (`--surface-input`), Manrope display headings (`--font-display`), radii up to `--radius-2xl`,
+  page gutter `--gutter` and max width `--page-max` (2200px) so wide monitors are used. Global
+  helpers: `.mr-surface` (card) and `.mr-eyebrow` (small uppercase label).
+- Frame: `components/Navigation/SiteFrame` picks the frame. A signed-in user gets `AppShell` on
+  **every** route except those in `FRAMELESS_ROUTES` (`showsAppFrame(pathname)` in
+  `constants/path.ts`: login and register); everyone else gets the floating `AppBar` + full
+  `Footer`. `AppShell` = fixed full-height ink `SideDrawer` (never sticky: it must not scroll with
+  the page) + sticky `AppTopbar` (search, `QuickLinks`, currency, account) + compact footer +
+  `MobileTabBar`. The sidebar (`SidebarNav`) lists `APP_NAV_PAGES` plus a "Tools" group built by
+  `toolNavPages()`. Route pages must not wrap themselves in a shell.
+- Command palette: `components/CommandPalette` (`CommandPaletteProvider` in the root layout, opened
+  with Ctrl/Cmd+K, "/" or `SearchTrigger`). Items come from `buildCommandItems` (workspace pages
+  only when authenticated, then calculators, then general pages); `filterCommandItems` is pure
+  and tested.
+- Calculators: `CalculatorPageShell` renders header band → calculator → `afterCalculator` →
+  `RelatedCalculators` → `LearnSection` (`learn` article with a sticky TOC, `faqs` beside it on
+  very wide screens). Every calculator body uses `components/Calculator/Workbench` (sticky inputs
+  rail + fluid results). Returns calculators get a `growthSchedule()` (`sdk/finance/growth.ts`)
+  rendered by `GrowthChart`/`GrowthTable`; the loan calculator adds `LoanBalanceChart`.
+  `/calculators` is the client `CalculatorsHub` (search, category chips, shelves from
+  `CALCULATOR_CATEGORIES`).
 - Workspace screens use `components/Workspace` (`WorkspacePage`, `PageHeader`, `RecordCard`,
   `CardGrid`, `StatusPill`, `EmptyState`, `LoadingState`, `ErrorBanner`, `ConfirmDialog`,
   `FormStack`) and `hooks/Common/usePendingDelete` — never `window.confirm` or inline styles.
   Calculator pages use `components/Calculator` (`CalculatorPageShell`, `ReturnsSummary`,
   `ViewResultsButton`).
 - Finance maths lives in `sdk/` (pure TypeScript, no React): `sdk/finance/loan.ts` (EMI, solve
-  tenure/rate), `amortisation.ts`, `returns.ts`, `recurring.ts`. Never re-implement a formula in
+  tenure/rate), `amortisation.ts`, `returns.ts`, `recurring.ts`, `growth.ts` (year-by-year schedules). Never re-implement a formula in
   a component.
-- The app bar is sticky with a translucent surface; its height is 64px. Sticky sidebars and
+- The public app bar is a floating translucent pill; `--appbar-height` is its offset. Sticky sidebars and
   overlays should account for that offset. The plain nav links scroll inside `.linkStrip`; the
   `ToolsMenu` is a sibling of that strip. Never put an `overflow` container around `ToolsMenu` —
   it would clip its absolutely-positioned dropdown panel.

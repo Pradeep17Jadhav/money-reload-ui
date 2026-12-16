@@ -16,6 +16,8 @@ type Props = {
   collapsed?: boolean;
   /** Called after a link is chosen, e.g. to close a sheet. */
   onNavigate?: () => void;
+  /** `dark` for the ink sidebar, `light` for sheets on a white surface. */
+  tone?: "light" | "dark";
   className?: string;
 };
 
@@ -28,12 +30,13 @@ const NavList = ({
   pathname,
   collapsed = false,
   onNavigate,
+  tone = "light",
   className,
 }: Props) => (
   <div
     className={classnames(
       styles.list,
-      { [styles.collapsed]: collapsed },
+      { [styles.collapsed]: collapsed, [styles.dark]: tone === "dark" },
       className,
     )}
   >

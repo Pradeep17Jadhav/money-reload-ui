@@ -1,26 +1,27 @@
 import { getAllBlogs } from "@/helpers/blogs";
 import BlogCard from "@/components/Blog/BlogCard/BlogCard";
-import Grid from "@mui/material/Grid/Grid";
-import SectionContainer from "@/components/LandingPage/SectionContainer/SectionContainer";
+
+import styles from "./BlogsListPage.module.css";
 
 const BlogsListPage = () => {
   const blogs = getAllBlogs();
 
   return (
-    <SectionContainer title="Our Blogs" transition={false}>
-      <Grid container spacing={4} alignItems="center" justifyContent="center">
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <span className="mr-eyebrow">Blog</span>
+        <h1 className={styles.title}>Our Blogs</h1>
+        <p className={styles.lead}>
+          Notes on money, made simple: guides and explainers to go with the
+          calculators.
+        </p>
+      </header>
+      <div className={styles.grid}>
         {blogs.map((blog) => (
-          <Grid
-            key={blog.slug}
-            justifyContent="center"
-            alignItems="center"
-            item
-          >
-            <BlogCard blog={blog} />
-          </Grid>
+          <BlogCard key={blog.slug} blog={blog} />
         ))}
-      </Grid>
-    </SectionContainer>
+      </div>
+    </main>
   );
 };
 

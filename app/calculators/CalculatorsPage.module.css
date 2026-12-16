@@ -1,25 +1,128 @@
 .container {
     composes: pageContainer from "../../components/Common/PageStyles/PageStyles.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
 }
 
+/* A hero band on the ink surface, mirroring the sidebar. */
 .pageHeader {
-    composes: pageHeader from "../../components/Common/PageStyles/PageStyles.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: clamp(24px, 3vw, 44px) clamp(24px, 4vw, 56px);
+    border-radius: var(--radius-2xl);
+    background: var(--gradient-hero);
+    color: #ffffff;
+}
+
+.pageHeader :global(.mr-eyebrow) {
+    color: var(--ink-active);
 }
 
 .pageTitle {
-    composes: pageTitle from "../../components/Common/PageStyles/PageStyles.module.css";
+    color: #ffffff;
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    text-align: left;
 }
 
 .pageSubtitle {
-    composes: pageSubtitle from "../../components/Common/PageStyles/PageStyles.module.css";
+    max-width: 640px;
+    font-size: var(--text-lg);
+    color: rgba(255, 255, 255, 0.72);
 }
 
-/* Auto-fit keeps four columns on a wide screen, two on a tablet and one on a
-   phone without a breakpoint per tile count. */
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    position: sticky;
+    top: calc(var(--appbar-height) + var(--space-2));
+    z-index: 5;
+    padding: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--ring), var(--shadow-sm);
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1 1 260px;
+    max-width: 420px;
+    height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--surface-input);
+    color: var(--foreground-caption);
+}
+
+.search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--foreground-strongest);
+    font-size: var(--text-sm);
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.chip {
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--foreground-secondary);
+    font-weight: 650;
+    font-size: var(--text-sm);
+    cursor: pointer;
+}
+
+.chip:hover {
+    background: var(--surface-muted);
+}
+
+.chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: #ffffff;
+}
+
+.shelves {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+    gap: var(--space-7) var(--space-5);
+}
+
+/* Shelves with many tiles take a full row so their cards keep a sensible width. */
+.shelf:has(> div > :nth-child(3)) {
+    grid-column: 1 / -1;
+}
+
+.shelf {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.shelfTitle {
+    font-size: var(--text-xl);
+}
+
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-4);
     width: 100%;
 }
 
@@ -27,7 +130,22 @@
     height: 100%;
 }
 
+.noMatch {
+    padding: var(--space-7);
+    text-align: center;
+    color: var(--foreground-secondary);
+}
+
 @media (max-width: 600px) {
+    .controls {
+        position: static;
+        border-radius: var(--radius-xl);
+    }
+
+    .search {
+        max-width: none;
+    }
+
     .grid {
         grid-template-columns: 1fr;
         gap: var(--space-3);

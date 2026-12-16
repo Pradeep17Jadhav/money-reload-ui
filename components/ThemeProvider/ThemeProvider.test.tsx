@@ -11,6 +11,11 @@ jest.mock("@mui/material/useMediaQuery", () => ({
 
 jest.mock("next/font/google", () => ({
   Inter: () => ({ className: "inter", style: { fontFamily: "Inter" } }),
+  Manrope: () => ({
+    className: "manrope",
+    variable: "--font-manrope",
+    style: { fontFamily: "Manrope" },
+  }),
 }));
 
 /** Exposes the MUI theme a consumer actually receives from the provider. */
@@ -80,12 +85,13 @@ describe("ThemeProvider", () => {
       expect(probe.font).toBe("Inter");
       expect(probe.outline).toMatchObject({
         borderRadius: "var(--radius-md)",
-        backgroundColor: "var(--surface-raised)",
+        // Round 2: tonal filled fields with no resting outline.
+        backgroundColor: "var(--surface-input)",
         "& .MuiOutlinedInput-notchedOutline": {
-          borderColor: "var(--border-strong)",
+          borderColor: "transparent",
         },
         "&:hover .MuiOutlinedInput-notchedOutline": {
-          borderColor: "var(--primary-light)",
+          borderColor: "var(--border-strong)",
         },
         "&.Mui-focused": { boxShadow: "var(--focus-ring)" },
         "&.Mui-focused .MuiOutlinedInput-notchedOutline": {

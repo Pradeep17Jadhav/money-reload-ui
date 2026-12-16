@@ -15,7 +15,7 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--foreground-caption);
+    color: var(--ink-muted);
 }
 
 .columnList {
@@ -32,7 +32,7 @@
 }
 
 .columnItem a {
-    color: var(--foreground-secondary);
+    color: var(--ink-text);
     text-decoration: none;
     transition: color var(--motion-fast);
 }

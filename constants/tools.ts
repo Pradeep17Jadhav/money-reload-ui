@@ -8,6 +8,7 @@ import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
+import type { PrivatePage } from "./path";
 
 /** One destination in the Tools menu (desktop) and the mobile menu. */
 export type ToolLink = {
@@ -96,3 +97,16 @@ export const getToolLinks = ({
     .filter((tool) => tool.enabled)
     .map(({ enabled: _enabled, ...tool }) => tool);
 };
+
+/** The tools as sidebar entries, in the "Tools" group after the workspace pages. */
+export const toolNavPages = (tools: ToolLink[]): PrivatePage[] =>
+  tools.map((tool) => ({
+    to: tool.to,
+    label:
+      tool.to === "/calculators"
+        ? "All calculators"
+        : `${tool.label} calculator`,
+    tooltip: tool.description,
+    group: "Tools",
+    icon: tool.icon,
+  }));

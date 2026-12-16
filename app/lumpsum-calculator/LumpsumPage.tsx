@@ -19,14 +19,14 @@ const LumpsumPage = async () => {
       subtitle="Calculate Lumpsum Investment Returns"
       icon={<SavingsRoundedIcon />}
       highlights={["One-time investment", "Compound growth", "Live results"]}
+      learn={<LumpsumPageInformation />}
+      faqs={<FAQs faqs={faqs} />}
+      afterCalculator={<UnderCalculatorAd />}
     >
       <CommonCalculator
         calculatorType={CalculatorType.LUMPSUM}
         Summary={LumpsumCalculatorSummary}
       />
-      <UnderCalculatorAd />
-      <LumpsumPageInformation />
-      <FAQs faqs={faqs} />
     </CalculatorPageShell>
   );
 };

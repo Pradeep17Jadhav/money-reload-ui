@@ -1,9 +1,9 @@
 /* ---------- Page frame ---------- */
 .page {
   width: 100%;
-  max-width: 1280px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-6) var(--space-7);
+  padding: var(--space-6) var(--gutter) var(--space-7);
 }
 
 .header {
@@ -22,9 +22,9 @@
 
 .title {
   margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  letter-spacing: -0.035em;
   line-height: var(--leading-tight);
   text-align: left;
 }
@@ -75,9 +75,9 @@
   gap: var(--space-2);
   padding: var(--space-7) var(--space-5);
   text-align: center;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--background-secondary);
+  border: 2px dashed var(--border-color);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--surface-raised) 70%, transparent);
 }
 
 .emptyIcon {
@@ -142,17 +142,16 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5);
   background: var(--background-secondary);
-  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
-  transition: box-shadow var(--motion-fast), border-color var(--motion-fast), transform var(--motion-fast);
+  box-shadow: var(--ring), var(--shadow-sm);
+  transition: box-shadow var(--motion-base), transform var(--motion-base);
 }
 
 .card:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
+  box-shadow: var(--ring), var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .cardHead {
@@ -173,10 +172,11 @@
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-md);
-  background: var(--surface-muted);
+  background: var(--accent-soft);
+  color: var(--primary-strong);
   overflow: hidden;
 }
 
@@ -235,17 +235,20 @@
 }
 
 .stat dd.statStrong {
-  font-size: var(--text-base);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 750;
 }
 
 .cardActions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-1);
-  margin-top: auto;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border-color);
+  margin: auto calc(var(--space-5) * -1) calc(var(--space-5) * -1);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
 .pill {

@@ -1,13 +1,14 @@
 .container {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: var(--space-5);
 }
+
 .saveBanner {
-    margin: 16px 0;
+    margin: 0;
     padding: 10px 14px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     color: var(--loss);
-    background-color: var(--background-ternary);
+    background-color: var(--danger-soft);
     font-size: 0.85em;
 }

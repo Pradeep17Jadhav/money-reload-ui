@@ -7,14 +7,17 @@ import { useSavedIncomeTaxCalculationsProvider } from "@/contexts/incomeTax/save
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { createIncomeTaxCalculation } from "@/services/incomeTax/calculations";
-import { toDisplayRegime, toStoredRegime } from "@/types/IncomeTax/CalculationTypes";
+import {
+  toDisplayRegime,
+  toStoredRegime,
+} from "@/types/IncomeTax/CalculationTypes";
 import type { AdditionalIncomeEntry } from "@/types/IncomeTax/CalculationTypes";
 import { PAISE_PER_RUPEE } from "@/helpers/money";
 import { IncomeTaxConfig } from "@/types/ConfigTypes";
 import IncomeTaxSummary from "../IncomeTaxSummary/IncomeTaxSummary";
 import IncomeTaxInput from "../IncomeTaxInput/IncomeTaxInput";
 import AdditionalIncomeSection from "../AdditionalIncomeSection/AdditionalIncomeSection";
-import TwoColumnContainer from "../../Common/TwoColumnContainer/TwoColumnContainer";
+import Workbench from "@/components/Calculator/Workbench/Workbench";
 import SavedIncomeTaxCalculationsSelect from "../SavedIncomeTaxCalculationsSelect/SavedIncomeTaxCalculationsSelect";
 import SaveCalculationDialog from "../../Loan/SaveCalculationDialog/SaveCalculationDialog";
 import type { SaveCalculationValues } from "../../Loan/SaveCalculationDialog/SaveCalculationDialog";
@@ -39,10 +42,12 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
    * is what lets a scenario be saved and restored as the single unit it is — the salary and these
    * lines together — rather than as a salary with some orphans beside it.
    */
-  const [additionalIncome, setAdditionalIncome] = useState<AdditionalIncomeEntry[]>([]);
+  const [additionalIncome, setAdditionalIncome] = useState<
+    AdditionalIncomeEntry[]
+  >([]);
   const additionalIncomeTotal = useMemo(
     () => additionalIncome.reduce((sum, entry) => sum + entry.amount, 0),
-    [additionalIncome]
+    [additionalIncome],
   );
 
   const {
@@ -55,7 +60,10 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
     getTaxCalculationSummary,
     onCalculate,
     onIncomeChange,
-  } = useIncomeTax(budgets[budgetIndex], additionalIncomeTotal / PAISE_PER_RUPEE);
+  } = useIncomeTax(
+    budgets[budgetIndex],
+    additionalIncomeTotal / PAISE_PER_RUPEE,
+  );
   const { standardDeduction } = getTaxCalculationSummary();
 
   /*
@@ -80,12 +88,12 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
   const handleIncomeChange = useCallback(
     (
       e?: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      income?: string
+      income?: string,
     ) => {
       const newIncome = e?.target.value || income || "0";
       onIncomeChange(newIncome);
     },
-    [onIncomeChange]
+    [onIncomeChange],
   );
 
   const handleCalculateBtnClick = useCallback(() => {
@@ -116,12 +124,12 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
     const matchIndex = budgets.findIndex(
       (budget) =>
         budget.assessmentYear === scenario.assessmentYear &&
-        budget.regime === toDisplayRegime(scenario.regime)
+        budget.regime === toDisplayRegime(scenario.regime),
     );
 
     if (matchIndex < 0) {
       setSaveBanner(
-        `That calculation is for AY ${scenario.assessmentYear}, which is no longer in this calculator's list of years.`
+        `That calculation is for AY ${scenario.assessmentYear}, which is no longer in this calculator's list of years.`,
       );
       clearPendingCalculation();
       return;
@@ -162,7 +170,8 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
       try {
         await createIncomeTaxCalculation(authorisedRequest, {
           name: values.name,
-          description: values.description.length > 0 ? values.description : null,
+          description:
+            values.description.length > 0 ? values.description : null,
           assessmentYear: budget.assessmentYear,
           financialYear: budget.financialYear,
           regime: toStoredRegime(budget.regime),
@@ -193,7 +202,7 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
       income,
       refetchCalculations,
       standardDeduction,
-    ]
+    ],
   );
 
   const incomeTaxInput = useMemo(
@@ -222,7 +231,7 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
       isValidForm,
       standardDeduction,
       toggleStdDeduction,
-    ]
+    ],
   );
 
   const incomeTaxSummary = useMemo(
@@ -243,7 +252,7 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
       getTaxCalculationSummary,
       income,
       resultsReady,
-    ]
+    ],
   );
 
   return (
@@ -254,15 +263,12 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
         <SavedIncomeTaxCalculationsSelect />
       </div>
 
-      <TwoColumnContainer
-        leftColumn={incomeTaxInput}
-        rightColumn={incomeTaxSummary}
-      ></TwoColumnContainer>
+      <Workbench inputs={incomeTaxInput} results={incomeTaxSummary} />
 
       {/*
-        * Below the calculator, because these lines are added to a year already entered rather than
-        * being part of entering it — and because the summary above has to be re-read against the
-        * new total, which is why the list is lifted rather than owned by the section.
+       * Below the calculator, because these lines are added to a year already entered rather than
+       * being part of entering it — and because the summary above has to be re-read against the
+       * new total, which is why the list is lifted rather than owned by the section.
        */}
       <AdditionalIncomeSection
         entries={additionalIncome}
@@ -273,18 +279,20 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
           setAdditionalIncome((current) =>
             index === null
               ? [...current, entry]
-              : current.map((existing, i) => (i === index ? entry : existing))
+              : current.map((existing, i) => (i === index ? entry : existing)),
           );
         }}
         onRemove={(index) => {
-          setAdditionalIncome((current) => current.filter((_, i) => i !== index));
+          setAdditionalIncome((current) =>
+            current.filter((_, i) => i !== index),
+          );
         }}
       />
 
       {/*
-        * Behind a session, like the dropdown above it. `isSignedIn` gates the button as well as
-        * the dialog, so an anonymous visitor is never shown a control that would only produce a
-        * 401 — the whole feature is absent rather than broken.
+       * Behind a session, like the dropdown above it. `isSignedIn` gates the button as well as
+       * the dialog, so an anonymous visitor is never shown a control that would only produce a
+       * 401 — the whole feature is absent rather than broken.
        */}
       {isSignedIn && (
         <SaveCalculationDialog

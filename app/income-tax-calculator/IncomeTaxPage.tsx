@@ -21,10 +21,10 @@ const IncomeTaxPage = async () => {
         "Slab-wise breakdown",
         "Additional income",
       ]}
+      learn={<IncomeTaxPageInformation />}
+      faqs={<FAQs faqs={faqs} />}
     >
       <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={incomeTax} />
-      <IncomeTaxPageInformation />
-      <FAQs faqs={faqs} />
     </CalculatorPageShell>
   );
 };

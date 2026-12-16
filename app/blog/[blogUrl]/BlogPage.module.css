@@ -1,6 +1,6 @@
 .container {
     width: 100%;
-    max-width: var(--page-max);
+    max-width: 1040px;
     margin: var(--space-6) auto var(--space-8);
     padding: var(--space-5) var(--space-6);
     border: 1px solid var(--border-color);

@@ -1,0 +1,41 @@
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.inputs,
+.results {
+  min-width: 0;
+}
+
+/* The inputs follow the reader down long result pages. */
+@media (min-width: 1100px) {
+  .inputs {
+    position: sticky;
+    top: calc(var(--appbar-height) + var(--space-5));
+    max-height: calc(100vh - var(--appbar-height) - var(--space-6));
+    overflow-y: auto;
+    border-radius: var(--radius-xl);
+    scrollbar-width: none;
+  }
+
+  .inputs::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 1800px) {
+  .workbench {
+    grid-template-columns: 480px minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 1099px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}

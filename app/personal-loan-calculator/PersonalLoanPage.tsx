@@ -18,6 +18,7 @@ const PersonalLoanPage = async () => {
         "Prepayments",
         "Editable schedule",
       ]}
+      learn={<PersonalLoanPageInformation />}
     >
       <SavedCalculationsProvider>
         <PrepaymentsProvider>
@@ -27,7 +28,6 @@ const PersonalLoanPage = async () => {
           />
         </PrepaymentsProvider>
       </SavedCalculationsProvider>
-      <PersonalLoanPageInformation />
     </CalculatorPageShell>
   );
 };

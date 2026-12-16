@@ -26,18 +26,18 @@ describe("global design tokens", () => {
       primary: "#06b26b",
       "primary-light": "#06b26bca",
       "on-primary": "#ffffff",
-      background: "#f5f7fa",
+      background: "#eef2ee",
       "background-secondary": "#ffffff",
-      "background-ternary": "#f1f4f8",
-      foreground: "#101828",
-      "border-color": "#e4e7ec",
+      "background-ternary": "#f4f7f4",
+      foreground: "#13201b",
+      "border-color": "#e2e8e3",
     });
     expect(dark).toMatchObject({
-      background: "#0b0e13",
-      "background-secondary": "#12171f",
-      "background-ternary": "#19202a",
-      foreground: "#eef1f5",
-      "border-color": "#232a35",
+      background: "#070c0a",
+      "background-secondary": "#0f1714",
+      "background-ternary": "#15201b",
+      foreground: "#e8efec",
+      "border-color": "#1e2b25",
     });
     // Dark mode never redefines the brand colour.
     expect(dark.primary).toBeUndefined();
@@ -47,6 +47,14 @@ describe("global design tokens", () => {
       "primary-blue",
       "shadow-primary",
       "shadow-elevated",
+      "ink",
+      "ring",
+      "gutter",
+      "page-max",
+      "font-display",
+      "gradient-hero",
+      "gradient-button",
+      "surface-input",
     ]) {
       expect({ token, defined: light[token] !== undefined }).toEqual({
         token,

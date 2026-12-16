@@ -19,14 +19,14 @@ const RDPage = async () => {
       subtitle="Calculate Recurring Deposit Interest & Maturity Value"
       icon={<EventRepeatRoundedIcon />}
       highlights={["Monthly deposits", "Quarterly compounding", "Live results"]}
+      learn={<RDPageInformation />}
+      faqs={<FAQs faqs={faqs} />}
+      afterCalculator={<UnderCalculatorAd />}
     >
       <CommonCalculator
         calculatorType={CalculatorType.RD}
         Summary={RDCalculatorSummary}
       />
-      <UnderCalculatorAd />
-      <RDPageInformation />
-      <FAQs faqs={faqs} />
     </CalculatorPageShell>
   );
 };

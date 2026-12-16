@@ -1,10 +1,14 @@
 .container {
     composes: pageContainer from "../../Common/PageStyles/PageStyles.module.css";
-}
-
-.content {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-7);
+    padding-top: var(--space-5);
+}
+
+.calculator {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
     min-width: 0;
 }

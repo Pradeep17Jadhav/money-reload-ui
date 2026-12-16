@@ -19,20 +19,22 @@ type Props = {
  */
 const CalculatorPageHeader = ({ title, subtitle, icon, highlights }: Props) => (
   <header className={styles.header}>
-    <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-      <Link href="/calculators">Calculators</Link>
-      <ChevronRightRoundedIcon fontSize="inherit" aria-hidden="true" />
-      <span aria-current="page">{title}</span>
-    </nav>
-    <div className={styles.titleRow}>
-      {icon && (
-        <span className={styles.icon} aria-hidden="true">
-          {icon}
-        </span>
-      )}
-      <div className={styles.titles}>
-        <h1 className={styles.title}>{title}</h1>
-        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+    <div className={styles.identity}>
+      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+        <Link href="/calculators">Calculators</Link>
+        <ChevronRightRoundedIcon fontSize="inherit" aria-hidden="true" />
+        <span aria-current="page">{title}</span>
+      </nav>
+      <div className={styles.titleRow}>
+        {icon && (
+          <span className={styles.icon} aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        <div className={styles.titles}>
+          <h1 className={styles.title}>{title}</h1>
+          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+        </div>
       </div>
     </div>
     {!!highlights?.length && (
