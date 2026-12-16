@@ -58,6 +58,10 @@ const BANNER_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
   [AuthErrorCode.TELEGRAM_NOT_CONFIGURED]:
     "Telegram connection is not available yet. Ask the site administrator to configure the bot secrets.",
   [AuthErrorCode.INTERNAL_ERROR]: GENERIC_MESSAGE,
+  [AuthErrorCode.STOCK_HOLDING_NOT_FOUND]:
+    "This holding is no longer available. It may have been deleted.",
+  [AuthErrorCode.STOCK_SPLIT_FRACTIONAL]:
+    "That ratio would leave a fraction of a share in at least one purchase. Check the ratio and try again.",
   [AuthErrorCode.NETWORK_ERROR]:
     "We could not reach the server. Check your connection and try again.",
 };

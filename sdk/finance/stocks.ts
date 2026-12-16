@@ -1,0 +1,242 @@
+import type {
+  StockExchange,
+  StockHolding,
+  StockImportRow,
+  StockLot,
+} from "@/types/StockTypes";
+
+/**
+ * Pure helpers for the stocks screens. The server values every holding and lot; this module
+ * only regroups those figures (by purchase day, month or year) and turns a broker export into
+ * import rows. No money is re-derived here except by summing the server's own integer paise.
+ */
+
+export type PurchasePeriod = "day" | "month" | "year";
+
+export type PurchaseGroupRow = {
+  holdingId: string;
+  symbol: string;
+  exchange: StockExchange;
+  lot: StockLot;
+};
+
+export type PurchaseGroup = {
+  /** `2025-06-01`, `2025-06` or `2025`; sorts newest first as a string. */
+  key: string;
+  rows: PurchaseGroupRow[];
+  quantity: number;
+  invested: number;
+  /** `null` when any purchase in the group has no market price. */
+  currentValue: number | null;
+  pnl: number | null;
+  pnlPercent: number | null;
+};
+
+const PERIOD_KEY_LENGTH: Record<PurchasePeriod, number> = {
+  day: 10,
+  month: 7,
+  year: 4,
+};
+
+const percent = (part: number, whole: number): number | null =>
+  whole === 0 ? null : Math.round((part / whole) * 10_000) / 100;
+
+/** Every purchase across the portfolio, grouped by when it was made, newest first. */
+export const groupPurchases = (
+  holdings: readonly StockHolding[],
+  period: PurchasePeriod,
+): PurchaseGroup[] => {
+  const groups = new Map<string, PurchaseGroupRow[]>();
+  for (const holding of holdings) {
+    for (const lot of holding.lots) {
+      const key = lot.date.slice(0, PERIOD_KEY_LENGTH[period]);
+      const rows = groups.get(key) ?? [];
+      rows.push({
+        holdingId: holding.id,
+        symbol: holding.symbol,
+        exchange: holding.exchange,
+        lot,
+      });
+      groups.set(key, rows);
+    }
+  }
+
+  return [...groups.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([key, rows]) => {
+      const invested = rows.reduce(
+        (sum, row) => sum + row.lot.figures.invested,
+        0,
+      );
+      const priced = rows.every((row) => row.lot.figures.currentValue !== null);
+      const currentValue = priced
+        ? rows.reduce(
+            (sum, row) => sum + (row.lot.figures.currentValue ?? 0),
+            0,
+          )
+        : null;
+      const pnl = currentValue === null ? null : currentValue - invested;
+      return {
+        key,
+        rows: [...rows].sort((a, b) => a.symbol.localeCompare(b.symbol)),
+        quantity: rows.reduce((sum, row) => sum + row.lot.quantity, 0),
+        invested,
+        currentValue,
+        pnl,
+        pnlPercent: pnl === null ? null : percent(pnl, invested),
+      };
+    });
+};
+
+export type SortableStockColumn =
+  | "symbol"
+  | "quantity"
+  | "invested"
+  | "currentValue"
+  | "pnl"
+  | "pnlPercent"
+  | "dayChangePercent"
+  | "totalDayChange"
+  | "daysHeld";
+
+/** Sort holdings by a column; holdings without a value for it always go last. */
+export const sortHoldings = (
+  holdings: readonly StockHolding[],
+  column: SortableStockColumn,
+  direction: "asc" | "desc",
+): StockHolding[] => {
+  const sign = direction === "asc" ? 1 : -1;
+  return [...holdings].sort((a, b) => {
+    if (column === "symbol") {
+      return sign * a.symbol.localeCompare(b.symbol);
+    }
+    const left = a.figures[column];
+    const right = b.figures[column];
+    if (left === null && right === null)
+      return a.symbol.localeCompare(b.symbol);
+    if (left === null) return 1;
+    if (right === null) return -1;
+    return sign * (left - right) || a.symbol.localeCompare(b.symbol);
+  });
+};
+
+/** One CSV line into cells, honouring double quotes and `""` escapes. */
+export const splitCsvLine = (line: string): string[] => {
+  const cells: string[] = [];
+  let current = "";
+  let quoted = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (quoted) {
+      if (char === '"' && line[index + 1] === '"') {
+        current += '"';
+        index += 1;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        current += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === ",") {
+      cells.push(current.trim());
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+};
+
+const normaliseHeader = (cell: string) =>
+  cell.toLowerCase().replace(/[^a-z]/g, "");
+
+/** Header spellings used by Zerodha Console and Kite holdings exports, and plain files. */
+const SYMBOL_HEADERS = ["symbol", "instrument", "tradingsymbol", "stock"];
+const QUANTITY_HEADERS = ["quantityavailable", "qty", "quantity"];
+const PRICE_HEADERS = [
+  "averageprice",
+  "avgcost",
+  "avgprice",
+  "buyprice",
+  "price",
+];
+const EXCHANGE_HEADERS = ["exchange"];
+const DATE_HEADERS = ["date", "buydate", "purchasedate"];
+
+const findColumn = (headers: string[], names: string[]) =>
+  names.map((name) => headers.indexOf(name)).find((index) => index >= 0) ?? -1;
+
+export type ParsedImport = {
+  rows: StockImportRow[];
+  /** Data lines that could not be read, 1-based, for the preview. */
+  skippedLines: number[];
+  /** `false` when no header with a symbol, quantity and price column was found. */
+  recognised: boolean;
+};
+
+const parseNumber = (cell: string | undefined): number | null => {
+  if (cell === undefined) return null;
+  const value = Number(cell.replace(/[,₹\s]/g, ""));
+  return Number.isFinite(value) ? value : null;
+};
+
+/**
+ * Read a broker holdings export saved as CSV (Zerodha Console "Download: CSV", Kite holdings,
+ * or any file with Symbol, Quantity and Average Price columns). Prices become integer paise;
+ * an `-EQ` style series suffix is left for the server to strip.
+ */
+export const parseHoldingsCsv = (text: string): ParsedImport => {
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
+  const headerIndex = lines.findIndex((line) => {
+    const headers = splitCsvLine(line).map(normaliseHeader);
+    return (
+      findColumn(headers, SYMBOL_HEADERS) >= 0 &&
+      findColumn(headers, QUANTITY_HEADERS) >= 0 &&
+      findColumn(headers, PRICE_HEADERS) >= 0
+    );
+  });
+  if (headerIndex < 0) {
+    return { rows: [], skippedLines: [], recognised: false };
+  }
+
+  const headers = splitCsvLine(lines[headerIndex] ?? "").map(normaliseHeader);
+  const symbolAt = findColumn(headers, SYMBOL_HEADERS);
+  const quantityAt = findColumn(headers, QUANTITY_HEADERS);
+  const priceAt = findColumn(headers, PRICE_HEADERS);
+  const exchangeAt = findColumn(headers, EXCHANGE_HEADERS);
+  const dateAt = findColumn(headers, DATE_HEADERS);
+
+  const rows: StockImportRow[] = [];
+  const skippedLines: number[] = [];
+  for (let index = headerIndex + 1; index < lines.length; index += 1) {
+    const line = lines[index] ?? "";
+    if (line.trim() === "" || /^,*$/.test(line.trim())) continue;
+    const cells = splitCsvLine(line);
+    const symbol = (cells[symbolAt] ?? "").trim().toUpperCase();
+    const quantity = parseNumber(cells[quantityAt]);
+    const price = parseNumber(cells[priceAt]);
+    if (
+      !symbol ||
+      quantity === null ||
+      price === null ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      price < 0
+    ) {
+      skippedLines.push(index + 1);
+      continue;
+    }
+    const exchange = (cells[exchangeAt] ?? "").toUpperCase();
+    const date = cells[dateAt] ?? "";
+    rows.push({
+      symbol,
+      quantity,
+      price: Math.round(price * 100),
+      ...(exchange === "NSE" || exchange === "BSE" ? { exchange } : {}),
+      ...(/^\d{4}-\d{2}-\d{2}$/.test(date) ? { date } : {}),
+    });
+  }
+  return { rows, skippedLines, recognised: true };
+};

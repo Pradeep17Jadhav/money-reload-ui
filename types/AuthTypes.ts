@@ -30,6 +30,8 @@ export enum AuthErrorCode {
   DATABASE_ERROR = "database_error",
   DATABASE_UNAVAILABLE = "database_unavailable",
   TELEGRAM_NOT_CONFIGURED = "telegram_not_configured",
+  STOCK_HOLDING_NOT_FOUND = "stock_holding_not_found",
+  STOCK_SPLIT_FRACTIONAL = "stock_split_fractional",
   /**
    * Not part of the API catalogue. Raised when the request never produced a
    * response (offline, DNS failure, CORS rejection, abort). Distinguished from
