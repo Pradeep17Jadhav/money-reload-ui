@@ -1,7 +1,7 @@
 "use client";
 
 import { Ref, useMemo } from "react";
-import { ToWords } from "to-words";
+import { amountInWords } from "@/helpers/words";
 import Section from "@/components/Section/Section";
 import SummaryBlock from "@/components/Summary/SummaryBlock/SummaryBlock";
 import SummaryItem from "@/components/Summary/SummaryItem/SummaryItem";
@@ -11,6 +11,9 @@ import { AmortisationTableFrequency } from "@/types/Loan/LoanTypes";
 import { toDecimal } from "@/helpers/numbers";
 import ProgressChart, { BarData } from "../Charts/ProgressChart";
 import { useCurrency } from "@/contexts/currency";
+
+import { formatTenure } from "@/sdk/finance/loan";
+import type { LoanSolveFor } from "@/sdk/finance/loan";
 
 import styles from "./LoanCalculatorSummary.module.css";
 
@@ -31,6 +34,10 @@ export type LoanCalculatorProps = {
   emi: number;
   starts: number;
   ends: number;
+  /** Which figure the calculator solved for; decides the headline. */
+  solveFor?: LoanSolveFor;
+  /** Months the schedule actually runs, prepayments included. */
+  tenureMonths?: number;
   ref?: Ref<HTMLDivElement>;
 };
 
@@ -50,10 +57,12 @@ const LoanCalculatorSummary = ({
   emi,
   starts,
   ends,
+  solveFor = "emi",
+  tenureMonths = 0,
   ref,
 }: LoanCalculatorProps) => {
-  const { formatAmount } = useCurrency();
-  const toWords = new ToWords();
+  const { formatAmount, currency } = useCurrency();
+  const showResults = resultsReady && isValidForm;
 
   const barsData: BarData[] = useMemo(
     () => [
@@ -62,101 +71,150 @@ const LoanCalculatorSummary = ({
         // their own segment — stacking the full loan amount *and* the prepayments counted the
         // prepaid principal twice, so the bar overstated the total repayment.
         label: "Principal",
-        fill: "var(--primary-blue)",
+        fill: "var(--chart-2)",
         value: principalPaid,
       },
       {
         label: "Prepayments",
-        fill: "var(--profit)",
+        fill: "var(--chart-1)",
         value: prepayments,
       },
       {
         label: "Interest",
-        fill: "var(--loss)",
+        fill: "var(--chart-3)",
         value: interestPaid,
       },
     ],
-    [interestPaid, principalPaid, prepayments]
+    [interestPaid, principalPaid, prepayments],
   );
+
+  const headline =
+    solveFor === "rate" ? (
+      <div className={styles.solvedHeadline} ref={ref} aria-live="polite">
+        <span className={styles.solvedLabel}>Interest rate</span>
+        <span className={styles.solvedValue}>
+          {showResults ? `${roi}%` : "—"}
+        </span>
+        <span className={styles.solvedCaption}>
+          per year, for an EMI of {formatAmount(emi)}
+        </span>
+      </div>
+    ) : solveFor === "tenure" ? (
+      <div className={styles.solvedHeadline} ref={ref} aria-live="polite">
+        <span className={styles.solvedLabel}>Loan tenure</span>
+        <span className={styles.solvedValue}>
+          {showResults && tenureMonths ? formatTenure(tenureMonths) : "—"}
+        </span>
+        <span className={styles.solvedCaption}>
+          {showResults
+            ? `${tenureMonths} monthly EMIs of up to ${formatAmount(emi)}`
+            : ""}
+        </span>
+      </div>
+    ) : (
+      <AmountBanner
+        ref={ref}
+        amount={emi}
+        prefix="Monthly EMI"
+        stats={
+          showResults
+            ? [
+                {
+                  label: "Total interest",
+                  value: formatAmount(interestPaid, 0),
+                },
+                { label: "Total repayment", value: formatAmount(totalPaid, 0) },
+              ]
+            : undefined
+        }
+      />
+    );
 
   return (
     <div className={styles.container}>
-      <Section ref={ref} autoHeight>
-        <AmountBanner amount={emi} prefix="EMI " />
-      </Section>
-      <Section title="Summary of Loan">
-        {resultsReady && isValidForm && (
-          <SummaryBlock title="Loan Details">
-            <SummaryItem
-              left="Loan Amount"
-              right={formatAmount(resultsReady ? loanAmount : 0)}
-            />
-            <SummaryItem left="Rate of Interest" right={`${roi}%`} />
-            <SummaryItem
-              left="Start Date"
-              right={getPrintableMonthYear(
-                AmortisationTableFrequency.Monthly,
-                starts,
-                true
-              )}
-            />
-            <SummaryItem
-              left="End Date"
-              right={getPrintableMonthYear(
-                AmortisationTableFrequency.Monthly,
-                ends,
-                true
-              )}
-            />
-          </SummaryBlock>
-        )}
-        <SummaryBlock title="Repayment Details">
-          <SummaryItem
-            left="Total Prepayments"
-            right={formatAmount(prepayments)}
-            tooltip={toWords.convert(prepayments)}
-          />
-          <SummaryItem
-            left="Principal Payable"
-            right={formatAmount(resultsReady ? principalPaid : 0)}
-            tooltip={toWords.convert(principalPaid)}
-          />
-          <SummaryItem
-            left="Interest Payable"
-            right={formatAmount(interestPaid)}
-            loss={!!interestPaid}
-            tooltip={toWords.convert(interestPaid)}
-          />
-          <SummaryItem
-            left="Total Repayment"
-            right={formatAmount(totalPaid)}
-            tooltip={toWords.convert(totalPaid)}
-          />
-          <SummaryItem
-            left="Loan Amount Multiplied By"
-            right={`${timesMultiplied} times`}
-          />
-          {hasPrepayments && (
-            <SummaryItem
-              left="Savings with Prepayments"
-              right={formatAmount(prepaymentSavings)}
-              profit
-              tooltip={toWords.convert(toDecimal(prepaymentSavings, 0))}
-            />
-          )}
-          {hasManualChanges && (
-            <SummaryItem
-              left="Schedule changed by hand"
-              right="Included above"
-              tooltip="Totals include the months you edited."
-            />
-          )}
-        </SummaryBlock>
+      {headline}
+      <Section title="Summary of Loan" autoHeight>
         <ProgressChart
-          show={resultsReady}
+          show={showResults}
           id="loanCalculator"
           barsData={barsData}
+          centerLabel="Total paid"
         />
+        <div className={styles.blocks}>
+          {showResults && (
+            <SummaryBlock title="Loan Details">
+              <SummaryItem
+                left="Loan Amount"
+                right={formatAmount(resultsReady ? loanAmount : 0)}
+              />
+              <SummaryItem left="Rate of Interest" right={`${roi}%`} />
+              {solveFor !== "emi" && (
+                <SummaryItem left="Monthly EMI" right={formatAmount(emi)} />
+              )}
+              <SummaryItem
+                left="Start Date"
+                right={getPrintableMonthYear(
+                  AmortisationTableFrequency.Monthly,
+                  starts,
+                  true,
+                )}
+              />
+              <SummaryItem
+                left="End Date"
+                right={getPrintableMonthYear(
+                  AmortisationTableFrequency.Monthly,
+                  ends,
+                  true,
+                )}
+              />
+            </SummaryBlock>
+          )}
+          <SummaryBlock title="Repayment Details">
+            <SummaryItem
+              left="Total Prepayments"
+              right={formatAmount(prepayments)}
+              tooltip={amountInWords(prepayments, currency)}
+            />
+            <SummaryItem
+              left="Principal Payable"
+              right={formatAmount(resultsReady ? principalPaid : 0)}
+              tooltip={amountInWords(principalPaid, currency)}
+            />
+            <SummaryItem
+              left="Interest Payable"
+              right={formatAmount(interestPaid)}
+              loss={!!interestPaid}
+              tooltip={amountInWords(interestPaid, currency)}
+            />
+            <SummaryItem
+              left="Total Repayment"
+              right={formatAmount(totalPaid)}
+              tooltip={amountInWords(totalPaid, currency)}
+            />
+            <SummaryItem
+              left="Loan Amount Multiplied By"
+              right={`${timesMultiplied} times`}
+            />
+            {hasPrepayments && (
+              <SummaryItem
+                left="Savings with Prepayments"
+                right={formatAmount(prepaymentSavings)}
+                profit
+                tooltip={amountInWords(
+                  toDecimal(prepaymentSavings, 0),
+                  currency,
+                )}
+              />
+            )}
+            {hasManualChanges && (
+              <SummaryItem
+                left="Schedule changed by hand"
+                right="Included above"
+                tooltip="Totals include the months you edited."
+              />
+            )}
+          </SummaryBlock>
+        </div>
       </Section>
     </div>
   );

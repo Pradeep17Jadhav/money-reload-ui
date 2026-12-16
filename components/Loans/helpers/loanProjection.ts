@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
-import { buildAmortisation } from "@/components/Common/LoanCalculator/helpers/amortisation";
-import { resolveOverride } from "@/components/Common/LoanCalculator/helpers/amortisation";
+import { buildAmortisation } from "@/sdk/finance/amortisation";
+import { resolveOverride } from "@/sdk/finance/amortisation";
 import { toCalculationDraft } from "@/components/Common/LoanCalculator/helpers/calculationPayload";
 import { expandPrepayments } from "@/hooks/Loan/usePrepayments";
 import { toPaise } from "@/components/Common/LoanCalculator/helpers/calculationPayload";
@@ -54,7 +54,7 @@ export type LoanProjection = {
  */
 export const projectLoanCalculation = (
   calculation: SavedLoanCalculation,
-  today: Dayjs = dayjs()
+  today: Dayjs = dayjs(),
 ): LoanProjection | null => {
   const built = buildSchedule(calculation);
 
@@ -65,12 +65,10 @@ export const projectLoanCalculation = (
   // How many whole months the schedule has run for, which is the position today occupies.
   // Measured from the start month *to* today: before the loan began this is negative, and
   // past the end it exceeds the schedule, which the clamp below absorbs.
-  const monthsElapsed = today
-    .startOf("month")
-    .diff(built.startMonth, "month");
+  const monthsElapsed = today.startOf("month").diff(built.startMonth, "month");
   const activeMonthIndex = Math.min(
     Math.max(monthsElapsed, 0),
-    built.monthlyRows.length - 1
+    built.monthlyRows.length - 1,
   );
 
   return summarise(built.schedule, built.draft, activeMonthIndex);
@@ -90,7 +88,7 @@ export const projectLoanCalculation = (
  */
 export const projectLoanCalculationMonth = (
   calculation: SavedLoanCalculation,
-  month: Dayjs
+  month: Dayjs,
 ): LoanProjection | null => {
   const built = buildSchedule(calculation);
 
@@ -154,7 +152,7 @@ const buildSchedule = (calculation: SavedLoanCalculation) => {
 const summarise = (
   schedule: ReturnType<typeof buildAmortisation>,
   draft: ReturnType<typeof toCalculationDraft>,
-  activeMonthIndex: number
+  activeMonthIndex: number,
 ): LoanProjection => {
   const { monthlyRows } = schedule;
   const startMonth = draft.startMonth;
@@ -165,7 +163,7 @@ const summarise = (
 
   const totalDisbursed = monthlyRows.reduce(
     (sum, row) => sum + row.disbursements,
-    0
+    0,
   );
 
   return {

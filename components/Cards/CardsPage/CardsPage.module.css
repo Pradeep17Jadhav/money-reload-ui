@@ -1,0 +1,146 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--background-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow var(--motion-fast), transform var(--motion-fast);
+}
+
+.tile:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* The card itself, at a real card's 1.586 ratio. */
+.face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.586;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.face::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: -1;
+}
+
+.credit {
+  background: linear-gradient(135deg, #1d2939 0%, #101828 60%, #0b3d2c 100%);
+}
+
+.debit {
+  background: linear-gradient(135deg, var(--primary) 0%, #04834f 70%, #035c38 100%);
+}
+
+.faceTop,
+.faceBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.faceBottom {
+  align-items: flex-end;
+}
+
+.bank {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.bankName {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kindLabel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.number {
+  font-size: clamp(1rem, 0.9rem + 0.6vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardTitle {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  opacity: 0.9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expiry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.expiryLabel {
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--foreground-secondary);
+}
+
+.fact {
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+}

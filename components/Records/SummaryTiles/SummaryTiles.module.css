@@ -1,60 +1,77 @@
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: var(--space-4);
     margin-bottom: var(--space-5);
 }
 
 .tile {
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-primary);
-    background-color: var(--surface-raised);
-    padding: var(--space-4);
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-1);
     min-width: 0;
-    transition: border-color var(--motion-fast), transform var(--motion-fast);
+    padding: var(--space-4) var(--space-5);
+    background-color: var(--background-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+    transition: box-shadow var(--motion-fast), border-color var(--motion-fast);
+}
+
+/* A thin brand accent on the first tile, so the row has a starting point. */
+.tile:first-child::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--primary);
 }
 
 .tile:hover {
-    border-color: var(--accent-border);
-    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
 }
 
 .label {
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--foreground-caption);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--foreground-secondary);
 }
 
 .value {
     font-size: var(--text-xl);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
 
 .subValue {
-    font-size: var(--text-sm);
-    color: var(--foreground-secondary);
+    font-size: 0.8rem;
+    color: var(--foreground-caption);
 }
 
 .errorTile {
     composes: tile;
+    margin-bottom: var(--space-5);
     color: var(--loss);
     border-color: var(--danger-border);
+    background: var(--danger-soft);
 }
 
 @media (max-width: 600px) {
     .grid {
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-3);
     }
 
     .tile {
-        padding: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .value {
+        font-size: var(--text-lg);
     }
 }

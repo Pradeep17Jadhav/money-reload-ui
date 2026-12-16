@@ -17,7 +17,7 @@ const SummaryItem = ({ left, right, profit, loss, tooltip }: Props) => {
       <span>{left}</span>
       <Tooltip title={tooltip}>
         <span
-          className={classnames({
+          className={classnames(styles.value, {
             [styles.profit]: profit,
             [styles.loss]: loss,
           })}

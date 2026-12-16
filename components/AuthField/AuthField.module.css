@@ -100,3 +100,6 @@
         flex: 1 1 auto;
     }
 }
+.input :global(.MuiInputLabel-root)::first-letter {
+    text-transform: uppercase;
+}

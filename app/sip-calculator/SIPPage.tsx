@@ -1,3 +1,5 @@
+import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
+import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
 import { CalculatorType, Config } from "@/types/ConfigTypes";
 import CommonCalculator from "@/components/Common/CommonCalculator/CommonCalculator";
@@ -6,19 +8,18 @@ import FAQs from "@/components/Common/FAQs/FAQs";
 import SIPPageInformation from "@/components/SIP/SIPPageInformation";
 import UnderCalculatorAd from "@/components/Ads/UnderCalculatorAd/UnderCalculatorAd";
 
-import styles from "./SIPPage.module.css";
-
 const SIPPage = async () => {
   const config: Config = await getConfig();
   const { SIP } = config;
   const faqs = SIP.faqs || [];
 
   return (
-    <div className={styles.container}>
-      <h1 className={styles.pageTitle}>SIP Calculator</h1>
-      <h2 className={styles.pageSubtitle}>
-        Calculate SIP Returns With Annual Step up and Initial Investment
-      </h2>
+    <CalculatorPageShell
+      title="SIP Calculator"
+      subtitle="Calculate SIP Returns With Annual Step up and Initial Investment"
+      icon={<TrendingUpRoundedIcon />}
+      highlights={["Annual step-up", "Initial investment", "Live results"]}
+    >
       <CommonCalculator
         calculatorType={CalculatorType.SIP}
         Summary={SIPCalculatorSummary}
@@ -26,7 +27,7 @@ const SIPPage = async () => {
       <UnderCalculatorAd />
       <SIPPageInformation />
       <FAQs faqs={faqs} />
-    </div>
+    </CalculatorPageShell>
   );
 };
 

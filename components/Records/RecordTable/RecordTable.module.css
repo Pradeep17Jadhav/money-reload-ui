@@ -5,23 +5,44 @@
 
 .table {
     width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9em;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-sm);
 }
 
 .table th {
     text-align: left;
+    font-size: 0.72rem;
     font-weight: 600;
-    color: var(--foreground-secondary);
-    padding: 12px 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--foreground-caption);
+    padding: 10px 16px;
+    background: var(--surface-muted);
     border-bottom: 1px solid var(--border-color);
     white-space: nowrap;
+}
+
+.table th:first-child {
+    border-top-left-radius: var(--radius-md);
+}
+
+.table th:last-child {
+    border-top-right-radius: var(--radius-md);
 }
 
 .table td {
     padding: 14px 16px;
     border-bottom: 1px solid var(--border-color);
     vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table tbody tr {
+    transition: background-color var(--motion-fast);
 }
 
 .table tbody tr:hover {
@@ -36,35 +57,37 @@
 
 .actions {
     display: flex;
-    gap: 4px;
+    gap: 2px;
     justify-content: flex-end;
 }
 
 .badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     border-radius: var(--radius-pill);
-    padding: 3px 12px;
-    font-size: 0.85em;
-    border: 1px solid var(--border-color);
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--surface-muted);
     color: var(--foreground-secondary);
     white-space: nowrap;
 }
 
 .badgeSuccess {
     composes: badge;
-    border-color: var(--primary);
-    color: var(--primary);
+    background: color-mix(in srgb, var(--profit) 14%, transparent);
+    color: var(--profit);
 }
 
 .badgeWarning {
     composes: badge;
-    border-color: var(--loss);
-    color: var(--loss);
+    background: var(--warning-soft);
+    color: #b54708;
 }
 
 .badgeError {
     composes: badge;
-    border-color: var(--loss);
+    background: var(--danger-soft);
     color: var(--loss);
 }
 
@@ -155,9 +178,9 @@
         margin-bottom: var(--space-3);
         padding: var(--space-4);
         border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-        background-color: var(--surface-raised);
-        box-shadow: var(--shadow-primary);
+        border-radius: var(--radius-lg);
+        background-color: var(--background-secondary);
+        box-shadow: var(--shadow-xs);
         transition: border-color var(--motion-fast);
     }
 

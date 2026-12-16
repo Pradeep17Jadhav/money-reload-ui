@@ -1,76 +1,154 @@
 .tools {
     position: relative;
     display: flex;
-    align-items: stretch;
+    align-items: center;
     height: 100%;
 }
 
-/* Matches .navLink in the navbar: bottom rule, same hover treatment. */
 .trigger {
-    box-sizing: content-box;
-    display: flex;
-    justify-content: center;
+    display: inline-flex;
     align-items: center;
-    gap: 2px;
-    height: 64px;
-    padding: 0 16px;
+    gap: 4px;
+    height: 40px;
+    padding: 0 var(--space-3);
     margin: 0;
-    font-size: 0.9em;
-    color: inherit;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--foreground-secondary);
     cursor: pointer;
     background: transparent;
     border: none;
-    border-bottom: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    transition: background-color var(--motion-fast), color var(--motion-fast);
 }
 
-.activeTrigger,
-.trigger:hover {
-    border-bottom: 2px solid var(--primary);
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+    background: var(--hover-background);
+    color: var(--foreground);
+}
+
+.activeTrigger {
     color: var(--primary);
+    background: var(--accent-soft);
 }
 
 .trigger:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
 }
 
 .caret {
-    transition: transform 0.2s ease-in-out;
+    transition: transform var(--motion-fast);
 }
 
 .openCaret {
     transform: rotate(180deg);
 }
 
+/* The panel opens from the bottom of the trigger; a transparent bridge keeps
+   hover alive while the pointer crosses the gap. */
 .panel {
     position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: 20;
-    min-width: 220px;
+    top: calc(100% - 8px);
+    right: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 2px;
     margin: 0;
-    padding: 8px 0;
+    padding: var(--space-2);
     list-style: none;
     background-color: var(--background-secondary);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
-    box-shadow: var(--shadow-spread);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    animation: panelIn var(--motion-fast);
 }
 
-.panelLink {
-    display: block;
-    padding: 10px 20px;
-    font-size: 0.9em;
-    white-space: nowrap;
+.panel::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12px;
+    height: 12px;
 }
 
-.panelLink:hover,
+@keyframes panelIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.panelItem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    transition: background-color var(--motion-fast);
+}
+
+.panelItem:hover,
 .activePanelLink {
     background-color: var(--hover-background);
+}
+
+.panelIcon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
     color: var(--primary);
 }
 
+.panelText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.panelLink {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+/* The whole row is the click target. */
+.panelLink::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
 .panelLink:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
+    outline: none;
+}
+
+.panelItem:has(.panelLink:focus-visible) {
+    box-shadow: var(--focus-ring);
+}
+
+.activePanelLink .panelLink {
+    color: var(--primary);
+}
+
+.panelHint {
+    font-size: 0.75rem;
+    color: var(--foreground-caption);
+    white-space: nowrap;
 }

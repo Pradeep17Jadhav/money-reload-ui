@@ -18,6 +18,7 @@ const customJestConfig = {
     "<rootDir>/hooks/**/*.test.(ts|tsx)",
     "<rootDir>/services/**/*.test.(ts|tsx)",
     "<rootDir>/types/**/*.test.(ts|tsx)",
+    "<rootDir>/sdk/**/*.test.(ts|tsx)",
   ],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",

@@ -57,14 +57,14 @@ const PaymentInputItem = ({
       const amount = e?.target.value ? convertPriceToInt(e.target.value) : 0;
       onAmountChange(amount);
     },
-    [onAmountChange]
+    [onAmountChange],
   );
 
   const handleIntervalChange = useCallback(
     (event: SelectChangeEvent<PrepaymentInterval>) => {
       onIntervalChange(event.target.value as PrepaymentInterval);
     },
-    [onIntervalChange]
+    [onIntervalChange],
   );
 
   const handleDateChange = useCallback(
@@ -74,12 +74,12 @@ const PaymentInputItem = ({
       }
       onDateChange(newValue);
     },
-    [onDateChange]
+    [onDateChange],
   );
 
   return (
     <div className={classnames(styles.container, className)}>
-      <FormControl size="small" sx={{ width: 160 }}>
+      <FormControl size="small" fullWidth>
         <InputLabel>{intervalLabel}</InputLabel>
         <Select
           value={interval}
@@ -100,8 +100,10 @@ const PaymentInputItem = ({
         variant="outlined"
         value={elementValue}
         onChange={handleAmountChange}
-        margin="normal"
         size={size}
+        slotProps={{
+          htmlInput: { "aria-label": amountLabel, inputMode: "decimal" },
+        }}
       />
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DatePicker
@@ -110,7 +112,6 @@ const PaymentInputItem = ({
           views={["month", "year"]}
           value={dateValue}
           slotProps={{ textField: { size: "small" } }}
-          sx={{ width: 200 }}
           onChange={handleDateChange}
         />
       </LocalizationProvider>

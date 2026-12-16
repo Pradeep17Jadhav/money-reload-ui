@@ -1,14 +1,8 @@
 "use client";
 
-import { Ref, useMemo } from "react";
-import Section from "@/components/Section/Section";
-import SummaryBlock from "@/components/Summary/SummaryBlock/SummaryBlock";
-import SummaryItem from "@/components/Summary/SummaryItem/SummaryItem";
-import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
-import ProgressChart, { BarData } from "../Charts/ProgressChart";
+import { Ref } from "react";
+import ReturnsSummary from "@/components/Calculator/ReturnsSummary/ReturnsSummary";
 import { useCurrency } from "@/contexts/currency";
-
-import styles from "./FDCalculatorSummary.module.css";
 
 export type FDCalculatorSummaryProps = {
   isValidForm: boolean;
@@ -30,51 +24,23 @@ const FDCalculatorSummary = ({
   ref,
 }: FDCalculatorSummaryProps) => {
   const { formatAmount } = useCurrency();
-  const barsData: BarData[] = useMemo(
-    () => [
-      {
-        label: "Investment",
-        fill: "var(--primary-blue)",
-        value: investment,
-      },
-      {
-        label: "Interest",
-        fill: "var(--profit)",
-        value: profit,
-      },
-    ],
-    [investment, profit]
-  );
 
   return (
-    <div className={styles.container}>
-      <Section title="Maturity Amount" ref={ref} autoHeight>
-        <AmountBanner amount={maturityValue} />
-      </Section>
-      <Section title="Summary of Returns">
-        <SummaryBlock title="Investment Details">
-          <SummaryItem
-            left="Invested Amount"
-            right={formatAmount(investment)}
-          />
-        </SummaryBlock>
-        {resultsReady && isValidForm && (
-          <SummaryBlock title="Profit Details">
-            <SummaryItem left="Total Interest" right={formatAmount(profit)} />
-            <SummaryItem
-              left="Investment Multiplied"
-              right={`${timesMultiplied} times`}
-            />
-          </SummaryBlock>
-        )}
-
-        <ProgressChart
-          show={resultsReady}
-          id="fdCalculator"
-          barsData={barsData}
-        />
-      </Section>
-    </div>
+    <ReturnsSummary
+      id="fdCalculator"
+      ref={ref}
+      isValidForm={isValidForm}
+      resultsReady={resultsReady}
+      maturityValue={maturityValue}
+      invested={investment}
+      investedLabel="Investment"
+      returns={profit}
+      returnsLabel="Interest"
+      timesMultiplied={timesMultiplied}
+      investmentLines={[
+        { label: "Invested Amount", value: formatAmount(investment) },
+      ]}
+    />
   );
 };
 

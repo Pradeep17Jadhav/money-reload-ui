@@ -1,4 +1,11 @@
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  ChangeEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
 import {
@@ -7,8 +14,16 @@ import {
 } from "@/helpers/price";
 import { Tenure, LoanCalculatorType } from "@/types/ConfigTypes";
 import { sanitizeROI, toDecimal } from "@/helpers/numbers";
-import { useMediaQuery, useTheme } from "@mui/material";
 import { MAX_ROI, MIN_LOAN_AMOUNT, MIN_ROI } from "@/constants/calculator";
+import {
+  joinMonths,
+  minimumViableEmi,
+  solveAnnualRate,
+  solveTenureMonths,
+  splitMonths,
+  summariseLoan,
+} from "@/sdk/finance/loan";
+import type { LoanSolveFor } from "@/sdk/finance/loan";
 import { trackCalculateEvent } from "@/helpers/analytics";
 import { getDefaultLoanValues } from "./constants";
 import { useCurrency } from "@/contexts/currency";
@@ -34,16 +49,90 @@ const initialTenure = {
   days: 0,
 };
 
+/**
+ * Why the figure being solved for could not be worked out. Copy for the UI lives in the
+ * input component; this is the stable reason.
+ */
+export type LoanSolveError = "emi_too_low" | "emi_too_high" | null;
+
+/** The longest tenure a solved loan may run to, matching the tenure input's own cap. */
+const MAX_SOLVED_TENURE_MONTHS = 100 * 12 + 11;
+
+/**
+ * The loan the schedule is actually built from, once the unknown figure has been solved.
+ *
+ * In EMI mode this is simply the inputs. In tenure mode the tenure comes from the EMI and
+ * is rounded **up** to whole months, with the typed EMI kept as the instalment so the last
+ * month absorbs the remainder. In rate mode the rate comes from the EMI and is held to the
+ * two decimals the rate input and the saved scenario both use.
+ */
+export const resolveLoanTerms = ({
+  solveFor,
+  loanAmount,
+  roi,
+  tenure,
+  emiInput,
+}: {
+  solveFor: LoanSolveFor;
+  loanAmount: number;
+  roi: string;
+  tenure: Tenure;
+  emiInput: number;
+}): {
+  roi: string;
+  tenure: Tenure;
+  /** The instalment to run the schedule on, when it is not the one the tenure implies. */
+  fixedEmi?: number;
+  /** The exact, unrounded tenure in months, when it was solved. */
+  exactMonths?: number;
+  error: LoanSolveError;
+} => {
+  if (solveFor === "tenure") {
+    const solved = solveTenureMonths(loanAmount, parseFloat(roi), emiInput);
+    if (!solved.ok) {
+      return {
+        roi,
+        tenure: { years: 0, months: 0, days: 0 },
+        error: solved.reason === "emi_too_low" ? "emi_too_low" : null,
+      };
+    }
+    // A hair of floating-point noise must not add a whole month to an exact answer.
+    const months = Math.min(
+      MAX_SOLVED_TENURE_MONTHS,
+      Math.ceil(solved.value - 1e-6),
+    );
+    return {
+      roi,
+      tenure: { ...splitMonths(months), days: 0 },
+      fixedEmi: emiInput,
+      exactMonths: solved.value,
+      error: null,
+    };
+  }
+
+  if (solveFor === "rate") {
+    const solved = solveAnnualRate(loanAmount, emiInput, joinMonths(tenure));
+    if (!solved.ok) {
+      return {
+        roi: "",
+        tenure,
+        error: solved.reason === "invalid_input" ? null : solved.reason,
+      };
+    }
+    return { roi: sanitizeROI(solved.value.toFixed(2)), tenure, error: null };
+  }
+
+  return { roi, tenure, error: null };
+};
+
 export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
-  const theme = useTheme();
   const { currency, setCurrency } = useCurrency();
   const { defaultLoanAmount, defaultRoi } = getDefaultLoanValues(
     loanCalculatorType,
-    currency
+    currency,
   );
   /** See {@link applyScenario}. A ref, so arming it never schedules a render. */
   const isRestoringRef = useRef(false);
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [resultsReady, setResultsReady] = useState(false);
   const [isValidForm, setIsValidForm] = useState(false);
   const [loanAmount, setLoanAmount] = useState<number>(defaultLoanAmount);
@@ -59,27 +148,33 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
    * in the summary rather than assuming the current month.
    */
   const [startMonth, setStartMonth] = useState<Dayjs>(dayjs().startOf("month"));
+  /** Which figure the calculator works out. EMI is the classic, and the default. */
+  const [solveFor, setSolveForState] = useState<LoanSolveFor>("emi");
+  /** The EMI the user typed, used when solving for the tenure or the rate. */
+  const [emiInput, setEmiInput] = useState<number>(0);
+
+  const resolved = useMemo(
+    () => resolveLoanTerms({ solveFor, loanAmount, roi, tenure, emiInput }),
+    [emiInput, loanAmount, roi, solveFor, tenure],
+  );
+  const effectiveRoi = resolved.roi;
+  const effectiveTenure = resolved.tenure;
 
   const calculateLoan = useCallback(() => {
-    const monthlyRate = parseFloat(roi) / 12 / 100;
-    const totalMonths = tenure.years * 12 + tenure.months;
-
-    const emi =
-      (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) /
-      (Math.pow(1 + monthlyRate, totalMonths) - 1);
-    const totalPayment = emi * totalMonths;
-    const totalInterest = totalPayment - loanAmount;
-    const timesPaid = totalPayment / loanAmount;
+    const totalMonths = joinMonths(effectiveTenure);
+    const summary = summariseLoan(
+      loanAmount,
+      parseFloat(effectiveRoi),
+      totalMonths,
+    );
+    const emi = resolved.fixedEmi ?? summary.emi;
 
     setEmi(emi);
-    setInterestPaid(Math.round(totalInterest));
+    setInterestPaid(Math.round(summary.totalInterest));
     setIsValidForm(true);
-    setLoanAmount(loanAmount);
-    setTimesPaid(toDecimal(timesPaid));
-    setTotalPayment(toDecimal(totalPayment));
-    setRoi(roi);
-    setTenure(tenure);
-  }, [loanAmount, roi, tenure]);
+    setTimesPaid(toDecimal(summary.timesPaid));
+    setTotalPayment(toDecimal(summary.totalPayment));
+  }, [effectiveRoi, effectiveTenure, loanAmount, resolved.fixedEmi]);
 
   const calculate = useCallback(
     (valid?: boolean) => {
@@ -102,13 +197,13 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
       trackCalculateEvent(LoanCalculatorType.COMMON);
       setResultsReady(true);
     },
-    [calculateLoan, isValidForm, loanCalculatorType]
+    [calculateLoan, isValidForm, loanCalculatorType],
   );
 
   const handleLoanAmountChange = useCallback(
     (
       e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      amount?: string
+      amount?: string,
     ) => {
       const newInvestment = e?.target.value || amount || "0";
       setLoanAmount((currInvestment) =>
@@ -117,11 +212,11 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
           currInvestment,
           true,
           MIN_LOAN_AMOUNT,
-          getMaxLoanAmountByCurrency(currency)
-        )
+          getMaxLoanAmountByCurrency(currency),
+        ),
       );
     },
-    [currency]
+    [currency],
   );
 
   const handleROIChange = useCallback(
@@ -133,17 +228,17 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
           sanitizedROI,
           currROI,
           MIN_ROI,
-          MAX_ROI
-        )
+          MAX_ROI,
+        ),
       );
     },
-    []
+    [],
   );
 
   const handleTenureYearsChange = useCallback(
     (
       e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      years?: string
+      years?: string,
     ) => {
       const newTenureYears = e?.target.value || years || "0";
       setTenure((tenure) => ({
@@ -153,17 +248,17 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
           tenure.years,
           false,
           0,
-          100
+          100,
         ),
       }));
     },
-    []
+    [],
   );
 
   const handleTenureMonthsChange = useCallback(
     (
       e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      months?: string
+      months?: string,
     ) => {
       const newInvestmentPeriod = e?.target.value || months || "0";
       setTenure((tenure) => ({
@@ -173,11 +268,57 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
           tenure.months,
           false,
           0,
-          11
+          11,
         ),
       }));
     },
-    []
+    [],
+  );
+
+  const handleEmiInputChange = useCallback(
+    (
+      e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+      amount?: string,
+    ) => {
+      const newEmi = e?.target.value || amount || "0";
+      setEmiInput((current) =>
+        getUpdatedNumberWithValidation(
+          newEmi,
+          current,
+          true,
+          0,
+          getMaxLoanAmountByCurrency(currency),
+        ),
+      );
+    },
+    [currency],
+  );
+
+  /**
+   * Switches the figure being solved for, carrying the current loan across so the screen
+   * shows the same loan in the new mode rather than jumping to unrelated defaults.
+   */
+  const setSolveFor = useCallback(
+    (next: LoanSolveFor) => {
+      if (next === solveFor) {
+        return;
+      }
+      if (solveFor === "emi" && emi > 0) {
+        // Rounded up, never down: a rupee less would stretch the loan by a month.
+        setEmiInput(Math.ceil(emi - 1e-6));
+      }
+      if (solveFor !== "emi") {
+        // The solved figure becomes an input again, so the loan on screen stays the same.
+        if (effectiveRoi && parseFloat(effectiveRoi) > 0) {
+          setRoi(effectiveRoi);
+        }
+        if (joinMonths(effectiveTenure) > 0) {
+          setTenure(effectiveTenure);
+        }
+      }
+      setSolveForState(next);
+    },
+    [effectiveRoi, effectiveTenure, emi, solveFor],
   );
 
   const handleStartMonthChange = useCallback((value: Dayjs | null) => {
@@ -213,12 +354,14 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
         setCurrency(scenario.currency);
       }
 
+      // A saved scenario stores the loan's terms, so it always comes back in EMI mode.
+      setSolveForState("emi");
       setLoanAmount(scenario.terms.loanAmount);
       setRoi(scenario.terms.roi);
       setTenure(scenario.terms.tenure);
       setStartMonth(scenario.terms.startMonth);
     },
-    [currency, setCurrency]
+    [currency, setCurrency],
   );
 
   useEffect(() => {
@@ -233,9 +376,20 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currency, loanCalculatorType]);
 
+  /**
+   * Results are live on every screen size. Older builds waited for a CALCULATE tap on
+   * phones; v2 recalculates as the user types and offers a "View results" jump instead.
+   */
   useEffect(() => {
     setResultsReady(false);
-    if (!loanAmount || !parseFloat(roi) || (!tenure.months && !tenure.years)) {
+    const hasEmi = solveFor === "emi" || emiInput > 0;
+    if (
+      !loanAmount ||
+      !hasEmi ||
+      resolved.error ||
+      (!parseFloat(effectiveRoi) && solveFor !== "rate") ||
+      !joinMonths(effectiveTenure)
+    ) {
       setIsValidForm(false);
       setTotalPayment(0);
       setEmi(0);
@@ -244,11 +398,16 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
       return;
     }
     setIsValidForm(true);
-    if (!isMobile) {
-      calculate(true);
-    }
+    calculate(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loanAmount, roi, tenure]);
+  }, [
+    loanAmount,
+    effectiveRoi,
+    effectiveTenure,
+    emiInput,
+    solveFor,
+    resolved.error,
+  ]);
 
   return {
     resultsReady,
@@ -268,5 +427,15 @@ export const useLoanCalculator = ({ loanCalculatorType }: Props) => {
     handleTenureMonthsChange,
     handleStartMonthChange,
     applyScenario,
+    solveFor,
+    setSolveFor,
+    emiInput,
+    handleEmiInputChange,
+    effectiveRoi,
+    effectiveTenure,
+    fixedEmi: resolved.fixedEmi,
+    exactSolvedMonths: resolved.exactMonths,
+    solveError: resolved.error,
+    minimumEmi: minimumViableEmi(loanAmount, parseFloat(roi) || 0),
   };
 };

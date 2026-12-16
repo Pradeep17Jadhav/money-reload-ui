@@ -17,7 +17,8 @@
     border: 1px solid var(--primary);
     border-radius: var(--radius-pill);
     background: var(--primary);
-    color: var(--foreground-strongest);
+    color: var(--on-primary);
+    font-family: inherit;
     font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
@@ -26,8 +27,19 @@
 }
 
 .primaryButton:hover:not(:disabled) {
-    background-color: var(--primary-light);
-    border-color: var(--primary-light);
+    background-color: var(--primary-strong);
+    border-color: var(--primary-strong);
+}
+
+.dangerButton {
+    composes: primaryButton;
+    border-color: var(--loss);
+    background: var(--loss);
+}
+
+.dangerButton:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--loss) 86%, black);
+    border-color: color-mix(in srgb, var(--loss) 86%, black);
 }
 
 .primaryButton:disabled {
@@ -66,8 +78,8 @@
 
 .primaryButton:focus-visible,
 .secondaryButton:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
 }
 
 @media (max-width: 600px) {

@@ -108,15 +108,31 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 ## UI design system
 
-- `app/globals.css` owns the design tokens. The original brand and light/dark palette tokens
-  (`--primary`, `--profit`, `--loss`, `--background*`, `--foreground*`, shadows, borders) are the
-  **theme contract** and must keep their values. Derived tokens (`--space-*`, `--radius-*`,
-  `--text-*`, `--leading-*`, `--motion-*`, `--accent-soft`, `--accent-border`, `--danger-*`,
-  `--surface-*`, `--gradient-brand`, `--page-max`) are the only place to add new colours, spacing,
-  radii or type sizes. `--background-primary` and `--error` are aliases for older components.
+- `app/globals.css` owns the design tokens (UI v2). The brand green `--primary` (#06b26b) and
+  `--primary-light` are fixed and must keep their values; the rest of the palette (backgrounds,
+  foregrounds, borders, shadows `--shadow-xs…lg`, radii `--radius-xs…xl`, `--gradient-hero`,
+  `--focus-ring`, `--chart-1…5`, `--appbar-height`, `--drawer-width*`, `--mobile-tabbar-height`)
+  is the v2 contract pinned by `components/ThemeProvider/themeTokens.test.ts`. Add new colours,
+  spacing, radii or type sizes as tokens there, never as literals in a module.
+- `components/ThemeProvider/ThemeProvider.tsx` exports `buildTheme(mode)`: MUI components are
+  styled from the same tokens, so prefer plain MUI components over local restyling.
 - Headings use fluid `clamp()` scales, body copy uses `--leading-*`, interactive elements get a
   visible `:focus-visible` ring, and `prefers-reduced-motion` disables animation. The ambient
   background wash is decorative and derived from theme tokens — do not hard-code light/dark values.
+- Shell: `components/Navigation/AppShellGate` wraps a page in the workspace shell (collapsible
+  `SideDrawer`, `MobileTabBar` with a "More" sheet) **only** when the session is authenticated and
+  `isAppRoute(pathname)` from `constants/path.ts` is true. Public pages (landing, calculators,
+  blog, legal, auth) never get the shell. Route pages must not wrap themselves in `AppShell`.
+  Workspace links come from `APP_NAV_PAGES`; `NavList` renders them for the drawer, the More
+  sheet and the app bar's mobile menu.
+- Workspace screens use `components/Workspace` (`WorkspacePage`, `PageHeader`, `RecordCard`,
+  `CardGrid`, `StatusPill`, `EmptyState`, `LoadingState`, `ErrorBanner`, `ConfirmDialog`,
+  `FormStack`) and `hooks/Common/usePendingDelete` — never `window.confirm` or inline styles.
+  Calculator pages use `components/Calculator` (`CalculatorPageShell`, `ReturnsSummary`,
+  `ViewResultsButton`).
+- Finance maths lives in `sdk/` (pure TypeScript, no React): `sdk/finance/loan.ts` (EMI, solve
+  tenure/rate), `amortisation.ts`, `returns.ts`, `recurring.ts`. Never re-implement a formula in
+  a component.
 - The app bar is sticky with a translucent surface; its height is 64px. Sticky sidebars and
   overlays should account for that offset. The plain nav links scroll inside `.linkStrip`; the
   `ToolsMenu` is a sibling of that strip. Never put an `overflow` container around `ToolsMenu` —

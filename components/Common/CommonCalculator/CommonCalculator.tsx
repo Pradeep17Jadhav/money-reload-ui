@@ -134,12 +134,13 @@ const CommonCalculator = ({ calculatorType, Summary }: Props) => {
       handleTenureYearsChange,
       handleTenureMonthsChange,
       handleCalculateBtnClick,
-    ]
+    ],
   );
 
   return (
     <div className={styles.container}>
       <TwoColumnContainer
+        stickyRight
         leftColumn={input}
         rightColumn={
           <Summary

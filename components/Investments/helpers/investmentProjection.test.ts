@@ -4,7 +4,7 @@ import {
   fixedDepositValue,
   recurringDepositValue,
   sipValue,
-} from "@/components/Common/CommonCalculator/helpers/returns";
+} from "@/sdk/finance/returns";
 import { MAX_STEP_UP } from "@/constants/calculator";
 import { InvestmentStatus, InvestmentType } from "@/types/FinanceTypes";
 import type { Investment } from "@/types/FinanceTypes";
@@ -67,11 +67,11 @@ describe("reading an investment", () => {
   it("defaults compounding to quarterly, as the FD calculator quotes", () => {
     const explicit = projectInvestment(
       investment({ amount: 5_000_000, compoundingsPerYear: 4 }),
-      dayjs("2035-01-01")
+      dayjs("2035-01-01"),
     );
     const unset = projectInvestment(
       investment({ amount: 5_000_000, compoundingsPerYear: null }),
-      dayjs("2035-01-01")
+      dayjs("2035-01-01"),
     );
 
     expect(unset?.maturityValue).toBe(explicit?.maturityValue);
@@ -80,11 +80,11 @@ describe("reading an investment", () => {
   it("honours a different compounding frequency, because it changes the sum", () => {
     const yearly = projectInvestment(
       investment({ amount: 5_000_000, compoundingsPerYear: 1 }),
-      dayjs("2035-01-01")
+      dayjs("2035-01-01"),
     );
     const monthly = projectInvestment(
       investment({ amount: 5_000_000, compoundingsPerYear: 12 }),
-      dayjs("2035-01-01")
+      dayjs("2035-01-01"),
     );
 
     // The same annual rate split twelve ways and compounded twelve times is not the same
@@ -95,7 +95,7 @@ describe("reading an investment", () => {
   it("values a deposit part-way through its term at where it is today", () => {
     const projection = projectInvestment(
       investment({ startDate: "2024-01-05", tenureYears: 10 }),
-      dayjs("2026-01-01")
+      dayjs("2026-01-01"),
     );
 
     /*
@@ -109,7 +109,7 @@ describe("reading an investment", () => {
   it("stops compounding a holding that has matured", () => {
     const matured = projectInvestment(
       investment({ startDate: "2020-01-05", tenureYears: 5 }),
-      dayjs("2030-01-01")
+      dayjs("2030-01-01"),
     );
 
     expect(matured?.isMatured).toBe(true);
@@ -119,7 +119,7 @@ describe("reading an investment", () => {
   it("reads a deposit that has not started at what went in", () => {
     const future = projectInvestment(
       investment({ startDate: "2030-01-05", tenureYears: 5 }),
-      dayjs("2026-01-01")
+      dayjs("2026-01-01"),
     );
 
     // Month zero. Not its maturity — that would credit it with five years of growth before
@@ -178,7 +178,7 @@ describe("reading an investment", () => {
           rate: 12,
           tenureYears: 10,
         }),
-        dayjs("2035-01-01")
+        dayjs("2035-01-01"),
       );
       const stepped = projectInvestment(
         investment({
@@ -189,7 +189,7 @@ describe("reading an investment", () => {
           tenureYears: 10,
           stepUpPercent: 10,
         }),
-        dayjs("2035-01-01")
+        dayjs("2035-01-01"),
       );
 
       // A step-up is a materially different investment, so it cannot be recovered from the
@@ -215,7 +215,7 @@ describe("reading an investment", () => {
       });
 
       expect(projectInvestment(sip, dayjs("2035-01-01"))?.maturityValue).toBe(
-        expected * 100
+        expected * 100,
       );
     });
 
@@ -282,7 +282,7 @@ describe("reading an investment", () => {
 
       const down = projectInvestment(
         { ...shares, currentValue: 15_000_000 },
-        dayjs("2026-06-01")
+        dayjs("2026-06-01"),
       );
 
       // A loss is a real outcome, not an error, and is reported as a negative figure.
@@ -292,7 +292,7 @@ describe("reading an investment", () => {
     it("reports nothing rather than zero when there is no value", () => {
       const noValue = projectInvestment(
         { ...shares, currentValue: null },
-        dayjs("2026-06-01")
+        dayjs("2026-06-01"),
       );
 
       // A zero would read as a holding worth nothing, which is a different and wrong claim
@@ -313,18 +313,26 @@ describe("reading an investment", () => {
   it("reports the month the term ends", () => {
     expect(
       projectInvestment(
-        investment({ startDate: "2024-01-05", tenureYears: 5, tenureMonths: 6 }),
-        dayjs("2026-01-01")
-      )?.maturityMonth
+        investment({
+          startDate: "2024-01-05",
+          tenureYears: 5,
+          tenureMonths: 6,
+        }),
+        dayjs("2026-01-01"),
+      )?.maturityMonth,
     ).toBe("2029-07");
   });
 
   it("reports the day the term ends, not only its month", () => {
     expect(
       projectInvestment(
-        investment({ startDate: "2024-01-05", tenureYears: 5, tenureMonths: 6 }),
-        dayjs("2026-01-01")
-      )?.maturityDate
+        investment({
+          startDate: "2024-01-05",
+          tenureYears: 5,
+          tenureMonths: 6,
+        }),
+        dayjs("2026-01-01"),
+      )?.maturityDate,
     ).toBe("2029-07-05");
   });
 
@@ -336,8 +344,8 @@ describe("reading an investment", () => {
     expect(
       projectInvestment(
         investment({ startDate: "2024-01-25", tenureYears: 1 }),
-        dayjs("2026-01-01")
-      )?.maturityDate
+        dayjs("2026-01-01"),
+      )?.maturityDate,
     ).toBe("2025-01-25");
   });
 
@@ -350,8 +358,8 @@ describe("reading an investment", () => {
           tenureMonths: 0,
           tenureDays: 20,
         }),
-        dayjs("2026-01-01")
-      )?.maturityDate
+        dayjs("2026-01-01"),
+      )?.maturityDate,
     ).toBe("2025-01-25");
   });
 
@@ -365,7 +373,7 @@ describe("reading an investment", () => {
         tenureMonths: null,
         tenureDays: null,
       }),
-      dayjs("2026-01-01")
+      dayjs("2026-01-01"),
     );
 
     expect(projection?.maturityMonth).toBeNull();

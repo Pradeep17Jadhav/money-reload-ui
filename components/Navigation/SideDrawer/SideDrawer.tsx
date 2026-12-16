@@ -1,43 +1,79 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import classnames from "classnames";
-import { NAVIGATION_PAGES } from "@/constants/path";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import KeyboardDoubleArrowLeftRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowLeftRounded";
+import KeyboardDoubleArrowRightRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowRightRounded";
+import { APP_NAV_PAGES } from "@/constants/path";
+import NavList from "../NavList/NavList";
 
 import styles from "./SideDrawer.module.css";
 
+export const DRAWER_COLLAPSED_KEY = "moneyreload.drawer.collapsed";
+
+/**
+ * The desktop workspace navigation. Collapses to an icon rail; the choice is
+ * remembered per browser. Hidden below 1024px, where the tab bar takes over.
+ */
 const SideDrawer = () => {
   const pathname = usePathname();
+  // Read after mount so the server and first client render agree.
+  const [collapsed, setCollapsed] = useState(false);
 
-  const groups = NAVIGATION_PAGES.reduce<Record<string, typeof NAVIGATION_PAGES>>((acc, page) => {
-    (acc[page.group] ??= []).push(page);
-    return acc;
-  }, {});
+  useEffect(() => {
+    try {
+      setCollapsed(window.localStorage.getItem(DRAWER_COLLAPSED_KEY) === "1");
+    } catch {
+      // Storage can be unavailable (private mode); the drawer simply starts open.
+    }
+  }, []);
+
+  const toggle = useCallback(() => {
+    setCollapsed((current) => {
+      const next = !current;
+      try {
+        window.localStorage.setItem(DRAWER_COLLAPSED_KEY, next ? "1" : "0");
+      } catch {
+        // Not persisted; still toggles for this visit.
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleLabel = collapsed ? "Expand navigation" : "Collapse navigation";
 
   return (
-    <aside className={styles.drawer} aria-label="Primary navigation">
-      {Object.entries(groups).map(([group, pages]) => (
-        <div key={group} className={styles.group}>
-          <div className={styles.groupTitle}>{group}</div>
-          {pages.map((page) => {
-            const Icon = page.icon;
-            return (
-              <Link
-                key={page.to}
-                href={page.to}
-                className={classnames(styles.link, {
-                  [styles.active]: pathname === page.to || pathname.startsWith(`${page.to}/`),
-                })}
-              >
-                <Icon className={styles.icon} fontSize="small" />
-                <span>{page.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      ))}
+    <aside
+      className={classnames(styles.drawer, { [styles.collapsed]: collapsed })}
+      aria-label="Primary navigation"
+      data-collapsed={collapsed}
+    >
+      <div className={styles.scroll}>
+        <NavList
+          pages={APP_NAV_PAGES}
+          pathname={pathname}
+          collapsed={collapsed}
+        />
+      </div>
+      <div className={styles.footer}>
+        <Tooltip title={toggleLabel} placement="right">
+          <IconButton
+            size="small"
+            onClick={toggle}
+            aria-label={toggleLabel}
+            className={styles.toggle}
+          >
+            {collapsed ? (
+              <KeyboardDoubleArrowRightRoundedIcon fontSize="small" />
+            ) : (
+              <KeyboardDoubleArrowLeftRoundedIcon fontSize="small" />
+            )}
+          </IconButton>
+        </Tooltip>
+      </div>
     </aside>
   );
 };

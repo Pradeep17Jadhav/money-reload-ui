@@ -1,14 +1,8 @@
 "use client";
 
-import { Ref, useMemo } from "react";
-import Section from "@/components/Section/Section";
-import SummaryBlock from "@/components/Summary/SummaryBlock/SummaryBlock";
-import SummaryItem from "@/components/Summary/SummaryItem/SummaryItem";
-import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
-import ProgressChart, { BarData } from "../Charts/ProgressChart";
+import { Ref } from "react";
+import ReturnsSummary from "@/components/Calculator/ReturnsSummary/ReturnsSummary";
 import { useCurrency } from "@/contexts/currency";
-
-import styles from "./RDCalculatorSummary.module.css";
 
 export type RDCalculatorSummaryProps = {
   isValidForm: boolean;
@@ -35,59 +29,24 @@ const RDCalculatorSummary = ({
 }: RDCalculatorSummaryProps) => {
   const { formatAmount } = useCurrency();
 
-  const barsData: BarData[] = useMemo(
-    () => [
-      {
-        label: "Total Investment",
-        fill: "var(--primary-blue)",
-        value: totalInvestment,
-      },
-      {
-        label: "Interest",
-        fill: "var(--profit)",
-        value: profit,
-      },
-    ],
-    [profit, totalInvestment]
-  );
-
   return (
-    <div className={styles.container}>
-      <Section title="Maturity Amount" ref={ref} autoHeight>
-        <AmountBanner amount={maturityValue} />
-      </Section>
-      <Section title="Summary of Returns">
-        <SummaryBlock title="Investment Details">
-          <SummaryItem
-            left="Monthly Investment"
-            right={formatAmount(monthlyInvestment)}
-          />
-          <SummaryItem
-            left="Annual Investment"
-            right={formatAmount(yearlyInvestment)}
-          />
-          <SummaryItem
-            left="Total Investment"
-            right={formatAmount(totalInvestment)}
-          />
-        </SummaryBlock>
-        {resultsReady && isValidForm && (
-          <SummaryBlock title="Profit Details">
-            <SummaryItem left="Total Interest" right={formatAmount(profit)} />
-            <SummaryItem
-              left="Investment Multiplied"
-              right={`${timesMultiplied} times`}
-            />
-          </SummaryBlock>
-        )}
-
-        <ProgressChart
-          show={resultsReady}
-          id="rdCalculator"
-          barsData={barsData}
-        />
-      </Section>
-    </div>
+    <ReturnsSummary
+      id="rdCalculator"
+      ref={ref}
+      isValidForm={isValidForm}
+      resultsReady={resultsReady}
+      maturityValue={maturityValue}
+      invested={totalInvestment}
+      investedLabel="Total Investment"
+      returns={profit}
+      returnsLabel="Interest"
+      timesMultiplied={timesMultiplied}
+      investmentLines={[
+        { label: "Monthly Investment", value: formatAmount(monthlyInvestment) },
+        { label: "Annual Investment", value: formatAmount(yearlyInvestment) },
+        { label: "Total Investment", value: formatAmount(totalInvestment) },
+      ]}
+    />
   );
 };
 

@@ -1,37 +1,40 @@
 .footerTable {
-    text-align: left;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-5);
-    margin-bottom: var(--space-6);
+    text-align: left;
 }
 
 .footerColumn {
-    margin: 0;
-    min-width: 160px;
+    min-width: 0;
 }
 
 .columnItemTitle {
+    margin: 0 0 var(--space-3);
+    font-size: 0.75rem;
     font-weight: 600;
-    font-size: var(--text-base);
-    line-height: 1.3;
-    color: var(--foreground);
-    padding-left: var(--space-2);
-    margin-bottom: var(--space-3);
-    border-left: 3px solid var(--primary);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--foreground-caption);
+}
+
+.columnList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
 }
 
 .columnItem {
-    margin: var(--space-3) 0;
     font-size: var(--text-sm);
-    color: var(--foreground-secondary);
-    transition: color var(--motion-fast), transform var(--motion-fast);
 }
 
-.columnItem:hover {
-    transform: translateX(2px);
+.columnItem a {
+    color: var(--foreground-secondary);
+    text-decoration: none;
+    transition: color var(--motion-fast);
 }
 
 .columnItem a:hover,
@@ -41,17 +44,6 @@
 
 @media (max-width: 900px) {
     .footerTable {
-        justify-content: flex-start;
-        gap: var(--space-5) var(--space-6);
-    }
-
-    .footerColumn {
-        min-width: 140px;
-    }
-}
-
-@media (max-width: 600px) {
-    .footerColumn {
-        flex: 1 1 45%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

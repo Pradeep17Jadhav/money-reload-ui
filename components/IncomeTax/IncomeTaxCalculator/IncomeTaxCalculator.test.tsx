@@ -51,7 +51,7 @@ const config: IncomeTaxConfig = {
 };
 
 const scenario = (
-  overrides: Partial<SavedIncomeTaxCalculation> = {}
+  overrides: Partial<SavedIncomeTaxCalculation> = {},
 ): SavedIncomeTaxCalculation => ({
   id: SCENARIO_ID,
   name: "FY25-26 salaried",
@@ -90,16 +90,22 @@ describe("the summary's split of taxable income and tax", () => {
     });
 
     await user.click(screen.getByLabelText("Saved Calculations"));
-    await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
+    await user.click(
+      await screen.findByRole("option", { name: /FY25-26 salaried/ }),
+    );
     await waitFor(() => {
-      expect(screen.getByTestId("summary-tax-on-additional")).toBeInTheDocument();
+      expect(
+        screen.getByTestId("summary-tax-on-additional"),
+      ).toBeInTheDocument();
     });
   };
 
   it("shows the taxable additional income apart from the taxable salary", async () => {
     const user = userEvent.setup();
 
-    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
     await restore(user);
 
     // The salary's taxable income is Rs 15,00,000 less the Rs 75,000 deduction; the Rs 2,40,000 of
@@ -111,7 +117,9 @@ describe("the summary's split of taxable income and tax", () => {
   it("splits the tax between the two incomes, and they add to the slab tax", async () => {
     const user = userEvent.setup();
 
-    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
     await restore(user);
 
     const onIncome = Number(summaryFigure("summary-tax-on-income"));
@@ -135,22 +143,26 @@ describe("the summary's split of taxable income and tax", () => {
   it("does not hide the total behind the split", async () => {
     const user = userEvent.setup();
 
-    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
     await restore(user);
 
     // No rebate or relief applies at these figures, so the total is the two halves added.
     expect(summaryFigure("summary-applicable-income-tax")).toBe(
       String(
         Number(summaryFigure("summary-tax-on-income")) +
-          Number(summaryFigure("summary-tax-on-additional"))
-      )
+          Number(summaryFigure("summary-tax-on-additional")),
+      ),
     );
   });
 
   it("shows the additional income after its own tax in the after-tax facts", async () => {
     const user = userEvent.setup();
 
-    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
     await restore(user);
 
     // Rs 2,40,000 less the Rs 48,000 the slabs took from it — all of it on the open 20% band.
@@ -158,40 +170,30 @@ describe("the summary's split of taxable income and tax", () => {
   });
 });
 
-/**
- * The income box, found by its caption rather than by label.
- *
- * `InputElement` draws its caption as a `<strong>` rather than an associated `<label>`, so
- * `getByLabelText` cannot reach it, and the box carries no testid of its own. The summary has an
- * "Annual Income" line too, hence the `strong` match rather than a text match.
- */
-const incomeInput = (): HTMLInputElement => {
-  const caption = screen
-    .getAllByText(/annual income/i)
-    .find((node) => node.tagName === "STRONG");
-  const input = caption?.parentElement?.parentElement?.querySelector("input");
-
-  if (!input) {
-    throw new Error("no annual income input found");
-  }
-
-  return input as HTMLInputElement;
-};
+/** The income box, found by its label like any user would find it. */
+const incomeInput = (): HTMLInputElement =>
+  screen.getByLabelText("Annual income", {
+    selector: "input",
+  }) as HTMLInputElement;
 
 describe("applying a saved calculation from the dropdown", () => {
   it("puts the scenario's income into the calculator", async () => {
     const user = userEvent.setup();
 
     // The wrapper, not the bare calculator: the page mounts the wrapper, and the whole point of it
-// is that the dropdown and the calculator share one read of the saved scenarios.
-render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    // is that the dropdown and the calculator share one read of the saved scenarios.
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
 
     await waitFor(() => {
       expect(mockList).toHaveBeenCalled();
     });
 
     await user.click(screen.getByLabelText("Saved Calculations"));
-    await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
+    await user.click(
+      await screen.findByRole("option", { name: /FY25-26 salaried/ }),
+    );
 
     /*
      * The regression this suite exists for. The dropdown and the calculator are siblings, so
@@ -213,21 +215,25 @@ render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
     const user = userEvent.setup();
 
     // The wrapper, not the bare calculator: the page mounts the wrapper, and the whole point of it
-// is that the dropdown and the calculator share one read of the saved scenarios.
-render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    // is that the dropdown and the calculator share one read of the saved scenarios.
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
 
     await waitFor(() => {
       expect(mockList).toHaveBeenCalled();
     });
 
     await user.click(screen.getByLabelText("Saved Calculations"));
-    await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
+    await user.click(
+      await screen.findByRole("option", { name: /FY25-26 salaried/ }),
+    );
 
     // The lines are part of the same unit as the salary, so restoring one without the other would
     // leave the tax matching neither.
     await waitFor(() => {
       expect(screen.getByTestId("additional-income-total")).toHaveTextContent(
-        "2,40,000"
+        "2,40,000",
       );
     });
   });
@@ -236,15 +242,19 @@ render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
     const user = userEvent.setup();
 
     // The wrapper, not the bare calculator: the page mounts the wrapper, and the whole point of it
-// is that the dropdown and the calculator share one read of the saved scenarios.
-render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    // is that the dropdown and the calculator share one read of the saved scenarios.
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
 
     await waitFor(() => {
       expect(mockList).toHaveBeenCalled();
     });
 
     await user.click(screen.getByLabelText("Saved Calculations"));
-    await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
+    await user.click(
+      await screen.findByRole("option", { name: /FY25-26 salaried/ }),
+    );
 
     /*
      * Rs 15,00,000 less Rs 75,000 leaves Rs 14,25,000, and the Rs 2,40,000 of side income only
@@ -263,20 +273,24 @@ render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
     const user = userEvent.setup();
 
     // The wrapper, not the bare calculator: the page mounts the wrapper, and the whole point of it
-// is that the dropdown and the calculator share one read of the saved scenarios.
-render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    // is that the dropdown and the calculator share one read of the saved scenarios.
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
 
     await waitFor(() => {
       expect(mockList).toHaveBeenCalled();
     });
 
     await user.click(screen.getByLabelText("Saved Calculations"));
-    await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
+    await user.click(
+      await screen.findByRole("option", { name: /FY25-26 salaried/ }),
+    );
 
     // Shown separately because it is taxed differently: the salary takes the lower slabs first.
     await waitFor(() => {
       expect(screen.getByTestId("summary-additional-income")).toHaveTextContent(
-        "2,40,000"
+        "2,40,000",
       );
     });
   });
@@ -284,17 +298,19 @@ render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
 
 describe("editing an additional income line", () => {
   const restoreTheScenario = async (
-    user: ReturnType<typeof userEvent.setup>
+    user: ReturnType<typeof userEvent.setup>,
   ) => {
     await waitFor(() => {
       expect(mockList).toHaveBeenCalled();
     });
 
     await user.click(screen.getByLabelText("Saved Calculations"));
-    await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
+    await user.click(
+      await screen.findByRole("option", { name: /FY25-26 salaried/ }),
+    );
     await waitFor(() => {
       expect(screen.getByTestId("additional-income-total")).toHaveTextContent(
-        "2,40,000"
+        "2,40,000",
       );
     });
   };
@@ -302,7 +318,9 @@ describe("editing an additional income line", () => {
   it("replaces the line rather than appending another", async () => {
     const user = userEvent.setup();
 
-    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
     await restoreTheScenario(user);
 
     await user.click(screen.getByTestId("edit-additional-income-0"));
@@ -323,7 +341,7 @@ describe("editing an additional income line", () => {
      * which is what tells a replace from an append.
      */
     const rows = within(
-      screen.getByRole("table", { name: /additional income/i })
+      screen.getByRole("table", { name: /additional income/i }),
     ).getAllByRole("row");
 
     expect(rows).toHaveLength(2);
@@ -333,7 +351,9 @@ describe("editing an additional income line", () => {
   it("re-derives the tax against the corrected line", async () => {
     const user = userEvent.setup();
 
-    render(<IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />);
+    render(
+      <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={config} />,
+    );
     await restoreTheScenario(user);
 
     await user.click(screen.getByTestId("edit-additional-income-0"));
@@ -347,7 +367,7 @@ describe("editing an additional income line", () => {
     // quoting the old one.
     await waitFor(() => {
       expect(screen.getByTestId("additional-income-total")).toHaveTextContent(
-        "5,00,000"
+        "5,00,000",
       );
     });
   });

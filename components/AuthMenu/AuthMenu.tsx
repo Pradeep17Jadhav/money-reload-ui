@@ -3,34 +3,28 @@
 import { useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MenuItem } from "@mui/material";
+import Avatar from "@mui/material/Avatar";
+import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import ProfileMenu from "@/components/ProfileMenu/ProfileMenu";
 import { useAuth } from "@/contexts/authContext";
-import { PATHS, PRIVATE_PAGES } from "@/constants/path";
+import { PATHS } from "@/constants/path";
+import { getInitials } from "@/helpers/initials";
 
 import styles from "./AuthMenu.module.css";
 
 type Props = {
   /**
-   * `bar` renders inline in the toolbar; `menu` renders rows inside the mobile
-   * navigation menu. One component so the two surfaces cannot drift apart.
+   * `bar` renders inline in the toolbar; `sheet` renders the account block at the
+   * bottom of the mobile menu. One component so the two surfaces cannot drift apart.
    */
-  variant: "bar" | "menu";
-  /** Closes the mobile menu after a row is chosen. */
+  variant: "bar" | "sheet";
+  /** Closes the mobile menu after an action is chosen. */
   onNavigate?: () => void;
 };
 
 const AuthMenu = ({ variant, onNavigate }: Props) => {
   const { isSignedIn, status, user, signOut } = useAuth();
   const router = useRouter();
-
-  const go = useCallback(
-    (to: string) => {
-      onNavigate?.();
-      router.push(to);
-    },
-    [onNavigate, router]
-  );
 
   const handleSignOut = useCallback(() => {
     onNavigate?.();
@@ -43,27 +37,46 @@ const AuthMenu = ({ variant, onNavigate }: Props) => {
     return null;
   }
 
-  if (variant === "menu") {
-    if (!isSignedIn) {
-      // Registration lives behind the sign-in page, so one row is enough here.
+  if (variant === "sheet") {
+    if (!isSignedIn || !user) {
+      // Registration lives behind the sign-in page, so one action is enough here.
       return (
-        <MenuItem onClick={() => go(PATHS.LOGIN)}>
-          <span>Sign in</span>
-        </MenuItem>
+        <Link
+          className={styles.sheetSignIn}
+          href={PATHS.LOGIN}
+          onClick={onNavigate}
+        >
+          Sign in
+        </Link>
       );
     }
 
+    const displayName = `${user.firstName} ${user.lastName}`.trim();
+
     return (
-      <>
-        {PRIVATE_PAGES.map((page) => (
-          <MenuItem key={page.to} onClick={() => go(page.to)}>
-            <span>{page.label}</span>
-          </MenuItem>
-        ))}
-        <MenuItem onClick={handleSignOut}>
-          <span>Sign out</span>
-        </MenuItem>
-      </>
+      <div className={styles.sheetAccount}>
+        <Link
+          className={styles.sheetIdentity}
+          href={PATHS.PROFILE}
+          onClick={onNavigate}
+        >
+          <Avatar className={styles.sheetAvatar}>
+            {getInitials(user.firstName, user.lastName)}
+          </Avatar>
+          <span className={styles.sheetNames}>
+            <span className={styles.sheetName}>{displayName}</span>
+            <span className={styles.sheetUsername}>@{user.username}</span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          className={styles.sheetSignOut}
+          onClick={handleSignOut}
+        >
+          <LogoutRoundedIcon fontSize="small" />
+          Sign out
+        </button>
+      </div>
     );
   }
 

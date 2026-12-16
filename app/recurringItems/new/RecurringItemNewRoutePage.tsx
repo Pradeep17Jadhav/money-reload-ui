@@ -3,18 +3,33 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/authContext";
-import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
+import { PATHS } from "@/constants/path";
 import StepShell from "@/components/Common/StepShell/StepShell";
+import { ErrorBanner, FormStack } from "@/components/Workspace";
+
+import styles from "./RecurringItemNewRoutePage.module.css";
 import TagPicker from "@/components/Common/TagPicker/TagPicker";
 import EntityPicker from "@/components/Common/EntityPicker/EntityPicker";
-import { REMINDER_OFFSET_OPTIONS, AMOUNT_MODE_OPTIONS, COUNTERPARTY_KIND_OPTIONS, RECURRENCE_OPTIONS } from "@/constants/records";
+import {
+  REMINDER_OFFSET_OPTIONS,
+  AMOUNT_MODE_OPTIONS,
+  COUNTERPARTY_KIND_OPTIONS,
+  RECURRENCE_OPTIONS,
+} from "@/constants/records";
 import { createRecurringItem } from "@/services/finance/recurring";
 import { formatPaise } from "@/helpers/money";
 import {
-  DialogTitle, DialogContent, DialogActions, TextField, MenuItem, Button, FormControl, InputLabel, Select,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  MenuItem,
+  Button,
+  FormControl,
+  InputLabel,
+  Select,
 } from "@mui/material";
-import EmptyState from "@/components/Common/EmptyState/EmptyState";
 
 const RecurringItemNewPage = () => {
   const { authorisedRequest } = useAuth();
@@ -39,8 +54,12 @@ const RecurringItemNewPage = () => {
     notes: "",
   });
 
-  const [merchants, setMerchants] = useState<{ value: string; label: string }[]>([]);
-  const [contacts, setContacts] = useState<{ value: string; label: string }[]>([]);
+  const [merchants, setMerchants] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [contacts, setContacts] = useState<{ value: string; label: string }[]>(
+    [],
+  );
   const [banks, setBanks] = useState<{ value: string; label: string }[]>([]);
 
   const dayLabel =
@@ -51,14 +70,18 @@ const RecurringItemNewPage = () => {
         : "Day of month (1-31)";
 
   const save = async () => {
-    setSaving(true); setError(null);
+    setSaving(true);
+    setError(null);
     try {
       await createRecurringItem(authorisedRequest, {
         title: form.title,
         frequency: form.frequency as never,
         frequencyDay: form.frequencyDay ? Number(form.frequencyDay) : undefined,
         amountMode: form.amountMode as never,
-        fixedAmount: form.amountMode === "fixed" && form.fixedAmount ? Number(form.fixedAmount) * 100 : undefined,
+        fixedAmount:
+          form.amountMode === "fixed" && form.fixedAmount
+            ? Number(form.fixedAmount) * 100
+            : undefined,
         counterpartyKind: (form.counterpartyKind || undefined) as never,
         counterpartyId: form.counterpartyId || undefined,
         tagId: (form.tagId as never) ?? undefined,
@@ -67,7 +90,7 @@ const RecurringItemNewPage = () => {
         stopReminder: form.stopReminder as never,
         notes: form.notes || undefined,
       });
-      router.push("/recurringItems");
+      router.push(PATHS.RECURRING_ITEMS);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");
     } finally {
@@ -76,7 +99,7 @@ const RecurringItemNewPage = () => {
   };
 
   return (
-    <AppShell>
+    <>
       <StepShell
         title="New recurring expense"
         step={step}
@@ -87,21 +110,29 @@ const RecurringItemNewPage = () => {
               <Button onClick={() => setStep(step - 1)}>Back</Button>
             )}
             {step < 3 ? (
-              <Button variant="contained" onClick={() => setStep(step + 1)} disabled={!form.title}>
+              <Button
+                variant="contained"
+                onClick={() => setStep(step + 1)}
+                disabled={!form.title}
+              >
                 Next
               </Button>
             ) : (
-              <Button variant="contained" onClick={save} disabled={saving || !form.title}>
+              <Button
+                variant="contained"
+                onClick={save}
+                disabled={saving || !form.title}
+              >
                 {saving ? "Saving…" : "Save"}
               </Button>
             )}
           </>
         }
       >
-        {error && <p style={{ color: "var(--loss)" }}>{error}</p>}
+        {error && <ErrorBanner>{error}</ErrorBanner>}
 
         {step === 1 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <FormStack>
             <TextField
               label="Name"
               size="small"
@@ -114,10 +145,14 @@ const RecurringItemNewPage = () => {
               <Select
                 value={form.frequency}
                 label="Frequency"
-                onChange={(e) => setForm({ ...form, frequency: String(e.target.value) })}
+                onChange={(e) =>
+                  setForm({ ...form, frequency: String(e.target.value) })
+                }
               >
                 {RECURRENCE_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
                 ))}
               </Select>
             </FormControl>
@@ -127,15 +162,23 @@ const RecurringItemNewPage = () => {
                 <Select
                   value={form.frequencyDay || "1"}
                   label="Day of week"
-                  onChange={(e) => setForm({ ...form, frequencyDay: String(e.target.value) })}
+                  onChange={(e) =>
+                    setForm({ ...form, frequencyDay: String(e.target.value) })
+                  }
                 >
-                  {["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map(
-                    (name, index) => (
-                      <MenuItem key={name} value={String(index + 1)}>
-                        {name}
-                      </MenuItem>
-                    )
-                  )}
+                  {[
+                    "Sunday",
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                  ].map((name, index) => (
+                    <MenuItem key={name} value={String(index + 1)}>
+                      {name}
+                    </MenuItem>
+                  ))}
                 </Select>
               </FormControl>
             ) : form.frequency !== "daily" ? (
@@ -144,23 +187,29 @@ const RecurringItemNewPage = () => {
                 size="small"
                 fullWidth
                 value={form.frequencyDay}
-                onChange={(e) => setForm({ ...form, frequencyDay: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, frequencyDay: e.target.value })
+                }
               />
             ) : null}
-          </div>
+          </FormStack>
         )}
 
         {step === 2 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <FormStack>
             <FormControl fullWidth size="small">
               <InputLabel>Amount</InputLabel>
               <Select
                 value={form.amountMode}
                 label="Amount"
-                onChange={(e) => setForm({ ...form, amountMode: String(e.target.value) })}
+                onChange={(e) =>
+                  setForm({ ...form, amountMode: String(e.target.value) })
+                }
               >
                 {AMOUNT_MODE_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
                 ))}
               </Select>
             </FormControl>
@@ -170,7 +219,9 @@ const RecurringItemNewPage = () => {
                 size="small"
                 fullWidth
                 value={form.fixedAmount}
-                onChange={(e) => setForm({ ...form, fixedAmount: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, fixedAmount: e.target.value })
+                }
               />
             )}
             <FormControl fullWidth size="small">
@@ -178,11 +229,19 @@ const RecurringItemNewPage = () => {
               <Select
                 value={form.counterpartyKind}
                 label="Payee type"
-                onChange={(e) => setForm({ ...form, counterpartyKind: String(e.target.value), counterpartyId: "" })}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    counterpartyKind: String(e.target.value),
+                    counterpartyId: "",
+                  })
+                }
               >
                 <MenuItem value="">None</MenuItem>
                 {COUNTERPARTY_KIND_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
                 ))}
               </Select>
             </FormControl>
@@ -206,7 +265,7 @@ const RecurringItemNewPage = () => {
                 {form.tagId ? "Change tag" : "Select tag"}
               </Button>
               {form.tagId && (
-                <span style={{ marginLeft: 8, fontSize: "0.85rem" }}>
+                <span className={styles.tag}>
                   {form.tagId} / {form.subtagId}
                 </span>
               )}
@@ -214,23 +273,36 @@ const RecurringItemNewPage = () => {
             <TagPicker
               open={tagPickerOpen}
               onClose={() => setTagPickerOpen(false)}
-              value={form.tagId ? { tagId: form.tagId as never, subtagId: form.subtagId as never } : undefined}
-              onChange={(v) => setForm({ ...form, tagId: v.tagId, subtagId: v.subtagId })}
+              value={
+                form.tagId
+                  ? {
+                      tagId: form.tagId as never,
+                      subtagId: form.subtagId as never,
+                    }
+                  : undefined
+              }
+              onChange={(v) =>
+                setForm({ ...form, tagId: v.tagId, subtagId: v.subtagId })
+              }
             />
-          </div>
+          </FormStack>
         )}
 
         {step === 3 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <FormStack>
             <FormControl fullWidth size="small">
               <InputLabel>Due reminder</InputLabel>
               <Select
                 value={form.dueReminder}
                 label="Due reminder"
-                onChange={(e) => setForm({ ...form, dueReminder: String(e.target.value) })}
+                onChange={(e) =>
+                  setForm({ ...form, dueReminder: String(e.target.value) })
+                }
               >
                 {REMINDER_OFFSET_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
                 ))}
               </Select>
             </FormControl>
@@ -239,10 +311,14 @@ const RecurringItemNewPage = () => {
               <Select
                 value={form.stopReminder}
                 label="Stop reminder"
-                onChange={(e) => setForm({ ...form, stopReminder: String(e.target.value) })}
+                onChange={(e) =>
+                  setForm({ ...form, stopReminder: String(e.target.value) })
+                }
               >
                 {REMINDER_OFFSET_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                  <MenuItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </MenuItem>
                 ))}
               </Select>
             </FormControl>
@@ -254,12 +330,16 @@ const RecurringItemNewPage = () => {
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />
-          </div>
+          </FormStack>
         )}
       </StepShell>
-    </AppShell>
+    </>
   );
 };
 
-const RecurringItemNewRoutePage = () => (<RequireAuth><RecurringItemNewPage /></RequireAuth>);
+const RecurringItemNewRoutePage = () => (
+  <RequireAuth>
+    <RecurringItemNewPage />
+  </RequireAuth>
+);
 export default RecurringItemNewRoutePage;

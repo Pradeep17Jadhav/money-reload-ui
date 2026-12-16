@@ -25,13 +25,16 @@ const ToolsMenu = ({ items, activePath }: ToolsMenuProps) => {
 
   const toggle = useCallback(() => setIsOpen((current) => !current), []);
 
-  const handleBlur = useCallback((event: React.FocusEvent<HTMLDivElement>) => {
-    const nextTarget = event.relatedTarget as Node | null;
+  const handleBlur = useCallback(
+    (event: React.FocusEvent<HTMLDivElement>) => {
+      const nextTarget = event.relatedTarget as Node | null;
 
-    if (!nextTarget || !event.currentTarget.contains(nextTarget)) {
-      close();
-    }
-  }, [close]);
+      if (!nextTarget || !event.currentTarget.contains(nextTarget)) {
+        close();
+      }
+    },
+    [close],
+  );
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -42,7 +45,7 @@ const ToolsMenu = ({ items, activePath }: ToolsMenuProps) => {
       close();
       triggerRef.current?.focus();
     },
-    [close]
+    [close],
   );
 
   const handleNavLinkClick = useCallback(() => {
@@ -82,19 +85,45 @@ const ToolsMenu = ({ items, activePath }: ToolsMenuProps) => {
 
       {isOpen ? (
         <ul className={styles.panel}>
-          {items.map((item) => (
-            <li key={item.to}>
-              <Link
-                href={item.to}
-                onClick={handleNavLinkClick}
-                className={classnames(styles.panelLink, {
-                  [styles.activePanelLink]: item.to === activePath,
+          {items.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.to === activePath;
+            const descriptionId = item.description
+              ? `tool-${item.to.replace(/\W+/g, "-")}-hint`
+              : undefined;
+
+            return (
+              <li
+                key={item.to}
+                className={classnames(styles.panelItem, {
+                  [styles.activePanelLink]: isActive,
                 })}
               >
-                {item.label}
-              </Link>
-            </li>
-          ))}
+                {Icon ? (
+                  <span className={styles.panelIcon} aria-hidden="true">
+                    <Icon fontSize="small" />
+                  </span>
+                ) : null}
+                <span className={styles.panelText}>
+                  {/* The link holds only the label, so its accessible name stays the tool's name. */}
+                  <Link
+                    href={item.to}
+                    onClick={handleNavLinkClick}
+                    aria-current={isActive ? "page" : undefined}
+                    aria-describedby={descriptionId}
+                    className={styles.panelLink}
+                  >
+                    {item.label}
+                  </Link>
+                  {item.description ? (
+                    <span id={descriptionId} className={styles.panelHint}>
+                      {item.description}
+                    </span>
+                  ) : null}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>

@@ -37,26 +37,35 @@ const CurrencySelector = () => {
       value={currency}
       onChange={handleChange}
       size="small"
+      variant="outlined"
+      inputProps={{ "aria-label": "Currency" }}
       sx={{
-        minWidth: 100,
-        bgcolor: "var(--surface-raised)",
+        height: 38,
+        minWidth: 92,
+        bgcolor: "var(--background-secondary)",
+        borderRadius: "var(--radius-pill)",
+        fontSize: "var(--text-sm)",
+        fontWeight: 600,
         "& .MuiSelect-select": {
           display: "flex",
           alignItems: "center",
+          py: 0.5,
+          pl: 1,
         },
-        borderRadius: "var(--radius-md)",
       }}
-      variant="outlined"
+      MenuProps={{ slotProps: { paper: { sx: { maxHeight: 360 } } } }}
     >
       {(Object.keys(flagImageMap) as Currency[]).map((cur) => (
         <MenuItem key={cur} value={cur}>
           <Box display="flex" alignItems="center" gap={1}>
             <Avatar
               src={flagImageMap[cur]}
-              alt={cur}
-              sx={{ width: 24, height: 24 }}
+              alt=""
+              sx={{ width: 22, height: 22 }}
             />
-            <Typography variant="body2">{cur}</Typography>
+            <Typography variant="body2" fontWeight={600}>
+              {cur}
+            </Typography>
           </Box>
         </MenuItem>
       ))}

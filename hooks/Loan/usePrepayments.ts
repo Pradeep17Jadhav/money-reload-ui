@@ -2,7 +2,9 @@ import { useState, useEffect, useMemo } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import { Tenure } from "@/types/ConfigTypes";
 
-export type PrepaymentsByMonth = Record<string, number>;
+import type { PrepaymentsByMonth } from "@/sdk/finance/amortisation";
+
+export type { PrepaymentsByMonth };
 export enum PrepaymentInterval {
   ONE_TIME = "One Time",
   MONTHLY = "Monthly",
@@ -30,7 +32,7 @@ const MONTHS_PER_INTERVAL: Record<PrepaymentInterval, number> = {
 /** How many times a repeating interval can still fire inside this tenure. */
 const getRemainingIterations = (
   interval: PrepaymentInterval,
-  tenure: Tenure
+  tenure: Tenure,
 ): number => {
   switch (interval) {
     case PrepaymentInterval.ONE_TIME:
@@ -161,12 +163,12 @@ export const usePrepayment = ({
    */
   const prepaymentsByMonth = useMemo(
     () => expandPrepayments({ prepayments, tenure, startMonth }),
-    [prepayments, startMonth, tenure]
+    [prepayments, startMonth, tenure],
   );
 
   const hasPrepayments = useMemo(
     () => Object.values(prepaymentsByMonth).some((amount) => amount > 0),
-    [prepaymentsByMonth]
+    [prepaymentsByMonth],
   );
 
   return { prepaymentsByMonth, hasPrepayments };

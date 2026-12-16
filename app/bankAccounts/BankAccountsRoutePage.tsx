@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
-import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import { banksService } from "@/services/finance/entities";
 import type { Bank, CreateBankPayload } from "@/types/FinanceTypes";
@@ -22,7 +21,17 @@ import {
   Select,
 } from "@mui/material";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
-import EmptyState from "@/components/Common/EmptyState/EmptyState";
+import {
+  CardGrid,
+  ConfirmDialog,
+  EmptyState,
+  ErrorBanner,
+  FormStack,
+  LoadingState,
+  WorkspacePage,
+} from "@/components/Workspace";
+import { usePendingDelete } from "@/hooks/Common/usePendingDelete";
+import BankLogo from "@/components/Cards/BankLogo";
 import EntityCard from "@/components/Common/EntityCard/EntityCard";
 import AddButton from "@/components/Common/AddButton/AddButton";
 
@@ -36,9 +45,15 @@ const emptyForm: CreateBankPayload = {
 
 const BankAccountsPage = () => {
   const { authorisedRequest } = useAuth();
-  const { items, loading, error, reload: load, setItems } = useCachedList<Bank>(
+  const {
+    items,
+    loading,
+    error,
+    reload: load,
+    setItems,
+  } = useCachedList<Bank>(
     "bankAccounts",
-    (req) => banksService.list(req) as Promise<{ items?: Bank[] } | Bank[]>
+    (req) => banksService.list(req) as Promise<{ items?: Bank[] } | Bank[]>,
   );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Bank | null>(null);
@@ -93,49 +108,42 @@ const BankAccountsPage = () => {
     }
   };
 
-  const remove = async (id: string) => {
-    if (!window.confirm("Delete this bank account?")) return;
+  const deletion = usePendingDelete<Bank>(async (bank) => {
     try {
-      await banksService.remove(authorisedRequest, id);
+      await banksService.remove(authorisedRequest, bank.id);
       load();
     } catch (e) {
       setActionError(e instanceof Error ? e.message : "Delete failed");
     }
-  };
+  });
 
   const selectedBank = POPULAR_BANKS.find((b) => b.name === form.name);
 
   return (
-    <AppShell>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Bank Accounts</h1>
-        <AddButton onClick={openCreate}>Add bank account</AddButton>
-      </div>
-      {(error || actionError) && <p style={{ color: "var(--loss)" }}>{error || actionError}</p>}
+    <WorkspacePage
+      title="Bank Accounts"
+      subtitle="The accounts your cards, deposits and payments are linked to."
+      actions={<AddButton onClick={openCreate}>Add bank account</AddButton>}
+    >
+      {(error || actionError) && (
+        <ErrorBanner>{error || actionError}</ErrorBanner>
+      )}
       {loading ? (
-        <p>Loading…</p>
+        <LoadingState label="Loading bank accounts" />
       ) : items.length === 0 ? (
-        <EmptyState title="No bank accounts yet" description="Add a bank account to link cards and deposits." />
+        <EmptyState
+          title="No bank accounts yet"
+          message="Add a bank account to link cards and deposits."
+        />
       ) : (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "stretch" }}>
+        <CardGrid>
           {items.map((bank) => {
-            const pb = POPULAR_BANKS.find((b) => b.name === bank.name);
             return (
               <EntityCard
                 key={bank.id}
+                noun="bank account"
                 title={bank.name}
-                icon={
-                  pb ? (
-                    <img
-                      src={pb.logoUrl}
-                      alt=""
-                      width={32}
-                      height={32}
-                      style={{ objectFit: "contain", borderRadius: 4 }}
-                      onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")}
-                    />
-                  ) : undefined
-                }
+                icon={<BankLogo bankName={bank.name} size={32} />}
                 meta={
                   <>
                     <span>{bank.accountHolderName}</span>
@@ -148,24 +156,32 @@ const BankAccountsPage = () => {
                       bank.linkedRDs.length >
                       0 && (
                       <span>
-                        Linked: {bank.linkedDebitCards.length} debit, {bank.linkedCreditCards.length} credit,{" "}
+                        Linked: {bank.linkedDebitCards.length} debit,{" "}
+                        {bank.linkedCreditCards.length} credit,{" "}
                         {bank.linkedFDs.length} FD, {bank.linkedRDs.length} RD
                       </span>
                     )}
                   </>
                 }
                 onEdit={() => openEdit(bank)}
-                onDelete={() => remove(bank.id)}
+                onDelete={() => deletion.ask(bank)}
               />
             );
           })}
-        </div>
+        </CardGrid>
       )}
 
-      <AppDialog open={dialogOpen} onClose={() => setDialogOpen(false)} size="sm" fullScreen>
-        <DialogTitle>{editing ? "Edit bank account" : "Add bank account"}</DialogTitle>
+      <AppDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        size="sm"
+        fullScreen
+      >
+        <DialogTitle>
+          {editing ? "Edit bank account" : "Add bank account"}
+        </DialogTitle>
         <DialogContent>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 8 }}>
+          <FormStack>
             <FormControl fullWidth size="small">
               <InputLabel>Bank</InputLabel>
               <Select
@@ -179,15 +195,36 @@ const BankAccountsPage = () => {
                   } else {
                     setCustomMode(false);
                     const bank = POPULAR_BANKS.find((b) => b.name === val);
-                    setForm({ ...form, name: val, logoKey: bank?.slug ?? undefined });
+                    setForm({
+                      ...form,
+                      name: val,
+                      logoKey: bank?.slug ?? undefined,
+                    });
                   }
                 }}
                 renderValue={(val) => {
                   const bank = POPULAR_BANKS.find((b) => b.name === val);
                   return (
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
+                    >
                       {bank && (
-                        <img src={bank.logoUrl} alt="" width={18} height={18} style={{ objectFit: "contain" }} onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
+                        <img
+                          src={bank.logoUrl}
+                          alt=""
+                          width={18}
+                          height={18}
+                          style={{ objectFit: "contain" }}
+                          onError={(e) =>
+                            ((
+                              e.currentTarget as HTMLImageElement
+                            ).style.display = "none")
+                          }
+                        />
                       )}
                       {val || "Select a bank"}
                     </span>
@@ -197,14 +234,23 @@ const BankAccountsPage = () => {
                 <MenuItem value="">Select a bank</MenuItem>
                 {POPULAR_BANKS.map((bank) => (
                   <MenuItem key={bank.slug} value={bank.name}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
+                    >
                       <img
                         src={bank.logoUrl}
                         alt=""
                         width={18}
                         height={18}
                         style={{ objectFit: "contain" }}
-                        onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")}
+                        onError={(e) =>
+                          ((e.currentTarget as HTMLImageElement).style.display =
+                            "none")
+                        }
                       />
                       {bank.name}
                     </span>
@@ -227,7 +273,9 @@ const BankAccountsPage = () => {
               size="small"
               fullWidth
               value={form.accountHolderName}
-              onChange={(e) => setForm({ ...form, accountHolderName: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, accountHolderName: e.target.value })
+              }
             />
             <TextField
               label="Last 4 digits"
@@ -238,9 +286,15 @@ const BankAccountsPage = () => {
                 const v = e.target.value.replace(/\D/g, "").slice(0, 4);
                 setForm({ ...form, accountLast4: v });
               }}
-              inputProps={{ inputMode: "numeric", pattern: "[0-9]*", maxLength: 4 }}
+              inputProps={{
+                inputMode: "numeric",
+                pattern: "[0-9]*",
+                maxLength: 4,
+              }}
               error={touched && !last4Valid}
-              helperText={touched && !last4Valid ? "Enter exactly 4 digits" : ""}
+              helperText={
+                touched && !last4Valid ? "Enter exactly 4 digits" : ""
+              }
             />
             <TextField
               label="Branch"
@@ -255,7 +309,9 @@ const BankAccountsPage = () => {
               size="small"
               fullWidth
               value={form.accountType}
-              onChange={(e) => setForm({ ...form, accountType: e.target.value as AccountType })}
+              onChange={(e) =>
+                setForm({ ...form, accountType: e.target.value as AccountType })
+              }
             >
               {ACCOUNT_TYPE_OPTIONS.map((opt) => (
                 <MenuItem key={opt.value} value={opt.value}>
@@ -271,7 +327,7 @@ const BankAccountsPage = () => {
               value={form.notes ?? ""}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />
-          </div>
+          </FormStack>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
@@ -280,7 +336,17 @@ const BankAccountsPage = () => {
           </Button>
         </DialogActions>
       </AppDialog>
-    </AppShell>
+      <ConfirmDialog
+        open={deletion.isOpen}
+        title="Delete bank account"
+        message="This bank account will be removed."
+        busy={deletion.isDeleting}
+        onCancel={deletion.cancel}
+        onConfirm={() => {
+          void deletion.confirm();
+        }}
+      />
+    </WorkspacePage>
   );
 };
 

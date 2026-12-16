@@ -1,32 +1,36 @@
-"use client";
-
-import { useMediaQuery, useTheme } from "@mui/material";
-import Grid from "@mui/material/Grid";
+import classnames from "classnames";
 import styles from "./TwoColumnContainer.module.css";
 
-type Props = { leftColumn: React.ReactNode; rightColumn: React.ReactNode };
-
-const TwoColumnContainer = ({ leftColumn, rightColumn }: Props) => {
-  const theme = useTheme();
-  const isMdDown = useMediaQuery(theme.breakpoints.down("md"));
-
-  return (
-    <div className={styles.columnsContainer}>
-      <Grid
-        container
-        justifyContent="center"
-        alignItems={isMdDown ? "center" : "stretch"}
-        spacing={4}
-      >
-        <Grid className={styles.leftColumn} item xs={12} md={6}>
-          {leftColumn}
-        </Grid>
-        <Grid className={styles.rightColumn} item xs={12} md={6}>
-          {rightColumn}
-        </Grid>
-      </Grid>
-    </div>
-  );
+type Props = {
+  leftColumn: React.ReactNode;
+  rightColumn: React.ReactNode;
+  /** Keeps the right column in view while the left one scrolls (calculator results). */
+  stickyRight?: boolean;
+  className?: string;
 };
+
+/**
+ * Inputs beside results on wide screens, stacked on narrow ones.
+ *
+ * Pure CSS grid. The v1 version measured the viewport in JS through `useMediaQuery`,
+ * which rendered the wrong layout for a frame on every load.
+ */
+const TwoColumnContainer = ({
+  leftColumn,
+  rightColumn,
+  stickyRight = false,
+  className,
+}: Props) => (
+  <div className={classnames(styles.columnsContainer, className)}>
+    <div className={styles.leftColumn}>{leftColumn}</div>
+    <div
+      className={classnames(styles.rightColumn, {
+        [styles.sticky]: stickyRight,
+      })}
+    >
+      {rightColumn}
+    </div>
+  </div>
+);
 
 export default TwoColumnContainer;

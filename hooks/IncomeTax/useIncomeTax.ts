@@ -6,15 +6,9 @@ import {
 import { splitTaxAcrossSlabs } from "@/components/IncomeTax/helpers/slabSplit";
 import { convertPriceToInt, isInputStringAValidNumber } from "@/helpers/price";
 import { Budget, CalculatedTaxSlab, ITOtherTax } from "@/types/ConfigTypes";
-import { useMediaQuery, useTheme } from "@mui/material";
 import { MAX_INCOME } from "@/constants/calculator";
 
-export const useIncomeTax = (
-  budget: Budget,
-  additionalIncomeTotal = 0
-) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+export const useIncomeTax = (budget: Budget, additionalIncomeTotal = 0) => {
   const [resultsReady, setResultsReady] = useState(false);
   const { standardDeduction, slabs, rebate, taxes } = budget;
   const { applyMarginalRelief } = budget;
@@ -59,7 +53,7 @@ export const useIncomeTax = (
       const { mainTax, additionalTax, rows } = splitTaxAcrossSlabs(
         slabs,
         incomeAfterDeductions,
-        additionalIncomeTotal
+        additionalIncomeTotal,
       );
       setApplicableTaxSlabs(rows);
       setTaxOnIncome(mainTax);
@@ -104,7 +98,7 @@ export const useIncomeTax = (
       standardDeduction.amount,
       taxes,
       useStandardDeduction,
-    ]
+    ],
   );
 
   const onIncomeChange = useCallback(
@@ -117,14 +111,13 @@ export const useIncomeTax = (
       }
       const applicableIncome = Math.min(
         convertPriceToInt(newIncome),
-        MAX_INCOME
+        MAX_INCOME,
       );
       setIncome(applicableIncome);
-      if (!isMobile) {
-        calculateIncomeTax(applicableIncome);
-      }
+      // Live on every screen size, as in every other calculator.
+      calculateIncomeTax(applicableIncome);
     },
-    [calculateIncomeTax, isMobile]
+    [calculateIncomeTax],
   );
 
   const resetBeforeCalculate = () => {
@@ -148,7 +141,7 @@ export const useIncomeTax = (
    * layout waits for an explicit CALCULATE anyway.
    */
   useEffect(() => {
-    if (isMobile || !isValidForm || income <= 0) {
+    if (!isValidForm || income <= 0) {
       return;
     }
 
@@ -196,11 +189,10 @@ export const useIncomeTax = (
       setIsValidForm(true);
       setIncome(applicableIncome);
 
-      if (!isMobile) {
-        calculateIncomeTax(applicableIncome);
-      }
+      // Live on every screen size, as in every other calculator.
+      calculateIncomeTax(applicableIncome);
     },
-    [calculateIncomeTax, isMobile]
+    [calculateIncomeTax],
   );
 
   const getTaxCalculationSummary = () => ({

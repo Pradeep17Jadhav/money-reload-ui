@@ -1,3 +1,5 @@
+import HomeWorkRoundedIcon from "@mui/icons-material/HomeWorkRounded";
+import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
 import CommonLoanCalculator from "@/components/Common/LoanCalculator/CommonLoanCalculator/CommonLoanCalculator";
 import LoanCalculatorSummary from "@/components/Loan/LoanCalculatorSummary";
@@ -5,15 +7,18 @@ import MortgagePageInformation from "@/components/Loan/PageInformation/Morgage/M
 import { PrepaymentsProvider } from "@/contexts/loan/prepaymentsContext";
 import { SavedCalculationsProvider } from "@/contexts/loan/savedCalculationsContext";
 
-import styles from "./MortgagePage.module.css";
-
 const MortgagePage = async () => {
   return (
-    <div className={styles.container}>
-      <h1 className={styles.pageTitle}>Mortgage Calculator</h1>
-      <h2 className={styles.pageSubtitle}>
-        Calculate Home Loan, Mortgage, and Refinance Options With Prepayment
-      </h2>
+    <CalculatorPageShell
+      title="Mortgage Calculator"
+      subtitle="Calculate Home Loan, Mortgage, and Refinance Options With Prepayment"
+      icon={<HomeWorkRoundedIcon />}
+      highlights={[
+        "Solve for EMI, tenure or rate",
+        "Prepayments",
+        "Editable schedule",
+      ]}
+    >
       <SavedCalculationsProvider>
         <PrepaymentsProvider>
           <CommonLoanCalculator
@@ -23,7 +28,7 @@ const MortgagePage = async () => {
         </PrepaymentsProvider>
       </SavedCalculationsProvider>
       <MortgagePageInformation />
-    </div>
+    </CalculatorPageShell>
   );
 };
 

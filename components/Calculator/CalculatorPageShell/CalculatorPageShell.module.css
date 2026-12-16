@@ -1,0 +1,10 @@
+.container {
+    composes: pageContainer from "../../Common/PageStyles/PageStyles.module.css";
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+}

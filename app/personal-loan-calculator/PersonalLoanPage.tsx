@@ -1,3 +1,5 @@
+import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
+import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
 import CommonLoanCalculator from "@/components/Common/LoanCalculator/CommonLoanCalculator/CommonLoanCalculator";
 import LoanCalculatorSummary from "@/components/Loan/LoanCalculatorSummary";
@@ -5,15 +7,18 @@ import { PrepaymentsProvider } from "@/contexts/loan/prepaymentsContext";
 import { SavedCalculationsProvider } from "@/contexts/loan/savedCalculationsContext";
 import PersonalLoanPageInformation from "@/components/Loan/PageInformation/PersonalLoan/PersonalLoanPageInformation";
 
-import styles from "./PersonalLoanPage.module.css";
-
 const PersonalLoanPage = async () => {
   return (
-    <div className={styles.container}>
-      <h1 className={styles.pageTitle}>Personal Loan Calculator</h1>
-      <h2 className={styles.pageSubtitle}>
-        Calculate EMI and Tenure with Prepayment Options
-      </h2>
+    <CalculatorPageShell
+      title="Personal Loan Calculator"
+      subtitle="Calculate EMI and Tenure with Prepayment Options"
+      icon={<PaymentsRoundedIcon />}
+      highlights={[
+        "Solve for EMI, tenure or rate",
+        "Prepayments",
+        "Editable schedule",
+      ]}
+    >
       <SavedCalculationsProvider>
         <PrepaymentsProvider>
           <CommonLoanCalculator
@@ -23,7 +28,7 @@ const PersonalLoanPage = async () => {
         </PrepaymentsProvider>
       </SavedCalculationsProvider>
       <PersonalLoanPageInformation />
-    </div>
+    </CalculatorPageShell>
   );
 };
 

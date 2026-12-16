@@ -1,14 +1,8 @@
 "use client";
 
-import { Ref, useMemo } from "react";
-import Section from "@/components/Section/Section";
-import SummaryBlock from "@/components/Summary/SummaryBlock/SummaryBlock";
-import SummaryItem from "@/components/Summary/SummaryItem/SummaryItem";
-import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
-import ProgressChart, { BarData } from "../Charts/ProgressChart";
+import { Ref } from "react";
+import ReturnsSummary from "@/components/Calculator/ReturnsSummary/ReturnsSummary";
 import { useCurrency } from "@/contexts/currency";
-
-import styles from "./LumpsumCalculatorSummary.module.css";
 
 export type LumpsumCalculatorSummaryProps = {
   isValidForm: boolean;
@@ -31,52 +25,22 @@ const LumpsumCalculatorSummary = ({
 }: LumpsumCalculatorSummaryProps) => {
   const { formatAmount } = useCurrency();
 
-  const barsData: BarData[] = useMemo(
-    () => [
-      {
-        label: "Lumpsum Investment",
-        fill: "var(--primary-blue)",
-        value: investment,
-      },
-      {
-        label: "Profit",
-        fill: "var(--profit)",
-        value: profit,
-      },
-    ],
-    [investment, profit]
-  );
-
   return (
-    <div className={styles.container}>
-      <Section title="Maturity Amount" ref={ref} autoHeight>
-        <AmountBanner amount={maturityValue} />
-      </Section>
-      <Section title="Summary of Returns">
-        <SummaryBlock title="Investment Details">
-          <SummaryItem
-            left="Lumpsum Investment"
-            right={formatAmount(investment)}
-          />
-        </SummaryBlock>
-
-        {resultsReady && isValidForm && (
-          <SummaryBlock title="Profit Details">
-            <SummaryItem left="Total Profit" right={formatAmount(profit)} />
-            <SummaryItem
-              left="Investment Multiplied"
-              right={`${timesMultiplied} times`}
-            />
-          </SummaryBlock>
-        )}
-
-        <ProgressChart
-          show={resultsReady}
-          id="lumpsumCalculator"
-          barsData={barsData}
-        />
-      </Section>
-    </div>
+    <ReturnsSummary
+      id="lumpsumCalculator"
+      ref={ref}
+      isValidForm={isValidForm}
+      resultsReady={resultsReady}
+      maturityValue={maturityValue}
+      invested={investment}
+      investedLabel="Lumpsum Investment"
+      returns={profit}
+      returnsLabel="Profit"
+      timesMultiplied={timesMultiplied}
+      investmentLines={[
+        { label: "Lumpsum Investment", value: formatAmount(investment) },
+      ]}
+    />
   );
 };
 

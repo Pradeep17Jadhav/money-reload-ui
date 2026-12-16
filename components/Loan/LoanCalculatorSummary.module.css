@@ -1,3 +1,49 @@
 .container {
-    composes: summaryStack from "../Common/PageStyles/PageStyles.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.blocks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+}
+
+.solvedHeadline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-hero);
+    color: #ffffff;
+    box-shadow: var(--shadow-brand);
+}
+
+.solvedLabel {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.solvedValue {
+    font-size: clamp(2rem, 1.6rem + 1.8vw, 2.75rem);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.solvedCaption {
+    font-size: var(--text-xs);
+    opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+    .solvedHeadline {
+        padding: var(--space-4);
+        border-radius: var(--radius-lg);
+    }
 }

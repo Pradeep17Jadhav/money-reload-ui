@@ -1,14 +1,9 @@
 "use client";
 
-import { Ref, useMemo } from "react";
-import Section from "@/components/Section/Section";
-import SummaryBlock from "@/components/Summary/SummaryBlock/SummaryBlock";
-import SummaryItem from "@/components/Summary/SummaryItem/SummaryItem";
-import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
-import ProgressChart, { BarData } from "../Charts/ProgressChart";
+import { Ref } from "react";
+import ReturnsSummary from "@/components/Calculator/ReturnsSummary/ReturnsSummary";
+import type { SummaryLine } from "@/components/Calculator/ReturnsSummary/ReturnsSummary";
 import { useCurrency } from "@/contexts/currency";
-
-import styles from "./SIPCalculatorSummary.module.css";
 
 export type SIPCalculatorSummaryProps = {
   isValidForm: boolean;
@@ -43,69 +38,37 @@ const SIPCalculatorSummary = ({
 }: SIPCalculatorSummaryProps) => {
   const { formatAmount } = useCurrency();
 
-  const barsData: BarData[] = useMemo(
-    () => [
-      {
-        label: "Total Investment",
-        fill: "var(--primary-blue)",
-        value: totalInvestment,
-      },
-      {
-        label: "Profit",
-        fill: "var(--profit)",
-        value: profit,
-      },
-    ],
-    [profit, totalInvestment]
-  );
+  const lines: SummaryLine[] = [
+    ...(haveInitialInvestment
+      ? [
+          {
+            label: "Initial Investment",
+            value: formatAmount(initialInvestment),
+          },
+        ]
+      : []),
+    { label: "Monthly Investment", value: formatAmount(monthlyInvestment) },
+    { label: "Annual Investment", value: formatAmount(yearlyInvestment) },
+    { label: "Total Investment", value: formatAmount(totalInvestment) },
+    ...(haveStepUp
+      ? [{ label: "Annual Step Up", value: `${stepUpPercentage}%` }]
+      : []),
+  ];
 
   return (
-    <div className={styles.container}>
-      <Section title="Maturity Amount" ref={ref} autoHeight>
-        <AmountBanner amount={maturityValue} />
-      </Section>
-      <Section title="Summary of Returns">
-        <SummaryBlock title="Investment Details">
-          {haveInitialInvestment && (
-            <SummaryItem
-              left="Initial Investment"
-              right={formatAmount(initialInvestment)}
-            />
-          )}
-          <SummaryItem
-            left="Monthly Investment"
-            right={formatAmount(monthlyInvestment)}
-          />
-          <SummaryItem
-            left="Annual Investment"
-            right={formatAmount(yearlyInvestment)}
-          />
-          <SummaryItem
-            left="Total Investment"
-            right={formatAmount(totalInvestment)}
-          />
-          {haveStepUp && (
-            <SummaryItem left="Annual Step Up" right={`${stepUpPercentage}%`} />
-          )}
-        </SummaryBlock>
-
-        {resultsReady && isValidForm && (
-          <SummaryBlock title="Profit Details">
-            <SummaryItem left="Total Profit" right={formatAmount(profit)} />
-            <SummaryItem
-              left="Investment Multiplied"
-              right={`${timesMultiplied} times`}
-            />
-          </SummaryBlock>
-        )}
-
-        <ProgressChart
-          show={resultsReady}
-          id="sipCalculator"
-          barsData={barsData}
-        />
-      </Section>
-    </div>
+    <ReturnsSummary
+      id="sipCalculator"
+      ref={ref}
+      isValidForm={isValidForm}
+      resultsReady={resultsReady}
+      maturityValue={maturityValue}
+      invested={totalInvestment}
+      investedLabel="Total Investment"
+      returns={profit}
+      returnsLabel="Profit"
+      timesMultiplied={timesMultiplied}
+      investmentLines={lines}
+    />
   );
 };
 

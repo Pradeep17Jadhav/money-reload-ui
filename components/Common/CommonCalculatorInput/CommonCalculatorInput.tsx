@@ -17,13 +17,8 @@ import {
 } from "./constants";
 import { useAmountSelection } from "@/hooks/Loan/useLoanSelection";
 import TenureInputElement from "../TenureInputElement/TenureInputElement";
-import {
-  Checkbox,
-  FormControlLabel,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
-import LargeButton from "@/components/Buttons/LargeButton/LargeButton";
+import ToggleRow from "@/components/Common/ToggleRow/ToggleRow";
+import ViewResultsButton from "@/components/Calculator/ViewResultsButton/ViewResultsButton";
 import {
   getInitialInvestmentShortcutData,
   getInvestmentShortcutData,
@@ -54,27 +49,27 @@ type Props = {
   setHaveStepUp: Dispatch<SetStateAction<boolean>>;
   handleStepUpChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    stepUp?: string
+    stepUp?: string,
   ) => void;
   handleInitialInvestmentChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    initialInvestment?: string
+    initialInvestment?: string,
   ) => void;
   handleInvestmentChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    investment?: string
+    investment?: string,
   ) => void;
   handleROIChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    roi?: string
+    roi?: string,
   ) => void;
   handleTenureYearsChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    years?: string
+    years?: string,
   ) => void;
   handleTenureMonthsChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    months?: string
+    months?: string,
   ) => void;
   onCalculate: () => void;
   getInitialInvestmentScale?: (value: number) => number;
@@ -116,9 +111,6 @@ const CommonCalculatorInput = ({
   getInvestmentScale,
   getInvestmentInverseScale,
 }: Props) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-
   const {
     isActiveInitialInvestmentButton,
     isActiveInvestmentButton,
@@ -144,27 +136,27 @@ const CommonCalculatorInput = ({
 
   const handleHaveInitialInvestmentToggle = useCallback(
     () => setHaveInitialInvestment((have) => !have),
-    [setHaveInitialInvestment]
+    [setHaveInitialInvestment],
   );
 
   const handleHaveStepUpToggle = useCallback(
     () => setHaveStepUp((have) => !have),
-    [setHaveStepUp]
+    [setHaveStepUp],
   );
 
   const initialInvestmentShortcutData = useMemo(
     () => getInitialInvestmentShortcutData(),
-    []
+    [],
   );
 
   const investmentShortcutData = useMemo(
     () => getInvestmentShortcutData(calculatorType),
-    [calculatorType]
+    [calculatorType],
   );
 
   const roiShortcutData = useMemo(
     () => getRoiShortcutData(calculatorType),
-    [calculatorType]
+    [calculatorType],
   );
 
   const shouldShowMonths =
@@ -224,14 +216,11 @@ const CommonCalculatorInput = ({
       />
 
       {calculatorType === CalculatorType.SIP && (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={haveInitialInvestment}
-              onChange={handleHaveInitialInvestmentToggle}
-            />
-          }
+        <ToggleRow
           label="I have initial investment"
+          description="A one-time amount invested on day one."
+          checked={haveInitialInvestment}
+          onChange={handleHaveInitialInvestmentToggle}
         />
       )}
 
@@ -255,42 +244,29 @@ const CommonCalculatorInput = ({
         />
       )}
 
-      <div>
-        {calculatorType === CalculatorType.SIP && (
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={haveStepUp}
-                onChange={handleHaveStepUpToggle}
-              />
-            }
-            label="I have annual step-up"
-          />
-        )}
-      </div>
-
-      <div>
-        {haveStepUp && (
-          <InputElement
-            value={stepUpPercentage}
-            label={commonCalculatorLabels[calculatorType].stepUp}
-            placeholder={
-              commonCalculatorLabels[calculatorType].stepUpPlaceholder
-            }
-            isROI
-            handleChange={handleStepUpChange}
-            step={1}
-            min={MIN_STEP_UP}
-            max={MAX_STEP_UP}
-          />
-        )}
-      </div>
-
-      {isMobile && (
-        <LargeButton onClick={onCalculate} disabled={!isValidForm} centered>
-          CALCULATE
-        </LargeButton>
+      {calculatorType === CalculatorType.SIP && (
+        <ToggleRow
+          label="I have annual step-up"
+          description="Raise the monthly amount every year."
+          checked={haveStepUp}
+          onChange={handleHaveStepUpToggle}
+        />
       )}
+
+      {haveStepUp && (
+        <InputElement
+          value={stepUpPercentage}
+          label={commonCalculatorLabels[calculatorType].stepUp}
+          placeholder={commonCalculatorLabels[calculatorType].stepUpPlaceholder}
+          isROI
+          handleChange={handleStepUpChange}
+          step={1}
+          min={MIN_STEP_UP}
+          max={MAX_STEP_UP}
+        />
+      )}
+
+      <ViewResultsButton onClick={onCalculate} disabled={!isValidForm} />
     </Section>
   );
 };

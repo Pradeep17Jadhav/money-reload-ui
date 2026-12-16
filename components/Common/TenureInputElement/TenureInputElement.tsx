@@ -1,9 +1,10 @@
-import { ChangeEvent, useMemo } from "react";
-import classnames from "classnames";
+"use client";
+
+import { ChangeEvent, useId } from "react";
 import { Tenure } from "@/types/ConfigTypes";
 import TextField from "@mui/material/TextField/TextField";
-import SelectionButtonsSet from "../SelectionButtonsSet/SelectionButtonsSet";
 import InputAdornment from "@mui/material/InputAdornment/InputAdornment";
+import SelectionButtonsSet from "../SelectionButtonsSet/SelectionButtonsSet";
 
 import styles from "./TenureInputElement.module.css";
 
@@ -15,14 +16,15 @@ type Props = {
   yearsData: number[];
   monthsData: number[];
   showMonths?: boolean;
+  /** Quick-pick chips for the years. On by default. */
   showSelectionButtons?: boolean;
   handleYearChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    newYear?: string
+    newYear?: string,
   ) => void;
   handleMonthChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    newMonth?: string
+    newMonth?: string,
   ) => void;
   isActiveYearButton: (years: number) => boolean;
   isActiveMonthButton: (months: number) => boolean;
@@ -30,127 +32,98 @@ type Props = {
   selectMonths: (months: number) => () => void;
 };
 
+/** A tenure as years (and optionally months), with quick picks for common terms. */
 const TenureInputElement = ({
   tenure,
   label,
   placeholderYears,
   placeholderMonths,
   yearsData,
-  monthsData,
   showMonths,
-  showSelectionButtons = false,
+  showSelectionButtons = true,
   handleYearChange,
   handleMonthChange,
   isActiveYearButton,
-  isActiveMonthButton,
   selectYears,
-  selectMonths,
 }: Props) => {
-  const singleRowView = !showMonths;
-
-  const yearsInput = useMemo(
-    () => (
-      <div className={styles.inputItem}>
-        <TextField
-          className={classnames({ [styles.inputYears]: singleRowView })}
-          placeholder={placeholderYears}
-          variant="outlined"
-          type="number"
-          value={tenure.years || ""}
-          onChange={handleYearChange}
-          fullWidth={!singleRowView}
-          margin="normal"
-          size="small"
-          sx={{ mt: 1 }}
-          slotProps={{
-            input: {
-              endAdornment: <InputAdornment position="end">yrs</InputAdornment>,
-            },
-          }}
-        />
-        {showSelectionButtons && (
-          <SelectionButtonsSet
-            buttonsData={yearsData}
-            isActive={isActiveYearButton}
-            onClick={selectYears}
-          />
-        )}
-      </div>
-    ),
-    [
-      singleRowView,
-      placeholderYears,
-      tenure.years,
-      handleYearChange,
-      showSelectionButtons,
-      yearsData,
-      isActiveYearButton,
-      selectYears,
-    ]
-  );
-
-  const monthsInput = useMemo(
-    () => (
-      <div>
-        <TextField
-          className={styles.inputItem}
-          placeholder={placeholderMonths}
-          variant="outlined"
-          type="number"
-          value={tenure.months || ""}
-          onChange={handleMonthChange}
-          fullWidth
-          margin="normal"
-          size="small"
-          sx={{ mt: 1 }}
-          slotProps={{
-            input: {
-              endAdornment: <InputAdornment position="end">mos</InputAdornment>,
-            },
-          }}
-        />
-        {showSelectionButtons && (
-          <SelectionButtonsSet
-            buttonsData={monthsData}
-            isActive={isActiveMonthButton}
-            onClick={selectMonths}
-          />
-        )}
-      </div>
-    ),
-    [
-      monthsData,
-      showSelectionButtons,
-      placeholderMonths,
-      tenure.months,
-      selectMonths,
-      handleMonthChange,
-      isActiveMonthButton,
-    ]
-  );
-
-  const tenureContainer = useMemo(
-    () => (
-      <div className={styles.tenureContainer}>
-        {yearsInput}
-        {showMonths && <>{monthsInput}</>}
-      </div>
-    ),
-    [monthsInput, showMonths, yearsInput]
-  );
+  const id = useId();
+  // A zero-year chip only makes sense when months can carry the tenure.
+  const yearChips = showMonths
+    ? yearsData
+    : yearsData.filter((years) => years > 0);
 
   return (
-    <div className={styles.inputContainer}>
-      {singleRowView ? (
-        <div className={styles.inputWithLabel}>
-          <strong>{label}</strong>
-          {tenureContainer}
+    <div
+      className={styles.inputContainer}
+      role="group"
+      aria-labelledby={`${id}-label`}
+    >
+      <div className={styles.inputWithLabel}>
+        <label
+          id={`${id}-label`}
+          className={styles.label}
+          htmlFor={`${id}-years`}
+        >
+          {label}
+        </label>
+        <div className={styles.tenureContainer}>
+          <TextField
+            id={`${id}-years`}
+            className={styles.inputItem}
+            placeholder={placeholderYears}
+            variant="outlined"
+            type="number"
+            value={tenure.years || ""}
+            onChange={handleYearChange}
+            size="small"
+            slotProps={{
+              htmlInput: {
+                min: 0,
+                "aria-label": `${label} in years`,
+                className: styles.inputText,
+              },
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">yrs</InputAdornment>
+                ),
+              },
+            }}
+          />
+          {showMonths && (
+            <TextField
+              className={styles.inputItem}
+              placeholder={placeholderMonths}
+              variant="outlined"
+              type="number"
+              value={tenure.months || ""}
+              onChange={handleMonthChange}
+              size="small"
+              slotProps={{
+                htmlInput: {
+                  min: 0,
+                  max: 11,
+                  "aria-label": `${label} in months`,
+                  className: styles.inputText,
+                },
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">mos</InputAdornment>
+                  ),
+                },
+              }}
+            />
+          )}
         </div>
-      ) : (
-        <>
-          <strong>{label}</strong>
-          {tenureContainer}
-        </>
+      </div>
+      {showSelectionButtons && (
+        <SelectionButtonsSet
+          buttonsData={yearChips.map((years) => ({
+            label: `${years}Y`,
+            value: years,
+          }))}
+          isActive={isActiveYearButton}
+          onClick={selectYears}
+        />
       )}
     </div>
   );

@@ -5,7 +5,7 @@ import {
   toPaise,
 } from "@/components/Common/LoanCalculator/helpers/calculationPayload";
 import type { CalculationDraft } from "@/components/Common/LoanCalculator/helpers/calculationPayload";
-import { calculateEmi } from "@/components/Common/LoanCalculator/helpers/amortisation";
+import { calculateEmi } from "@/sdk/finance/amortisation";
 import {
   projectLoanCalculation,
   projectLoanCalculationMonth,
@@ -127,13 +127,16 @@ const importedLoan: Loan = {
 const expenseAmountAtDate = (
   entry: Expense,
   loan: Loan,
-  calculation: SavedLoanCalculation | undefined
+  calculation: SavedLoanCalculation | undefined,
 ): number | null => {
   const isImported =
-    typeof loan.loanCalculationId === "string" && loan.loanCalculationId.length > 0;
+    typeof loan.loanCalculationId === "string" &&
+    loan.loanCalculationId.length > 0;
 
   if (!isImported) {
-    return loan.emiAmount !== null && loan.emiAmount > 0 ? loan.emiAmount : null;
+    return loan.emiAmount !== null && loan.emiAmount > 0
+      ? loan.emiAmount
+      : null;
   }
   if (calculation === undefined) {
     return null;
@@ -157,7 +160,9 @@ describe("the saved-calculation chain", () => {
     expect(restored.startMonth.format("YYYY-MM-DD")).toBe("2026-01-01");
     expect(restored.prepayments).toHaveLength(1);
     expect(restored.prepayments[0].amount).toBe(100_000);
-    expect(restored.prepayments[0].startDate.format("YYYY-MM-DD")).toBe("2026-07-01");
+    expect(restored.prepayments[0].startDate.format("YYYY-MM-DD")).toBe(
+      "2026-07-01",
+    );
     expect(restored.prepayments[0].interval).toBe(PrepaymentInterval.ONE_TIME);
     expect(restored.overrides).toEqual({
       12: { emi: 50_000, roi: 8.5 },
@@ -181,28 +186,32 @@ describe("the saved-calculation chain", () => {
   });
 
   it("resolves the linked expense at its own month from that same schedule", () => {
-    const atStep = expenseAmountAtDate(expense("2027-01-15"), importedLoan, saved);
+    const atStep = expenseAmountAtDate(
+      expense("2027-01-15"),
+      importedLoan,
+      saved,
+    );
 
     expect(atStep).toBe(
-      projectLoanCalculationMonth(saved, dayjs("2027-01-01"))?.emi
+      projectLoanCalculationMonth(saved, dayjs("2027-01-01"))?.emi,
     );
     expect(atStep).toBe(5_000_000);
 
     // The month before the edit is not restated to today's — or to the edited — instalment.
-    expect(expenseAmountAtDate(expense("2026-12-15"), importedLoan, saved)).toBe(
-      projectLoanCalculationMonth(saved, dayjs("2026-12-01"))?.emi
-    );
-    expect(expenseAmountAtDate(expense("2026-12-15"), importedLoan, saved)).not.toBe(
-      atStep
-    );
+    expect(
+      expenseAmountAtDate(expense("2026-12-15"), importedLoan, saved),
+    ).toBe(projectLoanCalculationMonth(saved, dayjs("2026-12-01"))?.emi);
+    expect(
+      expenseAmountAtDate(expense("2026-12-15"), importedLoan, saved),
+    ).not.toBe(atStep);
   });
 
   it("resolves no expense amount for a month the schedule never had", () => {
     expect(
-      expenseAmountAtDate(expense("2025-12-15"), importedLoan, saved)
+      expenseAmountAtDate(expense("2025-12-15"), importedLoan, saved),
     ).toBeNull();
     expect(
-      expenseAmountAtDate(expense("2028-02-15"), importedLoan, saved)
+      expenseAmountAtDate(expense("2028-02-15"), importedLoan, saved),
     ).toBeNull();
   });
 
@@ -210,26 +219,36 @@ describe("the saved-calculation chain", () => {
     const payloads = installmentPayloadsForMonth(
       [importedLoan],
       { [saved.id]: saved },
-      "2027-01"
+      "2027-01",
     );
 
     expect(payloads).toHaveLength(1);
     expect(payloads[0].payload.date).toBe("2027-01-10");
     expect(payloads[0].loanId).toBe("loan-1");
     expect(dayjs(payloads[0].payload.date as string).format("YYYY-MM")).toBe(
-      dayjs(expense("2027-01-15").date).format("YYYY-MM")
+      dayjs(expense("2027-01-15").date).format("YYYY-MM"),
     );
-    expect(expenseAmountAtDate(expense("2027-01-15"), importedLoan, saved)).toBe(
-      5_000_000
-    );
+    expect(
+      expenseAmountAtDate(expense("2027-01-15"), importedLoan, saved),
+    ).toBe(5_000_000);
   });
 
   it("reads a stored loan's own EMI, without needing the calculation", () => {
-    const stored = { ...importedLoan, loanCalculationId: null, emiAmount: 42_000 };
+    const stored = {
+      ...importedLoan,
+      loanCalculationId: null,
+      emiAmount: 42_000,
+    };
 
-    expect(expenseAmountAtDate(expense("2027-01-15"), stored, saved)).toBe(42_000);
+    expect(expenseAmountAtDate(expense("2027-01-15"), stored, saved)).toBe(
+      42_000,
+    );
     expect(
-      expenseAmountAtDate(expense("2027-01-15"), { ...stored, emiAmount: null }, saved)
+      expenseAmountAtDate(
+        expense("2027-01-15"),
+        { ...stored, emiAmount: null },
+        saved,
+      ),
     ).toBeNull();
   });
 

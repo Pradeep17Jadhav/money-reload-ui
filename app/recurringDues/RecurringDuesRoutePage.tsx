@@ -2,11 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
-import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import MonthYearPicker from "@/components/Common/MonthYearPicker/MonthYearPicker";
-import EmptyState from "@/components/Common/EmptyState/EmptyState";
+import {
+  EmptyState,
+  ErrorBanner,
+  LoadingState,
+  WorkspacePage,
+} from "@/components/Workspace";
+import EventRepeatOutlinedIcon from "@mui/icons-material/EventRepeatOutlined";
+
+import styles from "@/components/Recurring/RecurringPages.module.css";
 import RecurringItemCard from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
 import { listRecurringDues } from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
@@ -23,7 +30,10 @@ const RecurringDuesPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const monthStr = useMemo(() => `${year}-${String(month).padStart(2, "0")}`, [year, month]);
+  const monthStr = useMemo(
+    () => `${year}-${String(month).padStart(2, "0")}`,
+    [year, month],
+  );
 
   const load = useCallback(async () => {
     const key = `recurringDues::${monthStr}::${tab}`;
@@ -37,24 +47,41 @@ const RecurringDuesPage = () => {
     }
     setError(null);
     try {
-      const res = await listRecurringDues(authorisedRequest, { month: monthStr, status: tab });
+      const res = await listRecurringDues(authorisedRequest, {
+        month: monthStr,
+        status: tab,
+      });
       setItems(res.items ?? []);
       setCleared(res.cleared ?? 0);
       setCached(key, { items: res.items ?? [], cleared: res.cleared ?? 0 });
-    } catch (e) { setError(e instanceof Error ? e.message : "Failed to load dues"); }
-    finally { setLoading(false); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load dues");
+    } finally {
+      setLoading(false);
+    }
   }, [authorisedRequest, monthStr, tab]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const filtered = items;
 
   return (
-    <AppShell>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Recurring Dues</h1>
-        <MonthYearPicker year={year} month={month} onChange={(y, m) => { setYear(y); setMonth(m); }} />
-      </div>
+    <WorkspacePage
+      title="Recurring Dues"
+      subtitle="What is coming up, what is late and what you have already paid this month."
+      actions={
+        <MonthYearPicker
+          year={year}
+          month={month}
+          onChange={(y, m) => {
+            setYear(y);
+            setMonth(m);
+          }}
+        />
+      }
+    >
       <SegmentedTabs
         options={[
           { value: "upcoming", label: "Upcoming" },
@@ -63,20 +90,33 @@ const RecurringDuesPage = () => {
         ]}
         value={tab}
         onChange={(v) => setTab(v as typeof tab)}
+        ariaLabel="Due status"
       />
-      <div style={{ marginTop: 16 }}>
-        {error && <p style={{ color: "var(--loss)" }}>{error}</p>}
-        {loading ? <p>Loading…</p> : filtered.length === 0 ? (
-          <EmptyState title="No dues" description="Nothing in this tab for the selected month." />
+      <div className={styles.body}>
+        {error && <ErrorBanner>{error}</ErrorBanner>}
+        {loading ? (
+          <LoadingState label="Loading dues" />
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            icon={<EventRepeatOutlinedIcon />}
+            title="No dues"
+            message="Nothing in this tab for the selected month."
+          />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {filtered.map((item) => <RecurringItemCard key={item.id} item={item} />)}
+          <div className={styles.list}>
+            {filtered.map((item) => (
+              <RecurringItemCard key={item.id} item={item} />
+            ))}
           </div>
         )}
       </div>
-    </AppShell>
+    </WorkspacePage>
   );
 };
 
-const RecurringDuesRoutePage = () => (<RequireAuth><RecurringDuesPage /></RequireAuth>);
+const RecurringDuesRoutePage = () => (
+  <RequireAuth>
+    <RecurringDuesPage />
+  </RequireAuth>
+);
 export default RecurringDuesRoutePage;

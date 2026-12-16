@@ -9,7 +9,10 @@ import { useLoanAmortisation } from "@/hooks/Loan/useLoanAmortisation";
 import LoanAmortisation from "../LoanAmortisation/LoanAmortisation";
 import CommonLoanCalculatorInput from "../CommonLoanCalculatorInput/CommonLoanCalculatorInput";
 import { usePrepayment } from "@/hooks/Loan/usePrepayments";
-import { expandPrepayments, getLoanSignature } from "@/hooks/Loan/usePrepayments";
+import {
+  expandPrepayments,
+  getLoanSignature,
+} from "@/hooks/Loan/usePrepayments";
 import { usePrepaymentsProvider } from "@/contexts/loan/prepaymentsContext";
 import { PrepaymentsActionType } from "@/contexts/loan/prepaymentsContext";
 import {
@@ -26,15 +29,56 @@ import {
 } from "./constants";
 import SaveCalculationDialog from "@/components/Loan/SaveCalculationDialog/SaveCalculationDialog";
 import type { SaveCalculationValues } from "@/components/Loan/SaveCalculationDialog/SaveCalculationDialog";
-import { buildCalculationPayload, toCalculationDraft } from "../helpers/calculationPayload";
-import { createCalculation, updateCalculation } from "@/services/loan/calculations";
+import {
+  buildCalculationPayload,
+  toCalculationDraft,
+} from "../helpers/calculationPayload";
+import {
+  createCalculation,
+  updateCalculation,
+} from "@/services/loan/calculations";
 import { useSavedCalculationsProvider } from "@/contexts/loan/savedCalculationsContext";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import type { SavedLoanCalculation } from "@/types/Loan/CalculationTypes";
-import type { AmortisationOverrides, MonthOverride } from "@/types/Loan/LoanTypes";
+import type {
+  AmortisationOverrides,
+  MonthOverride,
+} from "@/types/Loan/LoanTypes";
+
+import { buildAmortisation } from "@/sdk/finance/amortisation";
+import { calculateEmi, joinMonths } from "@/sdk/finance/loan";
+import type { Tenure } from "@/types/ConfigTypes";
 
 import styles from "./CommonLoanCalculator.module.css";
+
+/**
+ * A loan whose tenure was solved from an EMI runs on that EMI, not on the one its whole-month
+ * tenure implies. A saved scenario stores only terms, so the chosen EMI is written as a change
+ * from the first month — which restores the same schedule — unless the user already set one.
+ */
+export const withSolvedEmi = (
+  overrides: AmortisationOverrides,
+  {
+    fixedEmi,
+    loanAmount,
+    roi,
+    tenure,
+  }: { fixedEmi?: number; loanAmount: number; roi: string; tenure: Tenure },
+): AmortisationOverrides => {
+  if (fixedEmi === undefined || overrides[0]?.emi !== undefined) {
+    return overrides;
+  }
+  const impliedEmi = calculateEmi(
+    loanAmount,
+    parseFloat(roi) || 0,
+    joinMonths(tenure),
+  );
+  if (Math.abs(impliedEmi - fixedEmi) < 0.5) {
+    return overrides;
+  }
+  return { ...overrides, 0: { ...overrides[0], emi: fixedEmi } };
+};
 import { useCurrency } from "@/contexts/currency";
 
 type Props = {
@@ -54,12 +98,14 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
-  const [saveFieldErrors, setSaveFieldErrors] = useState<Record<string, string>>(
-    {}
-  );
+  const [saveFieldErrors, setSaveFieldErrors] = useState<
+    Record<string, string>
+  >({});
   const [activeCalculation, setActiveCalculation] =
     useState<SavedLoanCalculation | null>(null);
-  const [amortisationError, setAmortisationError] = useState<string | null>(null);
+  const [amortisationError, setAmortisationError] = useState<string | null>(
+    null,
+  );
   const {
     resultsReady,
     isValidForm,
@@ -78,12 +124,25 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
     handleTenureYearsChange,
     handleTenureMonthsChange,
     applyScenario,
+    solveFor,
+    setSolveFor,
+    emiInput,
+    handleEmiInputChange,
+    effectiveRoi,
+    effectiveTenure,
+    fixedEmi,
+    solveError,
+    minimumEmi,
   } = useLoanCalculator({ loanCalculatorType });
 
   const { prepayments, dispatch } = usePrepaymentsProvider();
+  /*
+   * Everything downstream — prepayments, the schedule, the summary and the saved
+   * scenario — runs on the *resolved* loan: the inputs, plus whichever figure was solved.
+   */
   const { prepaymentsByMonth, hasPrepayments } = usePrepayment({
     prepayments,
-    tenure,
+    tenure: effectiveTenure,
     startMonth,
   });
 
@@ -103,12 +162,40 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
     clearMonthChange,
   } = useLoanAmortisation(
     loanAmount,
-    roi,
-    tenure,
+    effectiveRoi,
+    effectiveTenure,
     prepaymentsByMonth,
     hasPrepayments,
-    startMonth
+    startMonth,
+    fixedEmi,
   );
+
+  /**
+   * What the loan costs with no prepayments, for the savings line. The closed form is
+   * exact when the tenure is an input; a solved tenure ends on a smaller final EMI, so
+   * its baseline is read off a plain schedule instead.
+   */
+  const baselineTotalPaid = useMemo(() => {
+    if (fixedEmi === undefined) {
+      return totalPaid;
+    }
+    return buildAmortisation({
+      loanAmount,
+      rateOfInterest: parseFloat(effectiveRoi) || 0,
+      tenureMonths: joinMonths(effectiveTenure),
+      baseDate: startMonth,
+      prepaymentsByMonth: {},
+      overrides: {},
+      emi: fixedEmi,
+    }).totals.totalPayment;
+  }, [
+    effectiveRoi,
+    effectiveTenure,
+    fixedEmi,
+    loanAmount,
+    startMonth,
+    totalPaid,
+  ]);
 
   /**
    * Loads a saved scenario over the current one, replacing every input it covers.
@@ -158,7 +245,7 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
       });
       applyMonthChanges(draft.overrides, signature);
     },
-    [applyMonthChanges, applyScenario, dispatch]
+    [applyMonthChanges, applyScenario, dispatch],
   );
 
   /*
@@ -204,7 +291,7 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
         {
           name: activeCalculation.name,
           description: activeCalculation.description ?? "",
-        }
+        },
       );
 
       if (!payload) {
@@ -212,14 +299,18 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
       }
 
       try {
-        await updateCalculation(authorisedRequest, activeCalculation.id, payload);
+        await updateCalculation(
+          authorisedRequest,
+          activeCalculation.id,
+          payload,
+        );
         setAmortisationError(null);
         refetchCalculations();
       } catch (thrown) {
         setAmortisationError(getAuthErrorCopy(thrown).banner);
       }
     },
-    [activeCalculation, authorisedRequest, refetchCalculations]
+    [activeCalculation, authorisedRequest, refetchCalculations],
   );
 
   const handleApplyMonthChange = useCallback(
@@ -230,7 +321,7 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
         void persistMonthChanges({ ...overrides, [monthIndex]: change });
       }
     },
-    [activeCalculation, applyMonthChange, overrides, persistMonthChanges]
+    [activeCalculation, applyMonthChange, overrides, persistMonthChanges],
   );
 
   const handleResetMonthChange = useCallback(
@@ -243,7 +334,7 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
         void persistMonthChanges(next);
       }
     },
-    [activeCalculation, clearMonthChange, overrides, persistMonthChanges]
+    [activeCalculation, clearMonthChange, overrides, persistMonthChanges],
   );
 
   const handleCalculateBtnClick = useCallback(
@@ -253,7 +344,7 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
         behavior: "smooth",
       });
     },
-    [calculate]
+    [calculate],
   );
 
   const handleOpenSaveDialog = useCallback(() => {
@@ -273,13 +364,18 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
           loanCalculatorType,
           currency,
           loanAmount,
-          roi,
-          tenure,
+          roi: effectiveRoi,
+          tenure: effectiveTenure,
           startMonth,
           prepayments,
-          overrides,
+          overrides: withSolvedEmi(overrides, {
+            fixedEmi,
+            loanAmount,
+            roi: effectiveRoi,
+            tenure: effectiveTenure,
+          }),
         },
-        { name, description }
+        { name, description },
       );
 
       if (!payload) {
@@ -310,15 +406,16 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
     [
       authorisedRequest,
       currency,
+      effectiveRoi,
+      effectiveTenure,
+      fixedEmi,
       loanAmount,
       loanCalculatorType,
       overrides,
       prepayments,
       refetchCalculations,
-      roi,
       startMonth,
-      tenure,
-    ]
+    ],
   );
 
   const input = useMemo(
@@ -344,9 +441,17 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
         handleStartMonthChange={handleStartMonthChange}
         getLoanAmountScale={getLoanAmountScaleByCurrency(currency)}
         getLoanAmountInverseScale={getLoanAmountInverseScaleByCurrency(
-          currency
+          currency,
         )}
         onSaveCalculations={handleOpenSaveDialog}
+        solveFor={solveFor}
+        onSolveForChange={setSolveFor}
+        emiInput={emiInput}
+        handleEmiInputChange={handleEmiInputChange}
+        solvedRoi={effectiveRoi}
+        solvedTenure={effectiveTenure}
+        solveError={solveError}
+        minimumEmi={minimumEmi}
       />
     ),
     [
@@ -364,7 +469,15 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
       handleStartMonthChange,
       handleOpenSaveDialog,
       currency,
-    ]
+      solveFor,
+      setSolveFor,
+      emiInput,
+      handleEmiInputChange,
+      effectiveRoi,
+      effectiveTenure,
+      solveError,
+      minimumEmi,
+    ],
   );
 
   /**
@@ -372,7 +485,8 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
    * as a prepayment or a manual change alters the schedule, the summary has to be
    * read back off the schedule instead, or it would contradict the table.
    */
-  const useScheduleTotals = hasPrepayments || hasManualChanges;
+  const useScheduleTotals =
+    hasPrepayments || hasManualChanges || fixedEmi !== undefined;
 
   const summaryLoanProps = {
     hasPrepayments,
@@ -384,12 +498,13 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
     prepayments: useScheduleTotals ? totalPrepayments : 0,
     starts: monthlyAmortisationData[0]?.year,
     ends: monthlyAmortisationData[monthlyAmortisationData.length - 1]?.year,
-    prepaymentSavings: totalPaid - totalPaidActual,
+    prepaymentSavings: baselineTotalPaid - totalPaidActual,
   };
 
   return (
     <div className={styles.container}>
       <TwoColumnContainer
+        stickyRight
         leftColumn={input}
         rightColumn={
           <Summary
@@ -397,8 +512,10 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
             resultsReady={resultsReady}
             isValidForm={isValidForm}
             loanAmount={loanAmount}
-            roi={roi}
+            roi={effectiveRoi}
             emi={emi}
+            solveFor={solveFor}
+            tenureMonths={monthlyAmortisationData.length}
             {...summaryLoanProps}
           />
         }
@@ -407,7 +524,11 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
       <UnderCalculatorAd />
 
       {amortisationError && (
-        <p className={styles.saveBanner} role="alert" data-testid="amortisation-save-error">
+        <p
+          className={styles.saveBanner}
+          role="alert"
+          data-testid="amortisation-save-error"
+        >
           {amortisationError}
         </p>
       )}

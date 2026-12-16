@@ -17,8 +17,12 @@ import {
 } from "./constants";
 import InputElement from "../../InputElement/InputElement";
 import TenureInputElement from "../../TenureInputElement/TenureInputElement";
-import LargeButton from "@/components/Buttons/LargeButton/LargeButton";
-import { useMediaQuery, useTheme } from "@mui/material";
+import ViewResultsButton from "@/components/Calculator/ViewResultsButton/ViewResultsButton";
+import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
+import { useCurrency } from "@/contexts/currency";
+import { formatTenure, joinMonths } from "@/sdk/finance/loan";
+import type { LoanSolveFor } from "@/sdk/finance/loan";
+import type { LoanSolveError } from "@/hooks/Loan/useLoanCalculator";
 import PrepaymentInputElement from "@/components/Loan/PrepaymentInputElement/PrepaymentInputElement";
 
 import styles from "./CommonLoanCalculatorInput.module.css";
@@ -40,25 +44,58 @@ type Props = {
   calculate: () => void;
   handleLoanAmountChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    amount?: string
+    amount?: string,
   ) => void;
   handleROIChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    roi?: string
+    roi?: string,
   ) => void;
   handleTenureYearsChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    years?: string
+    years?: string,
   ) => void;
   handleTenureMonthsChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    months?: string
+    months?: string,
   ) => void;
   handleStartMonthChange: (value: Dayjs | null) => void;
   getLoanAmountScale: (value: number) => number;
   getLoanAmountInverseScale: (value: number) => number;
   onSaveCalculations: () => void;
+  /** Which figure is worked out from the others. Defaults to the EMI. */
+  solveFor?: LoanSolveFor;
+  onSolveForChange?: (solveFor: LoanSolveFor) => void;
+  /** The EMI typed in, when solving for the tenure or the rate. */
+  emiInput?: number;
+  handleEmiInputChange?: (
+    e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    amount?: string,
+  ) => void;
+  /** The solved rate or tenure, shown read-only in place of its input. */
+  solvedRoi?: string;
+  solvedTenure?: Tenure;
+  solveError?: LoanSolveError;
+  /** The first month's interest, for the "EMI too low" message. */
+  minimumEmi?: number;
 };
+
+export const SOLVE_OPTIONS: {
+  value: LoanSolveFor;
+  label: string;
+  hint: string;
+}[] = [
+  { value: "emi", label: "EMI", hint: "Find the EMI from the rate and tenure" },
+  {
+    value: "tenure",
+    label: "Tenure",
+    hint: "Find the tenure from the rate and EMI",
+  },
+  {
+    value: "rate",
+    label: "Interest rate",
+    hint: "Find the rate from the EMI and tenure",
+  },
+];
 
 const CommonLoanCalculatorInput = ({
   loanCalculatorType,
@@ -82,9 +119,16 @@ const CommonLoanCalculatorInput = ({
   getLoanAmountScale,
   getLoanAmountInverseScale,
   onSaveCalculations,
+  solveFor = "emi",
+  onSolveForChange,
+  emiInput = 0,
+  handleEmiInputChange,
+  solvedRoi,
+  solvedTenure,
+  solveError = null,
+  minimumEmi = 0,
 }: Props) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const { formatAmount } = useCurrency();
 
   const {
     isActiveLoanAmountButton,
@@ -105,8 +149,40 @@ const CommonLoanCalculatorInput = ({
     handleTenureMonthsChange,
   });
 
+  const errorCopy =
+    solveError === "emi_too_low"
+      ? solveFor === "tenure"
+        ? `This EMI does not cover the first month's interest of ${formatAmount(
+            Math.ceil(minimumEmi),
+            0,
+          )}, so the loan would never close. Raise the EMI.`
+        : "This EMI repays less than you borrow over this tenure. Raise the EMI or the tenure."
+      : solveError === "emi_too_high"
+        ? "This EMI would need an interest rate above 100%. Lower the EMI or shorten the tenure."
+        : null;
+
+  const solvedTenureMonths = solvedTenure ? joinMonths(solvedTenure) : 0;
+
   return (
-    <Section title={labels[loanCalculatorType].title}>
+    <Section
+      title={labels[loanCalculatorType].title}
+      subtitle="Pick what to work out, then fill in the rest."
+    >
+      {onSolveForChange && (
+        <div className={styles.solveFor}>
+          <span className={styles.solveForLabel} id="loan-solve-for-label">
+            Calculate
+          </span>
+          <SegmentedTabs
+            options={SOLVE_OPTIONS}
+            value={solveFor}
+            onChange={(value) => onSolveForChange(value as LoanSolveFor)}
+            fullWidth
+            ariaLabel="What to calculate"
+          />
+        </div>
+      )}
+
       <InputElement
         value={loanAmount}
         buttonsData={defaultLoanAmount}
@@ -123,35 +199,82 @@ const CommonLoanCalculatorInput = ({
         max={maxAmount}
       />
 
-      <InputElement
-        value={roi}
-        buttonsData={defaultLoanInterestRates}
-        label={labels[loanCalculatorType].roi}
-        placeholder={labels[loanCalculatorType].roiPlaceholder}
-        handleChange={handleROIChange}
-        isActiveShortcutButton={isActiveROIButton}
-        selectShortcutButton={selectROI}
-        isROI
-        step={stepRoi}
-        min={minRoi}
-        max={maxRoi / 4}
-      />
+      {solveFor !== "emi" && handleEmiInputChange && (
+        <InputElement
+          value={emiInput}
+          label="Monthly EMI"
+          placeholder="45,000"
+          isPrice={true}
+          handleChange={handleEmiInputChange}
+          step={1}
+          min={0}
+          max={Math.max(1000, Math.round(loanAmount / 4))}
+        />
+      )}
 
-      <TenureInputElement
-        tenure={tenure}
-        label={labels[loanCalculatorType].tenure}
-        placeholderYears={labels[loanCalculatorType].tenureYearsPlaceholder}
-        placeholderMonths={labels[loanCalculatorType].tenureMonthsPlaceholder}
-        yearsData={defaultLoanTenureYears}
-        monthsData={defaultLoanTenureMonths}
-        handleYearChange={handleTenureYearsChange}
-        handleMonthChange={handleTenureMonthsChange}
-        isActiveYearButton={isActiveYearButton}
-        isActiveMonthButton={isActiveMonthButton}
-        selectYears={selectYears}
-        selectMonths={selectMonths}
-        showMonths
-      />
+      {solveFor !== "rate" ? (
+        <InputElement
+          value={roi}
+          buttonsData={defaultLoanInterestRates}
+          label={labels[loanCalculatorType].roi}
+          placeholder={labels[loanCalculatorType].roiPlaceholder}
+          handleChange={handleROIChange}
+          isActiveShortcutButton={isActiveROIButton}
+          selectShortcutButton={selectROI}
+          isROI
+          step={stepRoi}
+          min={minRoi}
+          max={maxRoi / 4}
+        />
+      ) : (
+        <div
+          className={styles.solved}
+          data-testid="solved-rate"
+          aria-live="polite"
+        >
+          <span>{labels[loanCalculatorType].roi}</span>
+          <strong>
+            {!solveError && solvedRoi ? `${solvedRoi}% p.a.` : "—"}
+          </strong>
+        </div>
+      )}
+
+      {solveFor !== "tenure" ? (
+        <TenureInputElement
+          tenure={tenure}
+          label={labels[loanCalculatorType].tenure}
+          placeholderYears={labels[loanCalculatorType].tenureYearsPlaceholder}
+          placeholderMonths={labels[loanCalculatorType].tenureMonthsPlaceholder}
+          yearsData={defaultLoanTenureYears}
+          monthsData={defaultLoanTenureMonths}
+          handleYearChange={handleTenureYearsChange}
+          handleMonthChange={handleTenureMonthsChange}
+          isActiveYearButton={isActiveYearButton}
+          isActiveMonthButton={isActiveMonthButton}
+          selectYears={selectYears}
+          selectMonths={selectMonths}
+          showMonths
+        />
+      ) : (
+        <div
+          className={styles.solved}
+          data-testid="solved-tenure"
+          aria-live="polite"
+        >
+          <span>{labels[loanCalculatorType].tenure}</span>
+          <strong>
+            {!solveError && solvedTenureMonths
+              ? formatTenure(solvedTenureMonths)
+              : "—"}
+          </strong>
+        </div>
+      )}
+
+      {errorCopy && (
+        <p className={styles.solveError} role="alert">
+          {errorCopy}
+        </p>
+      )}
 
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <div className={styles.startMonthField} data-testid="loan-start-month">
@@ -173,11 +296,7 @@ const CommonLoanCalculatorInput = ({
 
       <PrepaymentInputElement onSaveCalculations={onSaveCalculations} />
 
-      {isMobile && (
-        <LargeButton onClick={calculate} disabled={!isValidForm} centered>
-          CALCULATE
-        </LargeButton>
-      )}
+      <ViewResultsButton onClick={calculate} disabled={!isValidForm} />
     </Section>
   );
 };

@@ -1,58 +1,53 @@
-import { ReactNode, Ref, useEffect, useState } from "react";
+import { ReactNode, Ref } from "react";
 import classnames from "classnames";
 import styles from "./Section.module.css";
 
+type Props = {
+  children: ReactNode;
+  title?: string;
+  /** A short line under the title. */
+  subtitle?: ReactNode;
+  /** Controls shown on the right of the title row, such as a toggle or a button. */
+  actions?: ReactNode;
+  /** Shrinks to its content instead of filling the column's height. */
+  autoHeight?: boolean;
+  className?: string;
+  ref?: Ref<HTMLDivElement>;
+};
+
+/**
+ * The v2 card surface every calculator panel and summary sits on.
+ *
+ * Purely presentational. The v1 version tracked the pointer across the whole document
+ * and re-rendered the card (and every input inside it) on each mouse move; the hover
+ * treatment is CSS-only now, so typing into a calculator never competes with it.
+ */
 const Section = ({
   children,
   title,
+  subtitle,
+  actions,
   autoHeight = false,
+  className,
   ref,
-}: {
-  children: ReactNode;
-  title?: string;
-  autoHeight?: boolean;
-  ref?: Ref<HTMLDivElement>;
-}) => {
-  const [rotation, setRotation] = useState("0deg");
+}: Props) => (
+  <section
+    className={classnames(styles.section, className, {
+      [styles.fullHeight]: !autoHeight,
+    })}
+    ref={ref}
+  >
+    {(!!title?.length || actions) && (
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          {!!title?.length && <h3 className={styles.title}>{title}</h3>}
+          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+        </div>
+        {actions && <div className={styles.actions}>{actions}</div>}
+      </header>
+    )}
+    {children}
+  </section>
+);
 
-  useEffect(() => {
-    const handleMouseMove = (event: MouseEvent) => {
-      const section = document.getElementById(title || "");
-
-      if (!section) return;
-
-      const rect = section.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      const deltaX = x - centerX;
-      const deltaY = y - centerY;
-
-      const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
-      setRotation(`${angle + 90}deg`);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    return () => document.removeEventListener("mousemove", handleMouseMove);
-  }, [title]);
-
-  return (
-    <div
-      className={classnames(styles.section, {
-        [styles.fullHeight]: !autoHeight,
-      })}
-      id={title}
-      ref={ref}
-      style={{ "--rotation": rotation } as React.CSSProperties}
-    >
-      <div className={styles.content}>
-        {!!title?.length && <h3 className={styles.title}>{title}</h3>}
-        {children}
-      </div>
-    </div>
-  );
-};
 export default Section;

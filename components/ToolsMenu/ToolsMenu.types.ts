@@ -1,8 +1,8 @@
+import type { ToolLink } from "@/constants/tools";
+
 /** A navbar destination the Tools menu expands into. */
-export type ToolsMenuItem = {
-  to: string;
-  label: string;
-};
+export type ToolsMenuItem = Pick<ToolLink, "to" | "label"> &
+  Partial<Pick<ToolLink, "description" | "icon">>;
 
 export type ToolsMenuProps = {
   items: ToolsMenuItem[];

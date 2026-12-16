@@ -1,9 +1,8 @@
 .toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 16px;
-    margin-bottom: 24px;
+    align-items: center;
+    gap: var(--space-3);
 }
 
 .control {
@@ -45,32 +44,38 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.9em;
+    height: 40px;
+    font-family: inherit;
+    font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
-    padding: 12px 28px;
+    padding: 0 var(--space-5);
     border-radius: var(--radius-pill);
     border: 1px solid var(--primary);
     background: var(--primary);
-    color: var(--foreground-strongest);
-    transition: background-color 0.3s ease-in-out;
+    color: var(--on-primary);
+    box-shadow: var(--shadow-brand);
+    transition: background-color var(--motion-fast);
 }
 
 .primaryButton:hover {
-    background-color: var(--primary-light);
-    border-color: var(--primary-light);
+    background-color: var(--primary-strong);
+    border-color: var(--primary-strong);
 }
 
 .primaryButton:focus-visible,
 .secondaryButton:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
 }
 
 .secondaryButton {
-    font-size: 0.9em;
+    height: 40px;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
     cursor: pointer;
-    padding: 12px 24px;
+    padding: 0 var(--space-5);
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-color);
     background: transparent;
@@ -101,11 +106,11 @@
     height: 40px;
     flex: 0 0 auto;
     cursor: pointer;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    background: transparent;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--background-secondary);
     color: var(--foreground-secondary);
-    transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+    transition: border-color var(--motion-fast), color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .filterButton:hover {
@@ -121,13 +126,13 @@
 .filterButtonActive:hover {
     border-color: var(--primary);
     background: var(--primary);
-    color: var(--foreground-strongest);
+    color: var(--on-primary);
 }
 
 .filterButton:focus-visible,
 .filterButtonActive:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
 }
 
 .filterCount {

@@ -3,24 +3,37 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 16px;
-  border-radius: 8px;
+  height: 42px;
+  padding: 0 var(--space-5) 0 var(--space-4);
+  border-radius: var(--radius-pill);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   border: none;
   cursor: pointer;
   text-decoration: none;
+  font-family: inherit;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
   line-height: 1.2;
   white-space: nowrap;
+  box-shadow: var(--shadow-brand);
+  transition: background-color var(--motion-fast), transform var(--motion-fast);
 }
 
 .addButton:hover {
-  filter: brightness(0.96);
+  background: var(--primary-strong);
 }
 
-@media (max-width: 768px) {
+.addButton:active {
+  transform: translateY(1px);
+}
+
+.addButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 600px) {
   .addButton {
     width: 100%;
   }

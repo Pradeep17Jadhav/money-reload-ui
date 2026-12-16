@@ -2,79 +2,62 @@
     display: flex;
     flex-direction: column;
     position: relative;
+    min-width: 0;
     padding: var(--space-5);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-primary);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
     background-color: var(--surface-raised);
     transition: box-shadow var(--motion-base), border-color var(--motion-base);
-    user-select: none;
 }
 
-.content {
-    z-index: 2;
-}
-
-/* The pointer-following highlight uses the brand tokens now, so the same
-   effect reads correctly in both colour schemes. */
-.section:hover::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: var(--radius-md);
-    background: linear-gradient(
-        var(--rotation),
-        transparent 78%,
-        color-mix(in srgb, var(--primary) 12%, transparent) 88%,
-        color-mix(in srgb, var(--primary-blue) 14%, transparent) 96%
-    );
-    pointer-events: none;
-}
-
-.section::after {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    z-index: 1;
-    border-radius: calc(var(--radius-md) - 1px);
-    background-color: var(--surface-raised);
-    pointer-events: none;
+.section:hover {
+    box-shadow: var(--shadow-md);
 }
 
 .fullHeight {
     height: 100%;
 }
 
-.section:hover {
-    border-color: var(--accent-border);
-    box-shadow: var(--shadow-elevated);
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.heading {
+    min-width: 0;
 }
 
 .title {
-    margin-bottom: var(--space-5);
-    font-size: var(--text-xl);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: var(--text-lg);
+    font-weight: 650;
+    letter-spacing: -0.015em;
 }
 
-@media (max-width: 900px) {
-    .section {
-        border-radius: var(--radius-sm);
-    }
+.subtitle {
+    margin-top: 2px;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--foreground-secondary);
+}
 
-    .section::before,
-    .section::after {
-        border-radius: var(--radius-sm);
-    }
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
 }
 
 @media (max-width: 600px) {
     .section {
         padding: var(--space-4);
+        border-radius: var(--radius-lg);
     }
 
-    .title {
-        font-size: var(--text-lg);
+    .header {
+        margin-bottom: var(--space-4);
     }
 }

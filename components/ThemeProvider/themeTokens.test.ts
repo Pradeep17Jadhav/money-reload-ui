@@ -1,36 +1,58 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-const globals = readFileSync(path.join(__dirname, "../../app/globals.css"), "utf8");
+const globals = readFileSync(
+  path.join(__dirname, "../../app/globals.css"),
+  "utf8",
+);
 
 const declarations = (block: string) =>
   Object.fromEntries(
-    [...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()])
+    [...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((match) => [
+      match[1],
+      match[2].trim(),
+    ]),
   );
 
 const light = declarations(globals.slice(0, globals.indexOf("@media")));
-const dark = declarations(globals.slice(globals.indexOf("@media (prefers-color-scheme: dark)")));
+const dark = declarations(
+  globals.slice(globals.indexOf("@media (prefers-color-scheme: dark)")),
+);
 
 describe("global design tokens", () => {
-  it("keeps the existing brand palette and light/dark surfaces intact", () => {
+  it("keeps the brand green and defines the v2 light/dark surfaces", () => {
+    // The brand green is the one colour v2 keeps verbatim from v1.
     expect(light).toMatchObject({
       primary: "#06b26b",
       "primary-light": "#06b26bca",
-      "primary-blue": "#0089E7",
-      profit: "#10b983",
-      loss: "#f35631",
-      background: "#EFF3F7",
-      "background-secondary": "#FFF",
-      "background-ternary": "#f7f7f7",
-      foreground: "rgba(0, 0, 0, 0.87)",
+      "on-primary": "#ffffff",
+      background: "#f5f7fa",
+      "background-secondary": "#ffffff",
+      "background-ternary": "#f1f4f8",
+      foreground: "#101828",
+      "border-color": "#e4e7ec",
     });
     expect(dark).toMatchObject({
-      background: "#101216",
-      "background-secondary": "#181c24",
-      "background-ternary": "#1e232c",
-      foreground: "rgba(255, 255, 255, 0.87)",
-      "border-color": "rgba(60, 60, 60, 1)",
+      background: "#0b0e13",
+      "background-secondary": "#12171f",
+      "background-ternary": "#19202a",
+      foreground: "#eef1f5",
+      "border-color": "#232a35",
     });
+    // Dark mode never redefines the brand colour.
+    expect(dark.primary).toBeUndefined();
+    for (const token of [
+      "profit",
+      "loss",
+      "primary-blue",
+      "shadow-primary",
+      "shadow-elevated",
+    ]) {
+      expect({ token, defined: light[token] !== undefined }).toEqual({
+        token,
+        defined: true,
+      });
+    }
   });
 
   it("exposes one shared scale for spacing, radii, type and motion", () => {
@@ -44,6 +66,7 @@ describe("global design tokens", () => {
       "radius-sm",
       "radius-md",
       "radius-lg",
+      "radius-xl",
       "radius-pill",
       "text-sm",
       "text-base",
@@ -56,6 +79,8 @@ describe("global design tokens", () => {
       "leading-normal",
       "motion-fast",
       "motion-base",
+      "focus-ring",
+      "appbar-height",
       "accent-soft",
       "accent-border",
       "background-primary",

@@ -7,7 +7,7 @@ import type {
   LoanData,
   MonthOverride,
 } from "@/types/Loan/LoanTypes";
-import { buildAmortisation } from "@/components/Common/LoanCalculator/helpers/amortisation";
+import { buildAmortisation } from "@/sdk/finance/amortisation";
 import { generatePDF } from "@/components/Common/LoanCalculator/helpers/pdfGenerator";
 import { Tenure } from "@/types/ConfigTypes";
 import { getLoanSignature, PrepaymentsByMonth } from "./usePrepayments";
@@ -20,7 +20,9 @@ export const useLoanAmortisation = (
   tenure: Tenure,
   prepaymentsByMonth: PrepaymentsByMonth,
   hasPrepayments: boolean,
-  startMonth: Dayjs
+  startMonth: Dayjs,
+  /** Runs the schedule on this instalment instead of the one the tenure implies. */
+  fixedEmi?: number,
 ) => {
   const { formatAmount } = useCurrency();
   const tenureMonths = tenure.years * 12 + tenure.months;
@@ -67,7 +69,7 @@ export const useLoanAmortisation = (
         tenure,
         prepaymentsByMonth,
       }),
-    [loanAmount, prepaymentsByMonth, roi, tenure]
+    [loanAmount, prepaymentsByMonth, roi, tenure],
   );
 
   const schedule = useMemo(
@@ -79,8 +81,17 @@ export const useLoanAmortisation = (
         baseDate,
         prepaymentsByMonth,
         overrides,
+        emi: fixedEmi,
       }),
-    [baseDate, loanAmount, overrides, prepaymentsByMonth, rateOfInterest, tenureMonths]
+    [
+      baseDate,
+      fixedEmi,
+      loanAmount,
+      overrides,
+      prepaymentsByMonth,
+      rateOfInterest,
+      tenureMonths,
+    ],
   );
 
   const hasManualChanges = Object.keys(overrides).length > 0;
@@ -112,7 +123,7 @@ export const useLoanAmortisation = (
         return next;
       });
     },
-    []
+    [],
   );
 
   const clearMonthChange = useCallback((monthIndex: number) => {
@@ -129,11 +140,13 @@ export const useLoanAmortisation = (
 
   const getMonthChange = useCallback(
     (monthIndex: number): MonthOverride => overrides[monthIndex] ?? {},
-    [overrides]
+    [overrides],
   );
 
   const downloadAmortisation = useCallback(
-    (tableFrequency: AmortisationTableFrequency = AmortisationTableFrequency.Monthly) => {
+    (
+      tableFrequency: AmortisationTableFrequency = AmortisationTableFrequency.Monthly,
+    ) => {
       const isYearly = tableFrequency === AmortisationTableFrequency.Yearly;
       const tableData = isYearly ? schedule.yearlyRows : schedule.monthlyRows;
       const monthYear = Number(baseDate.format("YYYYMM"));
@@ -153,7 +166,7 @@ export const useLoanAmortisation = (
       trackEvent(
         isYearly
           ? AnalyticsEventType.AMORTISATION_YEARLY_PDF
-          : AnalyticsEventType.AMORTISATION_MONTHLY_PDF
+          : AnalyticsEventType.AMORTISATION_MONTHLY_PDF,
       );
     },
     [
@@ -165,7 +178,7 @@ export const useLoanAmortisation = (
       hasPrepayments,
       hasManualChanges,
       formatAmount,
-    ]
+    ],
   );
 
   /**
@@ -180,7 +193,7 @@ export const useLoanAmortisation = (
       signatureRef.current = signature;
       setOverrides(next);
     },
-    []
+    [],
   );
 
   /**
@@ -192,12 +205,22 @@ export const useLoanAmortisation = (
    * subsequent edit moves the loan on, the fingerprint stops matching, and they go.
    */
   useEffect(() => {
-    if (signatureRef.current !== null && signatureRef.current === loanSignature) {
+    if (
+      signatureRef.current !== null &&
+      signatureRef.current === loanSignature
+    ) {
       return;
     }
     signatureRef.current = null;
     setOverrides({});
-  }, [loanAmount, roi, tenureMonths, prepaymentsByMonth, loanSignature]);
+  }, [
+    loanAmount,
+    roi,
+    tenureMonths,
+    prepaymentsByMonth,
+    loanSignature,
+    fixedEmi,
+  ]);
 
   return {
     yearlyRowData: schedule.yearlyRows,

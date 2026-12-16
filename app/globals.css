@@ -1,37 +1,57 @@
+/*
+ * MoneyReload v2 design tokens.
+ *
+ * The brand green (`--primary`) is the one fixed point. Everything else — neutrals,
+ * shadows, radii and the semantic colours — is the v2 palette. Components read these
+ * variables only; no component hard-codes a colour, so light and dark stay in step.
+ */
 :root {
-  /* Fixed colors */
-  --primary-blue: #0089E7;
-  --primary-blue-light: #008be7ca;
-  --primary-green: #9EC22D;
+  /* Brand */
   --primary: #06b26b;
   --primary-light: #06b26bca;
-  --profit: #10b983;
-  --loss: #f35631;
-  --hover-background: #2dc26a21;
+  --primary-strong: #05975b;
+  --primary-soft: #e7f8f0;
+  --on-primary: #ffffff;
+  --primary-blue: #2e90fa;
+  --primary-blue-light: #2e90facc;
+  --primary-green: #9ec22d;
+  --accent-violet: #7a5af8;
+  --accent-amber: #f79009;
+  --hover-background: color-mix(in srgb, var(--primary) 8%, transparent);
 
-  /* Background color shades */
-  --background: #EFF3F7;
-  --background-secondary: #FFF;
-  --background-ternary: #f7f7f7;
-  --foreground: rgba(0, 0, 0, 0.87);
-  --foreground-secondary: rgba(0, 0, 0, 0.6);
-  --foreground-caption: rgba(0, 0, 0, 0.45);
-  --foreground-strongest: #000;
+  /* Semantic */
+  --profit: #12b76a;
+  --loss: #f04438;
+  --warning: #f79009;
+  --info: #2e90fa;
 
-  /* Shadow shades */
-  --shadow-primary: rgba(0, 0, 0, 0.08) 0px 1px 4px;
-  --shadow-spread: rgba(9, 11, 17, 0.05) 0px 5px 15px 0px, rgba(19, 23, 32, 0.05) 0px 15px 35px -5px;
-  --shadow-elevated: 0 23px 20px -24px hsla(219, 37%, 18%, 0.24);
+  /* Surfaces */
+  --background: #f5f7fa;
+  --background-secondary: #ffffff;
+  --background-ternary: #f1f4f8;
+  --foreground: #101828;
+  --foreground-secondary: #475467;
+  --foreground-caption: #8a94a6;
+  --foreground-strongest: #0b1220;
+
+  /* Elevation: soft, layered and tinted with the ink colour rather than pure black. */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 10px 28px -8px rgba(16, 24, 40, 0.12), 0 2px 6px -2px rgba(16, 24, 40, 0.05);
+  --shadow-lg: 0 28px 56px -16px rgba(16, 24, 40, 0.22), 0 6px 16px -6px rgba(16, 24, 40, 0.08);
+  --shadow-primary: var(--shadow-sm);
+  --shadow-spread: var(--shadow-md);
+  --shadow-elevated: var(--shadow-lg);
+  --shadow-brand: 0 10px 24px -10px color-mix(in srgb, var(--primary) 70%, transparent);
 
   /* Component specific */
   --banner-shadow: #ffffffee;
 
-  /* common shades */
-  --border-color: rgba(200, 200, 200, 0.6);
+  /* Lines */
+  --border-color: #e4e7ec;
+  --border-strong: #d0d5dd;
 
-  /* Shared scale. One source of truth for every component instead of a new
-     magic number in each CSS module. The tokens above stay the theme contract;
-     everything below is derived from them. */
+  /* Shared scale. One source of truth for every component. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -41,39 +61,61 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  --radius-sm: 6px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
-  --text-xs: 0.78rem;
+  --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --text-xl: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
-  --text-2xl: clamp(1.375rem, 1.2rem + 0.9vw, 1.75rem);
-  --text-3xl: clamp(1.75rem, 1.45rem + 1.4vw, 2.5rem);
+  --text-xl: clamp(1.125rem, 1.05rem + 0.4vw, 1.3rem);
+  --text-2xl: clamp(1.35rem, 1.2rem + 0.8vw, 1.65rem);
+  --text-3xl: clamp(1.65rem, 1.4rem + 1.2vw, 2.25rem);
   --text-display: clamp(2.25rem, 1.5rem + 3.6vw, 4rem);
 
   --leading-tight: 1.18;
-  --leading-normal: 1.6;
-  --leading-relaxed: 1.75;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.7;
 
   --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --motion-fast: 150ms cubic-bezier(0.22, 0.61, 0.36, 1);
   --motion-base: 250ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-slow: 400ms cubic-bezier(0.22, 0.61, 0.36, 1);
 
   --surface-raised: var(--background-secondary);
   --surface-muted: var(--background-ternary);
-  --accent-soft: color-mix(in srgb, var(--primary) 12%, transparent);
-  --accent-border: color-mix(in srgb, var(--primary) 38%, transparent);
-  --danger-soft: color-mix(in srgb, var(--loss) 12%, transparent);
-  --danger-border: color-mix(in srgb, var(--loss) 40%, transparent);
+  --surface-glass: color-mix(in srgb, var(--background-secondary) 90%, transparent);
+  --accent-soft: color-mix(in srgb, var(--primary) 10%, transparent);
+  --accent-border: color-mix(in srgb, var(--primary) 35%, transparent);
+  --danger-soft: color-mix(in srgb, var(--loss) 10%, transparent);
+  --danger-border: color-mix(in srgb, var(--loss) 35%, transparent);
+  --info-soft: color-mix(in srgb, var(--info) 10%, transparent);
+  --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
   --gradient-brand: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--primary) 18%, transparent),
-    color-mix(in srgb, var(--primary-blue) 12%, transparent)
+    color-mix(in srgb, var(--primary) 16%, transparent),
+    color-mix(in srgb, var(--primary-blue) 10%, transparent)
   );
+  --gradient-hero: linear-gradient(135deg, #06b26b 0%, #049a74 45%, #0b7f7a 100%);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+
+  /* Chart palette, in the order series are assigned. */
+  --chart-1: var(--primary);
+  --chart-2: var(--primary-blue);
+  --chart-3: var(--accent-amber);
+  --chart-4: var(--accent-violet);
+  --chart-5: var(--loss);
+
+  /* Layout */
+  --appbar-height: 64px;
+  --drawer-width: 264px;
+  --drawer-width-collapsed: 76px;
+  --mobile-tabbar-height: 64px;
 
   /* Aliases for tokens older components already refer to. */
   --background-primary: var(--background);
@@ -87,29 +129,30 @@ iframe {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Background color shades */
-    --background: #101216;
-    --background-secondary: #181c24;
-    --background-ternary: #1e232c;
-    --foreground: rgba(255, 255, 255, 0.87);
-    --foreground-secondary: rgba(255, 255, 255, 0.60);
-    --foreground-caption: rgba(255, 255, 255, 0.45);
-    --foreground-strongest: #FFF;
+    --primary-soft: #0c2a1e;
+    --on-primary: #ffffff;
 
-    /* Shadow shades */
-    --shadow-primary: rgba(0, 0, 0, 0.20) 0px 3px 4px;
-    --shadow-spread: 0 8px 16px rgba(0, 0, 5, 1);
-    --shadow-elevated: 0 23px 20px -24px rgba(0, 0, 0, 0.8);
+    --background: #0b0e13;
+    --background-secondary: #12171f;
+    --background-ternary: #19202a;
+    --foreground: #eef1f5;
+    --foreground-secondary: #a3adbb;
+    --foreground-caption: #6f7a8a;
+    --foreground-strongest: #ffffff;
 
-    /* Component specific */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 12px 28px -10px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 28px 56px -16px rgba(0, 0, 0, 0.75), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+
     --banner-shadow: #000000ee;
 
-    /* common shades */
-    --border-color: rgba(60, 60, 60, 1);
+    --border-color: #232a35;
+    --border-strong: #303846;
 
-    /* Derived tokens need a little more strength against a dark surface. */
-    --accent-soft: color-mix(in srgb, var(--primary) 18%, transparent);
-    --accent-border: color-mix(in srgb, var(--primary) 45%, transparent);
+    --accent-soft: color-mix(in srgb, var(--primary) 16%, transparent);
+    --accent-border: color-mix(in srgb, var(--primary) 42%, transparent);
+    --surface-glass: color-mix(in srgb, var(--background-secondary) 88%, transparent);
   }
 
   iframe {
@@ -129,33 +172,32 @@ html {
 
 html,
 body {
-  --scroll-behavior: smooth !important;
-  scroll-behavior: smooth !important;
+  scroll-behavior: smooth;
 }
 
 body {
   color: var(--foreground);
   background-color: var(--background);
-  /* Ambient brand wash. It uses the theme tokens, so it stays subtle in light
-     mode and does not lift the dark canvas. Decorative only: all content sits on
-     its own surface and remains readable in either scheme. */
+  /* Ambient brand wash. Decorative only: content always sits on its own surface. */
   background-image:
     radial-gradient(
-      ellipse 70% 40% at 50% -10%,
-      color-mix(in srgb, var(--primary) 9%, transparent),
+      ellipse 60% 38% at 50% -8%,
+      color-mix(in srgb, var(--primary) 8%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      ellipse 45% 35% at 100% 18%,
-      color-mix(in srgb, var(--primary-blue) 6%, transparent),
+      ellipse 40% 30% at 100% 12%,
+      color-mix(in srgb, var(--primary-blue) 5%, transparent),
       transparent 70%
     );
+  background-repeat: no-repeat;
   font-family: "Inter", Helvetica, sans-serif;
   font-size: var(--text-base);
   line-height: var(--leading-normal);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
   min-height: 100vh;
 }
 
@@ -165,15 +207,17 @@ h3,
 h4,
 h5,
 h6 {
-  font-weight: 600;
+  font-weight: 650;
   line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
   text-wrap: balance;
+  color: var(--foreground-strongest);
 }
 
 h1 {
   font-size: var(--text-display);
-  font-weight: 700;
+  font-weight: 750;
+  letter-spacing: -0.035em;
 }
 
 h2 {
@@ -228,19 +272,44 @@ textarea {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+[role="button"]:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 ::selection {
-  background-color: var(--primary-light);
+  background-color: color-mix(in srgb, var(--primary) 28%, transparent);
   color: var(--foreground-strongest);
+}
+
+/* Thin, quiet scrollbars that match the surface instead of the OS default. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: var(--radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* Money reads best with figures of equal width. */
+.tabular,
+table {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 600px) {
   body {
-    line-height: 1.55;
+    line-height: 1.5;
   }
 }
 

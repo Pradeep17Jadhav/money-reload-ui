@@ -18,7 +18,7 @@ export const getDefaultROI = (calculatorType: CalculatorType) => {
 };
 
 export const getDefaultInvestment = (
-  calculatorType: CalculatorType
+  calculatorType: CalculatorType,
 ): number => {
   switch (calculatorType) {
     case CalculatorType.SIP:

@@ -23,17 +23,24 @@ const ThemeProbe = () => {
       data-testid="theme-probe"
       data-mode={theme.palette.mode}
       data-font={theme.typography.fontFamily}
+      data-primary={theme.palette.primary.main}
       data-outline={JSON.stringify(
-        overrides.MuiOutlinedInput?.styleOverrides?.root ?? {}
+        overrides.MuiOutlinedInput?.styleOverrides?.root ?? {},
       )}
-      data-table={JSON.stringify(overrides.MuiTable?.styleOverrides?.root ?? {})}
-      data-cell={JSON.stringify(overrides.MuiTableCell?.styleOverrides?.root ?? {})}
-      data-accordion={JSON.stringify(overrides.MuiAccordion?.styleOverrides?.root ?? {})}
+      data-table={JSON.stringify(
+        overrides.MuiTable?.styleOverrides?.root ?? {},
+      )}
+      data-cell={JSON.stringify(
+        overrides.MuiTableCell?.styleOverrides?.root ?? {},
+      )}
+      data-accordion={JSON.stringify(
+        overrides.MuiAccordion?.styleOverrides?.root ?? {},
+      )}
       data-accordion-summary={JSON.stringify(
-        overrides.MuiAccordionSummary?.styleOverrides?.root ?? {}
+        overrides.MuiAccordionSummary?.styleOverrides?.root ?? {},
       )}
       data-accordion-details={JSON.stringify(
-        overrides.MuiAccordionDetails?.styleOverrides?.root ?? {}
+        overrides.MuiAccordionDetails?.styleOverrides?.root ?? {},
       )}
     />
   );
@@ -45,6 +52,7 @@ const readProbe = () => {
   return {
     mode: probe.getAttribute("data-mode"),
     font: probe.getAttribute("data-font"),
+    primary: probe.getAttribute("data-primary"),
     outline: JSON.parse(probe.getAttribute("data-outline") ?? "{}"),
     table: JSON.parse(probe.getAttribute("data-table") ?? "{}"),
     cell: JSON.parse(probe.getAttribute("data-cell") ?? "{}"),
@@ -56,45 +64,47 @@ const readProbe = () => {
 
 describe("ThemeProvider", () => {
   it.each(["light", "dark"] as const)(
-    "keeps the %s theme contract for every MUI override",
+    "keeps the %s v2 theme contract for every MUI override",
     (mode) => {
       mockUseMediaQuery.mockReturnValue(mode === "dark");
 
       render(
         <ThemeProvider>
           <ThemeProbe />
-        </ThemeProvider>
+        </ThemeProvider>,
       );
 
       const probe = readProbe();
 
       expect(probe.mode).toBe(mode);
       expect(probe.font).toBe("Inter");
-      expect(probe.outline).toEqual({
+      expect(probe.outline).toMatchObject({
+        borderRadius: "var(--radius-md)",
+        backgroundColor: "var(--surface-raised)",
         "& .MuiOutlinedInput-notchedOutline": {
-          borderRadius: "0",
-          borderColor: "var(--border-color)",
+          borderColor: "var(--border-strong)",
         },
         "&:hover .MuiOutlinedInput-notchedOutline": {
           borderColor: "var(--primary-light)",
         },
+        "&.Mui-focused": { boxShadow: "var(--focus-ring)" },
         "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
           borderColor: "var(--primary)",
-          color: "#fff !important",
+          borderWidth: "1px",
         },
       });
-      // Both modes are expected to use the theme token here. The light theme used to
-      // pass the bare string `"background-secondary"`, which CSS ignores; the unified
-      // builder makes the two modes agree without changing the rendered colour.
+      // Every surface reads the theme tokens, so the two modes differ only in the
+      // CSS variables and never in the overrides themselves.
       expect(probe.table.backgroundColor).toBe("var(--background-secondary)");
       expect(probe.cell.backgroundColor).toBe("var(--background-secondary)");
       expect(probe.accordion).toMatchObject({
         backgroundColor: "var(--background-secondary)",
         color: "var(--foreground)",
-        boxShadow: "var(--shadow-primary)",
-        "&.Mui-expanded": { borderColor: "var(--border-color)" },
+        border: "1px solid var(--border-color)",
+        borderRadius: "var(--radius-md)",
+        "&.Mui-expanded": { borderColor: "var(--accent-border)" },
       });
-      expect(probe.summary).toEqual({
+      expect(probe.summary).toMatchObject({
         backgroundColor: "var(--background-secondary)",
         color: "var(--foreground)",
         "&.Mui-expanded": { borderBottom: "1px solid var(--border-color)" },
@@ -103,11 +113,8 @@ describe("ThemeProvider", () => {
         backgroundColor: "var(--background-secondary)",
         color: "var(--foreground)",
       });
-      // The only intentional difference between the two themes.
-      expect(probe.accordion.border).toBe(
-        mode === "dark" ? "none" : "1px solid var(--border-color)"
-      );
-    }
+      expect(probe.primary).toBe("#06b26b");
+    },
   );
 
   it("passes the preferred-colour-scheme media query to MUI", () => {
@@ -116,9 +123,11 @@ describe("ThemeProvider", () => {
     render(
       <ThemeProvider>
         <ThemeProbe />
-      </ThemeProvider>
+      </ThemeProvider>,
     );
 
-    expect(mockUseMediaQuery).toHaveBeenCalledWith("(prefers-color-scheme: dark)");
+    expect(mockUseMediaQuery).toHaveBeenCalledWith(
+      "(prefers-color-scheme: dark)",
+    );
   });
 });

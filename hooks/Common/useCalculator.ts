@@ -5,7 +5,6 @@ import {
   getUpdatedNumberWithValidation,
 } from "@/helpers/price";
 import { CalculatorType, Tenure } from "@/types/ConfigTypes";
-import { useMediaQuery, useTheme } from "@mui/material";
 import {
   getMaximumInitialInvestment,
   getMaximumInvestment,
@@ -28,30 +27,27 @@ import {
   monthsIn,
   recurringDepositValue,
   sipValue,
-} from "@/components/Common/CommonCalculator/helpers/returns";
+} from "@/sdk/finance/returns";
 
 type Props = {
   calculatorType: CalculatorType;
 };
 
 export const useCalculator = ({ calculatorType }: Props) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [isValidForm, setIsValidForm] = useState(false);
   const [resultsReady, setResultsReady] = useState(false);
   const [haveInitialInvestment, setHaveInitialInvestment] = useState(false);
   const [haveStepUp, setHaveStepUp] = useState(false);
   const [investment, setInvestment] = useState<number>(
-    getDefaultInvestment(calculatorType)
+    getDefaultInvestment(calculatorType),
   );
-  const [stepUpPercentage, setStepUpPercentage] = useState<string>(
-    getDefaultStepUp()
-  );
+  const [stepUpPercentage, setStepUpPercentage] =
+    useState<string>(getDefaultStepUp());
   const [initialInvestment, setInitialInvestment] = useState<number>(0);
   const [totalInvestment, setTotalInvestment] = useState(0);
   const [roi, setRoi] = useState<string>(getDefaultROI(calculatorType));
   const [tenure, setTenure] = useState<Tenure>(
-    getDefaultTenure(calculatorType)
+    getDefaultTenure(calculatorType),
   );
   const [profit, setProfit] = useState(0);
   const [maturityValue, setMaturityValue] = useState(0);
@@ -66,12 +62,7 @@ export const useCalculator = ({ calculatorType }: Props) => {
     let totalInvested = investment * monthsIn(tenure);
     totalInvested += haveInitialInvestment ? initialInvestment : 0;
     setTotalInvestment(totalInvested);
-  }, [
-    haveInitialInvestment,
-    initialInvestment,
-    investment,
-    tenure,
-  ]);
+  }, [haveInitialInvestment, initialInvestment, investment, tenure]);
 
   const calculateSIP = useCallback(() => {
     const totalMonths = monthsIn(tenure);
@@ -89,13 +80,16 @@ export const useCalculator = ({ calculatorType }: Props) => {
     // The opening amount only counts while its checkbox is ticked — the maturity above already
     // leaves it out otherwise, so counting it here would report a loss that does not exist.
     const totalInvested =
-      (haveInitialInvestment ? initialInvestment : 0) + investment * totalMonths;
+      (haveInitialInvestment ? initialInvestment : 0) +
+      investment * totalMonths;
     const updatedProfit = combinedMaturityValue - totalInvested;
 
     calculateTotalInvestment();
     setMaturityValue(combinedMaturityValue);
     setProfit(updatedProfit);
-    setTimesMultiplied(totalInvested > 0 ? toDecimal(combinedMaturityValue / totalInvested) : 0);
+    setTimesMultiplied(
+      totalInvested > 0 ? toDecimal(combinedMaturityValue / totalInvested) : 0,
+    );
   }, [
     roi,
     tenure,
@@ -122,7 +116,9 @@ export const useCalculator = ({ calculatorType }: Props) => {
 
     setMaturityValue(maturityValue);
     setProfit(profit);
-    setTimesMultiplied(investment > 0 ? toDecimal(maturityValue / investment) : 0);
+    setTimesMultiplied(
+      investment > 0 ? toDecimal(maturityValue / investment) : 0,
+    );
   }, [tenure, roi, investment]);
 
   const calculateRD = useCallback(() => {
@@ -141,7 +137,7 @@ export const useCalculator = ({ calculatorType }: Props) => {
     setProfit(Math.round(profit));
     setTotalInvestment(totalInvestment);
     setTimesMultiplied(
-      totalInvestment > 0 ? toDecimal(totalMaturityValue / totalInvestment) : 0
+      totalInvestment > 0 ? toDecimal(totalMaturityValue / totalInvestment) : 0,
     );
   }, [tenure, roi, initialInvestment, investment]);
 
@@ -161,7 +157,9 @@ export const useCalculator = ({ calculatorType }: Props) => {
 
     setMaturityValue(maturityValue);
     setProfit(profit);
-    setTimesMultiplied(investment > 0 ? toDecimal(maturityValue / investment) : 0);
+    setTimesMultiplied(
+      investment > 0 ? toDecimal(maturityValue / investment) : 0,
+    );
   }, [roi, tenure, investment]);
 
   const calculate = useCallback(() => {
@@ -196,7 +194,7 @@ export const useCalculator = ({ calculatorType }: Props) => {
   const handleInitialInvestmentChange = useCallback(
     (
       e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      initialInvestment?: string
+      initialInvestment?: string,
     ) => {
       const investment = e?.target.value || initialInvestment || "0";
       const maximumInvestment = getMaximumInitialInvestment();
@@ -206,17 +204,17 @@ export const useCalculator = ({ calculatorType }: Props) => {
           currInvestment,
           true,
           MIN_INVESTMENT,
-          maximumInvestment
-        )
+          maximumInvestment,
+        ),
       );
     },
-    []
+    [],
   );
 
   const handleInvestmentChange = useCallback(
     (
       e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      investment?: string
+      investment?: string,
     ) => {
       const newInvestment = e?.target.value || investment || "0";
       const maximumInvestment = getMaximumInvestment(calculatorType);
@@ -227,11 +225,11 @@ export const useCalculator = ({ calculatorType }: Props) => {
           currInvestment,
           true,
           minimumInvestment,
-          maximumInvestment
-        )
+          maximumInvestment,
+        ),
       );
     },
-    [calculatorType]
+    [calculatorType],
   );
 
   const handleROIChange = useCallback(
@@ -243,17 +241,17 @@ export const useCalculator = ({ calculatorType }: Props) => {
           sanitizedROI,
           currROI,
           MIN_ROI,
-          MAX_ROI
-        )
+          MAX_ROI,
+        ),
       );
     },
-    []
+    [],
   );
 
   const handleTenureYearsChange = useCallback(
     (
       e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      years?: string
+      years?: string,
     ) => {
       const newTenureYears = e?.target.value || years || "0";
       setTenure((tenure) => ({
@@ -263,17 +261,17 @@ export const useCalculator = ({ calculatorType }: Props) => {
           tenure.years,
           false,
           0,
-          100
+          100,
         ),
       }));
     },
-    []
+    [],
   );
 
   const handleTenureMonthsChange = useCallback(
     (
       e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      months?: string
+      months?: string,
     ) => {
       const newTenureMonths = e?.target.value || months || "0";
       setTenure((tenure) => ({
@@ -283,17 +281,17 @@ export const useCalculator = ({ calculatorType }: Props) => {
           tenure.months,
           false,
           0,
-          11
+          11,
         ),
       }));
     },
-    []
+    [],
   );
 
   const handleStepUpChange = useCallback(
     (
       e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-      stepUp?: string
+      stepUp?: string,
     ) => {
       const newStepUp = e?.target.value || stepUp || "";
       const sanitizedStepUp = sanitizeROI(newStepUp);
@@ -302,11 +300,11 @@ export const useCalculator = ({ calculatorType }: Props) => {
           sanitizedStepUp,
           currStepUp,
           MIN_ROI,
-          MAX_STEP_UP
-        )
+          MAX_STEP_UP,
+        ),
       );
     },
-    []
+    [],
   );
 
   useEffect(() => {
@@ -320,9 +318,8 @@ export const useCalculator = ({ calculatorType }: Props) => {
       return;
     }
     setIsValidForm(true);
-    if (!isMobile) {
-      calculate();
-    }
+    // Live on every screen size; phones get a "View results" jump instead of a gate.
+    calculate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     haveStepUp,

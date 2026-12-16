@@ -19,7 +19,7 @@ const AppShell = ({ children }: Props) => {
 
   return (
     <AppShellContext.Provider value={true}>
-      <div className={styles.app}>
+      <div className={styles.app} data-app-shell="">
         <SideDrawer />
         <div className={styles.content}>
           <MobilePageShell>{children}</MobilePageShell>

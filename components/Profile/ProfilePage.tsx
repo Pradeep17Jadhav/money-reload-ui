@@ -11,7 +11,12 @@ import { useAuth } from "@/contexts/authContext";
 import { getInitials } from "@/helpers/initials";
 import { getCountryName } from "@/helpers/countries";
 import { formatPaise } from "@/helpers/money";
-import { formatMonthOnly, formatTimestamp, humaniseEnumValue, todayAsMonth } from "@/helpers/dates";
+import {
+  formatMonthOnly,
+  formatTimestamp,
+  humaniseEnumValue,
+  todayAsMonth,
+} from "@/helpers/dates";
 import { NO_FILTERS, useRecordSummary } from "@/hooks/Finance/useRecordSummary";
 import EditProfileDialog from "@/components/Profile/EditProfileDialog/EditProfileDialog";
 import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/ChangePasswordDialog";
@@ -27,7 +32,9 @@ import {
   getGoalsSummary,
   getIncomesSummary,
 } from "@/services/finance/records";
-import { PATHS } from "@/constants/path";
+import { APP_NAV_PAGES, PATHS } from "@/constants/path";
+import { WorkspacePage } from "@/components/Workspace";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import type {
   CardBillsSummary,
   CardsSummary,
@@ -58,6 +65,23 @@ type OverviewState = {
   cards: CardsSummary | null;
 };
 
+/** The record pages the overview links to, in order. */
+const QUICK_LINKS: string[] = [
+  PATHS.EXPENSES,
+  PATHS.INCOME,
+  PATHS.LOANS,
+  PATHS.INVESTMENTS,
+  PATHS.GOALS,
+  PATHS.CREDIT_CARDS,
+  PATHS.RECURRING_DUES,
+  PATHS.TRANSACTIONS,
+];
+
+type Tile = ReturnType<typeof TILES>[number];
+
+const tileTestId = (tile: Tile) =>
+  `profile-tile-${tile.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
 const TILES: (overview: OverviewState) => {
   label: string;
   value: string;
@@ -74,17 +98,23 @@ const TILES: (overview: OverviewState) => {
     {
       label: "Total income",
       value: formatPaise(overview.incomes ? totalIncome : null),
-      sub: overview.incomes ? `${month} · ${overview.incomes.recordCount} entries` : month,
+      sub: overview.incomes
+        ? `${month} · ${overview.incomes.recordCount} entries`
+        : month,
     },
     {
       label: "Total expenses",
       value: formatPaise(overview.expenses ? totalExpense : null),
-      sub: overview.expenses ? `${month} · ${overview.expenses.recordCount} entries` : month,
+      sub: overview.expenses
+        ? `${month} · ${overview.expenses.recordCount} entries`
+        : month,
     },
     {
       label: "Current balance",
       value:
-        overview.incomes && overview.expenses ? formatPaise(balance) : formatPaise(null),
+        overview.incomes && overview.expenses
+          ? formatPaise(balance)
+          : formatPaise(null),
       // Only meaningful when both sides of the subtraction exist.
       sub:
         overview.incomes && overview.expenses
@@ -96,7 +126,9 @@ const TILES: (overview: OverviewState) => {
     },
     {
       label: "Total borrowed",
-      value: overview.loans ? formatPaise(overview.loans.totalPrincipal) : formatPaise(null),
+      value: overview.loans
+        ? formatPaise(overview.loans.totalPrincipal)
+        : formatPaise(null),
       sub: overview.loans
         ? [
             `${overview.loans.activeLoans} active of ${overview.loans.totalLoans}`,
@@ -129,12 +161,18 @@ const TILES: (overview: OverviewState) => {
     },
     {
       label: "Monthly EMI",
-      value: overview.loans ? formatPaise(overview.loans.totalEmi) : formatPaise(null),
-      sub: overview.loans ? `across all active loans, in ${month}` : "across all active loans",
+      value: overview.loans
+        ? formatPaise(overview.loans.totalEmi)
+        : formatPaise(null),
+      sub: overview.loans
+        ? `across all active loans, in ${month}`
+        : "across all active loans",
     },
     {
       label: "Credit card bills",
-      value: overview.cardBills ? formatPaise(overview.cardBills.totalPaid) : formatPaise(null),
+      value: overview.cardBills
+        ? formatPaise(overview.cardBills.totalPaid)
+        : formatPaise(null),
       sub: `paid in ${month}`,
     },
     {
@@ -146,7 +184,9 @@ const TILES: (overview: OverviewState) => {
     },
     {
       label: "Pending dues",
-      value: overview.cards ? formatPaise(overview.cards.totalOutstanding) : formatPaise(null),
+      value: overview.cards
+        ? formatPaise(overview.cards.totalOutstanding)
+        : formatPaise(null),
       sub: "credit card bills still unpaid",
     },
   ];
@@ -177,7 +217,10 @@ const ProfilePage = () => {
       to: `${currentMonth}-${String(lastDay).padStart(2, "0")}`,
     };
   }, [currentMonth]);
-  const billQuery = useMemo<ListQuery>(() => ({ month: currentMonth }), [currentMonth]);
+  const billQuery = useMemo<ListQuery>(
+    () => ({ month: currentMonth }),
+    [currentMonth],
+  );
 
   const loans = useLoanTotals();
   const incomes = useRecordSummary(getIncomesSummary, monthQuery);
@@ -219,21 +262,26 @@ const ProfilePage = () => {
       investments.monthlyContribution,
       investments.totals,
       loans,
-    ]
+    ],
   );
 
   const tiles = useMemo(() => TILES(overview), [overview]);
   const initials = getInitials(user?.firstName ?? "", user?.lastName ?? "");
   const memberSince = formatTimestamp(user?.createdAt);
 
-  const sections = [
-    { to: PATHS.LOANS, label: "Loans" },
-    { to: PATHS.INCOME, label: "Income" },
-    { to: PATHS.EXPENSES, label: "Expenses" },
-    { to: PATHS.GOALS, label: "Goals" },
+  const sections = QUICK_LINKS.map((to) =>
+    APP_NAV_PAGES.find((page) => page.to === to),
+  ).filter((page): page is NonNullable<typeof page> => Boolean(page));
+  const [balanceTile, incomeTile, expenseTile, ...restTiles] = [
+    tiles[2],
+    tiles[0],
+    tiles[1],
+    ...tiles.slice(3),
   ];
 
-  const [openDialog, setOpenDialog] = useState<"edit" | "password" | null>(null);
+  const [openDialog, setOpenDialog] = useState<"edit" | "password" | null>(
+    null,
+  );
   const closeDialog = useCallback(() => setOpenDialog(null), []);
   const openEdit = useCallback(() => setOpenDialog("edit"), []);
   const openPassword = useCallback(() => setOpenDialog("password"), []);
@@ -243,100 +291,164 @@ const ProfilePage = () => {
       {status === "initialising" || !user ? (
         <SessionPending label="Loading your profile" />
       ) : (
-        <main className={styles.container}>
-          <h1 className={styles.pageTitle}>Profile</h1>
-          <h2 className={styles.pageSubtitle}>Your account and your finances at a glance.</h2>
-
-          <section className={styles.identity} data-testid="profile-identity">
-            <div className={styles.identityMain}>
-              <Avatar className={styles.avatar} sx={{ width: 72, height: 72, fontSize: 28 }}>
-                {initials}
-              </Avatar>
-              <div className={styles.identityText}>
-                <div className={styles.identityName}>
-                  {user.firstName} {user.lastName}
-                </div>
-                <div className={styles.identityMeta}>
-                  {user.email} · @{user.username}
-                </div>
-                <div className={styles.identityMeta}>
-                  {getCountryName(user.country) || user.country} ·{" "}
-                  {humaniseEnumValue(user.gender)}
-                </div>
-                <div className={styles.identityMeta}>Member since {memberSince}</div>
+        <WorkspacePage
+          title={`Hi, ${user.firstName}`}
+          subtitle={`Your money at a glance for ${formatMonthOnly(currentMonth)}.`}
+          className={styles.container}
+        >
+          <section className={styles.section} aria-label="Financial overview">
+            {isLoading ? (
+              <div
+                className={styles.overviewLoading}
+                role="status"
+                aria-live="polite"
+              >
+                <CircularProgress
+                  size={28}
+                  aria-label="Loading your financial overview"
+                />
               </div>
-            </div>
+            ) : (
+              <div data-testid="profile-overview" className={styles.overview}>
+                <div
+                  className={styles.hero}
+                  data-testid={tileTestId(balanceTile)}
+                >
+                  <span className={styles.heroLabel}>{balanceTile.label}</span>
+                  <span className={styles.heroValue}>{balanceTile.value}</span>
+                  {balanceTile.sub ? (
+                    <span className={styles.heroSub}>{balanceTile.sub}</span>
+                  ) : null}
+                  <div className={styles.heroStats}>
+                    {[incomeTile, expenseTile].map((tile) => (
+                      <div
+                        key={tile.label}
+                        className={styles.heroStat}
+                        data-testid={tileTestId(tile)}
+                      >
+                        <span className={styles.heroStatLabel}>
+                          {tile.label}
+                        </span>
+                        <span className={styles.heroStatValue}>
+                          {tile.value}
+                        </span>
+                        {tile.sub ? (
+                          <span className={styles.heroStatSub}>{tile.sub}</span>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
-            <div className={styles.identityActions}>
-              <button
-                type="button"
-                className={styles.identityButton}
-                onClick={openEdit}
-                data-testid="profile-edit"
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                className={styles.identityButton}
-                onClick={openPassword}
-                data-testid="profile-change-password"
-              >
-                Change password
-              </button>
+                <div className={styles.grid}>
+                  {restTiles.map((tile) => (
+                    <div
+                      className={styles.tile}
+                      key={tile.label}
+                      data-testid={tileTestId(tile)}
+                    >
+                      <span className={styles.tileLabel}>{tile.label}</span>
+                      <span
+                        className={classnames(styles.tileValue, {
+                          [styles.positive]:
+                            tile.tone === "positive" && tile.value !== "-",
+                          [styles.negative]: tile.tone === "negative",
+                        })}
+                      >
+                        {tile.value}
+                      </span>
+                      {tile.sub ? (
+                        <span className={styles.tileSub}>{tile.sub}</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className={styles.sectionSubtitle}>
+              Income, expenses, monthly EMI and card payments describe{" "}
+              {formatMonthOnly(currentMonth)}. Borrowed and invested totals
+              cover every record you have not deleted.
+            </p>
+          </section>
+
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>Jump to</h2>
+            <div className={styles.links}>
+              {sections.map((section) => {
+                const Icon = section.icon;
+                return (
+                  <Link
+                    className={styles.link}
+                    key={section.to}
+                    href={section.to}
+                  >
+                    <span className={styles.linkIcon}>
+                      <Icon fontSize="small" />
+                    </span>
+                    <span className={styles.linkText}>
+                      <span className={styles.linkLabel}>{section.label}</span>
+                      <span className={styles.linkHint}>{section.tooltip}</span>
+                    </span>
+                    <ChevronRightRoundedIcon
+                      className={styles.linkChevron}
+                      fontSize="small"
+                    />
+                  </Link>
+                );
+              })}
             </div>
           </section>
 
           <section className={styles.section}>
-            <h3 className={styles.sectionTitle}>Financial overview</h3>
-            <p className={styles.sectionSubtitle}>
-              Income, expenses, monthly EMI and card payments describe {formatMonthOnly(currentMonth)}.
-              Borrowed and invested totals cover every record you have not deleted.
-            </p>
-
-            {isLoading ? (
-              <div className={styles.overviewLoading} role="status" aria-live="polite">
-                <CircularProgress size={28} aria-label="Loading your financial overview" />
-              </div>
-            ) : (
-              <div className={styles.grid} data-testid="profile-overview">
-                {tiles.map((tile) => (
-                  <div
-                    className={styles.tile}
-                    key={tile.label}
-                    data-testid={`profile-tile-${tile.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                  >
-                    <span className={styles.tileLabel}>{tile.label}</span>
-                    <span
-                      className={classnames(styles.tileValue, {
-                        [styles.positive]: tile.tone === "positive" && tile.value !== "-",
-                        [styles.negative]: tile.tone === "negative",
-                      })}
-                    >
-                      {tile.value}
-                    </span>
-                    {tile.sub ? <span className={styles.tileSub}>{tile.sub}</span> : null}
+            <h2 className={styles.sectionTitle}>Account</h2>
+            <div className={styles.identity} data-testid="profile-identity">
+              <div className={styles.identityMain}>
+                <Avatar
+                  className={styles.avatar}
+                  sx={{ width: 64, height: 64, fontSize: 24 }}
+                >
+                  {initials}
+                </Avatar>
+                <div className={styles.identityText}>
+                  <div className={styles.identityName}>
+                    {user.firstName} {user.lastName}
                   </div>
-                ))}
+                  <div className={styles.identityMeta}>
+                    {user.email} · @{user.username}
+                  </div>
+                  <div className={styles.identityMeta}>
+                    {getCountryName(user.country) || user.country} ·{" "}
+                    {humaniseEnumValue(user.gender)}
+                  </div>
+                  <div className={styles.identityMeta}>
+                    Member since {memberSince}
+                  </div>
+                </div>
               </div>
-            )}
+
+              <div className={styles.identityActions}>
+                <button
+                  type="button"
+                  className={styles.identityButton}
+                  onClick={openEdit}
+                  data-testid="profile-edit"
+                >
+                  Edit profile
+                </button>
+                <button
+                  type="button"
+                  className={styles.identityButton}
+                  onClick={openPassword}
+                  data-testid="profile-change-password"
+                >
+                  Change password
+                </button>
+              </div>
+            </div>
           </section>
 
           <TelegramPanel />
-
-          <section className={styles.section}>
-            <h3 className={styles.sectionTitle}>Your records</h3>
-            <p className={styles.sectionSubtitle}>
-              Each page has its own table and totals.
-            </p>
-            <div className={styles.links}>
-              {sections.map((section) => (
-                <Link className={styles.link} key={section.to} href={section.to}>
-                  {section.label}
-                </Link>
-              ))}
-            </div>
-          </section>
 
           <EditProfileDialog
             open={openDialog === "edit"}
@@ -344,8 +456,11 @@ const ProfilePage = () => {
             onClose={closeDialog}
             onSaved={refreshUser}
           />
-          <ChangePasswordDialog open={openDialog === "password"} onClose={closeDialog} />
-        </main>
+          <ChangePasswordDialog
+            open={openDialog === "password"}
+            onClose={closeDialog}
+          />
+        </WorkspacePage>
       )}
     </RequireAuth>
   );

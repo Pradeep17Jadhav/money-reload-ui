@@ -20,6 +20,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
+import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
 
 export const BLOG_PATH = "/blog";
 export const ABOUT_US_PATH = "/about-us";
@@ -79,11 +80,41 @@ export type PrivatePage = {
  * The routes that require a session, with the copy both navigation surfaces share.
  */
 export const PRIVATE_PAGES: PrivatePage[] = [
-  { to: PATHS.LOANS, label: "Loans", tooltip: "Loans you are tracking", group: "Money", icon: AccountBalanceWalletOutlinedIcon },
-  { to: PATHS.INCOME, label: "Income", tooltip: "Income you have recorded", group: "Money", icon: TrendingUpOutlinedIcon },
-  { to: PATHS.EXPENSES, label: "Expenses", tooltip: "Expenses you have recorded", group: "Money", icon: ReceiptLongOutlinedIcon },
-  { to: PATHS.INVESTMENTS, label: "Investments", tooltip: "Savings and investments you hold", group: "Investments", icon: ShowChartOutlinedIcon },
-  { to: PATHS.GOALS, label: "Goals", tooltip: "Goals you are saving towards", group: "Money", icon: FlagOutlinedIcon },
+  {
+    to: PATHS.LOANS,
+    label: "Loans",
+    tooltip: "Loans you are tracking",
+    group: "Money",
+    icon: AccountBalanceWalletOutlinedIcon,
+  },
+  {
+    to: PATHS.INCOME,
+    label: "Income",
+    tooltip: "Income you have recorded",
+    group: "Money",
+    icon: TrendingUpOutlinedIcon,
+  },
+  {
+    to: PATHS.EXPENSES,
+    label: "Expenses",
+    tooltip: "Expenses you have recorded",
+    group: "Money",
+    icon: ReceiptLongOutlinedIcon,
+  },
+  {
+    to: PATHS.INVESTMENTS,
+    label: "Investments",
+    tooltip: "Savings and investments you hold",
+    group: "Investments",
+    icon: ShowChartOutlinedIcon,
+  },
+  {
+    to: PATHS.GOALS,
+    label: "Goals",
+    tooltip: "Goals you are saving towards",
+    group: "Money",
+    icon: FlagOutlinedIcon,
+  },
 ];
 
 /**
@@ -91,22 +122,170 @@ export const PRIVATE_PAGES: PrivatePage[] = [
  */
 export const NAVIGATION_PAGES: PrivatePage[] = [
   ...PRIVATE_PAGES,
-  { to: PATHS.FD, label: "Fixed Deposits", tooltip: "Fixed deposits you hold", group: "Investments", icon: SavingsOutlinedIcon },
-  { to: PATHS.RD, label: "Recurring Deposits", tooltip: "Recurring deposits you hold", group: "Investments", icon: AutorenewOutlinedIcon },
-  { to: PATHS.CREDIT_CARDS, label: "Credit Cards", tooltip: "Credit cards and their bills", group: "Cards", icon: CreditCardOutlinedIcon },
-  { to: PATHS.DEBIT_CARDS, label: "Debit Cards", tooltip: "Debit cards you hold", group: "Cards", icon: PaymentOutlinedIcon },
-  { to: PATHS.TRANSACTIONS, label: "Transactions", tooltip: "All transactions by date", group: "Money", icon: SwapHorizOutlinedIcon },
-  { to: PATHS.RECURRING_DUES, label: "Recurring Dues", tooltip: "Upcoming, overdue and paid dues", group: "Recurring", icon: EventRepeatOutlinedIcon },
-  { to: PATHS.RECURRING_ITEMS, label: "Recurring Items", tooltip: "Manage recurring payments", group: "Recurring", icon: RepeatOutlinedIcon },
-  { to: PATHS.SUBSCRIPTIONS, label: "Subscriptions", tooltip: "Manage subscriptions", group: "Recurring", icon: SubscriptionsOutlinedIcon },
-  { to: PATHS.MERCHANTS, label: "Merchants", tooltip: "Merchants you pay", group: "Reference", icon: StorefrontOutlinedIcon },
-  { to: PATHS.CONTACTS, label: "Contacts", tooltip: "People you pay", group: "Reference", icon: PeopleAltOutlinedIcon },
-  { to: PATHS.BANK_ACCOUNTS, label: "Bank Accounts", tooltip: "Bank accounts you hold", group: "Reference", icon: AccountBalanceOutlinedIcon },
-  { to: PATHS.BLOG, label: "Blog", tooltip: "Read our blogs", group: "General", icon: ArticleOutlinedIcon },
-  { to: PATHS.ABOUT_US, label: "About", tooltip: "About MoneyReload", group: "General", icon: InfoOutlinedIcon },
-  { to: PATHS.PRIVACY_POLICY, label: "Privacy", tooltip: "Privacy policy", group: "General", icon: ShieldOutlinedIcon },
-  { to: PATHS.TERMS_AND_CONDITIONS, label: "Terms", tooltip: "Terms and conditions", group: "General", icon: DescriptionOutlinedIcon },
-  { to: PATHS.LEGAL, label: "Legal", tooltip: "Legal and regulatory", group: "General", icon: GavelOutlinedIcon },
+  {
+    to: PATHS.FD,
+    label: "Fixed Deposits",
+    tooltip: "Fixed deposits you hold",
+    group: "Investments",
+    icon: SavingsOutlinedIcon,
+  },
+  {
+    to: PATHS.RD,
+    label: "Recurring Deposits",
+    tooltip: "Recurring deposits you hold",
+    group: "Investments",
+    icon: AutorenewOutlinedIcon,
+  },
+  {
+    to: PATHS.CREDIT_CARDS,
+    label: "Credit Cards",
+    tooltip: "Credit cards and their bills",
+    group: "Cards",
+    icon: CreditCardOutlinedIcon,
+  },
+  {
+    to: PATHS.DEBIT_CARDS,
+    label: "Debit Cards",
+    tooltip: "Debit cards you hold",
+    group: "Cards",
+    icon: PaymentOutlinedIcon,
+  },
+  {
+    to: PATHS.TRANSACTIONS,
+    label: "Transactions",
+    tooltip: "All transactions by date",
+    group: "Money",
+    icon: SwapHorizOutlinedIcon,
+  },
+  {
+    to: PATHS.RECURRING_DUES,
+    label: "Recurring Dues",
+    tooltip: "Upcoming, overdue and paid dues",
+    group: "Recurring",
+    icon: EventRepeatOutlinedIcon,
+  },
+  {
+    to: PATHS.RECURRING_ITEMS,
+    label: "Recurring Items",
+    tooltip: "Manage recurring payments",
+    group: "Recurring",
+    icon: RepeatOutlinedIcon,
+  },
+  {
+    to: PATHS.SUBSCRIPTIONS,
+    label: "Subscriptions",
+    tooltip: "Manage subscriptions",
+    group: "Recurring",
+    icon: SubscriptionsOutlinedIcon,
+  },
+  {
+    to: PATHS.MERCHANTS,
+    label: "Merchants",
+    tooltip: "Merchants you pay",
+    group: "Reference",
+    icon: StorefrontOutlinedIcon,
+  },
+  {
+    to: PATHS.CONTACTS,
+    label: "Contacts",
+    tooltip: "People you pay",
+    group: "Reference",
+    icon: PeopleAltOutlinedIcon,
+  },
+  {
+    to: PATHS.BANK_ACCOUNTS,
+    label: "Bank Accounts",
+    tooltip: "Bank accounts you hold",
+    group: "Reference",
+    icon: AccountBalanceOutlinedIcon,
+  },
+  {
+    to: PATHS.BLOG,
+    label: "Blog",
+    tooltip: "Read our blogs",
+    group: "General",
+    icon: ArticleOutlinedIcon,
+  },
+  {
+    to: PATHS.ABOUT_US,
+    label: "About",
+    tooltip: "About MoneyReload",
+    group: "General",
+    icon: InfoOutlinedIcon,
+  },
+  {
+    to: PATHS.PRIVACY_POLICY,
+    label: "Privacy",
+    tooltip: "Privacy policy",
+    group: "General",
+    icon: ShieldOutlinedIcon,
+  },
+  {
+    to: PATHS.TERMS_AND_CONDITIONS,
+    label: "Terms",
+    tooltip: "Terms and conditions",
+    group: "General",
+    icon: DescriptionOutlinedIcon,
+  },
+  {
+    to: PATHS.LEGAL,
+    label: "Legal",
+    tooltip: "Legal and regulatory",
+    group: "General",
+    icon: GavelOutlinedIcon,
+  },
 ];
 
 export const PRIVATE_PATHS = PRIVATE_PAGES.map((page) => page.to);
+
+/** The overview (dashboard) lives on the profile route. */
+export const OVERVIEW_PAGE: PrivatePage = {
+  to: PATHS.PROFILE,
+  label: "Overview",
+  tooltip: "Your money at a glance",
+  group: "Overview",
+  icon: SpaceDashboardOutlinedIcon,
+};
+
+/** Order the groups appear in, in the side drawer and the mobile "More" sheet. */
+export const APP_NAV_GROUP_ORDER: PrivatePageGroup[] = [
+  "Overview",
+  "Money",
+  "Investments",
+  "Cards",
+  "Recurring",
+  "Reference",
+];
+
+/**
+ * Everything the signed-in app shell links to. The general pages (blog, legal…)
+ * stay in the footer: they are not part of the user's workspace.
+ */
+export const APP_NAV_PAGES: PrivatePage[] = [
+  OVERVIEW_PAGE,
+  ...NAVIGATION_PAGES.filter((page) => page.group !== "General"),
+];
+
+export type NavGroup = { group: PrivatePageGroup; pages: PrivatePage[] };
+
+export const groupNavPages = (pages: PrivatePage[]): NavGroup[] =>
+  APP_NAV_GROUP_ORDER.map((group) => ({
+    group,
+    pages: pages.filter((page) => page.group === group),
+  })).filter((entry) => entry.pages.length > 0);
+
+/** True when `pathname` is `to` or one of its sub-routes. */
+export const isActivePath = (pathname: string | null | undefined, to: string) =>
+  !!pathname && (pathname === to || pathname.startsWith(`${to}/`));
+
+/** Routes that belong to the workspace but have no entry of their own in the menus. */
+const EXTRA_APP_ROUTES = ["/recurring", "/cards"];
+
+/**
+ * Whether a route is part of the signed-in workspace, i.e. the only place the
+ * side drawer and the mobile tab bar should appear.
+ */
+export const isAppRoute = (pathname: string | null | undefined) =>
+  [...APP_NAV_PAGES.map((page) => page.to), ...EXTRA_APP_ROUTES].some((to) =>
+    isActivePath(pathname, to),
+  );

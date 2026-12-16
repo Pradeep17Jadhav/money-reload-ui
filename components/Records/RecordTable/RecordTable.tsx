@@ -1,8 +1,8 @@
 import classnames from "classnames";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/EditOutlined";
+import DeleteIcon from "@mui/icons-material/DeleteOutlineOutlined";
 
 import styles from "./RecordTable.module.css";
 
@@ -33,7 +33,12 @@ export const Badge = ({
   children: React.ReactNode;
   tone?: Tone;
 }) => (
-  <span className={classnames(styles.badge, styles[`badge${tone.charAt(0).toUpperCase()}${tone.slice(1)}`])}>
+  <span
+    className={classnames(
+      styles.badge,
+      styles[`badge${tone.charAt(0).toUpperCase()}${tone.slice(1)}`],
+    )}
+  >
     {children}
   </span>
 );
@@ -112,7 +117,11 @@ const RecordTable = <TItem,>({
         </thead>
         <tbody role="rowgroup">
           {items.map((item) => (
-            <tr role="row" key={getId(item)} data-testid={`records-row-${getId(item)}`}>
+            <tr
+              role="row"
+              key={getId(item)}
+              data-testid={`records-row-${getId(item)}`}
+            >
               {columns.map((column) => (
                 <td
                   key={column.key}

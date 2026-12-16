@@ -1,39 +1,57 @@
 .inputContainer {
-    margin-bottom: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) 0;
+    border-bottom: 1px dashed var(--border-color);
 }
 
 .inputWithLabel {
     display: flex;
-    flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    font-size: var(--text-sm);
 }
 
-.inputYears {
-    width: 160px;
+.label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--foreground);
 }
 
 .tenureContainer {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
     gap: var(--space-2);
+    width: 190px;
+    flex-shrink: 0;
 }
 
 .inputItem {
-    flex: 1 1 140px;
+    flex: 1 1 0;
     min-width: 0;
 }
 
-@media (max-width: 600px) {
+.inputText {
+    font-weight: 650 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
     .inputWithLabel {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .inputYears {
+    .tenureContainer {
+        width: 100%;
+    }
+}
+.tenureContainer:has(> :nth-child(2)) {
+    width: 240px;
+}
+
+@media (max-width: 480px) {
+    .tenureContainer:has(> :nth-child(2)) {
         width: 100%;
     }
 }

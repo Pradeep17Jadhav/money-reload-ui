@@ -17,8 +17,8 @@ import styles from "./LoanCalculatorWithSavedCalculations.module.css";
  * calculator below, and the provider around both. A server component cannot hold the
  * selection, which is why the page does not compose these two directly.
  *
- * The subtitle deliberately sits between them, so the dropdown reads as part of the
- * page heading rather than as a toolbar bolted onto the calculator.
+ * The subtitle and the dropdown share one row above the calculator, so the saved
+ * scenarios read as part of the page heading rather than as a control inside the form.
  */
 const LoanCalculatorWithSavedCalculations = ({
   subtitle,
@@ -31,11 +31,12 @@ const LoanCalculatorWithSavedCalculations = ({
 
   return (
     <>
-      <div className={styles.savedCalculations}>
-        <SavedCalculationsSelect />
+      <div className={styles.toolbar}>
+        <h2 className={styles.subtitle}>{subtitle}</h2>
+        <div className={styles.savedCalculations}>
+          <SavedCalculationsSelect />
+        </div>
       </div>
-
-      <h2 className={styles.subtitle}>{subtitle}</h2>
 
       <PrepaymentsProvider>
         <CommonLoanCalculator

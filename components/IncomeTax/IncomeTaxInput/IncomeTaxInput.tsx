@@ -4,19 +4,17 @@ import { ChangeEvent, useCallback } from "react";
 import Section from "@/components/Section/Section";
 import { Budget } from "@/types/ConfigTypes";
 import {
-  Checkbox,
   FormControl,
-  FormControlLabel,
   InputLabel,
   MenuItem,
   Select,
   SelectChangeEvent,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
 import InputElement from "@/components/Common/InputElement/InputElement";
 import { defaultIncome } from "./constants";
 import LargeButton from "@/components/Buttons/LargeButton/LargeButton";
+import ToggleRow from "@/components/Common/ToggleRow/ToggleRow";
+import ViewResultsButton from "@/components/Calculator/ViewResultsButton/ViewResultsButton";
 import { INCOME_STEP, MAX_INCOME, MIN_INCOME } from "@/constants/calculator";
 
 type Props = {
@@ -57,9 +55,6 @@ const IncomeTaxInput = ({
   onSave,
   isSaveDisabled,
 }: Props) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-
   const isActiveIncomeButton = useCallback(
     (selectedIncome: number) => selectedIncome === income,
     [income],
@@ -115,26 +110,18 @@ const IncomeTaxInput = ({
         showSelectionButtons
       />
 
-      <FormControlLabel
-        sx={{ mb: 2 }}
-        control={
-          <Checkbox
-            checked={!!standardDeduction}
-            onChange={toggleStdDeduction}
-          />
-        }
+      <ToggleRow
         label="Use standard deduction (salaried employees)"
+        description="Deducted from salary income before tax is worked out."
+        checked={!!standardDeduction}
+        onChange={toggleStdDeduction}
       />
-      {isMobile && (
-        <LargeButton onClick={onCalculate} disabled={!isValidForm} centered>
-          CALCULATE
-        </LargeButton>
-      )}
+      <ViewResultsButton onClick={onCalculate} disabled={!isValidForm} />
 
       {/*
-        * Only when the caller offers it, which it does for a signed-in user only. Placed after
-        * the inputs rather than beside CALCULATE so the two read in the order they are used:
-        * fill the figures in, then keep them.
+       * Only when the caller offers it, which it does for a signed-in user only. Placed after
+       * the inputs rather than beside CALCULATE so the two read in the order they are used:
+       * fill the figures in, then keep them.
        */}
       {onSave && (
         <LargeButton
@@ -143,7 +130,7 @@ const IncomeTaxInput = ({
           centered
           data-testid="save-income-tax-calculation"
         >
-          SAVE CALCULATION
+          Save calculation
         </LargeButton>
       )}
     </Section>

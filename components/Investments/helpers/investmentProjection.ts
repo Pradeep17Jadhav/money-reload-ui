@@ -6,8 +6,8 @@ import {
   recurringDepositValue,
   sipValue,
   summariseReturns,
-} from "@/components/Common/CommonCalculator/helpers/returns";
-import type { ReturnsSummary } from "@/components/Common/CommonCalculator/helpers/returns";
+} from "@/sdk/finance/returns";
+import type { ReturnsSummary } from "@/sdk/finance/returns";
 import { InvestmentType } from "@/types/FinanceTypes";
 import type { Investment } from "@/types/FinanceTypes";
 
@@ -109,7 +109,7 @@ const principalOf = (investment: Investment): number | null => {
 const recurringInvestedUnits = (
   monthlyAmount: number,
   term: { years: number; months: number; days: number },
-  stepUpPercent: number
+  stepUpPercent: number,
 ): number => {
   const totalMonths = monthsIn(term);
 
@@ -154,7 +154,7 @@ const recurringInvestedUnits = (
  */
 export const projectInvestment = (
   investment: Investment,
-  today: Dayjs = dayjs()
+  today: Dayjs = dayjs(),
 ): InvestmentProjection | null => {
   const principal = principalOf(investment);
 
@@ -173,7 +173,7 @@ export const projectInvestment = (
       // `principal` came back in whole units from `principalOf`; `currentValue` is the user's
       // own figure and is already paise like everything else on this app.
       Math.round(principal * 100),
-      Math.round(currentValue)
+      Math.round(currentValue),
     );
 
     return {
@@ -246,7 +246,7 @@ export const projectInvestment = (
 
   const maturityDate = startMonth.add(
     tenure.years * 12 + tenure.months,
-    "month"
+    "month",
   );
 
   /*
@@ -255,8 +255,7 @@ export const projectInvestment = (
    * still false, so it keeps accruing, which is the whole point of a balance.
    */
   const hasTerm = tenure.years + tenure.months + tenure.days > 0;
-  const isMatured =
-    hasTerm && !today.startOf("month").isBefore(maturityDate);
+  const isMatured = hasTerm && !today.startOf("month").isBefore(maturityDate);
 
   /*
    * What it is worth *now*: the same arithmetic over the part of the term that has elapsed.
@@ -266,7 +265,7 @@ export const projectInvestment = (
    */
   const elapsedMonths = Math.max(
     0,
-    today.startOf("month").diff(startMonth, "month")
+    today.startOf("month").diff(startMonth, "month"),
   );
   const elapsedTerm = {
     years: Math.floor(elapsedMonths / 12),
@@ -280,13 +279,13 @@ export const projectInvestment = (
     ? recurringInvestedUnits(
         monthlyAmount,
         fullTerm,
-        investment.stepUpPercent ?? 0
+        investment.stepUpPercent ?? 0,
       )
     : principal;
 
   const returns = summariseReturns(
     Math.round(investedUnits * 100),
-    Math.round(currentValueInUnits * 100)
+    Math.round(currentValueInUnits * 100),
   );
 
   return {

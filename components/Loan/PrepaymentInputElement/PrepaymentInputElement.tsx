@@ -4,7 +4,11 @@ import { useCallback } from "react";
 import { Dayjs } from "dayjs";
 import PaymentInputItem from "@/components/Common/PaymentInput/PaymentInputItem";
 import { PrepaymentInterval } from "@/hooks/Loan/usePrepayments";
-import TinyButton from "@/components/Buttons/TinyButton/TinyButton";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import BookmarkAddOutlinedIcon from "@mui/icons-material/BookmarkAddOutlined";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import {
   PrepaymentsActionType,
   usePrepaymentsProvider,
@@ -22,36 +26,50 @@ const PrepaymentInputElement = ({ onSaveCalculations }: Props) => {
   const { isSignedIn } = useAuth();
 
   const onPrepaymentChange = useCallback(
-    (startDate: Dayjs) => (newAmount: number) => {
+    (startDate: Dayjs, id: number) => (newAmount: number) => {
       dispatch({
         type: PrepaymentsActionType.UPDATE_AMOUNT,
         startDate,
+        id,
         amount: newAmount,
       });
     },
-    [dispatch]
+    [dispatch],
   );
 
   const onIntervalChange = useCallback(
-    (startDate: Dayjs) => (newInterval: PrepaymentInterval) => {
+    (startDate: Dayjs, id: number) => (newInterval: PrepaymentInterval) => {
       dispatch({
         type: PrepaymentsActionType.UPDATE_INTERVAL,
         startDate,
+        id,
         interval: newInterval,
       });
     },
-    [dispatch]
+    [dispatch],
   );
 
   const onStartDateChange = useCallback(
-    (startDate: Dayjs) => (newStartDate: Dayjs) => {
+    (startDate: Dayjs, id: number) => (newStartDate: Dayjs) => {
       dispatch({
         type: PrepaymentsActionType.UPDATE_START_DATE,
         startDate,
+        id,
         newStartDate,
       });
     },
-    [dispatch]
+    [dispatch],
+  );
+
+  const onRemove = useCallback(
+    (startDate: Dayjs, id: number) => () => {
+      dispatch({
+        type: PrepaymentsActionType.REMOVE_PREPAYMENT,
+        startDate,
+        id,
+      });
+    },
+    [dispatch],
   );
 
   const onAddPrepaymentClick = useCallback(() => {
@@ -62,41 +80,75 @@ const PrepaymentInputElement = ({ onSaveCalculations }: Props) => {
 
   return (
     <div className={styles.inputContainer}>
-      <strong>Prepayments</strong>
+      <div className={styles.heading}>
+        <strong>Prepayments</strong>
+        <span className={styles.hint}>
+          Pay extra towards the principal once or on a schedule.
+        </span>
+      </div>
       <div className={styles.prepaymentsContainer}>
         {prepayments.map((prepayment, i) => (
-          <PaymentInputItem
-            className={styles.prepaymentItem}
-            key={prepayment.startDate.unix() + i}
-            intervalLabel="Interval"
-            amountLabel="Prepayment Amount"
-            dateLabel="Start Month"
-            interval={prepayment.interval}
-            amountValue={prepayment.amount}
-            dateValue={prepayment.startDate}
-            onAmountChange={onPrepaymentChange(prepayment.startDate)}
-            onDateChange={onStartDateChange(prepayment.startDate)}
-            onIntervalChange={onIntervalChange(prepayment.startDate)}
-          />
+          <div
+            className={styles.prepaymentRow}
+            key={prepayment.id ?? prepayment.startDate.unix() + i}
+          >
+            <PaymentInputItem
+              className={styles.prepaymentItem}
+              intervalLabel="Interval"
+              amountLabel="Prepayment Amount"
+              dateLabel="Start Month"
+              interval={prepayment.interval}
+              amountValue={prepayment.amount}
+              dateValue={prepayment.startDate}
+              onAmountChange={onPrepaymentChange(
+                prepayment.startDate,
+                prepayment.id,
+              )}
+              onDateChange={onStartDateChange(
+                prepayment.startDate,
+                prepayment.id,
+              )}
+              onIntervalChange={onIntervalChange(
+                prepayment.startDate,
+                prepayment.id,
+              )}
+            />
+            <Tooltip title="Remove">
+              <IconButton
+                size="small"
+                className={styles.removeButton}
+                aria-label="Remove prepayment"
+                onClick={onRemove(prepayment.startDate, prepayment.id)}
+              >
+                <DeleteOutlineRoundedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </div>
         ))}
       </div>
 
-      <TinyButton
-        className={styles.addPrepaymentButton}
-        onClick={onAddPrepaymentClick}
-        roundBorder
-        centered
-      >{`Add Prepayment`}</TinyButton>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={styles.addButton}
+          onClick={onAddPrepaymentClick}
+        >
+          <AddRoundedIcon fontSize="small" aria-hidden="true" />
+          Add Prepayment
+        </button>
 
-      {/* Saving needs a session, so the option only exists for a signed-in user. */}
-      {isSignedIn && (
-        <TinyButton
-          className={styles.saveCalculationsButton}
-          onClick={onSaveCalculations}
-          roundBorder
-          centered
-        >{`Save Calculations`}</TinyButton>
-      )}
+        {/* Saving needs a session, so the option only exists for a signed-in user. */}
+        {isSignedIn && (
+          <button
+            type="button"
+            className={styles.saveButton}
+            onClick={onSaveCalculations}
+          >
+            <BookmarkAddOutlinedIcon fontSize="small" aria-hidden="true" />
+            Save Calculations
+          </button>
+        )}
+      </div>
     </div>
   );
 };

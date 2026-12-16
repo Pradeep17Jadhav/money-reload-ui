@@ -1,43 +1,24 @@
-.container {
-    width: 100%;
-    max-width: var(--page-max);
-    margin: var(--space-5) auto;
-    padding: 0 var(--space-5);
+/* The toolbar and the list share one surface, so they read as one control. */
+.panel {
+    margin-top: var(--space-5);
+    background: var(--background-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
 }
 
-.pageTitle {
-    font-size: var(--text-3xl);
+.toolbarRow {
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border-color);
 }
 
-.pageSubtitle {
-    font-size: var(--text-lg);
-    font-weight: 400;
-    color: var(--foreground-secondary);
+.tableHeader {
+    padding: var(--space-3) var(--space-5) 0;
 }
 
-.pageTitle,
-.pageSubtitle {
-    text-align: center;
-}
-
-/*
- * Separates the filter row from the totals above it and the results below it,
- * using tone rather than a heavy border, as everywhere else in the app.
- */
-.divider {
-    height: 1px;
-    background-color: var(--border-color);
-    margin: var(--space-5) 0;
-}
-
-.listBanner {
-    border-radius: var(--radius-md);
-    padding: var(--space-3) var(--space-4);
-    margin-bottom: var(--space-5);
-    font-size: var(--text-sm);
-    color: var(--loss);
-    background-color: var(--danger-soft);
-    border: 1px solid var(--danger-border);
+.panelBody {
+    padding: var(--space-4) var(--space-5) var(--space-5);
 }
 
 .loading {
@@ -60,19 +41,6 @@
     color: var(--foreground-secondary);
 }
 
-.confirmActions {
-    composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
-}
-
-/* Shared dialog buttons: the delete confirmation is a dialog like any other. */
-.primaryButton {
-    composes: primaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.secondaryButton {
-    composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
-}
-
 .seedingHint {
     margin: 0 0 var(--space-4);
     padding: var(--space-2) var(--space-3);
@@ -85,20 +53,16 @@
 }
 
 @media (max-width: 600px) {
-    .container {
-        padding: 0 var(--space-4);
+    .panel {
+        border-radius: var(--radius-lg);
     }
 
-    .pageTitle {
-        font-size: var(--text-2xl);
+    .toolbarRow,
+    .panelBody {
+        padding: var(--space-3);
     }
 
-    .pageSubtitle {
-        font-size: var(--text-base);
-    }
-
-    .surface {
-        padding: var(--space-4) var(--space-3);
-        border-radius: var(--radius-sm);
+    .tableHeader {
+        padding: var(--space-3) var(--space-3) 0;
     }
 }

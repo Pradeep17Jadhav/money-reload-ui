@@ -4,22 +4,43 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
 import { PATHS } from "@/constants/path";
 import AddButton from "@/components/Common/AddButton/AddButton";
-import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
-import EmptyState from "@/components/Common/EmptyState/EmptyState";
+import {
+  EmptyState,
+  ErrorBanner,
+  LoadingState,
+  WorkspacePage,
+} from "@/components/Workspace";
+import RepeatOutlinedIcon from "@mui/icons-material/RepeatOutlined";
+import { formatFrequency } from "@/sdk/finance/recurring";
+
+import styles from "@/components/Recurring/RecurringPages.module.css";
 import RecurringItemCard from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
 import { listRecurringItems } from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
 import { getCached, setCached } from "@/helpers/localCache";
 
-const FREQUENCY_GROUPS = ["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "half_yearly", "yearly"];
+const FREQUENCY_GROUPS = [
+  "daily",
+  "weekly",
+  "biweekly",
+  "monthly",
+  "bimonthly",
+  "quarterly",
+  "half_yearly",
+  "yearly",
+];
 
 const RecurringItemsPage = () => {
   const { authorisedRequest } = useAuth();
   const [tab, setTab] = useState<"active" | "paused" | "stopped">("active");
-  const [items, setItems] = useState<RecurringItem[]>(() => getCached<RecurringItem[]>("recurringItems") ?? []);
-  const [loading, setLoading] = useState(() => getCached<RecurringItem[]>("recurringItems") === null);
+  const [items, setItems] = useState<RecurringItem[]>(
+    () => getCached<RecurringItem[]>("recurringItems") ?? [],
+  );
+  const [loading, setLoading] = useState(
+    () => getCached<RecurringItem[]>("recurringItems") === null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -36,10 +57,15 @@ const RecurringItemsPage = () => {
       const list = (res as { items?: RecurringItem[] }).items ?? [];
       setItems(list);
       setCached("recurringItems", list);
-    } catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
-    finally { setLoading(false); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load");
+    } finally {
+      setLoading(false);
+    }
   }, [authorisedRequest]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const filtered = items.filter((item) => item.status === tab);
   const grouped = FREQUENCY_GROUPS.map((freq) => ({
@@ -48,13 +74,15 @@ const RecurringItemsPage = () => {
   })).filter((g) => g.items.length > 0);
 
   return (
-    <AppShell>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Recurring Items</h1>
-        {tab === "active" && (
-          <AddButton href={PATHS.RECURRING_ITEMS_NEW}>Add Recurring Item</AddButton>
-        )}
-      </div>
+    <WorkspacePage
+      title="Recurring Items"
+      subtitle="Rent, bills, SIPs and anything else that repeats, grouped by how often."
+      actions={
+        <AddButton href={PATHS.RECURRING_ITEMS_NEW}>
+          Add recurring item
+        </AddButton>
+      }
+    >
       <SegmentedTabs
         options={[
           { value: "active", label: "Active" },
@@ -63,27 +91,48 @@ const RecurringItemsPage = () => {
         ]}
         value={tab}
         onChange={(v) => setTab(v as typeof tab)}
+        ariaLabel="Item status"
       />
-      <div style={{ marginTop: 16 }}>
-        {error && <p style={{ color: "var(--loss)" }}>{error}</p>}
-        {loading ? <p>Loading…</p> : filtered.length === 0 ? (
-          <EmptyState title="No recurring items" description="Nothing in this tab." />
+      <div className={styles.body}>
+        {error && <ErrorBanner>{error}</ErrorBanner>}
+        {loading ? (
+          <LoadingState label="Loading recurring items" />
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            icon={<RepeatOutlinedIcon />}
+            title="No recurring items"
+            message="Nothing in this tab."
+          />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div className={styles.groups}>
             {grouped.map((group) => (
-              <div key={group.freq}>
-                <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: 8, textTransform: "capitalize" }}>{group.freq.replace("_", " ")}</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  {group.items.map((item) => <RecurringItemCard key={item.id} item={item} />)}
+              <section
+                key={group.freq}
+                aria-label={formatFrequency(group.freq)}
+              >
+                <h2 className={styles.groupTitle}>
+                  {formatFrequency(group.freq)}
+                  <span className={styles.groupCount}>
+                    {group.items.length}
+                  </span>
+                </h2>
+                <div className={styles.list}>
+                  {group.items.map((item) => (
+                    <RecurringItemCard key={item.id} item={item} />
+                  ))}
                 </div>
-              </div>
+              </section>
             ))}
           </div>
         )}
       </div>
-    </AppShell>
+    </WorkspacePage>
   );
 };
 
-const RecurringItemsRoutePage = () => (<RequireAuth><RecurringItemsPage /></RequireAuth>);
+const RecurringItemsRoutePage = () => (
+  <RequireAuth>
+    <RecurringItemsPage />
+  </RequireAuth>
+);
 export default RecurringItemsRoutePage;

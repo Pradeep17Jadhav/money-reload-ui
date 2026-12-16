@@ -1,5 +1,25 @@
 .faqs {
-    margin-top: var(--space-7);
-    max-width: 960px;
+    width: 100%;
+    max-width: 900px;
     margin-inline: auto;
+}
+
+.heading {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-2xl);
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.question {
+    font-weight: 600 !important;
+}
+
+.answer {
+    color: var(--foreground-secondary);
+    line-height: var(--leading-relaxed) !important;
 }

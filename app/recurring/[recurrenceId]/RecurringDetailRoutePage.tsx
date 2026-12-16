@@ -3,11 +3,29 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/authContext";
-import AppShell from "@/components/Navigation/AppShell/AppShell";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
-import { getRecurringItem, removeRecurringItem, createRecurringPayment } from "@/services/finance/recurring";
+import {
+  getRecurringItem,
+  removeRecurringItem,
+  createRecurringPayment,
+} from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
-import EmptyState from "@/components/Common/EmptyState/EmptyState";
+import {
+  ConfirmDialog,
+  EmptyState,
+  ErrorBanner,
+  LoadingState,
+  RecordCard,
+  StatusPill,
+  WorkspacePage,
+} from "@/components/Workspace";
+import { usePendingDelete } from "@/hooks/Common/usePendingDelete";
+import { formatPaise } from "@/helpers/money";
+import { formatDateOnly } from "@/helpers/dates";
+import { formatFrequency } from "@/sdk/finance/recurring";
+import { PATHS } from "@/constants/path";
+
+import styles from "@/components/Recurring/RecurringPages.module.css";
 
 const RecurringDetailPage = () => {
   const { authorisedRequest } = useAuth();
@@ -20,12 +38,16 @@ const RecurringDetailPage = () => {
 
   useEffect(() => {
     (async () => {
-      setLoading(true); setError(null);
+      setLoading(true);
+      setError(null);
       try {
         const res = await getRecurringItem(authorisedRequest, id);
         setItem(res);
-      } catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
-      finally { setLoading(false); }
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Failed to load");
+      } finally {
+        setLoading(false);
+      }
     })();
   }, [authorisedRequest, id]);
 
@@ -38,42 +60,110 @@ const RecurringDetailPage = () => {
       });
       const res = await getRecurringItem(authorisedRequest, id);
       setItem(res);
-    } catch (e) { setError(e instanceof Error ? e.message : "Payment failed"); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Payment failed");
+    }
   };
 
-  const remove = async () => {
-    if (!window.confirm("Delete this recurring item?")) return;
+  const deletion = usePendingDelete<string>(async (itemId) => {
     try {
-      await removeRecurringItem(authorisedRequest, id);
-      router.push("/recurringItems");
-    } catch (e) { setError(e instanceof Error ? e.message : "Delete failed"); }
-  };
+      await removeRecurringItem(authorisedRequest, itemId);
+      router.push(PATHS.RECURRING_ITEMS);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Delete failed");
+    }
+  });
+
+  if (loading) {
+    return <LoadingState label="Loading recurring item" />;
+  }
 
   return (
-    <AppShell>
-      {loading ? <p>Loading…</p> : error ? <p style={{ color: "var(--loss)" }}>{error}</p> : !item ? (
-        <EmptyState title="Not found" />
+    <WorkspacePage
+      title={item?.title ?? "Recurring item"}
+      subtitle={item ? formatFrequency(item.frequency) : undefined}
+      actions={
+        item ? (
+          <>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => deletion.ask(item.id)}
+            >
+              Delete
+            </button>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={() => void markPaid()}
+            >
+              Mark paid
+            </button>
+          </>
+        ) : undefined
+      }
+    >
+      {error && <ErrorBanner>{error}</ErrorBanner>}
+      {!item ? (
+        !error && (
+          <EmptyState
+            title="Not found"
+            message="This recurring item may have been deleted."
+          />
+        )
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>{item.title}</h1>
-          <div style={{ padding: 16, borderRadius: 12, background: "var(--background-secondary)", border: "1px solid var(--border-color)" }}>
-            <div>Frequency: {item.frequency}</div>
-            <div>Amount: {item.amountMode === "fixed" ? item.fixedAmount : "Variable"}</div>
-            <div>Status: {item.status}</div>
-            <div>Due state: {item.dueState}</div>
-            <div>Next due: {item.nextDueDate ?? "—"}</div>
-            <div>Days until due: {item.daysUntilDue ?? "—"}</div>
-            {item.tagId && <div>Tag: {item.tagId} / {item.subtagId}</div>}
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={markPaid} style={{ padding: "8px 16px", borderRadius: 8, background: "var(--primary)", color: "#fff", border: "none", cursor: "pointer" }}>Mark paid</button>
-            <button onClick={remove} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--border-color)", background: "transparent", cursor: "pointer" }}>Delete</button>
-          </div>
-        </div>
+        <RecordCard
+          title={item.title}
+          subtitle={
+            item.tagId
+              ? `${item.tagId}${item.subtagId ? ` / ${item.subtagId}` : ""}`
+              : undefined
+          }
+          trailing={
+            <StatusPill tone={item.status === "active" ? "success" : "neutral"}>
+              {item.status}
+            </StatusPill>
+          }
+          stats={[
+            {
+              label: "Amount",
+              value:
+                item.amountMode === "fixed" && item.fixedAmount !== null
+                  ? formatPaise(item.fixedAmount)
+                  : "Variable",
+              strong: true,
+            },
+            {
+              label: "Frequency",
+              value: formatFrequency(item.frequency),
+              strong: true,
+            },
+            {
+              label: "Next due",
+              value: item.nextDueDate ? formatDateOnly(item.nextDueDate) : "—",
+            },
+            { label: "Days until due", value: item.daysUntilDue ?? "—" },
+            { label: "Due state", value: item.dueState ?? "—" },
+          ]}
+        />
       )}
-    </AppShell>
+      <ConfirmDialog
+        open={deletion.isOpen}
+        title="Delete recurring item"
+        message="This recurring item and its payment history will be removed."
+        busy={deletion.isDeleting}
+        onCancel={deletion.cancel}
+        onConfirm={() => {
+          void deletion.confirm();
+        }}
+      />
+    </WorkspacePage>
   );
 };
 
-const RecurringDetailRoutePage = () => (<RequireAuth><RecurringDetailPage /></RequireAuth>);
+const RecurringDetailRoutePage = () => (
+  <RequireAuth>
+    <RecurringDetailPage />
+  </RequireAuth>
+);
 export default RecurringDetailRoutePage;

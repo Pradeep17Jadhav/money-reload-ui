@@ -50,6 +50,10 @@ const footerDataDesktop = [
     title: "Company",
     columnItems: [
       {
+        columnItemLabel: "Blog",
+        href: "./blog",
+      },
+      {
         columnItemLabel: "About Us",
         href: "./about-us",
       },

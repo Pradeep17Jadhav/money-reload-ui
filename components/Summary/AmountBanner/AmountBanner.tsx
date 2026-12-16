@@ -1,30 +1,52 @@
-import { Ref } from "react";
-import { ToWords } from "to-words";
+import { ReactNode, Ref } from "react";
+import { amountInWords } from "@/helpers/words";
 import { useCurrency } from "@/contexts/currency";
 
 import styles from "./AmountBanner.module.css";
 
+export type BannerStat = {
+  label: string;
+  value: string;
+};
+
 type Props = {
   amount: number;
+  /** What the amount is, e.g. "EMI" or "Maturity amount". */
   prefix?: string;
+  /** Small figures shown under the headline, e.g. invested and returns. */
+  stats?: BannerStat[];
+  /** Extra content under the stats, such as a note. */
+  children?: ReactNode;
   ref?: Ref<HTMLDivElement>;
 };
 
-const AmountBanner = ({ amount, ref, prefix }: Props) => {
-  const { formatAmount } = useCurrency();
-  const toWords = new ToWords();
+/** The headline result of a calculator: one big figure on the brand gradient. */
+const AmountBanner = ({ amount, ref, prefix, stats, children }: Props) => {
+  const { formatAmount, currency } = useCurrency();
+  const label = prefix?.trim();
 
   return (
-    <div className={styles.banner} ref={ref}>
+    <div className={styles.banner} ref={ref} aria-live="polite">
+      {label && <span className={styles.prefix}>{label}</span>}
       <div className={styles.amount}>
-        {prefix && <span className={styles.prefix}>{prefix}</span>}
         <span>{formatAmount(amount)}</span>
       </div>
       {!!amount && (
         <div className={styles.caption}>
-          {toWords.convert(parseFloat(amount.toFixed(2)))}
+          {amountInWords(parseFloat(amount.toFixed(2)), currency)}
         </div>
       )}
+      {!!stats?.length && (
+        <dl className={styles.stats}>
+          {stats.map((stat) => (
+            <div key={stat.label} className={styles.stat}>
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {children}
     </div>
   );
 };

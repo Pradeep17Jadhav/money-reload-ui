@@ -47,6 +47,10 @@ failures. Legacy page suites were consolidated into table-driven suites under `a
 - `services/apiClient.ts` (transport), `services/auth/*` (auth + Telegram pairing),
   `services/finance/records.ts` (generic CRUD), `contexts/authContext.tsx`, `helpers/apiErrors.ts`,
   `types/AuthTypes.ts` / `types/FinanceTypes.ts`, `hooks/Finance/*`.
+- `sdk/finance/*` — pure finance maths (loan solve modes, amortisation, returns, recurring costs).
+- `components/Workspace/*` — signed-in page frame, cards, states and confirm dialog;
+  `components/Navigation/*` — app shell (only on `isAppRoute` paths); `components/Calculator/*` —
+  calculator page shell and shared summaries.
 
 ## Review checklist before finishing
 

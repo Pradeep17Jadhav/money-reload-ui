@@ -136,12 +136,13 @@ export default function RootLayout({
         <ThemeProvider>
           <CurrencyProvider>
             <AuthProvider>
-              <AppBar />
+              {/* One emotion cache for everything MUI renders, so server and client styles match. */}
               <AppRouterCacheProvider>
+                <AppBar />
                 <AppShellGate>{children}</AppShellGate>
+                <Footer />
+                <ScrollToTop />
               </AppRouterCacheProvider>
-              <Footer />
-              <ScrollToTop />
             </AuthProvider>
           </CurrencyProvider>
         </ThemeProvider>

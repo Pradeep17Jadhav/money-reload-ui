@@ -1,7 +1,3 @@
-import AppDialog from "@/components/Common/AppDialog/AppDialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
 import CircularProgress from "@mui/material/CircularProgress";
 import Pagination from "@mui/material/Pagination";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
@@ -16,6 +12,12 @@ import { FieldGroup } from "@/components/Records/Field/Field";
 import type { RecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import type { RecordCollection } from "@/hooks/Finance/useRecordCollection";
 import type { SelectOption } from "@/constants/records";
+import {
+  ConfirmDialog,
+  ErrorBanner,
+  LoadingState,
+  WorkspacePage,
+} from "@/components/Workspace";
 
 import styles from "./RecordsPage.module.css";
 
@@ -116,115 +118,120 @@ const RecordsPage = <TItem,>({
   } = screen;
 
   const hasActiveFilters = Boolean(
-    query.search || query.from || query.to || filters.some((filter) => query[filter.key as keyof typeof query])
+    query.search ||
+    query.from ||
+    query.to ||
+    filters.some((filter) => query[filter.key as keyof typeof query]),
   );
 
   return (
     <RequireAuth>
-      <main className={styles.container}>
-        <h1 className={styles.pageTitle}>{title}</h1>
-        <h2 className={styles.pageSubtitle}>{subtitle}</h2>
-
+      <WorkspacePage title={title} subtitle={subtitle}>
         <SummaryTiles
-            tiles={summaryTiles}
-            isLoading={isSummaryLoading}
-            error={summaryError}
-          />
+          tiles={summaryTiles}
+          isLoading={isSummaryLoading}
+          error={summaryError}
+        />
 
-          <div className={styles.divider} />
-
-          <RecordToolbar
-            query={query}
-            sortOptions={sortOptions}
-            filters={filters}
-            hasActiveFilters={hasActiveFilters}
-            onChange={collection.updateQuery}
-            onReset={collection.resetFilters}
-            onAdd={screen.openCreate}
-            addLabel={addLabel}
-            secondaryAction={secondaryAction}
-            monthYearFilter={monthYearFilter}
-          />
-
-          <div className={styles.divider} />
+        <section className={styles.panel} aria-label={caption}>
+          <div className={styles.toolbarRow}>
+            <RecordToolbar
+              query={query}
+              sortOptions={sortOptions}
+              filters={filters}
+              hasActiveFilters={hasActiveFilters}
+              onChange={collection.updateQuery}
+              onReset={collection.resetFilters}
+              onAdd={screen.openCreate}
+              addLabel={addLabel}
+              secondaryAction={secondaryAction}
+              monthYearFilter={monthYearFilter}
+            />
+          </div>
 
           {/*
            * Between the toolbar and the table, because that is where a control over *what the
-           * table is showing* belongs. Above the heading it would read as part of the page's
-           * furniture; inside the toolbar it would sit among filters that do something
-           * different — narrowing by search or sort leaves the list alone, whereas these tabs
-           * decide what is in it at all.
+           * table is showing* belongs: these tabs decide what is in the list at all, unlike the
+           * search and sort above, which only narrow it.
            */}
-          {tableHeader}
+          {tableHeader ? (
+            <div className={styles.tableHeader}>{tableHeader}</div>
+          ) : null}
 
-          {seedingHint && (
-            <p className={styles.seedingHint} role="status" data-testid="records-seeding-hint">
-              {seedingHint}
-            </p>
-          )}
+          <div className={styles.panelBody}>
+            {seedingHint && (
+              <p
+                className={styles.seedingHint}
+                role="status"
+                data-testid="records-seeding-hint"
+              >
+                {seedingHint}
+              </p>
+            )}
 
-          {isSeeding && (
-            <div
-              className={styles.loading}
-              role="status"
-              aria-live="polite"
-              data-testid="records-seeding"
-            >
-              <CircularProgress size={28} aria-label="Adding loan instalments" />
-              <span>Adding this month&apos;s loan instalments</span>
-            </div>
-          )}
+            {isSeeding && (
+              <div
+                className={styles.loading}
+                role="status"
+                aria-live="polite"
+                data-testid="records-seeding"
+              >
+                <CircularProgress
+                  size={28}
+                  aria-label="Adding loan instalments"
+                />
+                <span>Adding this month&apos;s loan instalments</span>
+              </div>
+            )}
 
-          {error && (
-            <p className={styles.listBanner} role="alert" data-testid="records-error">
-              {error}
-            </p>
-          )}
+            {error && <ErrorBanner testId="records-error">{error}</ErrorBanner>}
 
-          {isLoading ? (
-            <div className={styles.loading} role="status" aria-live="polite" data-testid="records-loading">
-              <CircularProgress size={28} aria-label={`Loading ${caption}`} />
-              <span>Loading records</span>
-            </div>
-          ) : (
-            <div data-testid="records-table-region">
-              <RecordTable
-                columns={columns}
-                items={items}
-                getId={screen.getId}
-                onEdit={
-                  // A row the screen claims for itself; every other row falls through to the
-                  // generic dialog. Returning `false` is how a screen says "not this one".
-                  onRowEdit
-                    ? (item: TItem) => {
-                        if (!onRowEdit(item)) {
-                          screen.openEdit(item);
-                        }
-                      }
-                    : screen.openEdit
-                }
-                onDelete={screen.askDelete}
-                emptyMessage={emptyMessage}
-                caption={caption}
+            {isLoading ? (
+              <LoadingState
+                label={`Loading ${caption}`}
+                testId="records-loading"
               />
+            ) : (
+              <div data-testid="records-table-region">
+                <RecordTable
+                  columns={columns}
+                  items={items}
+                  getId={screen.getId}
+                  onEdit={
+                    // A row the screen claims for itself; every other row falls through to the
+                    // generic dialog. Returning `false` is how a screen says "not this one".
+                    onRowEdit
+                      ? (item: TItem) => {
+                          if (!onRowEdit(item)) {
+                            screen.openEdit(item);
+                          }
+                        }
+                      : screen.openEdit
+                  }
+                  onDelete={screen.askDelete}
+                  emptyMessage={emptyMessage}
+                  caption={caption}
+                />
 
-              {meta && meta.totalPages > 1 && (
-                <div className={styles.footer}>
-                  <span data-testid="records-total">
-                    {meta.total} record{meta.total === 1 ? "" : "s"}
-                  </span>
-                  <Pagination
-                    count={meta.totalPages}
-                    page={query.page ?? 1}
-                    onChange={(_event, page) => collection.setPage(page)}
-                    color="primary"
-                    size="small"
-                  />
-                </div>
-              )}
-            </div>
-          )}
-      </main>
+                {meta && meta.totalPages > 1 && (
+                  <div className={styles.footer}>
+                    <span data-testid="records-total">
+                      {meta.total} record{meta.total === 1 ? "" : "s"}
+                    </span>
+                    <Pagination
+                      count={meta.totalPages}
+                      page={query.page ?? 1}
+                      onChange={(_event, page) => collection.setPage(page)}
+                      color="primary"
+                      size="small"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      </WorkspacePage>
 
       <RecordDialog
         open={isDialogOpen}
@@ -254,38 +261,15 @@ const RecordsPage = <TItem,>({
         </form>
       </RecordDialog>
 
-      <AppDialog
+      <ConfirmDialog
         open={isDeleteOpen}
-        onClose={screen.closeDelete}
-        size="xs"
-        testId="delete-record-dialog"
-        fullScreen
-      >
-        <DialogTitle>Delete {caption}</DialogTitle>
-        <DialogContent data-testid="delete-confirm-body">
-          <p>{deleteMessage}</p>
-        </DialogContent>
-        <DialogActions className={styles.confirmActions}>
-          <button
-            type="button"
-            className={styles.secondaryButton}
-            onClick={screen.closeDelete}
-            data-testid="delete-cancel"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={styles.primaryButton}
-            onClick={() => {
-              void screen.confirmDelete();
-            }}
-            data-testid="delete-confirm"
-          >
-            Delete
-          </button>
-        </DialogActions>
-      </AppDialog>
+        title={`Delete ${caption}`}
+        message={deleteMessage}
+        onCancel={screen.closeDelete}
+        onConfirm={() => {
+          void screen.confirmDelete();
+        }}
+      />
     </RequireAuth>
   );
 };

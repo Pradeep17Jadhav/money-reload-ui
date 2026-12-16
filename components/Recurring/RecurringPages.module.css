@@ -1,0 +1,45 @@
+/* Shared layout for the recurring dues, items and detail screens. */
+.body {
+  margin-top: var(--space-5);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.groupCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-size: 0.75rem;
+}
+
+.primaryButton {
+  composes: primaryButton from "../Common/DialogStyles/DialogStyles.module.css";
+}
+
+.secondaryButton {
+  composes: secondaryButton from "../Common/DialogStyles/DialogStyles.module.css";
+}

@@ -1,54 +1,32 @@
 .appbarContainer {
-    background-color: color-mix(in srgb, var(--surface-raised) 88%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border-color);
-    /* Sticky, so navigation stays reachable on long calculator and policy pages.
-       Positioned for the z-index below, exactly as before. */
     position: sticky;
     top: 0;
-    z-index: 20;
-    box-shadow: var(--shadow-primary);
+    z-index: 50;
+    width: 100%;
+    background-color: var(--surface-glass);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .appbarToolbar {
-    gap: var(--space-1);
-}
-
-.appbarContainer .logo {
-    cursor: pointer;
-    margin: 0;
-}
-
-.logoText {
-    padding: 0 var(--space-2);
-    letter-spacing: -0.04em;
-    font-weight: 800;
-    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
-    white-space: nowrap;
-}
-
-.highlighted {
-    color: var(--primary);
-}
-
-.logoLink {
     display: flex;
     align-items: center;
-    height: auto;
-    width: fit-content;
-    border-radius: var(--radius-md);
+    gap: var(--space-2);
+    height: var(--appbar-height);
+    padding: 0 var(--space-5);
 }
 
 .logoContainer {
-    flex-grow: 1;
+    flex: 1 1 auto;
     min-width: 0;
 }
 
 .navLinkContainer {
-    display: flex;
+    display: none;
     align-items: center;
-    height: 64px;
+    gap: var(--space-1);
+    height: 100%;
     min-width: 0;
 }
 
@@ -69,42 +47,148 @@
 }
 
 .navLink {
-    box-sizing: content-box;
-    display: flex;
-    justify-content: center;
+    display: inline-flex;
     align-items: center;
-    cursor: pointer;
+    gap: 6px;
+    height: 40px;
     padding: 0 var(--space-3);
-    margin: 0;
-    min-height: 100%;
     font-size: var(--text-sm);
     font-weight: 500;
     white-space: nowrap;
-    border-bottom: 2px solid transparent;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    transition: color var(--motion-fast), background-color var(--motion-fast),
-        border-color var(--motion-fast);
+    color: var(--foreground-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-pill);
+    transition: color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .navLink:hover {
-    color: var(--primary);
-    background-color: var(--accent-soft);
+    color: var(--foreground);
+    background-color: var(--hover-background);
 }
 
 .activeNavLink {
-    border-bottom-color: var(--primary);
     color: var(--primary);
     background-color: var(--accent-soft);
 }
 
 .navLink:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
 }
 
-@media (max-width: 1200px) {
-    .navLink {
-        padding: 0 var(--space-2);
-        font-size: 0.82rem;
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.desktopOnly {
+    display: none;
+}
+
+.menuButton {
+    color: var(--foreground);
+}
+
+@media (min-width: 900px) {
+    .navLinkContainer,
+    .desktopOnly {
+        display: flex;
     }
+
+    .menuButton.menuButton {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .appbarToolbar {
+        padding: 0 var(--space-3);
+        gap: var(--space-1);
+    }
+}
+
+/* Mobile menu sheet */
+.sheet.sheet {
+    display: flex;
+    flex-direction: column;
+    width: min(340px, 88vw);
+    background: var(--background-secondary);
+    background-image: none;
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+.sheetHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--appbar-height);
+    padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sheetBody {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: var(--space-4);
+}
+
+.sheetSection {
+    margin-top: var(--space-5);
+}
+
+.sheetSectionTitle {
+    margin: 0 0 var(--space-2);
+    padding: 0 var(--space-1);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--foreground-caption);
+}
+
+.sheetTools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sheetTool {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--foreground);
+    text-decoration: none;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: border-color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.sheetTool:hover,
+.sheetToolActive {
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--border-color));
+    background: var(--hover-background);
+}
+
+.sheetToolIcon {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--primary);
+}
+
+.sheetFooter {
+    padding: var(--space-4);
+    border-top: 1px solid var(--border-color);
 }

@@ -1,31 +1,35 @@
 .container {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(120px, 0.9fr) minmax(130px, 1.1fr) minmax(150px, 1fr);
     align-items: center;
     gap: var(--space-2);
 }
 
 .amountInput {
     margin: 0 !important;
-    min-width: 140px;
-    flex: 1 1 140px;
+    min-width: 0;
 }
 
 .intervalInput {
     font-size: var(--text-sm) !important;
 }
 
+.dateInput {
+    width: 100% !important;
+    min-width: 0;
+}
+
 .dateInput input {
     font-size: var(--text-sm) !important;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 640px) {
     .container {
-        justify-content: flex-start;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 
-    .dateInput {
-        width: 100% !important;
+    .amountInput {
+        grid-column: 1 / -1;
+        grid-row: 1;
     }
 }
