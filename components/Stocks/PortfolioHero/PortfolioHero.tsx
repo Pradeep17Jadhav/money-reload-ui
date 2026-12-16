@@ -6,6 +6,8 @@ import styles from "./PortfolioHero.module.css";
 
 type Props = {
   summary: PortfolioSummary;
+  /** What the "as of" time refers to: market prices or fund NAVs. */
+  asOfLabel?: string;
 };
 
 const signed = (paise: number) =>
@@ -14,7 +16,7 @@ const signedPercent = (value: number | null) =>
   value === null ? "" : ` (${value > 0 ? "+" : ""}${formatPercent(value)})`;
 
 /** The portfolio's headline figures on the ink hero band. */
-const PortfolioHero = ({ summary }: Props) => (
+const PortfolioHero = ({ summary, asOfLabel = "Prices" }: Props) => (
   <section
     className={styles.hero}
     aria-label="Portfolio totals"
@@ -27,8 +29,8 @@ const PortfolioHero = ({ summary }: Props) => (
       </span>
       <span className={styles.asOf}>
         {summary.quotesAsOf
-          ? `Prices as of ${formatTimestamp(summary.quotesAsOf)}${summary.stale ? " · some prices could not be refreshed" : ""}`
-          : "No live prices yet"}
+          ? `${asOfLabel} as of ${formatTimestamp(summary.quotesAsOf)}${summary.stale ? " · some could not be refreshed" : ""}`
+          : `No live ${asOfLabel.toLowerCase()} yet`}
       </span>
     </div>
     <dl className={styles.grid}>

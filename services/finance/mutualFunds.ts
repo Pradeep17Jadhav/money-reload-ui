@@ -42,7 +42,11 @@ export const getFundHolding = (request: AuthedRequest, id: string) =>
 
 export const addFundPurchase = (
   request: AuthedRequest,
-  payload: { schemeCode: string; purchases: FundPurchaseInput[] },
+  payload: {
+    schemeCode: string;
+    purchases?: FundPurchaseInput[];
+    sip?: SipInput;
+  },
 ) =>
   request<HoldingReply & { created: boolean }>("/mutual-funds", {
     method: "POST",
