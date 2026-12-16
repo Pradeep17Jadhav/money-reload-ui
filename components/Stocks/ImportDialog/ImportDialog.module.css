@@ -1,0 +1,51 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--foreground-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.fileLabel {
+  display: inline-flex;
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.fileLabel:focus-within span {
+  box-shadow: var(--focus-ring);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+}
+
+.preview li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+}

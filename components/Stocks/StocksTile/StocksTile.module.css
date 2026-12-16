@@ -1,0 +1,70 @@
+.tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: var(--ring), var(--shadow-sm);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow var(--motion-fast);
+}
+
+.tile:hover {
+  box-shadow: var(--ring), var(--shadow-md);
+}
+
+.tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.figures {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--foreground-secondary);
+  font-size: var(--text-sm);
+}
+
+.value {
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  color: var(--foreground-caption);
+  font-size: var(--text-sm);
+}
+
+.chevron {
+  flex: 0 0 auto;
+  color: var(--foreground-caption);
+}
