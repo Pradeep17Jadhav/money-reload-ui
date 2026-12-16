@@ -1,6 +1,7 @@
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  /* The headline value keeps its width; the stat cards wrap into more rows instead. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 2fr);
   align-items: end;
   gap: var(--space-5);
   padding: var(--space-6);
