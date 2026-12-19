@@ -1,0 +1,137 @@
+/* Shared surfaces for the stocks screens. Every colour and size comes from app/globals.css. */
+
+.profit {
+  color: var(--profit);
+}
+
+.loss {
+  color: var(--loss);
+}
+
+.flat {
+  color: var(--foreground-secondary);
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A white card drawn with the v2 ring + soft shadow. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: var(--ring), var(--shadow-sm);
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.panelTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.panelHint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--foreground-caption);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--space-5);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.muted {
+  color: var(--foreground-caption);
+  font-size: var(--text-sm);
+}
+
+.symbol {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.symbolLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.symbolLink:hover .symbol,
+.symbolLink:focus-visible .symbol {
+  color: var(--primary);
+}
+
+.symbolLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+.exchangeTag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--foreground-caption);
+  font-size: 0.68rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.subName {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--foreground-caption);
+  font-size: var(--text-xs);
+}
+
+/* Form actions for the stock dialogs and the purchase form, from the shared dialog styles. */
+.actions {
+  composes: actions from "../Common/DialogStyles/DialogStyles.module.css";
+}
+
+.primaryButton {
+  composes: primaryButton from "../Common/DialogStyles/DialogStyles.module.css";
+}
+
+.secondaryButton {
+  composes: secondaryButton from "../Common/DialogStyles/DialogStyles.module.css";
+}
+
+.dangerButton {
+  composes: dangerButton from "../Common/DialogStyles/DialogStyles.module.css";
+}

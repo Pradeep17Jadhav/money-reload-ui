@@ -21,6 +21,9 @@ import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
 import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
+import DonutSmallOutlinedIcon from "@mui/icons-material/DonutSmallOutlined";
+import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
+import CandlestickChartOutlinedIcon from "@mui/icons-material/CandlestickChartOutlined";
 
 export const BLOG_PATH = "/blog";
 export const ABOUT_US_PATH = "/about-us";
@@ -55,6 +58,11 @@ export enum PATHS {
   TRANSACTIONS = "/transactions",
   FD = "/fd",
   RD = "/rd",
+  STOCKS = "/stocks",
+  STOCKS_NEW = "/stocks/new",
+  MUTUAL_FUNDS = "/mutual-funds",
+  MUTUAL_FUNDS_NEW = "/mutual-funds/new",
+  PORTFOLIO = "/portfolio",
   CREDIT_CARDS = "/creditCards",
   DEBIT_CARDS = "/debitCards",
 }
@@ -136,6 +144,27 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     tooltip: "Recurring deposits you hold",
     group: "Investments",
     icon: AutorenewOutlinedIcon,
+  },
+  {
+    to: PATHS.STOCKS,
+    label: "Stocks",
+    tooltip: "Shares you hold, at live prices",
+    group: "Investments",
+    icon: CandlestickChartOutlinedIcon,
+  },
+  {
+    to: PATHS.MUTUAL_FUNDS,
+    label: "Mutual Funds",
+    tooltip: "Mutual funds and SIPs, at the latest NAV",
+    group: "Investments",
+    icon: DonutSmallOutlinedIcon,
+  },
+  {
+    to: PATHS.PORTFOLIO,
+    label: "Portfolio",
+    tooltip: "Allocation, growth and capital gains across stocks and funds",
+    group: "Investments",
+    icon: InsightsOutlinedIcon,
   },
   {
     to: PATHS.CREDIT_CARDS,
