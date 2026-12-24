@@ -1,78 +1,15 @@
 .bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  --uir-bottom-nav-fill: var(--surface-glass);
+  --uir-bottom-nav-border: var(--border-color);
   z-index: 40;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
-  background: var(--surface-glass);
   backdrop-filter: saturate(180%) blur(16px);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
-  border-top: 1px solid var(--border-color);
-  box-shadow: 0 -6px 24px rgba(16, 24, 40, 0.06);
 }
 
 @media (min-width: 1024px) {
   .bar {
     display: none;
   }
-}
-
-.link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 56px;
-  padding: var(--space-1) 0;
-  border: none;
-  background: transparent;
-  color: var(--foreground-secondary);
-  text-decoration: none;
-  font: inherit;
-  font-size: 0.7rem;
-  font-weight: 500;
-  min-width: 0;
-  text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.link:focus-visible {
-  outline: none;
-}
-
-.link:focus-visible .pill {
-  box-shadow: var(--focus-ring);
-}
-
-.pill {
-  display: inline-grid;
-  place-items: center;
-  width: 52px;
-  height: 30px;
-  border-radius: var(--radius-pill);
-  transition: background-color var(--motion-fast), color var(--motion-fast);
-}
-
-.label {
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.link.active {
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.link.active .pill {
-  background: var(--accent-soft);
 }
 
 .sheet.sheet {

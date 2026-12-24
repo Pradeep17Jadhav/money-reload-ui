@@ -30,9 +30,8 @@
 .brand {
   display: flex;
   align-items: center;
-  height: var(--appbar-height);
-  flex: 0 0 auto;
-  padding: 0 var(--space-5);
+  height: calc(var(--appbar-height) - 2 * var(--space-3));
+  padding: 0 var(--space-2);
 }
 
 .collapsed .brand {
@@ -40,30 +39,7 @@
   padding: 0;
 }
 
-.scroll {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: var(--space-2) var(--space-3) var(--space-5);
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
-}
-
-.footer {
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--space-3);
-  border-top: 1px solid var(--ink-line);
-}
-
-.collapsed .footer {
-  justify-content: center;
-}
-
-.toggle {
-  color: var(--ink-muted) !important;
-}
-
-.toggle:hover {
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.06) !important;
+/* The rail is wider than a square button, so its links fill it. */
+.collapsed :global(.uir-side-nav__link) {
+  inline-size: 100%;
 }

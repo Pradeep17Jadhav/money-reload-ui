@@ -1,24 +1,34 @@
 "use client";
 
-import React from "react";
-import { Tooltip } from "uireload";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import classnames from "classnames";
+import { SideNav, type SideNavProps } from "uireload";
 import { groupNavPages, isActivePath } from "@/constants/path";
 import type { PrivatePage } from "@/constants/path";
 
 import styles from "./NavList.module.css";
 
-type Props = {
+type Props = Pick<
+  SideNavProps,
+  | "className"
+  | "collapsed"
+  | "collapsible"
+  | "header"
+  | "label"
+  | "onCollapsedChange"
+> & {
   pages: PrivatePage[];
   pathname: string | null;
-  /** Icon-only rail: group titles hide and labels move into tooltips. */
-  collapsed?: boolean;
   /** Called after a link is chosen, e.g. to close a sheet. */
   onNavigate?: () => void;
   /** `dark` for the ink sidebar, `light` for sheets on a white surface. */
   tone?: "light" | "dark";
-  className?: string;
+};
+
+const MESSAGES = {
+  "sideNav.collapse": "Collapse navigation",
+  "sideNav.expand": "Expand navigation",
 };
 
 /**
@@ -28,53 +38,44 @@ type Props = {
 const NavList = ({
   pages,
   pathname,
-  collapsed = false,
   onNavigate,
   tone = "light",
+  label = "Workspace pages",
   className,
-}: Props) => (
-  <div
-    className={classnames(
-      styles.list,
-      { [styles.collapsed]: collapsed, [styles.dark]: tone === "dark" },
-      className,
-    )}
-  >
-    {groupNavPages(pages).map(({ group, pages: groupPages }) => (
-      <div key={group} className={styles.group} role="group" aria-label={group}>
-        <div className={styles.groupTitle} aria-hidden="true">
-          {group}
-        </div>
-        {groupPages.map((page) => {
-          const Icon = page.icon;
-          const active = isActivePath(pathname, page.to);
-          const link = (
-            <Link
-              key={page.to}
-              href={page.to}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              aria-label={collapsed ? page.label : undefined}
-              className={classnames(styles.link, { [styles.active]: active })}
-            >
-              <span className={styles.iconWrap}>
-                <Icon className={styles.icon} />
-              </span>
-              <span className={styles.label}>{page.label}</span>
-            </Link>
-          );
+  ...sideNav
+}: Props) => {
+  const items = useMemo(
+    () =>
+      groupNavPages(pages).map(({ group, pages: groupPages }) => ({
+        type: "group" as const,
+        id: group,
+        label: group,
+        items: groupPages.map(({ to, label: pageLabel, icon: Icon }) => ({
+          id: to,
+          label: pageLabel,
+          href: to,
+          icon: <Icon />,
+        })),
+      })),
+    [pages],
+  );
 
-          return collapsed ? (
-            <Tooltip key={page.to} label={page.label} placement="inline-end">
-              {link}
-            </Tooltip>
-          ) : (
-            link
-          );
-        })}
-      </div>
-    ))}
-  </div>
-);
+  return (
+    <SideNav
+      {...sideNav}
+      items={items}
+      current={pages.find((page) => isActivePath(pathname, page.to))?.to}
+      label={label}
+      linkComponent={Link}
+      messages={MESSAGES}
+      onNavigate={onNavigate}
+      className={classnames(
+        styles.list,
+        { [styles.dark]: tone === "dark" },
+        className,
+      )}
+    />
+  );
+};
 
 export default NavList;

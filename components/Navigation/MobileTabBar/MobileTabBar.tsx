@@ -3,7 +3,7 @@
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import classnames from "classnames";
+import { BottomNav } from "uireload";
 import AppsFilledIcon from "uireload/icons/AppsFilled";
 import CloseIcon from "uireload/icons/Close";
 import { Drawer, IconButton } from "@/components/Elements";
@@ -31,41 +31,31 @@ const MobileTabBar = () => {
   const openMore = useCallback(() => setIsMoreOpen(true), []);
   const closeMore = useCallback(() => setIsMoreOpen(false), []);
 
-  const isOnTab = MOBILE_TABS.some((page) => isActivePath(pathname, page.to));
+  const currentTab = MOBILE_TABS.find((page) => isActivePath(pathname, page.to));
 
   return (
     <>
-      <nav className={styles.bar} aria-label="Mobile navigation">
-        {MOBILE_TABS.map((page) => {
-          const Icon = page.icon;
-          const active = isActivePath(pathname, page.to);
-          return (
-            <Link
-              key={page.to}
-              href={page.to}
-              aria-current={active ? "page" : undefined}
-              className={classnames(styles.link, { [styles.active]: active })}
-            >
-              <span className={styles.pill}>
-                <Icon size="1.25rem" />
-              </span>
-              <span className={styles.label}>{page.label}</span>
-            </Link>
-          );
-        })}
-        <button
-          type="button"
-          onClick={openMore}
-          aria-haspopup="dialog"
-          aria-expanded={isMoreOpen}
-          className={classnames(styles.link, { [styles.active]: !isOnTab })}
-        >
-          <span className={styles.pill}>
-            <AppsFilledIcon size="1.25rem" />
-          </span>
-          <span className={styles.label}>More</span>
-        </button>
-      </nav>
+      <BottomNav
+        className={styles.bar}
+        label="Mobile navigation"
+        linkComponent={Link}
+        current={currentTab?.to ?? ""}
+        items={[
+          ...MOBILE_TABS.map(({ to, label, icon: Icon }) => ({
+            id: to,
+            label,
+            href: to,
+            icon: <Icon />,
+          })),
+          {
+            id: "more",
+            label: "More",
+            icon: <AppsFilledIcon />,
+            expanded: isMoreOpen,
+            onSelect: openMore,
+          },
+        ]}
+      />
 
       <Drawer
         placement="block-end"

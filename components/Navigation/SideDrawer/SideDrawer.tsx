@@ -2,10 +2,7 @@
 
 import React from "react";
 import classnames from "classnames";
-import { useStoredState, Tooltip } from "uireload";
-import ChevronsLeftIcon from "uireload/icons/ChevronsLeft";
-import ChevronsRightIcon from "uireload/icons/ChevronsRight";
-import { IconButton } from "@/components/Elements";
+import { useStoredState } from "uireload";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import SidebarNav from "../SidebarNav/SidebarNav";
 
@@ -22,9 +19,6 @@ const SideDrawer = () => {
   // Stored as 1 or 0. The server and the first client render both start open.
   const [stored, setStored] = useStoredState(DRAWER_COLLAPSED_KEY, 0);
   const collapsed = stored === 1;
-  const toggle = () => setStored(collapsed ? 0 : 1);
-
-  const toggleLabel = collapsed ? "Expand navigation" : "Collapse navigation";
 
   return (
     <aside
@@ -32,28 +26,16 @@ const SideDrawer = () => {
       aria-label="Primary navigation"
       data-collapsed={collapsed}
     >
-      <div className={styles.brand}>
-        <BrandMark tone="onDark" iconOnly={collapsed} />
-      </div>
-      <div className={styles.scroll}>
-        <SidebarNav collapsed={collapsed} />
-      </div>
-      <div className={styles.footer}>
-        <Tooltip label={toggleLabel} placement="inline-end">
-          <IconButton
-            size="sm"
-            onClick={toggle}
-            aria-label={toggleLabel}
-            className={styles.toggle}
-          >
-            {collapsed ? (
-              <ChevronsRightIcon size="1.25rem" />
-            ) : (
-              <ChevronsLeftIcon size="1.25rem" />
-            )}
-          </IconButton>
-        </Tooltip>
-      </div>
+      <SidebarNav
+        collapsed={collapsed}
+        collapsible
+        onCollapsedChange={(next) => setStored(next ? 1 : 0)}
+        header={
+          <div className={styles.brand}>
+            <BrandMark tone="onDark" iconOnly={collapsed} />
+          </div>
+        }
+      />
     </aside>
   );
 };
