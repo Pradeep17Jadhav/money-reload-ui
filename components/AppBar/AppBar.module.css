@@ -21,7 +21,6 @@
     border-radius: var(--radius-pill);
     background-color: color-mix(in srgb, var(--surface-raised) 82%, transparent);
     backdrop-filter: saturate(180%) blur(18px);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
     box-shadow: var(--ring), var(--shadow-md);
 }
 

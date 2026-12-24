@@ -64,7 +64,6 @@ const MobileTabBar = () => {
         onClose={closeMore}
         className={styles.sheet}
       >
-        <div className={styles.sheetHandle} aria-hidden="true" />
         <div className={styles.sheetHeader}>
           <h2 className={styles.sheetTitle}>All pages</h2>
           <IconButton size="sm" onClick={closeMore} aria-label="Close">
