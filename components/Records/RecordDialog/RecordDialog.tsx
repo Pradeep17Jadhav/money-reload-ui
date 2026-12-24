@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Spinner,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import CircularProgress from "@mui/material/CircularProgress";
 
 import styles from "./RecordDialog.module.css";
 
@@ -37,7 +39,6 @@ const RecordDialog = ({
   <AppDialog
       open={open}
       onClose={onClose}
-      scroll="paper"
       testId="record-dialog"
       busy={isSubmitting}
       fullScreen
@@ -67,7 +68,7 @@ const RecordDialog = ({
         disabled={isSubmitting}
         data-testid="record-submit"
       >
-        {isSubmitting && <CircularProgress size={16} thickness={5} aria-label="Saving" />}
+        {isSubmitting && <Spinner size={16} label="Saving" />}
         {submitLabel}
       </button>
     </DialogActions>

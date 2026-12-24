@@ -1,7 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 
+import CalculatorBreadcrumb from "./CalculatorBreadcrumb";
 import styles from "./CalculatorPageHeader.module.css";
 
 type Props = {
@@ -20,11 +19,7 @@ type Props = {
 const CalculatorPageHeader = ({ title, subtitle, icon, highlights }: Props) => (
   <header className={styles.header}>
     <div className={styles.identity}>
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-        <Link href="/calculators">Calculators</Link>
-        <ChevronRightRoundedIcon fontSize="inherit" aria-hidden="true" />
-        <span aria-current="page">{title}</span>
-      </nav>
+      <CalculatorBreadcrumb title={title} />
       <div className={styles.titleRow}>
         {icon && (
           <span className={styles.icon} aria-hidden="true">

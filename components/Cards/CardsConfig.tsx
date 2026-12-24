@@ -1,5 +1,5 @@
-import Button from "@mui/material/Button";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
+import { ActionButton } from "@/components/Elements";
 import { formatDateOnly, formatMonthOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
 import { Badge, CellStack, Muted } from "@/components/Records/RecordTable/RecordTable";
@@ -19,7 +19,7 @@ import {
 import type { MultiFilter } from "@/components/Records/RecordToolbar/RecordToolbar";
 import type { SummaryTile } from "@/components/Records/SummaryTiles/SummaryTiles";
 import type { CrossFieldRule, FieldConfig } from "@/types/RecordFormTypes";
-import { CardStatus, CardType } from "@/types/FinanceTypes";
+import { CardType } from "@/types/FinanceTypes";
 import type {
   Card,
   CardBillsSummary,
@@ -186,7 +186,7 @@ export const cardColumns = (
             primary={formatPaise(entry.outstandingAmount)}
             secondary={
               entry.overdueAmount > 0 ? (
-                <Badge tone="error">
+                <Badge tone="danger">
                   Overdue — due {formatDateOnly(entry.nextDueDate)}
                 </Badge>
               ) : entry.pendingBills > 0 ? (
@@ -213,15 +213,14 @@ export const cardColumns = (
       header: "Bills",
       render: (card) =>
         card.cardType === CardType.CREDIT ? (
-          <Button
-            size="small"
-            variant="text"
+          <ActionButton
+            size="sm"
             startIcon={<ReceiptLongIcon fontSize="small" />}
             onClick={() => onViewBills(card)}
             aria-label={`View bills for ${card.title}`}
           >
             Bills
-          </Button>
+          </ActionButton>
         ) : (
           <Muted>—</Muted>
         ),

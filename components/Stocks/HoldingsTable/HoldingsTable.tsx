@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import classnames from "classnames";
-import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
-import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
+import { DataTable, useStoredState } from "uireload";
+import type { DataTableColumn, DataTableSort } from "uireload";
 import ViewColumnOutlinedIcon from "@mui/icons-material/ViewColumnOutlined";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Popover from "@mui/material/Popover";
+import { Checkbox, Popover } from "@/components/Elements";
 import {
   Money,
   SignedMoney,
@@ -202,28 +200,12 @@ const DEFAULT_COLUMNS = COLUMNS.filter((column) => !column.detailedOnly).map(
 );
 const ALL_COLUMNS = COLUMNS.map((column) => column.key);
 
-const readStoredColumns = (): string[] | null => {
-  try {
-    const raw = window.localStorage.getItem(HOLDINGS_COLUMNS_KEY);
-    if (raw === null) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return null;
-    const known = parsed.filter(
-      (key): key is string =>
-        typeof key === "string" && ALL_COLUMNS.includes(key),
-    );
-    return known.length > 0 ? known : null;
-  } catch {
-    return null;
-  }
-};
-
-const storeColumns = (keys: string[]) => {
-  try {
-    window.localStorage.setItem(HOLDINGS_COLUMNS_KEY, JSON.stringify(keys));
-  } catch {
-    // Storage full or blocked: the choice simply lasts for this visit.
-  }
+/** The stored choice without anything this version does not know, or the default columns. */
+const toKnownColumns = (stored: unknown): string[] => {
+  const known = Array.isArray(stored)
+    ? ALL_COLUMNS.filter((key) => stored.includes(key))
+    : [];
+  return known.length > 0 ? known : DEFAULT_COLUMNS;
 };
 
 type Props = {
@@ -232,28 +214,24 @@ type Props = {
 
 /**
  * Every holding with its live valuation. Columns sort on click, and the column chooser picks
- * which figures show (remembered in this browser). Rows reflow into labelled cards on phones.
+ * which figures show (remembered in this browser). Rows turn into cards where there is no room.
  */
 const HoldingsTable = ({ holdings }: Props) => {
-  const [visible, setVisible] = useState<string[]>(DEFAULT_COLUMNS);
+  const [stored, setStored] = useStoredState<string[]>(
+    HOLDINGS_COLUMNS_KEY,
+    DEFAULT_COLUMNS,
+  );
+  const visible = toKnownColumns(stored);
   const [chooserAnchor, setChooserAnchor] = useState<HTMLElement | null>(null);
   const [sort, setSort] = useState<{
     column: SortableStockColumn;
     direction: "asc" | "desc";
   }>({ column: "currentValue", direction: "desc" });
 
-  // Read after mount so the server render and the first client render agree.
-  useEffect(() => {
-    const stored = readStoredColumns();
-    if (stored) setVisible(stored);
-  }, []);
-
   const chooseColumns = (keys: string[]) => {
-    const next = ALL_COLUMNS.filter(
-      (key) => key === "symbol" || keys.includes(key),
+    setStored(
+      ALL_COLUMNS.filter((key) => key === "symbol" || keys.includes(key)),
     );
-    setVisible(next);
-    storeColumns(next);
   };
 
   const toggleColumn = (key: string) =>
@@ -271,149 +249,106 @@ const HoldingsTable = ({ holdings }: Props) => {
     [holdings, sort],
   );
 
-  const toggleSort = (column: SortableStockColumn) =>
-    setSort((current) =>
-      current.column === column
-        ? { column, direction: current.direction === "asc" ? "desc" : "asc" }
-        : { column, direction: column === "symbol" ? "asc" : "desc" },
-    );
+  /** The table hands back `null` on the third press; here a column is always sorted. */
+  const handleSortChange = (next: DataTableSort | null) =>
+    setSort((current) => {
+      const column = COLUMNS.find(({ key }) => key === next?.id)?.sortKey;
+      return next && column
+        ? { column, direction: next.direction }
+        : {
+            column: current.column,
+            direction: current.direction === "asc" ? "desc" : "asc",
+          };
+    });
+
+  const tableColumns: DataTableColumn<StockHolding>[] = columns.map(
+    ({ key, header, render, sortKey }) => ({
+      align: key === "symbol" ? undefined : "end",
+      cell: render,
+      firstDirection: key === "symbol" ? "asc" : "desc",
+      header,
+      id: key,
+      sortable: sortKey !== undefined,
+    }),
+  );
 
   return (
-    <div className={styles.root}>
-      <div className={shared.toolbar}>
-        <span className={shared.muted}>
-          {holdings.length} holding{holdings.length === 1 ? "" : "s"} · click a
-          column to sort
-        </span>
-        <button
-          type="button"
-          className={classnames(shared.secondaryButton, styles.columnsButton)}
-          aria-haspopup="dialog"
-          aria-expanded={chooserAnchor !== null}
-          onClick={(event) => setChooserAnchor(event.currentTarget)}
-          data-testid="holdings-columns-button"
-        >
-          <ViewColumnOutlinedIcon fontSize="small" />
-          Columns
-        </button>
-        <Popover
-          open={chooserAnchor !== null}
-          anchorEl={chooserAnchor}
-          onClose={() => setChooserAnchor(null)}
-          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-          transformOrigin={{ vertical: "top", horizontal: "right" }}
-        >
-          <div
-            className={styles.chooser}
-            role="group"
-            aria-label="Columns to show"
-            data-testid="holdings-columns"
+    <DataTable
+      actions={
+        <>
+          <button
+            type="button"
+            className={classnames(shared.secondaryButton, styles.columnsButton)}
+            aria-haspopup="dialog"
+            aria-expanded={chooserAnchor !== null}
+            onClick={(event) => setChooserAnchor(event.currentTarget)}
+            data-testid="holdings-columns-button"
           >
-            <div className={styles.chooserPresets}>
-              <button
-                type="button"
-                className={styles.chooserPreset}
-                onClick={() => chooseColumns(DEFAULT_COLUMNS)}
-              >
-                Compact
-              </button>
-              <button
-                type="button"
-                className={styles.chooserPreset}
-                onClick={() => chooseColumns(ALL_COLUMNS)}
-              >
-                All columns
-              </button>
+            <ViewColumnOutlinedIcon fontSize="small" />
+            Columns
+          </button>
+          <Popover
+            open={chooserAnchor !== null}
+            anchorEl={chooserAnchor}
+            onClose={() => setChooserAnchor(null)}
+            label="Columns to show"
+          >
+            <div
+              className={styles.chooser}
+              role="group"
+              aria-label="Columns to show"
+              data-testid="holdings-columns"
+            >
+              <div className={styles.chooserPresets}>
+                <button
+                  type="button"
+                  className={styles.chooserPreset}
+                  onClick={() => chooseColumns(DEFAULT_COLUMNS)}
+                >
+                  Compact
+                </button>
+                <button
+                  type="button"
+                  className={styles.chooserPreset}
+                  onClick={() => chooseColumns(ALL_COLUMNS)}
+                >
+                  All columns
+                </button>
+              </div>
+              {COLUMNS.filter((column) => column.key !== "symbol").map(
+                (column) => (
+                  <Checkbox
+                    key={column.key}
+                    checked={visible.includes(column.key)}
+                    onCheckedChange={() => toggleColumn(column.key)}
+                    label={column.header}
+                    className={styles.chooserOption}
+                  />
+                ),
+              )}
             </div>
-            {COLUMNS.filter((column) => column.key !== "symbol").map(
-              (column) => (
-                <FormControlLabel
-                  key={column.key}
-                  className={styles.chooserOption}
-                  control={
-                    <Checkbox
-                      size="small"
-                      checked={visible.includes(column.key)}
-                      onChange={() => toggleColumn(column.key)}
-                    />
-                  }
-                  label={column.header}
-                />
-              ),
-            )}
-          </div>
-        </Popover>
-      </div>
-      <div className={styles.wrapper}>
-        <table className={styles.table} data-testid="holdings-table">
-          <caption className={styles.caption}>Stock holdings</caption>
-          <thead>
-            <tr>
-              {columns.map((column) => {
-                const active =
-                  column.sortKey !== undefined &&
-                  sort.column === column.sortKey;
-                return (
-                  <th
-                    key={column.key}
-                    scope="col"
-                    className={classnames({
-                      [styles.numeric]: column.key !== "symbol",
-                    })}
-                    aria-sort={
-                      active
-                        ? sort.direction === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : undefined
-                    }
-                  >
-                    {column.sortKey ? (
-                      <button
-                        type="button"
-                        className={styles.sortButton}
-                        onClick={() =>
-                          toggleSort(column.sortKey as SortableStockColumn)
-                        }
-                      >
-                        {column.header}
-                        {active ? (
-                          sort.direction === "asc" ? (
-                            <ArrowUpwardRoundedIcon fontSize="inherit" />
-                          ) : (
-                            <ArrowDownwardRoundedIcon fontSize="inherit" />
-                          )
-                        ) : null}
-                      </button>
-                    ) : (
-                      column.header
-                    )}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((holding) => (
-              <tr key={holding.id} data-testid="holding-row">
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    data-label={column.header}
-                    className={classnames({
-                      [styles.numeric]: column.key !== "symbol",
-                      [styles.symbolCell]: column.key === "symbol",
-                    })}
-                  >
-                    {column.render(holding)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          </Popover>
+        </>
+      }
+      className={styles.table}
+      columns={tableColumns}
+      data-testid="holdings-table"
+      description={`${holdings.length} holding${holdings.length === 1 ? "" : "s"} · click a column to sort`}
+      getRowId={({ id }) => id}
+      getRowProps={() => ({
+        className: undefined,
+        "data-testid": "holding-row",
+      })}
+      label="Stock holdings"
+      narrowColumns="cards"
+      onSortChange={handleSortChange}
+      rows={rows}
+      sort={{
+        id: COLUMNS.find(({ sortKey }) => sortKey === sort.column)?.key ?? "",
+        direction: sort.direction,
+      }}
+      sortMode="server"
+    />
   );
 };
 

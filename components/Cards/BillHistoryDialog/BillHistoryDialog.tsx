@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
-import CircularProgress from "@mui/material/CircularProgress";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Spinner,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatDateOnly, formatMonthOnly } from "@/helpers/dates";
@@ -62,7 +64,7 @@ const BILL_COLUMNS: TableColumn<CardBill>[] = [
       bill.isPaid ? (
         <Badge tone="success">Paid</Badge>
       ) : bill.isOverdue ? (
-        <Badge tone="error">Overdue</Badge>
+        <Badge tone="danger">Overdue</Badge>
       ) : (
         <Badge tone="warning">Pending</Badge>
       ),
@@ -231,7 +233,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
 
           {isLoading ? (
             <div className={styles.loading} role="status" aria-live="polite">
-              <CircularProgress size={24} aria-label="Loading bills" />
+              <Spinner size={24} label="Loading bills" />
               <span>Loading bills</span>
             </div>
           ) : (
@@ -326,7 +328,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
             disabled={isDeleting}
             data-testid="card-bill-delete-confirm"
           >
-            {isDeleting && <CircularProgress size={16} thickness={5} aria-label="Deleting" />}
+            {isDeleting && <Spinner size={16} label="Deleting" />}
             Delete
           </button>
         </DialogActions>

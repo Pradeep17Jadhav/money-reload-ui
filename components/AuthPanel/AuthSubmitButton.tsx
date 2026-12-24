@@ -1,5 +1,4 @@
-import CircularProgress from "@mui/material/CircularProgress";
-
+import { Spinner } from "@/components/Elements";
 import styles from "./AuthPanel.module.css";
 
 type Props = {
@@ -27,7 +26,7 @@ const AuthSubmitButton = ({ label, isSubmitting, disabled = false, form }: Props
   >
     {isSubmitting ? (
       <>
-        <CircularProgress className={styles.spinner} size={18} thickness={5} aria-label={label} />
+        <Spinner className={styles.spinner} size={18} label={label} />
         <span>{label}</span>
       </>
     ) : (

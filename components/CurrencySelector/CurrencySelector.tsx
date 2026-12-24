@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  Box,
-  Typography,
-  Avatar,
-} from "@mui/material";
+import { Avatar, SelectField } from "@/components/Elements";
 import { Currency, useCurrency } from "@/contexts/currency";
+
+import styles from "./CurrencySelector.module.css";
 
 const flagImageMap: Record<Currency, string> = {
   AUD: "/images/flags/aud.png",
@@ -24,52 +19,31 @@ const flagImageMap: Record<Currency, string> = {
   USD: "/images/flags/usd.png",
 };
 
+const CURRENCY_OPTIONS = (Object.keys(flagImageMap) as Currency[]).map(
+  (currency) => ({
+    value: currency,
+    textValue: currency,
+    label: (
+      <span className={styles.option}>
+        <Avatar src={flagImageMap[currency]} alt="" size={22} />
+        {currency}
+      </span>
+    ),
+  }),
+);
+
 const CurrencySelector = () => {
   const { setCurrency, currency } = useCurrency();
 
-  const handleChange = (event: SelectChangeEvent<Currency>) => {
-    const selectedCurrency = event.target.value as Currency;
-    setCurrency(selectedCurrency);
-  };
-
   return (
-    <Select
+    <SelectField
+      aria-label="Currency"
+      className={styles.select}
       value={currency}
-      onChange={handleChange}
-      size="small"
-      variant="outlined"
-      inputProps={{ "aria-label": "Currency" }}
-      sx={{
-        height: 38,
-        minWidth: 92,
-        bgcolor: "var(--background-secondary)",
-        borderRadius: "var(--radius-pill)",
-        fontSize: "var(--text-sm)",
-        fontWeight: 600,
-        "& .MuiSelect-select": {
-          display: "flex",
-          alignItems: "center",
-          py: 0.5,
-          pl: 1,
-        },
-      }}
-      MenuProps={{ slotProps: { paper: { sx: { maxHeight: 360 } } } }}
-    >
-      {(Object.keys(flagImageMap) as Currency[]).map((cur) => (
-        <MenuItem key={cur} value={cur}>
-          <Box display="flex" alignItems="center" gap={1}>
-            <Avatar
-              src={flagImageMap[cur]}
-              alt=""
-              sx={{ width: 22, height: 22 }}
-            />
-            <Typography variant="body2" fontWeight={600}>
-              {cur}
-            </Typography>
-          </Box>
-        </MenuItem>
-      ))}
-    </Select>
+      onValueChange={(value) => setCurrency(value as Currency)}
+      menuMaxHeight={360}
+      options={CURRENCY_OPTIONS}
+    />
   );
 };
 

@@ -18,12 +18,12 @@ describe("ConfirmDialog", () => {
     );
 
     expect(screen.getByText("Delete contact")).toBeInTheDocument();
-    expect(screen.getByTestId("delete-confirm-body")).toHaveTextContent(
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
       "This contact will be removed.",
     );
 
-    await user.click(screen.getByTestId("delete-cancel"));
-    await user.click(screen.getByTestId("delete-confirm"));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
@@ -41,7 +41,7 @@ describe("ConfirmDialog", () => {
       />,
     );
 
-    expect(screen.getByTestId("delete-cancel")).toBeDisabled();
-    expect(screen.getByTestId("delete-confirm")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
   });
 });

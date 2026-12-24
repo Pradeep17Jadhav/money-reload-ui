@@ -1,10 +1,14 @@
+"use client";
+
 import React from "react";
 import classnames from "classnames";
-import IconButton from "@mui/material/IconButton";
+import { Badge, RecordCard as UirRecordCard } from "uireload";
 import Tooltip from "@mui/material/Tooltip";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 
+import { IconButton } from "@/components/Elements";
+import type { BadgeTone } from "@/components/Records/RecordTable/RecordTable";
 import styles from "./Workspace.module.css";
 
 export type RecordStat = {
@@ -48,64 +52,57 @@ const RecordCard = ({
   testId,
   className,
 }: Props) => (
-  <article className={classnames(styles.card, className)} data-testid={testId}>
-    <div className={styles.cardHead}>
-      <div className={styles.cardIdentity}>
-        {leading ? <span className={styles.cardLeading}>{leading}</span> : null}
-        <div className={styles.cardTitles}>
-          <h3 className={styles.cardTitle}>{title}</h3>
-          {subtitle ? (
-            <div className={styles.cardSubtitle}>{subtitle}</div>
+  <UirRecordCard
+    className={classnames(styles.card, className)}
+    classNames={{
+      footer: styles.cardActions,
+      leading: styles.cardLeading,
+      subtitle: styles.cardSubtitle,
+      title: styles.cardTitle,
+    }}
+    data-testid={testId}
+    footer={
+      onEdit || onDelete || extraActions ? (
+        <>
+          {extraActions}
+          {onEdit ? (
+            <Tooltip title="Edit">
+              <IconButton size="sm" onClick={onEdit} aria-label={`Edit ${noun}`}>
+                <EditOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
           ) : null}
-        </div>
-      </div>
-      {trailing ? <div className={styles.cardTrailing}>{trailing}</div> : null}
-    </div>
-
-    {stats && stats.length > 0 ? (
-      <dl className={styles.stats}>
-        {stats.map((stat) => (
-          <div key={stat.label} className={styles.stat}>
-            <dt>{stat.label}</dt>
-            <dd className={classnames({ [styles.statStrong]: stat.strong })}>
-              {stat.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    ) : null}
-
+          {onDelete ? (
+            <Tooltip title="Delete">
+              <IconButton
+                size="sm"
+                tone="danger"
+                onClick={onDelete}
+                aria-label={`Delete ${noun}`}
+              >
+                <DeleteOutlineOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          ) : null}
+        </>
+      ) : undefined
+    }
+    items={stats?.map((stat) => ({
+      id: stat.label,
+      label: stat.label,
+      value: stat.strong ? (
+        <span className={styles.statStrong}>{stat.value}</span>
+      ) : (
+        stat.value
+      ),
+    }))}
+    leading={leading}
+    status={trailing}
+    subtitle={subtitle || undefined}
+    title={title}
+  >
     {children}
-
-    {onEdit || onDelete || extraActions ? (
-      <div className={styles.cardActions}>
-        {extraActions}
-        {onEdit ? (
-          <Tooltip title="Edit">
-            <IconButton
-              size="small"
-              onClick={onEdit}
-              aria-label={`Edit ${noun}`}
-            >
-              <EditOutlinedIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        ) : null}
-        {onDelete ? (
-          <Tooltip title="Delete">
-            <IconButton
-              size="small"
-              color="error"
-              onClick={onDelete}
-              aria-label={`Delete ${noun}`}
-            >
-              <DeleteOutlineOutlinedIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        ) : null}
-      </div>
-    ) : null}
-  </article>
+  </UirRecordCard>
 );
 
 export default RecordCard;
@@ -125,9 +122,12 @@ export const StatusPill = ({
   tone = "neutral",
 }: {
   children: React.ReactNode;
-  tone?: "neutral" | "success" | "warning" | "error";
+  tone?: BadgeTone;
 }) => (
-  <span className={classnames(styles.pill, styles[`pill_${tone}`])}>
-    {children}
-  </span>
+  <Badge
+    classNames={{ mark: styles.pill }}
+    content={children}
+    tone={tone}
+    variant="soft"
+  />
 );

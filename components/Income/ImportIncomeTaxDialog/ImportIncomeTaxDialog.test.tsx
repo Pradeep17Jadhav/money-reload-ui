@@ -156,8 +156,8 @@ describe("importing an income", () => {
 
     await user.type(screen.getByTestId("import-income-source"), "Acme Corp");
     // By the label, not the testid: the testid sits on MUI's hidden input, which cannot be
-    // clicked, and this dialog has several comboboxes.
-    await user.click(screen.getByLabelText(/payment mode/i));
+    // clicked, and this dialog has several dropdowns.
+    await user.click(screen.getByRole("button", { name: /payment mode/i }));
     await user.click(await screen.findByRole("option", { name: /NEFT/i }));
     await user.click(screen.getByTestId("import-income-save"));
 
@@ -199,7 +199,7 @@ describe("importing an income", () => {
     await user.click(screen.getByLabelText("Saved calculation"));
     await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
     await user.type(screen.getByTestId("import-income-source"), "Acme Corp");
-    await user.click(screen.getByLabelText(/payment mode/i));
+    await user.click(screen.getByRole("button", { name: /payment mode/i }));
     await user.click(await screen.findByRole("option", { name: /NEFT/i }));
     await user.click(screen.getByTestId("import-income-save"));
 

@@ -1,11 +1,11 @@
 "use client";
 
 import { ReactNode, useEffect, useRef, useState } from "react";
-import classnames from "classnames";
+import { TableOfContents } from "uireload";
 
 import styles from "./LearnSection.module.css";
 
-type Heading = { id: string; text: string };
+type Heading = { id: string; label: string };
 
 const slug = (text: string, index: number) =>
   `learn-${index}-${text
@@ -28,7 +28,6 @@ type Props = {
 const LearnSection = ({ children, faqs }: Props) => {
   const articleRef = useRef<HTMLDivElement>(null);
   const [headings, setHeadings] = useState<Heading[]>([]);
-  const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
     const article = articleRef.current;
@@ -38,26 +37,10 @@ const LearnSection = ({ children, faqs }: Props) => {
       (node, index) => {
         if (!node.id) node.id = slug(node.textContent ?? "", index);
         node.style.scrollMarginTop = "96px";
-        return { id: node.id, text: node.textContent ?? "" };
+        return { id: node.id, label: node.textContent ?? "" };
       },
     );
     setHeadings(found);
-
-    if (typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "-80px 0px -65% 0px" },
-    );
-    found.forEach(({ id }) => {
-      const node = document.getElementById(id);
-      if (node) observer.observe(node);
-    });
-    return () => observer.disconnect();
   }, []);
 
   return (
@@ -71,23 +54,18 @@ const LearnSection = ({ children, faqs }: Props) => {
 
       <div className={styles.layout}>
         {headings.length > 1 && (
-          <nav className={styles.toc} aria-label="On this page">
-            <span className={styles.tocTitle}>On this page</span>
-            <ol>
-              {headings.map((heading) => (
-                <li key={heading.id}>
-                  <a
-                    href={`#${heading.id}`}
-                    className={classnames({
-                      [styles.tocActive]: heading.id === activeId,
-                    })}
-                  >
-                    {heading.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <TableOfContents
+            classNames={{
+              root: styles.toc,
+              title: styles.tocTitle,
+              list: styles.tocList,
+              link: styles.tocLink,
+            }}
+            items={headings}
+            line={false}
+            title="On this page"
+            titleAs="span"
+          />
         )}
         <div className={styles.body}>
           {children && (

@@ -1,9 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import classnames from "classnames";
-import { IconButton, InputAdornment, TextField } from "@mui/material";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
+import { PasswordField, TextField } from "@/components/Elements";
 import styles from "./AuthField.module.css";
 
 type Props = {
@@ -44,66 +42,47 @@ const AuthField = ({
   onChange,
   onBlur,
 }: Props) => {
-  const [isRevealed, setIsRevealed] = useState(false);
-
   const handleChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
+    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       onChange(event.target.value);
     },
     [onChange]
   );
-
-  const toggleReveal = useCallback(() => {
-    setIsRevealed((revealed) => !revealed);
-  }, []);
 
   const messageClassName = classnames(styles.message, {
     [styles.errorMessage]: !!error,
     [styles.hint]: !error,
   });
 
+  const fieldProps = {
+    id,
+    className: styles.input,
+    label,
+    fullWidth: true,
+    value,
+    onChange: handleChange,
+    onBlur,
+    autoComplete,
+    autoFocus,
+    inputMode,
+    error: !!error,
+    // Always filled, so the slot reserves its height when there is no message to show.
+    // `error` gives the input `aria-invalid` and points `aria-describedby` at this element.
+    helperText: (
+      <span className={messageClassName}>
+        {error || helperText || "\u00a0"}
+      </span>
+    ),
+    maxLength,
+  };
+
   return (
     <div className={styles.field}>
-      <TextField
-        id={id}
-        className={styles.input}
-        label={label}
-        variant="outlined"
-        size="small"
-        fullWidth
-        value={value}
-        onChange={handleChange}
-        onBlur={onBlur}
-        type={withVisibilityToggle && isRevealed ? "text" : type}
-        autoComplete={autoComplete}
-        autoFocus={autoFocus}
-        inputMode={inputMode}
-        error={!!error}
-        // Always a string, so the slot reserves its height when there is no
-        // message to show. `error` gives the input `aria-invalid` and points
-        // `aria-describedby` at this element.
-        helperText={error || helperText || " "}
-        slotProps={{
-          input: {
-            endAdornment: withVisibilityToggle ? (
-              <InputAdornment position="end">
-                <IconButton
-                  className={styles.toggle}
-                  size="small"
-                  onClick={toggleReveal}
-                  edge="end"
-                  aria-label={isRevealed ? `hide ${label}` : `show ${label}`}
-                  aria-pressed={isRevealed}
-                >
-                  {isRevealed ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            ) : undefined,
-          },
-          htmlInput: { maxLength },
-          formHelperText: { className: messageClassName },
-        }}
-      />
+      {withVisibilityToggle ? (
+        <PasswordField {...fieldProps} />
+      ) : (
+        <TextField {...fieldProps} type={type} />
+      )}
     </div>
   );
 };

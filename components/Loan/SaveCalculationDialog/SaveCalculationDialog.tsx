@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Spinner,
+    TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import TextField from "@mui/material/TextField";
-import CircularProgress from "@mui/material/CircularProgress";
 import {
     CALCULATION_DESCRIPTION_MAX_LENGTH,
     CALCULATION_NAME_MAX_LENGTH,
@@ -38,14 +40,7 @@ const NAME_REQUIRED_MESSAGE = "Give this calculation a name so you can find it a
  * editable here: the scenario is a snapshot of the calculator as it stands, so
  * changing a field would save something the user never saw.
  */
-const SaveCalculationDialog = ({
-    open,
-    isSaving,
-    banner,
-    errors,
-    onClose,
-    onSubmit,
-}: Props) => {
+const SaveCalculationDialog = ({ open, isSaving, banner, errors, onClose, onSubmit }: Props) => {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [nameError, setNameError] = useState<string | null>(null);
@@ -89,12 +84,7 @@ const SaveCalculationDialog = ({
     const resolvedNameError = errors?.name ?? nameError;
 
     return (
-        <AppDialog
-            open={open}
-            onClose={onClose}
-            size="xs"
-            testId="save-calculation-dialog"
-        >
+        <AppDialog open={open} onClose={onClose} size="xs" testId="save-calculation-dialog">
             <DialogTitle>Save Calculations</DialogTitle>
 
             <DialogContent>
@@ -105,21 +95,16 @@ const SaveCalculationDialog = ({
                         id="calculation-name"
                         label="Calculation name"
                         type="text"
-                        variant="outlined"
-                        size="small"
                         fullWidth
                         autoFocus
                         value={name}
                         onChange={(event) => handleNameChange(event.target.value)}
                         error={!!resolvedNameError}
-                        helperText={resolvedNameError ?? " "}
+                        helperText={resolvedNameError}
+                        reserveHelperSpace
                         disabled={isSaving}
-                        slotProps={{
-                            htmlInput: {
-                                maxLength: CALCULATION_NAME_MAX_LENGTH,
-                                "data-testid": "calculation-name-input",
-                            },
-                        }}
+                        maxLength={CALCULATION_NAME_MAX_LENGTH}
+                        data-testid="calculation-name-input"
                     />
                 </div>
 
@@ -127,8 +112,6 @@ const SaveCalculationDialog = ({
                     <TextField
                         id="calculation-description"
                         label="Description"
-                        variant="outlined"
-                        size="small"
                         fullWidth
                         multiline
                         minRows={3}
@@ -136,12 +119,8 @@ const SaveCalculationDialog = ({
                         onChange={(event) => handleDescriptionChange(event.target.value)}
                         helperText="Optional. What this scenario assumes."
                         disabled={isSaving}
-                        slotProps={{
-                            htmlInput: {
-                                maxLength: CALCULATION_DESCRIPTION_MAX_LENGTH,
-                                "data-testid": "calculation-description-input",
-                            },
-                        }}
+                        maxLength={CALCULATION_DESCRIPTION_MAX_LENGTH}
+                        data-testid="calculation-description-input"
                     />
                 </div>
             </DialogContent>
@@ -165,9 +144,7 @@ const SaveCalculationDialog = ({
                     disabled={isSaving || name.trim().length === 0}
                     data-testid="save-calculation-submit"
                 >
-                    {isSaving && (
-                        <CircularProgress size={16} thickness={5} aria-label="Saving" />
-                    )}
+                    {isSaving && <Spinner size={16} label="Saving" />}
                     Save
                 </button>
             </DialogActions>

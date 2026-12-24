@@ -1,0 +1,26 @@
+@layer elements {
+  .root {
+    --uir-slider-accent: var(--primary);
+    --uir-slider-fill: var(--border-color);
+    --uir-slider-thumb-shadow: var(--shadow-md);
+    --uir-slider-thumb-size: 22px;
+    --uir-slider-track-size: 8px;
+
+    gap: 0;
+    padding-block: 6px;
+  }
+
+  /* The call site shows the label and the value itself, so this row only names the input. */
+  .header {
+    display: none;
+  }
+
+  .root :global(.uir-slider__track) {
+    background: linear-gradient(90deg, var(--primary-bright), var(--primary));
+  }
+
+  .root :global(.uir-slider__thumb) {
+    border-width: 6px;
+    background-color: #ffffff;
+  }
+}

@@ -1,9 +1,12 @@
+"use client";
+
 import React from "react";
 import classnames from "classnames";
-import CircularProgress from "@mui/material/CircularProgress";
+import { EmptyState as UirEmptyState } from "uireload";
 import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 
+import { Spinner } from "@/components/Elements";
 import styles from "./Workspace.module.css";
 
 type LoadingProps = {
@@ -19,7 +22,7 @@ export const LoadingState = ({ label = "Loading", testId }: LoadingProps) => (
     aria-live="polite"
     data-testid={testId}
   >
-    <CircularProgress size={28} aria-label={label} />
+    <Spinner size={28} label={label} />
     <span>{label}</span>
   </div>
 );
@@ -40,14 +43,23 @@ export const EmptyState = ({
   action,
   testId,
 }: EmptyProps) => (
-  <div className={styles.empty} role="status" data-testid={testId}>
-    <span className={styles.emptyIcon} aria-hidden="true">
-      {icon ?? <InboxOutlinedIcon />}
-    </span>
-    <p className={styles.emptyTitle}>{title}</p>
-    {message ? <p className={styles.emptyMessage}>{message}</p> : null}
-    {action ? <div className={styles.emptyAction}>{action}</div> : null}
-  </div>
+  <UirEmptyState
+    actions={action}
+    announce
+    className={styles.empty}
+    classNames={{
+      actions: styles.emptyAction,
+      copy: styles.emptyCopy,
+      description: styles.emptyMessage,
+      icon: styles.emptyIcon,
+      title: styles.emptyTitle,
+    }}
+    data-testid={testId}
+    description={message}
+    icon={icon ?? <InboxOutlinedIcon />}
+    title={title}
+    titleAs="p"
+  />
 );
 
 type BannerProps = {

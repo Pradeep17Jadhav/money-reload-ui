@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useClipboard } from "uireload";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorBanner, getRateLimitMessage } from "@/helpers/apiErrors";
 import type { TelegramLink, TelegramPairingCode } from "@/types/AuthTypes";
@@ -17,7 +18,10 @@ const TelegramPanel = () => {
   const [pairing, setPairing] = useState<TelegramPairingCode | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const { copy, copied, reset: resetCopied } = useClipboard({
+    onError: () =>
+      setError("Copy is unavailable here. Select and copy the link manually."),
+  });
 
   const loadLinks = useCallback(async () => {
     try {
@@ -35,7 +39,7 @@ const TelegramPanel = () => {
   const handleCreate = useCallback(async () => {
     setBusy(true);
     setError(null);
-    setCopied(false);
+    resetCopied();
     try {
       const result = await createTelegramPairing();
       setPairing(result);
@@ -46,7 +50,7 @@ const TelegramPanel = () => {
     } finally {
       setBusy(false);
     }
-  }, [createTelegramPairing]);
+  }, [createTelegramPairing, resetCopied]);
 
   const handleDisconnect = useCallback(
     async (telegramUserId: string) => {
@@ -67,17 +71,9 @@ const TelegramPanel = () => {
     [disconnectTelegramLink, loadLinks],
   );
 
-  const handleCopy = useCallback(async () => {
-    if (!pairing) {
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(pairing.deepLink ?? pairing.token);
-      setCopied(true);
-    } catch {
-      setError("Copy is unavailable here. Select and copy the link manually.");
-    }
-  }, [pairing]);
+  const handleCopy = () => {
+    if (pairing) void copy(pairing.deepLink ?? pairing.token);
+  };
 
   const activeLinks = links.filter((link) => link.revokedAt === null);
   const pastLinks = links.filter((link) => link.revokedAt !== null);
@@ -142,7 +138,7 @@ const TelegramPanel = () => {
           <button
             type="button"
             className={styles.button}
-            onClick={() => void handleCopy()}
+            onClick={handleCopy}
             data-testid="telegram-copy"
           >
             {copied ? "Copied" : "Copy link"}

@@ -1,7 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import LoanAmortisation from "@/components/Common/LoanCalculator/LoanAmortisation/LoanAmortisation";
-import { getDesktopColumns } from "@/components/Common/LoanCalculator/constants";
 import type { AmortisationRow } from "@/types/Loan/LoanTypes";
 
 jest.mock("@/contexts/currency", () => ({
@@ -96,8 +95,9 @@ describe("year rows", () => {
 
     await user.click(yearRow(2026));
 
-    // The complaint was that a collapsed row did nothing at all.
-    expect(isMonthVisible(monthly[0])).toBe(false);
+    // The complaint was that a collapsed row did nothing at all. The months leave once the
+    // row has finished closing.
+    await waitFor(() => expect(isMonthVisible(monthly[0])).toBe(false));
   });
 
   it("opens with the keyboard", async () => {

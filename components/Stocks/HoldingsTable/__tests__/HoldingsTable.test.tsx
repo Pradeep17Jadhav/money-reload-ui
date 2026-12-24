@@ -92,3 +92,29 @@ describe("HoldingsTable column chooser", () => {
     expect(headers()).not.toContain("CAGR");
   });
 });
+
+describe("HoldingsTable sorting", () => {
+  const symbols = () =>
+    screen
+      .getAllByRole("rowheader")
+      .map((cell) => /INFY|TCSX/.exec(cell.textContent ?? "")?.[0]);
+
+  it("starts with the largest value and turns around on every press", async () => {
+    const user = userEvent.setup();
+    const small: StockHolding = {
+      ...holding,
+      id: "tcs",
+      symbol: "TCSX",
+      figures: { ...holding.figures, currentValue: 1_000 },
+    };
+    render(<HoldingsTable holdings={[small, holding]} />);
+    expect(symbols()).toEqual(["INFY", "TCSX"]);
+
+    const heading = screen.getByRole("button", { name: /^Current/ });
+    await user.click(heading);
+    expect(symbols()).toEqual(["TCSX", "INFY"]);
+
+    await user.click(heading);
+    expect(symbols()).toEqual(["INFY", "TCSX"]);
+  });
+});

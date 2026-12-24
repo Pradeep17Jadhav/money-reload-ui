@@ -7,7 +7,7 @@
     max-width: 380px;
 }
 
-.container :global(.MuiInputBase-root) {
+.select {
     flex: 1 1 auto;
     min-width: 0;
 }

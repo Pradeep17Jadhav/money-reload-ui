@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Button from "@mui/material/Button";
+import { ActionButton } from "@/components/Elements";
 import { useCurrency } from "@/contexts/currency";
 import { formatValue } from "./format";
 import type { TableSpec } from "./types";
@@ -54,14 +54,14 @@ const ScheduleTable = ({ spec }: { spec: TableSpec }) => {
         </tbody>
       </table>
       {spec.rows.length > PREVIEW_ROWS && (
-        <Button
-          variant="outlined"
-          size="small"
+        <ActionButton
+          variant="outline"
+          size="sm"
           onClick={() => setShowAll((current) => !current)}
           className={styles.toggle}
         >
           {showAll ? "Show fewer rows" : `Show all ${spec.rows.length} rows`}
-        </Button>
+        </ActionButton>
       )}
     </div>
   );

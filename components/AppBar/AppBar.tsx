@@ -4,11 +4,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import classnames from "classnames";
-import Drawer from "@mui/material/Drawer";
-import IconButton from "@mui/material/IconButton";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
+import { Drawer, IconButton } from "@/components/Elements";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
 import AuthMenu from "@/components/AuthMenu/AuthMenu";
@@ -94,14 +93,15 @@ const AppBar = () => {
 
       <Drawer
         id="mobile-menu"
-        anchor="right"
+        placement="inline-end"
+        label="Menu"
         open={isMenuOpen}
         onClose={closeMenu}
-        PaperProps={{ className: styles.sheet }}
+        className={styles.sheet}
       >
         <div className={styles.sheetHeader}>
           <BrandMark onClick={closeMenu} />
-          <IconButton aria-label="Close menu" onClick={closeMenu} size="small">
+          <IconButton aria-label="Close menu" onClick={closeMenu} size="sm">
             <CloseRoundedIcon />
           </IconButton>
         </div>

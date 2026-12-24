@@ -1,4 +1,6 @@
-import classnames from "classnames";
+"use client";
+
+import { Alert, MetricPanel } from "uireload";
 
 import styles from "./SummaryTiles.module.css";
 
@@ -23,13 +25,14 @@ type Props = {
 const SummaryTiles = ({ tiles, isLoading, error }: Props) => {
   if (error) {
     return (
-      <div
-        className={classnames(styles.tile, styles.errorTile)}
-        role="alert"
+      <Alert
+        className={styles.error}
         data-testid="summary-error"
+        role="alert"
+        tone="danger"
       >
         {error}
-      </div>
+      </Alert>
     );
   }
 
@@ -44,15 +47,16 @@ const SummaryTiles = ({ tiles, isLoading, error }: Props) => {
   return (
     <div className={styles.grid} data-testid="summary-tiles">
       {tiles.map((tile) => (
-        <div
+        <MetricPanel
+          caption={tile.subValue || undefined}
           className={styles.tile}
-          key={tile.label}
           data-testid={`summary-tile-${tile.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-        >
-          <span className={styles.label}>{tile.label}</span>
-          <span className={styles.value}>{tile.value}</span>
-          {tile.subValue ? <span className={styles.subValue}>{tile.subValue}</span> : null}
-        </div>
+          key={tile.label}
+          label={tile.label}
+          labelAs="span"
+          size="sm"
+          value={tile.value}
+        />
       ))}
     </div>
   );

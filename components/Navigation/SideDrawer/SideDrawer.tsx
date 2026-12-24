@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React from "react";
 import classnames from "classnames";
-import IconButton from "@mui/material/IconButton";
+import { useStoredState } from "uireload";
 import Tooltip from "@mui/material/Tooltip";
 import KeyboardDoubleArrowLeftRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowLeftRounded";
 import KeyboardDoubleArrowRightRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowRightRounded";
+import { IconButton } from "@/components/Elements";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import SidebarNav from "../SidebarNav/SidebarNav";
 
@@ -19,28 +20,10 @@ export const DRAWER_COLLAPSED_KEY = "moneyreload.drawer.collapsed";
  * choice per browser. Hidden below 1024px, where the top bar's menu and the tab bar take over.
  */
 const SideDrawer = () => {
-  // Read after mount so the server and first client render agree.
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    try {
-      setCollapsed(window.localStorage.getItem(DRAWER_COLLAPSED_KEY) === "1");
-    } catch {
-      // Storage can be unavailable (private mode); the drawer simply starts open.
-    }
-  }, []);
-
-  const toggle = useCallback(() => {
-    setCollapsed((current) => {
-      const next = !current;
-      try {
-        window.localStorage.setItem(DRAWER_COLLAPSED_KEY, next ? "1" : "0");
-      } catch {
-        // Not persisted; still toggles for this visit.
-      }
-      return next;
-    });
-  }, []);
+  // Stored as 1 or 0. The server and the first client render both start open.
+  const [stored, setStored] = useStoredState(DRAWER_COLLAPSED_KEY, 0);
+  const collapsed = stored === 1;
+  const toggle = () => setStored(collapsed ? 0 : 1);
 
   const toggleLabel = collapsed ? "Expand navigation" : "Collapse navigation";
 
@@ -59,7 +42,7 @@ const SideDrawer = () => {
       <div className={styles.footer}>
         <Tooltip title={toggleLabel} placement="right">
           <IconButton
-            size="small"
+            size="sm"
             onClick={toggle}
             aria-label={toggleLabel}
             className={styles.toggle}

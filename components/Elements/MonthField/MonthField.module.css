@@ -1,0 +1,24 @@
+@layer elements {
+  .root {
+    --uir-control-height-md: 40px;
+    --uir-date-field-border: transparent;
+    --uir-date-field-border-hover: var(--border-strong);
+    --uir-date-field-fill: var(--surface-input);
+    --uir-date-field-radius: var(--radius-md);
+    --uir-date-field-ring: var(--primary);
+  }
+
+  .root :global(.uir-date-field__control) {
+    box-shadow: none;
+  }
+
+  .root :global(.uir-date-field__label) {
+    color: var(--foreground-secondary);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .root :global(.uir-date-field__input) {
+    font-weight: 550;
+  }
+}

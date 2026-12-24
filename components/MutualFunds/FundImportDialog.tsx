@@ -1,11 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Radio from "@mui/material/Radio";
-import RadioGroup from "@mui/material/RadioGroup";
+import { DialogContent, DialogTitle, RadioGroup } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { useAuth } from "@/contexts/authContext";
@@ -173,22 +169,20 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
                 ))}
               </ul>
               <RadioGroup
+                aria-label="What to do with the imported purchases"
                 value={mode}
-                onChange={(event) =>
-                  setMode(event.target.value as "replace" | "append")
+                onValueChange={(value) =>
+                  setMode(value as "replace" | "append")
                 }
-              >
-                <FormControlLabel
-                  value="replace"
-                  control={<Radio size="small" />}
-                  label="Replace the purchases of each imported fund (re-importing will not double them)"
-                />
-                <FormControlLabel
-                  value="append"
-                  control={<Radio size="small" />}
-                  label="Add as new purchases"
-                />
-              </RadioGroup>
+                options={[
+                  {
+                    value: "replace",
+                    label:
+                      "Replace the purchases of each imported fund (re-importing will not double them)",
+                  },
+                  { value: "append", label: "Add as new purchases" },
+                ]}
+              />
             </>
           ) : null}
         </div>

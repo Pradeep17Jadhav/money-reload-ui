@@ -1,0 +1,17 @@
+@layer elements {
+  .backdrop {
+    backdrop-filter: blur(4px);
+  }
+
+  .root {
+    border: 0;
+    background-color: var(--surface-raised);
+    overflow-y: auto;
+    outline: none;
+  }
+
+  /* The children are laid out by the panel itself. */
+  .body {
+    display: contents;
+  }
+}

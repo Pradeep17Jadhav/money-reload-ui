@@ -18,6 +18,6 @@ describe("DialogBanner", () => {
   it("keeps the warning severity", () => {
     render(<DialogBanner message="Check the figures" severity="warning" />);
 
-    expect(screen.getByRole("alert")).toHaveClass("MuiAlert-colorWarning");
+    expect(screen.getByRole("alert")).toHaveAttribute("data-tone", "warning");
   });
 });

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AmortisationMonthDialog from "@/components/Loan/AmortisationMonthDialog/AmortisationMonthDialog";
-import type { AmortisationRow, MonthOverride } from "@/types/Loan/LoanTypes";
+import type { AmortisationRow } from "@/types/Loan/LoanTypes";
 
 jest.mock("@/contexts/currency", () => ({
   useCurrency: () => ({ formatAmount: (amount: number) => String(amount) }),

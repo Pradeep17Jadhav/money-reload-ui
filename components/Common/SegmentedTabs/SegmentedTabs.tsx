@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useId } from "react";
 import classnames from "classnames";
-import { motion } from "framer-motion";
+import { TabBar } from "uireload";
 
 import styles from "./SegmentedTabs.module.css";
 
@@ -20,12 +19,7 @@ type Props = {
   ariaLabel?: string;
 };
 
-/**
- * A pill switch between a few views or modes, with an indicator that slides between them.
- *
- * Each instance gets its own animation id, so two controls on one page never animate
- * into each other (v1 shared one global id).
- */
+/** A pill switch between a few views or modes. The caller draws the view itself. */
 const SegmentedTabs = ({
   options,
   value,
@@ -34,49 +28,27 @@ const SegmentedTabs = ({
   fullWidth = false,
   align = "center",
   ariaLabel,
-}: Props) => {
-  const layoutId = useId();
-
-  return (
-    <div
-      className={classnames(styles.wrapper, className, {
-        [styles.alignStart]: align === "start",
-      })}
-    >
-      <div
-        className={classnames(styles.root, { [styles.fullWidth]: fullWidth })}
-        role="tablist"
-        aria-label={ariaLabel}
-      >
-        {options.map((option) => {
-          const isActive = value === option.value;
-          return (
-            <button
-              key={option.value}
-              role="tab"
-              aria-selected={isActive}
-              title={option.hint}
-              className={classnames(styles.tab, { [styles.active]: isActive })}
-              onClick={() => onChange(option.value)}
-              type="button"
-            >
-              {isActive && (
-                <motion.span
-                  layoutId={`segmented-indicator-${layoutId}`}
-                  className={styles.indicator}
-                  transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                />
-              )}
-              <span className={styles.label}>{option.label}</span>
-              {typeof option.count === "number" && (
-                <span className={styles.count}>{option.count}</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
+}: Props) => (
+  <TabBar
+    className={classnames(styles.root, className, {
+      [styles.alignStart]: align === "start",
+    })}
+    fullWidth={fullWidth}
+    items={options.map((option) => ({
+      badge: option.count,
+      label: option.hint ? (
+        <span title={option.hint}>{option.label}</span>
+      ) : (
+        option.label
+      ),
+      textValue: option.label,
+      value: option.value,
+    }))}
+    label={ariaLabel}
+    onValueChange={onChange}
+    value={value}
+    variant="pill"
+  />
+);
 
 export default SegmentedTabs;

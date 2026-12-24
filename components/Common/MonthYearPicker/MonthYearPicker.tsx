@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { PeriodNavigator } from "uireload";
 
 import styles from "./MonthYearPicker.module.css";
 
@@ -12,33 +12,32 @@ type Props = {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const MonthYearPicker = ({ year, month, onChange }: Props) => {
-  const label = useMemo(() => `${MONTHS[month - 1]} ${year}`, [year, month]);
-
-  const shift = (delta: number) => {
-    let m = month + delta;
-    let y = year;
-    if (m < 1) {
-      m = 12;
-      y -= 1;
-    } else if (m > 12) {
-      m = 1;
-      y += 1;
-    }
-    onChange(y, m);
-  };
-
-  return (
-    <div className={styles.root}>
-      <button className={styles.btn} type="button" onClick={() => shift(-1)} aria-label="Previous month">
-        ‹
-      </button>
-      <span className={styles.label}>{label}</span>
-      <button className={styles.btn} type="button" onClick={() => shift(1)} aria-label="Next month">
-        ›
-      </button>
-    </div>
-  );
+/** Reads the calendar date as it is written, so no time zone can move it into another month. */
+const partsOf = (isoDate: string): [number, number] => {
+  const [year, month] = isoDate.split("-").map(Number);
+  return [year, month];
 };
+
+/** One month at a time, back and forth. */
+const MonthYearPicker = ({ year, month, onChange }: Props) => (
+  <PeriodNavigator
+    className={styles.root}
+    classNames={{
+      previous: styles.btn,
+      next: styles.btn,
+      label: styles.label,
+    }}
+    formatPeriod={({ from }) => {
+      const [shownYear, shownMonth] = partsOf(from);
+      return `${MONTHS[shownMonth - 1]} ${shownYear}`;
+    }}
+    label="Month"
+    onValueChange={(from) => onChange(...partsOf(from))}
+    showToday={false}
+    size="sm"
+    unit="month"
+    value={`${year}-${String(month).padStart(2, "0")}-01`}
+  />
+);
 
 export default MonthYearPicker;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import Switch from "@mui/material/Switch";
+import { Switch } from "@/components/Elements";
 
 import styles from "./ToggleRow.module.css";
 
@@ -24,7 +24,7 @@ const ToggleRow = ({ label, description, checked, onChange }: Props) => {
           <span className={styles.description}>{description}</span>
         )}
       </label>
-      <Switch id={id} checked={checked} onChange={onChange} color="primary" />
+      <Switch id={id} checked={checked} onChange={onChange} />
     </div>
   );
 };

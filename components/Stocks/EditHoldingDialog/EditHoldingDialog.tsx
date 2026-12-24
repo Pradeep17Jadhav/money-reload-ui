@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import TextField from "@mui/material/TextField";
+import { DialogContent, DialogTitle, TextField } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { FormStack } from "@/components/Workspace";
@@ -85,14 +83,12 @@ const EditHoldingDialog = ({ holding, open, onClose, onSaved }: Props) => {
           <DialogBanner message={banner} />
           <TextField
             label="Company name"
-            size="small"
             value={name}
             disabled={busy}
             onChange={(event) => setName(event.target.value)}
           />
           <TextField
             label="Notes"
-            size="small"
             multiline
             minRows={2}
             value={notes}

@@ -1,12 +1,20 @@
+"use client";
+
 import classnames from "classnames";
-import IconButton from "@mui/material/IconButton";
+import { Badge as UirBadge, DataTable } from "uireload";
+import type { DataTableColumn, Tone } from "uireload";
 import Tooltip from "@mui/material/Tooltip";
 import EditIcon from "@mui/icons-material/EditOutlined";
 import DeleteIcon from "@mui/icons-material/DeleteOutlineOutlined";
 
+import { IconButton } from "@/components/Elements";
 import styles from "./RecordTable.module.css";
 
-export type Tone = "success" | "warning" | "error" | "neutral";
+/** The tones a badge has a colour for. */
+export type BadgeTone = Extract<
+  Tone,
+  "success" | "warning" | "danger" | "neutral"
+>;
 
 export type TableColumn<TItem> = {
   key: string;
@@ -31,16 +39,14 @@ export const Badge = ({
   tone = "neutral",
 }: {
   children: React.ReactNode;
-  tone?: Tone;
+  tone?: BadgeTone;
 }) => (
-  <span
-    className={classnames(
-      styles.badge,
-      styles[`badge${tone.charAt(0).toUpperCase()}${tone.slice(1)}`],
-    )}
-  >
-    {children}
-  </span>
+  <UirBadge
+    classNames={{ mark: classnames(styles.badge, styles[`badge${tone.charAt(0).toUpperCase()}${tone.slice(1)}`]) }}
+    content={children}
+    tone={tone}
+    variant="soft"
+  />
 );
 
 /**
@@ -67,6 +73,7 @@ export const Muted = ({ children }: { children: React.ReactNode }) => (
 /**
  * The shared record table. Columns are supplied by each resource, which keeps
  * loans and expenses rendering through the same markup, spacing and actions.
+ * On a narrow screen every record becomes a card of its own.
  */
 const RecordTable = <TItem,>({
   columns,
@@ -85,82 +92,58 @@ const RecordTable = <TItem,>({
     );
   }
 
-  return (
-    <div className={styles.wrapper}>
-      <table className={styles.table} role="table" data-testid="records-table">
-        {/*
-         * Sighted users get nothing here. It was the resource name in grey text above the
-         * headers, which repeated what the page already says, and it cost a line of the table's
-         * height for no information.
-         *
-         * Kept rather than deleted, because a caption is the table's accessible name: remove it
-         * and a screen reader announces an unlabelled table, and nothing else on these screens
-         * names it either. Hidden rather than shown so both audiences are served by one element.
-         */}
-        <caption className={styles.visuallyHidden}>{caption}</caption>
-        <thead role="rowgroup">
-          <tr role="row">
-            {columns.map((column) => (
-              <th
-                key={column.key}
-                role="columnheader"
-                className={column.numeric ? styles.numeric : undefined}
-                scope="col"
-              >
-                {column.header}
-              </th>
-            ))}
-            <th role="columnheader" scope="col" className={styles.numeric}>
-              Actions
-            </th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {items.map((item) => (
-            <tr
-              role="row"
-              key={getId(item)}
-              data-testid={`records-row-${getId(item)}`}
+  const tableColumns: DataTableColumn<TItem>[] = [
+    ...columns.map<DataTableColumn<TItem>>((column) => ({
+      align: column.numeric ? "end" : undefined,
+      cell: column.render,
+      header: column.header,
+      id: column.key,
+    })),
+    {
+      align: "end",
+      cell: (item) => (
+        <div className={styles.actions}>
+          <Tooltip title="Edit">
+            <IconButton
+              className={styles.iconButton}
+              size="sm"
+              aria-label={`Edit ${caption} row`}
+              onClick={() => onEdit(item)}
             >
-              {columns.map((column) => (
-                <td
-                  key={column.key}
-                  data-label={column.header}
-                  role="cell"
-                  className={column.numeric ? styles.numeric : undefined}
-                >
-                  {column.render(item)}
-                </td>
-              ))}
-              <td data-label="Actions" role="cell" className={styles.numeric}>
-                <div className={styles.actions}>
-                  <Tooltip title="Edit">
-                    <IconButton
-                      className={styles.iconButton}
-                      size="small"
-                      aria-label={`Edit ${caption} row`}
-                      onClick={() => onEdit(item)}
-                    >
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Delete">
-                    <IconButton
-                      className={styles.iconButton}
-                      size="small"
-                      aria-label={`Delete ${caption} row`}
-                      onClick={() => onDelete(item)}
-                    >
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              <EditIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Delete">
+            <IconButton
+              className={styles.iconButton}
+              size="sm"
+              aria-label={`Delete ${caption} row`}
+              onClick={() => onDelete(item)}
+            >
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        </div>
+      ),
+      header: "Actions",
+      id: "actions",
+    },
+  ];
+
+  return (
+    <DataTable
+      className={styles.table}
+      columns={tableColumns}
+      data-testid="records-table"
+      getRowId={getId}
+      getRowProps={(item) => ({
+        className: undefined,
+        "data-testid": `records-row-${getId(item)}`,
+      })}
+      label={caption}
+      narrowColumns="cards"
+      rows={items}
+    />
   );
 };
 

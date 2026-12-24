@@ -8,7 +8,8 @@ Next.js (App Router) site containing financial calculators (SIP, FD/RD, lumpsum,
 ## Tech stack
 
 - **Framework**: Next.js 16.2.1 (App Router, Turbopack in dev), React 19, TypeScript (strict)
-- **UI**: MUI v6, CSS Modules
+- **UI**: uireload through `components/Elements`, CSS Modules; MUI v6 for tooltips, date pickers and
+  icons ([why](docs/uireload-migration.md))
 - **Charts**: Recharts
 - **Content**: MDX blog posts in `content/blogs/*.mdx`
 - **SEO**: `next-sitemap` (`postbuild`), driven by `PROD_URL`

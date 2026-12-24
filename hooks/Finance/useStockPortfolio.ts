@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useInterval } from "uireload";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { getMarketIndices, getStockPortfolio } from "@/services/finance/stocks";
@@ -46,14 +47,14 @@ export const useStockPortfolio = ({ live = true }: { live?: boolean } = {}) => {
 
   useEffect(() => {
     void load();
-    if (!live) return undefined;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void load();
-      }
-    }, STOCK_REFRESH_MS);
-    return () => window.clearInterval(timer);
   }, [live, load]);
+
+  useInterval(
+    () => {
+      if (document.visibilityState === "visible") void load();
+    },
+    live ? STOCK_REFRESH_MS : null,
+  );
 
   return { portfolio, indices, isLoading, isRefreshing, error, refetch: load };
 };

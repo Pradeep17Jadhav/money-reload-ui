@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Button from "@mui/material/Button";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import { ActionButton } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { PATHS } from "@/constants/path";
 
@@ -15,23 +15,23 @@ const HeroActions = () => {
 
   return (
     <div className={styles.heroActions}>
-      <Button
-        component={Link}
+      <ActionButton
+        as={Link}
         href="/calculators"
-        variant="contained"
-        size="large"
+        variant="solid"
+        size="lg"
         endIcon={<ArrowForwardRoundedIcon />}
       >
         Explore calculators
-      </Button>
-      <Button
-        component={Link}
+      </ActionButton>
+      <ActionButton
+        as={Link}
         href={signedIn ? PATHS.PROFILE : PATHS.LOGIN}
-        variant="outlined"
-        size="large"
+        variant="outline"
+        size="lg"
       >
         {signedIn ? "Open your dashboard" : "Sign in to your workspace"}
-      </Button>
+      </ActionButton>
     </div>
   );
 };

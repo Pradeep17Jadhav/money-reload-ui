@@ -1,0 +1,61 @@
+@layer elements {
+  .root {
+    --uir-button-font-weight: 650;
+    --uir-button-radius: var(--radius-pill);
+
+    transition:
+      background var(--motion-fast),
+      box-shadow var(--motion-fast),
+      transform var(--motion-fast),
+      color var(--motion-fast);
+  }
+
+  .root:not([data-disabled]):active {
+    transform: translateY(1px) scale(0.99);
+  }
+
+  .root[data-size="sm"] {
+    --uir-button-font-size: 0.8125rem;
+    --uir-button-height: 34px;
+    --uir-button-padding-inline: 14px;
+  }
+
+  .root[data-size="md"] {
+    --uir-button-font-size: 0.875rem;
+    --uir-button-height: 42px;
+    --uir-button-padding-inline: 20px;
+  }
+
+  .root[data-size="lg"] {
+    --uir-button-font-size: 1rem;
+    --uir-button-height: 52px;
+    --uir-button-padding-inline: 28px;
+  }
+
+  .solid[data-tone="primary"]:not([data-disabled]) {
+    border-color: transparent;
+    background: var(--gradient-button) border-box;
+    box-shadow: var(--shadow-brand);
+  }
+
+  .solid[data-tone="primary"]:not([data-disabled]):hover {
+    filter: brightness(1.05);
+  }
+
+  .outline {
+    border-color: var(--border-color);
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-xs);
+    color: var(--foreground);
+  }
+
+  .outline:not([data-disabled]):hover {
+    border-color: var(--accent-border);
+    background-color: var(--surface-raised);
+    color: var(--primary-strong);
+  }
+
+  .ghost:not([data-disabled]):hover {
+    background-color: var(--accent-soft);
+  }
+}

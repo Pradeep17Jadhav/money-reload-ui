@@ -2,14 +2,13 @@
 
 import { useCallback, useState } from "react";
 import {
-  Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-} from "@mui/material";
+} from "@/components/Elements";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import Section from "@/components/Section/Section";
@@ -98,8 +97,8 @@ const AdditionalIncomeSection = ({ entries, onChange, onRemove }: Props) => {
 
         {entries.length > 0 && (
           <>
-            <TableContainer component={Paper} className={styles.tableWrap}>
-              <Table size="small" aria-label="Additional income">
+            <TableContainer raised className={styles.tableWrap}>
+              <Table aria-label="Additional income">
                 <TableHead>
                   <TableRow>
                     <TableCell>Source</TableCell>

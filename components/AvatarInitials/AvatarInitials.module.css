@@ -5,7 +5,12 @@
 
 .avatar {
     background-color: var(--primary);
-    color: var(--foreground-strongest);
+    color: var(--on-primary);
     font-weight: 700;
     letter-spacing: 1px;
+}
+
+/* Stands in until a name is typed. */
+.icon {
+    font-size: 2em;
 }

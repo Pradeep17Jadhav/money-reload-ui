@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Avatar } from "@mui/material";
+import { Avatar } from "@/components/Elements";
 import { findPopularBank } from "@/constants/popularBanks";
 
 const BANK_BRAND: Record<string, { color: string; initials: string }> = {
@@ -56,22 +56,21 @@ const BankLogo = ({ bankName, size = 24 }: Props) => {
     <Avatar
       src={logoUrl}
       alt=""
+      size={size}
+      fit="contain"
       slotProps={{
         img: {
           loading: "lazy",
           onError: () => setImgError(true),
-          style: { objectFit: "contain", padding: 2 },
+          style: { padding: 2 },
         },
       }}
-      sx={{
-        width: size,
-        height: size,
-        bgcolor: logoUrl ? "transparent" : brand.color,
+      style={{
+        backgroundColor: logoUrl ? "transparent" : brand.color,
         color: "#ffffff",
         fontSize,
         fontWeight: 700,
         letterSpacing: 0,
-        "& img": { objectFit: "contain" },
       }}
       aria-hidden="true"
     >

@@ -1,12 +1,8 @@
 import { useCallback } from "react";
 import { TableColumns } from "@/types/Loan/LoanTypes";
-import {
-  TableRow,
-  TableCell,
-  TableHead,
-  useTheme,
-  useMediaQuery,
-} from "@mui/material";
+import { useMediaQuery } from "uireload";
+import { TableCell, TableHead, TableRow } from "@/components/Elements";
+import { BELOW_MD_QUERY } from "@/constants/breakpoints";
 import { PREPAYMENTS_COLUMN_WIDTH, TableColumnKeys } from "../../../constants";
 
 type Props = {
@@ -14,10 +10,9 @@ type Props = {
 };
 
 const YearlyTableHeader = ({ columns }: Props) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isMobile = useMediaQuery(BELOW_MD_QUERY);
 
-  const getSX = useCallback(
+  const getStyle = useCallback(
     (key: string) => {
       const common = {
         padding: "6px",
@@ -41,7 +36,7 @@ const YearlyTableHeader = ({ columns }: Props) => {
     <TableHead>
       <TableRow>
         {columns.map(({ key, label }) => (
-          <TableCell key={key} align="right" sx={getSX(key)}>
+          <TableCell key={key} align="right" style={getStyle(key)}>
             {label}
           </TableCell>
         ))}

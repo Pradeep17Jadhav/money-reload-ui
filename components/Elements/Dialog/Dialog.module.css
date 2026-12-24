@@ -1,0 +1,67 @@
+@layer elements {
+  .backdrop {
+    background-color: rgba(7, 18, 14, 0.45);
+    backdrop-filter: blur(4px);
+  }
+
+  .root {
+    --uir-dialog-border: var(--border-color);
+    --uir-dialog-radius: var(--radius-xl);
+    --uir-dialog-shadow: var(--shadow-lg);
+
+    background-color: var(--surface-raised);
+    color: var(--foreground);
+    outline: none;
+    overflow-y: auto;
+  }
+
+  .root:not([data-full-screen]) {
+    inline-size: calc(100% - 64px);
+    max-block-size: calc(100% - 64px);
+    max-inline-size: var(--uir-dialog-width-md);
+  }
+
+  .xs {
+    --uir-dialog-width-md: 444px;
+  }
+
+  .sm {
+    --uir-dialog-width-md: 600px;
+  }
+
+  .md {
+    --uir-dialog-width-md: 900px;
+  }
+
+  /* The children are laid out by the surface itself, and scroll on their own terms. */
+  .content {
+    display: contents;
+    color: inherit;
+    font-size: 1rem;
+    line-height: inherit;
+  }
+
+  .root :global(.uir-dialog__title) {
+    flex: 0 0 auto;
+    padding: 16px 24px;
+    color: var(--foreground-strongest);
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.6;
+  }
+
+  .root :global(.uir-dialog__content):not(.content) {
+    padding: var(--space-1) 24px 20px;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .root :global(.uir-dialog__actions) {
+    flex: 0 0 auto;
+    gap: var(--space-3);
+    padding: 8px;
+  }
+}

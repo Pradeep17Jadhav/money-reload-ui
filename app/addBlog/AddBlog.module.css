@@ -5,10 +5,14 @@
 }
 
 .titleRow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
     margin-bottom: 16px;
 }
 
 .titleInput {
+    flex: 1 1 auto;
     min-width: 0;
 }
 

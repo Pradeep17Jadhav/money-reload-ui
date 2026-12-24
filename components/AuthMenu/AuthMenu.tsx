@@ -3,8 +3,8 @@
 import { useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Avatar from "@mui/material/Avatar";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import { Avatar } from "@/components/Elements";
 import ProfileMenu from "@/components/ProfileMenu/ProfileMenu";
 import { useAuth } from "@/contexts/authContext";
 import { PATHS } from "@/constants/path";

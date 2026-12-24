@@ -17,7 +17,6 @@ import type { FieldConfig } from "@/types/RecordFormTypes";
 import type { Investment } from "@/types/FinanceTypes";
 import {
   isFixedReturn,
-  isRecurring,
   projectInvestment,
   FIXED_RETURN_TYPES,
   RECURRING_TYPES,
@@ -28,9 +27,6 @@ import { InvestmentType } from "@/types/FinanceTypes";
 
 /** Everything the API's investment vocabulary contains, split by what each group needs. */
 const ALL_TYPES: InvestmentType[] = Object.values(InvestmentType);
-
-/** Funded by instalments rather than one lump sum. */
-const MONTHLY_TYPES = RECURRING_TYPES;
 
 /** Funded by a single amount. Everything that is not recurring. */
 const ONE_TIME_TYPES = ALL_TYPES.filter((type) => !RECURRING_TYPES.includes(type));

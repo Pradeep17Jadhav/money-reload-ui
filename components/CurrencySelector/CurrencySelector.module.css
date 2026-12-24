@@ -1,0 +1,17 @@
+.select {
+    --uir-control-font-size-md: var(--text-sm);
+    --uir-control-pad-inline-md: 8px;
+    --uir-select-bg: var(--background-secondary);
+    --uir-select-height: 38px;
+    --uir-select-radius: var(--radius-pill);
+
+    min-width: 92px;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}

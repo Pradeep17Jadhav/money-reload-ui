@@ -1,21 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Checkbox,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  Spinner,
+  TextField,
+} from "@/components/Elements";
 import dayjs from "dayjs";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import TextField from "@mui/material/TextField";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
-import Select from "@mui/material/Select";
-import type { SelectChangeEvent } from "@mui/material";
-import CircularProgress from "@mui/material/CircularProgress";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Checkbox from "@mui/material/Checkbox";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
@@ -215,13 +212,6 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
     return { amount: emiAmount, date: month.format("YYYY-MM-DD"), month: month.format("MMMM YYYY") };
   }, [figuresFor, selectedLoan]);
 
-  const handleSelect = useCallback(
-    (event: SelectChangeEvent<string>) => {
-      setSelectedId(event.target.value);
-    },
-    []
-  );
-
   const handleChange = useCallback(
     (field: TypedField, value: string | boolean) => {
       setValues((current) => ({ ...current, [field]: value }));
@@ -337,30 +327,31 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
         <DialogBanner message={banner} testId="loan-expense-banner" />
 
         <div className={styles.field}>
-          <FormControl fullWidth size="small" error={!!listError}>
-            <InputLabel id="expense-loan-label">Loan</InputLabel>
-            <Select
-              labelId="expense-loan-label"
+          <div>
+            {/*
+  The loan's **title**, not its lender. One bank issues many loans, so the
+  lender does not tell a user's own loans apart — the title is the name they
+  gave this one. The lender stays as the quieter second line, both because it
+  is the other half of what identifies a loan elsewhere in the app and because
+  two loans can legitimately share a title.
+*/}
+            <SelectField
               id="expense-loan"
               label="Loan"
+              fullWidth
+              error={!!listError}
               value={selectedId}
-              onChange={handleSelect}
+              onValueChange={setSelectedId}
               disabled={isLoadingLoans || selectable.length === 0}
-              inputProps={{ "data-testid": "expense-loan-select" }}
-            >
-              {/*
-                The loan's **title**, not its lender. One bank issues many loans, so the
-                lender does not tell a user's own loans apart — the title is the name they
-                gave this one. The lender stays as the quieter second line, both because it
-                is the other half of what identifies a loan elsewhere in the app and because
-                two loans can legitimately share a title.
-              */}
-              {selectable.map((loan) => (
-                <MenuItem key={loan.id} value={loan.id}>
+              data-testid="expense-loan-select"
+              options={selectable.map((loan) => ({
+                value: loan.id,
+                textValue: loan.title,
+                label: (
                   <CellStack primary={loan.title} secondary={loan.lender} />
-                </MenuItem>
-              ))}
-            </Select>
+                ),
+              }))}
+            />
             {listError && (
               <p className={styles.error} role="alert">
                 {listError}
@@ -373,7 +364,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
                   : "No loans with a monthly instalment. Record this payment as an ordinary expense instead."}
               </p>
             )}
-          </FormControl>
+          </div>
         </div>
 
         {/*
@@ -414,52 +405,41 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           */}
         <div className={styles.grid}>
           <TextField
-            size="small"
             fullWidth
             required
             label="Title"
             value={String(values.title)}
             onChange={(event) => handleChange("title", event.target.value)}
             error={!!errors.title}
-            helperText={errors.title ?? " "}
+            helperText={errors.title}
+            reserveHelperSpace
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "expense-title" } }}
+            data-testid="expense-title"
           />
 
-          <TextField
-            size="small"
+          <SelectField
             fullWidth
-            select
             required
             label="Payment mode"
             value={String(values.paymentMode)}
-            onChange={(event) => handleChange("paymentMode", event.target.value)}
+            onValueChange={(value) => handleChange("paymentMode", value)}
             error={!!errors.paymentMode}
-            helperText={errors.paymentMode ?? " "}
+            helperText={errors.paymentMode}
+            reserveHelperSpace
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "expense-mode" } }}
-          >
-            {PAYMENT_MODE_OPTIONS.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            data-testid="expense-mode"
+            options={PAYMENT_MODE_OPTIONS}
+          />
         </div>
 
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={values.isEssential === true}
-              onChange={(event) => handleChange("isEssential", event.target.checked)}
-              disabled={isSaving}
-            />
-          }
+        <Checkbox
+          checked={values.isEssential === true}
+          onCheckedChange={(checked) => handleChange("isEssential", checked)}
+          disabled={isSaving}
           label="This is an essential expense"
         />
 
         <TextField
-          size="small"
           fullWidth
           multiline
           minRows={2}
@@ -467,8 +447,8 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           value={String(values.notes)}
           onChange={(event) => handleChange("notes", event.target.value)}
           disabled={isSaving}
-          sx={{ mt: 2 }}
-          slotProps={{ htmlInput: { "data-testid": "expense-notes" } }}
+          className={styles.spaced}
+          data-testid="expense-notes"
         />
       </DialogContent>
 
@@ -491,7 +471,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           disabled={isSaving}
           data-testid="expense-save"
         >
-          {isSaving && <CircularProgress size={16} thickness={5} aria-label="Saving" />}
+          {isSaving && <Spinner size={16} label="Saving" />}
           Save changes
         </button>
       </DialogActions>

@@ -145,7 +145,7 @@ describe("StocksPage", () => {
     const symbols = () =>
       screen
         .getAllByTestId("holding-row")
-        .map((row) => within(row).getAllByRole("cell")[0]?.textContent);
+        .map((row) => within(row).getByRole("rowheader").textContent);
     expect(symbols()[0]).toContain("INFY");
 
     await userEvent.click(screen.getByRole("button", { name: "Stock" }));

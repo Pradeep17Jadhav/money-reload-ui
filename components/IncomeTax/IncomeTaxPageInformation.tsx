@@ -1,11 +1,11 @@
 import {
-  TableContainer,
   Table,
+  TableBody,
+  TableCell,
+  TableContainer,
   TableHead,
   TableRow,
-  TableCell,
-  TableBody,
-} from "@mui/material";
+} from "@/components/Elements";
 import PageInformation from "../Common/PageInformation/PageInformation";
 
 import styles from "./IncomeTaxPageInformation.module.css";
@@ -43,8 +43,8 @@ const IncomeTaxPageInformation = async () => {
           <li>{`Corporate tax rates: Vary based on the nature of the business, turnover, and government policies.`}</li>
         </ul>
         <p>{`Here is a list of income slabs and applicable income as per the Union Budget declared on February 2025:`}</p>
-        <TableContainer sx={{ maxWidth: 400 }}>
-          <Table size="small">
+        <TableContainer className={styles.slabs}>
+          <Table>
             <TableHead>
               <TableRow>
                 <TableCell>

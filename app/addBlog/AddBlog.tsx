@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
-import { TextField, Box, Grid } from "@mui/material";
+import { TextField } from "@/components/Elements";
 import styles from "./AddBlog.module.css";
 import { getPrompt } from "./helpers";
 import SmallButton from "@/components/Buttons/SmallButton/SmallButton";
@@ -12,14 +12,17 @@ const AddBlog = () => {
     content: "",
   });
 
-  const handleInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    console.log(`${name}: ${value}`);
-  }, []);
+  const handleInput = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const { name, value } = e.target;
+      setFormData((prev) => ({ ...prev, [name]: value }));
+      console.log(`${name}: ${value}`);
+    },
+    [],
+  );
 
   const handleContentChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setFormData((prev) => ({ ...prev, content: e.target.value }));
       console.log(`content: ${e.target.value}`);
     },
@@ -32,33 +35,20 @@ const AddBlog = () => {
   }, [formData.title, formData.content]);
 
   return (
-    <Box className={styles.container}>
-      <Grid
-        container
-        alignItems="center"
-        spacing={2}
-        className={styles.titleRow}
-      >
-        <Grid item xs>
-          <TextField
-            label="Title"
-            name="title"
-            size="small"
-            value={formData.title}
-            onInput={handleInput}
-            fullWidth
-            className={styles.titleInput}
-          />
-        </Grid>
-        <Grid item>
-          <SmallButton
-            onClick={handleGenerate}
-            disabled={!formData.title.length}
-          >
-            Generate & Copy
-          </SmallButton>
-        </Grid>
-      </Grid>
+    <div className={styles.container}>
+      <div className={styles.titleRow}>
+        <TextField
+          label="Title"
+          name="title"
+          value={formData.title}
+          onChange={handleInput}
+          fullWidth
+          className={styles.titleInput}
+        />
+        <SmallButton onClick={handleGenerate} disabled={!formData.title.length}>
+          Generate & Copy
+        </SmallButton>
+      </div>
 
       <TextField
         className={styles.textarea}
@@ -69,7 +59,7 @@ const AddBlog = () => {
         onChange={handleContentChange}
         placeholder="Write your prompt here..."
       />
-    </Box>
+    </div>
   );
 };
 

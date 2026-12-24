@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
 import { listLoans } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";

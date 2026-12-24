@@ -1,17 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  Spinner,
+  TextField,
+} from "@/components/Elements";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
-import CircularProgress from "@mui/material/CircularProgress";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
-import InputAdornment from "@mui/material/InputAdornment";
-import MenuItem from "@mui/material/MenuItem";
-import TextField from "@mui/material/TextField";
 import CurrencyRupee from "@mui/icons-material/CurrencyRupee";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -281,7 +282,6 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
             />
 
             <TextField
-              size="small"
               fullWidth
               type="number"
               label="Bill amount"
@@ -291,18 +291,13 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
                 clearError("amount");
               }}
               error={!!errors.amount}
-              helperText={errors.amount ?? " "}
+              helperText={errors.amount}
+              reserveHelperSpace
               disabled={isSaving}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <CurrencyRupee fontSize="small" />
-                    </InputAdornment>
-                  ),
-                },
-                htmlInput: { step: "0.01", min: 0, "data-testid": "card-bill-amount" },
-              }}
+              startAdornment={<CurrencyRupee fontSize="small" />}
+              step="0.01"
+              min={0}
+              data-testid="card-bill-amount"
             />
 
             <DatePicker
@@ -321,29 +316,24 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
               }}
             />
 
-            <TextField
-              size="small"
+            <SelectField
               fullWidth
-              select
               label="Payment source"
               value={paymentSource}
-              onChange={(event) => handlePaymentSource(event.target.value)}
+              onValueChange={(value) => handlePaymentSource(value)}
               error={!!errors.paymentSource}
-              helperText={errors.paymentSource ?? " "}
+              helperText={errors.paymentSource}
+              reserveHelperSpace
               disabled={isSaving}
-              slotProps={{ htmlInput: { "data-testid": "card-bill-payment-source" } }}
-            >
-              <MenuItem value="">Not paid yet</MenuItem>
-              {CARD_PAYMENT_SOURCE_OPTIONS.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
+              data-testid="card-bill-payment-source"
+              options={[
+                { value: "", label: "Not paid yet" },
+                ...CARD_PAYMENT_SOURCE_OPTIONS,
+              ]}
+            />
 
             <div className={styles.fullWidth}>
               <TextField
-                size="small"
                 fullWidth
                 multiline
                 minRows={2}
@@ -354,7 +344,7 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
                   clearError("notes");
                 }}
                 disabled={isSaving}
-                slotProps={{ htmlInput: { "data-testid": "card-bill-notes" } }}
+                data-testid="card-bill-notes"
               />
             </div>
           </div>
@@ -385,7 +375,7 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
           disabled={isSaving}
           data-testid="card-bill-save"
         >
-          {isSaving && <CircularProgress size={16} thickness={5} aria-label="Saving" />}
+          {isSaving && <Spinner size={16} label="Saving" />}
           {isEditing ? "Save changes" : "Add bill"}
         </button>
       </DialogActions>

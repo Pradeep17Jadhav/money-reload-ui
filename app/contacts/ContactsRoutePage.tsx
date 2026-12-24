@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import {
+  ActionButton,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  TextField,
+} from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
@@ -8,14 +16,6 @@ import { contactsService } from "@/services/finance/entities";
 import type { Contact, CreateContactPayload } from "@/types/FinanceTypes";
 import { Relationship } from "@/types/FinanceTypes";
 import { RELATIONSHIP_OPTIONS } from "@/constants/records";
-import {
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  MenuItem,
-  Button,
-} from "@mui/material";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import {
   CardGrid,
@@ -138,61 +138,48 @@ const ContactsPage = () => {
           <FormStack>
             <TextField
               label="Name"
-              size="small"
               fullWidth
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
             <TextField
               label="Mobile"
-              size="small"
               fullWidth
               value={form.mobile ?? ""}
               onChange={(e) => setForm({ ...form, mobile: e.target.value })}
             />
             <TextField
               label="Email"
-              size="small"
               fullWidth
               value={form.email ?? ""}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
             <TextField
               label="City"
-              size="small"
               fullWidth
               value={form.city ?? ""}
               onChange={(e) => setForm({ ...form, city: e.target.value })}
             />
             <TextField
               label="Country"
-              size="small"
               fullWidth
               value={form.country ?? ""}
               onChange={(e) => setForm({ ...form, country: e.target.value })}
             />
-            <TextField
-              select
+            <SelectField
               label="Relationship"
-              size="small"
               fullWidth
               value={form.relationship}
-              onChange={(e) =>
+              onValueChange={(value) =>
                 setForm({
                   ...form,
-                  relationship: e.target.value as Relationship,
+                  relationship: value as Relationship,
                 })
               }
-            >
-              {RELATIONSHIP_OPTIONS.map((opt) => (
-                <MenuItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={RELATIONSHIP_OPTIONS}
+            />
             <TextField
               label="Notes"
-              size="small"
               fullWidth
               multiline
               value={form.notes ?? ""}
@@ -201,10 +188,12 @@ const ContactsPage = () => {
           </FormStack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={save}>
+          <ActionButton onClick={() => setDialogOpen(false)}>
+            Cancel
+          </ActionButton>
+          <ActionButton variant="solid" onClick={save}>
             Save
-          </Button>
+          </ActionButton>
         </DialogActions>
       </AppDialog>
       <ConfirmDialog

@@ -1,25 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  Spinner,
+  TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import TextField from "@mui/material/TextField";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
-import Select from "@mui/material/Select";
-import type { SelectChangeEvent } from "@mui/material";
-import CircularProgress from "@mui/material/CircularProgress";
-import dayjs from "dayjs";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
 import { todayAsDateOnly } from "@/helpers/dates";
 import {
-  createIncomeTaxCalculation,
   getIncomeTaxCalculationsByIds,
   listIncomeTaxCalculations,
 } from "@/services/incomeTax/calculations";
@@ -230,13 +226,6 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
     [budgets, selected]
   );
 
-  const handleSelect = useCallback(
-    (event: SelectChangeEvent<string>) => {
-      setSelectedId(event.target.value);
-    },
-    []
-  );
-
   const handleChange = useCallback((field: TypedField, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => {
@@ -358,44 +347,43 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
             both the amount and the tax, which is not something to do while renaming a record. */}
         {!isEditing && (
           <div className={styles.field}>
-            <FormControl fullWidth size="small" error={!!listError}>
-              <InputLabel id="import-income-tax-label">Saved calculation</InputLabel>
-              <Select
-                labelId="import-income-tax-label"
+            <div>
+              <SelectField
                 id="import-income-tax"
                 label="Saved calculation"
+                fullWidth
+                error={!!listError}
                 value={selectedId}
-                onChange={handleSelect}
+                onValueChange={setSelectedId}
                 disabled={isLoadingList || available.length === 0}
-                inputProps={{ "data-testid": "import-income-tax-select" }}
-              >
-                {available.map((scenario) => (
-                  <MenuItem key={scenario.id} value={scenario.id}>
-                    {`${scenario.name} — ${scenario.financialYear} · ${toDisplayRegime(
-                      scenario.regime
-                    )}`}
-                  </MenuItem>
-                ))}
-              </Select>
+                data-testid="import-income-tax-select"
+                options={available.map((scenario) => ({
+                  value: scenario.id,
+                  label: `${scenario.name} — ${scenario.financialYear} · ${toDisplayRegime(scenario.regime)}`,
+                }))}
+              />
               {listError && (
                 <p className={styles.error} role="alert">
                   {listError}
                 </p>
               )}
               {!isLoadingList && !listError && available.length === 0 && (
-                <p className={styles.helper} data-testid="import-income-tax-no-scenarios">
+                <p
+                  className={styles.helper}
+                  data-testid="import-income-tax-no-scenarios"
+                >
                   {scenarios.length > 0
                     ? "Every saved calculation has already been imported as an income."
                     : "No saved income tax calculations yet. Save one from the income tax calculator first."}
                 </p>
               )}
-            </FormControl>
+            </div>
           </div>
         )}
 
         {isLoadingList && (
           <p className={styles.helper} role="status">
-            <CircularProgress size={14} /> Loading saved calculations
+            <Spinner size={14} /> Loading saved calculations
           </p>
         )}
 
@@ -429,20 +417,19 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
 
         <div className={styles.grid}>
           <TextField
-            size="small"
             fullWidth
             required
             label="Source"
             value={values.source}
             onChange={(event) => handleChange("source", event.target.value)}
             error={!!errors.source}
-            helperText={errors.source ?? " "}
+            helperText={errors.source}
+            reserveHelperSpace
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-income-source" } }}
+            data-testid="import-income-source"
           />
 
           <TextField
-            size="small"
             fullWidth
             required
             type="date"
@@ -450,71 +437,56 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
             value={values.date}
             onChange={(event) => handleChange("date", event.target.value)}
             error={!!errors.date}
-            helperText={errors.date ?? " "}
+            helperText={errors.date}
+            reserveHelperSpace
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-income-date" } }}
+            data-testid="import-income-date"
           />
 
-          <TextField
-            size="small"
+          <SelectField
             fullWidth
-            select
             label="Category"
             value={values.category}
-            onChange={(event) => handleChange("category", event.target.value)}
+            onValueChange={(value) => handleChange("category", value)}
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-income-category" } }}
-          >
-            {INCOME_CATEGORY_OPTIONS.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            data-testid="import-income-category"
+            options={INCOME_CATEGORY_OPTIONS}
+          />
 
-          <TextField
-            size="small"
+          <SelectField
             fullWidth
-            select
             required
             label="Payment mode"
             value={values.paymentMode}
-            onChange={(event) => handleChange("paymentMode", event.target.value)}
+            onValueChange={(value) => handleChange("paymentMode", value)}
             error={!!errors.paymentMode}
-            helperText={errors.paymentMode ?? " "}
+            helperText={errors.paymentMode}
+            reserveHelperSpace
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-income-mode" } }}
-          >
-            {PAYMENT_MODE_OPTIONS.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            data-testid="import-income-mode"
+            options={PAYMENT_MODE_OPTIONS}
+          />
 
           <TextField
-            size="small"
             fullWidth
             label="Payer"
             value={values.payer}
             onChange={(event) => handleChange("payer", event.target.value)}
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-income-payer" } }}
+            data-testid="import-income-payer"
           />
 
           <TextField
-            size="small"
             fullWidth
             label="Reference"
             value={values.reference}
             onChange={(event) => handleChange("reference", event.target.value)}
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-income-reference" } }}
+            data-testid="import-income-reference"
           />
         </div>
 
         <TextField
-          size="small"
           fullWidth
           multiline
           minRows={2}
@@ -522,8 +494,8 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
           value={values.notes}
           onChange={(event) => handleChange("notes", event.target.value)}
           disabled={isSaving}
-          sx={{ mt: 2 }}
-          slotProps={{ htmlInput: { "data-testid": "import-income-notes" } }}
+          className={styles.spaced}
+          data-testid="import-income-notes"
         />
       </DialogContent>
 
@@ -546,7 +518,7 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
           disabled={isSaving || (!isEditing && !selected)}
           data-testid="import-income-save"
         >
-          {isSaving && <CircularProgress size={16} thickness={5} aria-label="Saving" />}
+          {isSaving && <Spinner size={16} label="Saving" />}
           {isEditing ? "Save changes" : "Import income"}
         </button>
       </DialogActions>

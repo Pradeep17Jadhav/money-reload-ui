@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
-import type { SelectChangeEvent } from "@mui/material";
+import { SelectField } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { useSavedCalculationsProvider } from "@/contexts/loan/savedCalculationsContext";
 
@@ -36,10 +34,9 @@ const SavedCalculationsSelect = () => {
         }
     }, [isSignedIn]);
 
-    const handleChange = useCallback(
-        (event: SelectChangeEvent<string>) => {
-            const id = event.target.value;
-            setSelectedId(id);
+  const handleChange = useCallback(
+    (id: string) => {
+      setSelectedId(id);
 
             const calculation = calculations.find((entry) => entry.id === id);
 
@@ -62,29 +59,24 @@ const SavedCalculationsSelect = () => {
         ? EMPTY_MESSAGE
         : "Select a calculation";
 
-    return (
-        <div className={styles.container} data-testid="saved-calculations">
-            <label className={styles.label} htmlFor="saved-calculation">
-                Saved Calculations
-            </label>
-            <Select
-                id="saved-calculation"
-                size="small"
-                displayEmpty
-                disabled={isLoading || !!error || calculations.length === 0}
-                value={selectedId}
-                onChange={handleChange}
-                inputProps={{ "aria-label": "Saved Calculations" }}
-            >
-                <MenuItem value="" disabled>
-                    <em>{placeholder}</em>
-                </MenuItem>
-                {calculations.map((calculation) => (
-                    <MenuItem key={calculation.id} value={calculation.id}>
-                        {calculation.name}
-                    </MenuItem>
-                ))}
-            </Select>
+  return (
+    <div className={styles.container} data-testid="saved-calculations">
+      <label className={styles.label} htmlFor="saved-calculation">
+        Saved Calculations
+      </label>
+      <SelectField
+        id="saved-calculation"
+        aria-label="Saved Calculations"
+        className={styles.select}
+        placeholder={placeholder}
+        disabled={isLoading || !!error || calculations.length === 0}
+        value={selectedId}
+        onValueChange={handleChange}
+        options={calculations.map((calculation) => ({
+          value: calculation.id,
+          label: calculation.name,
+        }))}
+      />
         </div>
     );
 };

@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Alert from "@mui/material/Alert";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
-import Snackbar from "@mui/material/Snackbar";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Toast,
+} from "@/components/Elements";
 import AuthField from "@/components/AuthField/AuthField";
 import AuthSubmitButton from "@/components/AuthPanel/AuthSubmitButton";
 import { useAuth } from "@/contexts/authContext";
@@ -180,16 +181,13 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
         </form>
       </AppDialog>
 
-      <Snackbar
+      <Toast
         open={showSuccess}
-        autoHideDuration={4000}
         onClose={() => setShowSuccess(false)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        data-testid="change-password-success"
       >
-        <Alert severity="success" onClose={() => setShowSuccess(false)} data-testid="change-password-success">
-          Password updated.
-        </Alert>
-      </Snackbar>
+        Password updated.
+      </Toast>
     </>
   );
 };

@@ -3,13 +3,7 @@
 import { ChangeEvent, useCallback } from "react";
 import Section from "@/components/Section/Section";
 import { Budget } from "@/types/ConfigTypes";
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-} from "@mui/material";
+import { SelectField } from "@/components/Elements";
 import InputElement from "@/components/Common/InputElement/InputElement";
 import { defaultIncome } from "./constants";
 import LargeButton from "@/components/Buttons/LargeButton/LargeButton";
@@ -17,12 +11,14 @@ import ToggleRow from "@/components/Common/ToggleRow/ToggleRow";
 import ViewResultsButton from "@/components/Calculator/ViewResultsButton/ViewResultsButton";
 import { INCOME_STEP, MAX_INCOME, MIN_INCOME } from "@/constants/calculator";
 
+import styles from "./IncomeTaxInput.module.css";
+
 type Props = {
   handleIncomeChange: (
     e?: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     income?: string,
   ) => void;
-  onBudgetSelectionChange: (event: SelectChangeEvent) => void;
+  onBudgetSelectionChange: (index: string) => void;
   toggleStdDeduction: () => void;
   onCalculate: () => void;
   budgets: Budget[];
@@ -67,33 +63,32 @@ const IncomeTaxInput = ({
 
   return (
     <Section title="Income Details">
-      <FormControl margin="normal" fullWidth>
-        <InputLabel>Year Of Taxation</InputLabel>
-        <Select
-          value={budgetIndex.toString()}
-          label="Year Of Taxation"
-          onChange={onBudgetSelectionChange}
-        >
-          {budgets.map((budget, index) => (
-            <MenuItem key={budget.assessmentYear} value={index}>
-              {`Financial Year ${budget.financialYear} (AY ${budget.assessmentYear})`}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      <SelectField
+        className={styles.year}
+        fullWidth
+        size="medium"
+        label="Year Of Taxation"
+        value={budgetIndex.toString()}
+        onValueChange={onBudgetSelectionChange}
+        options={budgets.map((budget, index) => ({
+          value: index.toString(),
+          label: `Financial Year ${budget.financialYear} (AY ${budget.assessmentYear})`,
+        }))}
+      />
 
-      <FormControl margin="normal" fullWidth sx={{ mb: 3 }}>
-        <InputLabel>Tax Regime</InputLabel>
-        <Select
-          key={budgets[budgetIndex].regime}
-          value={budgets[budgetIndex].regime}
-          label="Tax Regime"
-        >
-          <MenuItem value={budgets[budgetIndex].regime}>
-            {`${budgets[budgetIndex].regime} Tax Regime`}
-          </MenuItem>
-        </Select>
-      </FormControl>
+      <SelectField
+        className={styles.regime}
+        fullWidth
+        size="medium"
+        label="Tax Regime"
+        value={budgets[budgetIndex].regime}
+        options={[
+          {
+            value: budgets[budgetIndex].regime,
+            label: `${budgets[budgetIndex].regime} Tax Regime`,
+          },
+        ]}
+      />
 
       <InputElement
         value={income}

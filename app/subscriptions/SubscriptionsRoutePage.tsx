@@ -1,6 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Tone } from "uireload";
+import {
+  ActionButton,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  SelectField,
+  TextField,
+} from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import {
   listRecurringItems,
@@ -37,16 +47,7 @@ import {
   yearlyEquivalent,
 } from "@/sdk/finance/recurring";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
-import {
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  MenuItem,
-  Button,
-  IconButton,
-  Tooltip,
-} from "@mui/material";
+import { Tooltip } from "@mui/material";
 import PauseOutlinedIcon from "@mui/icons-material/PauseOutlined";
 import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
 import StopOutlinedIcon from "@mui/icons-material/StopOutlined";
@@ -62,7 +63,33 @@ const STATUS_TONE = {
   active: "success",
   paused: "warning",
   stopped: "neutral",
-} as const;
+} satisfies Record<string, Tone>;
+
+/** Picks "none of these": the name is then typed by hand. */
+const CUSTOM_PRESET = "__custom__";
+
+const PRESET_OPTIONS = [
+  { value: "", label: "Select a subscription" },
+  ...SUBSCRIPTION_PRESETS.map((preset) => ({
+    value: preset.name,
+    textValue: preset.name,
+    label: (
+      <span className={styles.option}>
+        {preset.iconUrl && (
+          <img
+            src={preset.iconUrl}
+            alt=""
+            width={18}
+            height={18}
+            className={styles.optionIcon}
+          />
+        )}
+        {preset.name}
+      </span>
+    ),
+  })),
+  { value: CUSTOM_PRESET, label: "Other (custom)" },
+];
 
 type FormState = {
   title: string;
@@ -358,7 +385,7 @@ const SubscriptionsPage = () => {
                     {item.status !== "active" && (
                       <Tooltip title="Resume">
                         <IconButton
-                          size="small"
+                          size="sm"
                           onClick={() => void setStatus(item, "active")}
                           aria-label="Resume subscription"
                         >
@@ -369,7 +396,7 @@ const SubscriptionsPage = () => {
                     {item.status === "active" && (
                       <Tooltip title="Pause">
                         <IconButton
-                          size="small"
+                          size="sm"
                           onClick={() => void setStatus(item, "paused")}
                           aria-label="Pause subscription"
                         >
@@ -380,7 +407,7 @@ const SubscriptionsPage = () => {
                     {item.status !== "stopped" && (
                       <Tooltip title="Stop">
                         <IconButton
-                          size="small"
+                          size="sm"
                           onClick={() => void setStatus(item, "stopped")}
                           aria-label="Stop subscription"
                         >
@@ -405,66 +432,25 @@ const SubscriptionsPage = () => {
           {editing ? "Edit subscription" : "Add subscription"}
         </DialogTitle>
         <DialogContent className={styles.form}>
-          <TextField
-            select
+          <SelectField
+            size="medium"
             label="Subscription"
             value={
               customMode
-                ? "__custom__"
+                ? CUSTOM_PRESET
                 : SUBSCRIPTION_PRESETS.find((p) => p.name === form.title)
                     ?.name || ""
             }
-            onChange={(e) => {
-              const val = String(e.target.value);
-              if (val === "__custom__") {
-                setCustomMode(true);
-                setForm((f) => ({ ...f, title: "" }));
-              } else {
-                setCustomMode(false);
-                setForm((f) => ({ ...f, title: val }));
-              }
+            onValueChange={(value) => {
+              setCustomMode(value === CUSTOM_PRESET);
+              setForm((f) => ({
+                ...f,
+                title: value === CUSTOM_PRESET ? "" : value,
+              }));
             }}
             fullWidth
-            SelectProps={{
-              renderValue: (val) => {
-                if (val === "__custom__") return "Other (custom)";
-                const preset = SUBSCRIPTION_PRESETS.find((p) => p.name === val);
-                return (
-                  <span className={styles.option}>
-                    {preset?.iconUrl && (
-                      <img
-                        src={preset.iconUrl}
-                        alt=""
-                        width={18}
-                        height={18}
-                        className={styles.optionIcon}
-                      />
-                    )}
-                    {String(val || "Select a subscription")}
-                  </span>
-                );
-              },
-            }}
-          >
-            <MenuItem value="">Select a subscription</MenuItem>
-            {SUBSCRIPTION_PRESETS.map((p) => (
-              <MenuItem key={p.key} value={p.name}>
-                <span className={styles.option}>
-                  {p.iconUrl && (
-                    <img
-                      src={p.iconUrl}
-                      alt=""
-                      width={18}
-                      height={18}
-                      className={styles.optionIcon}
-                    />
-                  )}
-                  {p.name}
-                </span>
-              </MenuItem>
-            ))}
-            <MenuItem value="__custom__">Other (custom)</MenuItem>
-          </TextField>
+            options={PRESET_OPTIONS}
+          />
           {customMode && (
             <TextField
               label="Subscription name"
@@ -474,6 +460,7 @@ const SubscriptionsPage = () => {
               }
               fullWidth
               required
+              size="medium"
             />
           )}
           <TextField
@@ -483,13 +470,13 @@ const SubscriptionsPage = () => {
             onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
             fullWidth
             required
+            size="medium"
           />
-          <TextField
-            select
+          <SelectField
             label="Frequency"
             value={form.frequency}
-            onChange={(e) => {
-              const frequency = e.target.value as RecurrenceFrequency;
+            onValueChange={(value) => {
+              const frequency = value as RecurrenceFrequency;
               const weekBased = ["weekly", "biweekly"].includes(frequency);
               setForm((f) => ({
                 ...f,
@@ -500,13 +487,12 @@ const SubscriptionsPage = () => {
               }));
             }}
             fullWidth
-          >
-            {Object.values(RecurrenceFrequency).map((f) => (
-              <MenuItem key={f} value={f}>
-                {f.replace("_", " ")}
-              </MenuItem>
-            ))}
-          </TextField>
+            size="medium"
+            options={Object.values(RecurrenceFrequency).map((f) => ({
+              value: f,
+              label: f.replace("_", " "),
+            }))}
+          />
           {[
             "monthly",
             "bimonthly",
@@ -517,27 +503,28 @@ const SubscriptionsPage = () => {
             <TextField
               label="Day of month"
               type="number"
-              inputProps={{ min: 1, max: 31 }}
+              min={1}
+              max={31}
               value={form.frequencyDay}
               onChange={(e) =>
                 setForm((f) => ({ ...f, frequencyDay: e.target.value }))
               }
               fullWidth
               required
+              size="medium"
             />
           )}
           {["weekly", "biweekly"].includes(form.frequency) && (
-            <TextField
-              select
+            <SelectField
               label="Day of week"
               value={form.frequencyDay}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, frequencyDay: e.target.value }))
+              onValueChange={(value) =>
+                setForm((f) => ({ ...f, frequencyDay: value }))
               }
               fullWidth
               required
-            >
-              {[
+              size="medium"
+              options={[
                 ["1", "Monday"],
                 ["2", "Tuesday"],
                 ["3", "Wednesday"],
@@ -545,12 +532,8 @@ const SubscriptionsPage = () => {
                 ["5", "Friday"],
                 ["6", "Saturday"],
                 ["7", "Sunday"],
-              ].map(([v, l]) => (
-                <MenuItem key={v} value={v}>
-                  {l}
-                </MenuItem>
-              ))}
-            </TextField>
+              ].map(([v, l]) => ({ value: v, label: l }))}
+            />
           )}
           <TextField
             label="Start date"
@@ -560,56 +543,52 @@ const SubscriptionsPage = () => {
               setForm((f) => ({ ...f, anchorDate: e.target.value }))
             }
             fullWidth
-            InputLabelProps={{ shrink: true }}
+            size="medium"
           />
-          <TextField
-            select
+          <SelectField
             label="Due reminder"
             value={form.dueReminder}
-            onChange={(e) =>
+            onValueChange={(value) =>
               setForm((f) => ({
                 ...f,
-                dueReminder: e.target.value as ReminderOffset,
+                dueReminder: value as ReminderOffset,
               }))
             }
             fullWidth
-          >
-            {Object.values(ReminderOffset).map((r) => (
-              <MenuItem key={r} value={r}>
-                {r.replace(/_/g, " ")}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
+            size="medium"
+            options={Object.values(ReminderOffset).map((r) => ({
+              value: r,
+              label: r.replace(/_/g, " "),
+            }))}
+          />
+          <SelectField
             label="Stop reminder"
             value={form.stopReminder}
-            onChange={(e) =>
+            onValueChange={(value) =>
               setForm((f) => ({
                 ...f,
-                stopReminder: e.target.value as ReminderOffset,
+                stopReminder: value as ReminderOffset,
               }))
             }
             fullWidth
-          >
-            {Object.values(ReminderOffset).map((r) => (
-              <MenuItem key={r} value={r}>
-                {r.replace(/_/g, " ")}
-              </MenuItem>
-            ))}
-          </TextField>
+            size="medium"
+            options={Object.values(ReminderOffset).map((r) => ({
+              value: r,
+              label: r.replace(/_/g, " "),
+            }))}
+          />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDialogOpen(false)} disabled={saving}>
+          <ActionButton onClick={() => setDialogOpen(false)} disabled={saving}>
             Cancel
-          </Button>
-          <Button
+          </ActionButton>
+          <ActionButton
             onClick={() => void save()}
-            variant="contained"
+            variant="solid"
             disabled={saving || !form.title.trim() || !form.amount}
           >
             {saving ? "Saving…" : "Save"}
-          </Button>
+          </ActionButton>
         </DialogActions>
       </AppDialog>
       <ConfirmDialog

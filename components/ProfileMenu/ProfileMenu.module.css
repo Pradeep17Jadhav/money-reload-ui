@@ -3,18 +3,10 @@
 }
 
 .paper {
-    color: var(--foreground);
     border: 1px solid var(--border-color);
     border-radius: 12px;
-}
-
-/*
- * MUI paints its own paper colour, gradient and shadow onto this same element,
- * so the app surface has to override the theme's rather than merely join it.
- */
-.paper.paper {
+    color: var(--foreground);
     background-color: var(--background-secondary);
-    background-image: none;
     box-shadow: var(--shadow-spread);
 }
 
@@ -30,7 +22,8 @@
 
 .avatar {
     background-color: var(--primary);
-    color: var(--foreground-strongest);
+    color: var(--on-primary);
+    font-size: 20px;
     font-weight: 700;
     margin-bottom: 8px;
 }

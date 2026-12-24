@@ -1,4 +1,4 @@
-import { formatDateOnly, todayAsDateOnly } from "@/helpers/dates";
+import { formatDateOnly } from "@/helpers/dates";
 import { validateMoneyInput } from "@/helpers/money";
 import type { CrossFieldRule, FieldConfig, FormErrors, FormValues } from "@/types/RecordFormTypes";
 
@@ -15,9 +15,6 @@ export const getStringValue = (values: FormValues, name: string): string => {
   const value = values[name];
   return typeof value === "string" ? value : "";
 };
-
-export const getBooleanValue = (values: FormValues, name: string): boolean =>
-  values[name] === true;
 
 export const isFieldVisible = (field: FieldConfig, values: FormValues): boolean => {
   if (!field.visibleWhen) {
@@ -349,9 +346,3 @@ export const emptyValues = (fields: FieldConfig[]): FormValues => {
 
   return values;
 };
-
-/** Today, the common default for a new income or expense entry. */
-export const withTodayDefault = (values: FormValues, dateField = "date"): FormValues => ({
-  ...values,
-  [dateField]: todayAsDateOnly(),
-});

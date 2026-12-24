@@ -16,7 +16,3 @@ export const sanitizeROI = (roi: string) => {
 export const isNumber = (value: unknown): value is number => {
   return typeof value === "number" && !isNaN(value);
 };
-
-export const isObject = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null;
-};

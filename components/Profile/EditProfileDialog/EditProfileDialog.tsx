@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Alert from "@mui/material/Alert";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  Toast,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
-import MenuItem from "@mui/material/MenuItem";
-import Snackbar from "@mui/material/Snackbar";
-import TextField from "@mui/material/TextField";
 import AuthField from "@/components/AuthField/AuthField";
 import AuthSubmitButton from "@/components/AuthPanel/AuthSubmitButton";
 import { useAuth } from "@/contexts/authContext";
@@ -203,41 +203,35 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
                 autoComplete="family-name"
               />
 
-              <TextField
+              <SelectField
                 id="edit-country"
-                select
-                size="small"
                 fullWidth
                 label="country"
                 value={values.country}
-                onChange={(event) => setField("country", event.target.value)}
+                onValueChange={(value) => setField("country", value)}
                 error={!!visibleError("country")}
-                helperText={visibleError("country") ?? " "}
-              >
-                {COUNTRIES.map((country) => (
-                  <MenuItem key={country.code} value={country.code}>
-                    {country.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+                helperText={visibleError("country")}
+                reserveHelperSpace
+                options={COUNTRIES.map((country) => ({
+                  value: country.code,
+                  label: country.name,
+                }))}
+              />
 
-              <TextField
+              <SelectField
                 id="edit-gender"
-                select
-                size="small"
                 fullWidth
                 label="gender"
                 value={values.gender}
-                onChange={(event) => setField("gender", event.target.value)}
+                onValueChange={(value) => setField("gender", value)}
                 error={!!visibleError("gender")}
-                helperText={visibleError("gender") ?? " "}
-              >
-                {Object.values(Gender).map((gender) => (
-                  <MenuItem key={gender} value={gender}>
-                    {gender.charAt(0).toUpperCase() + gender.slice(1)}
-                  </MenuItem>
-                ))}
-              </TextField>
+                helperText={visibleError("gender")}
+                reserveHelperSpace
+                options={Object.values(Gender).map((gender) => ({
+                  value: gender,
+                  label: gender.charAt(0).toUpperCase() + gender.slice(1),
+                }))}
+              />
             </div>
         </DialogContent>
 
@@ -260,16 +254,13 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
         </form>
       </AppDialog>
 
-      <Snackbar
+      <Toast
         open={showSuccess}
-        autoHideDuration={4000}
         onClose={() => setShowSuccess(false)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        data-testid="edit-profile-success"
       >
-        <Alert severity="success" onClose={() => setShowSuccess(false)} data-testid="edit-profile-success">
-          Profile updated.
-        </Alert>
-      </Snackbar>
+        Profile updated.
+      </Toast>
     </>
   );
 };

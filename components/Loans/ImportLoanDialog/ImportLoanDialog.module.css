@@ -80,3 +80,8 @@
 .secondaryButton {
     composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
 }
+
+
+.spaced {
+    margin-top: 16px;
+}

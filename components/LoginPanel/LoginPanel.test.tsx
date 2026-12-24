@@ -93,7 +93,7 @@ describe("LoginPanel", () => {
     await waitFor(() => {
       expect(screen.queryByText(/between 3 and 30/i)).not.toBeInTheDocument();
     });
-    expect(identifier).toHaveAttribute("aria-invalid", "false");
+    expect(identifier).not.toHaveAttribute("aria-invalid", "true");
   });
 
   it("links the message to the input it belongs to", async () => {
@@ -103,8 +103,8 @@ describe("LoginPanel", () => {
     await user.type(identifier, "ab");
     await user.tab();
 
-    const message = await screen.findByText(/between 3 and 30/i);
-    expect(identifier).toHaveAttribute("aria-describedby", message.id);
+    await screen.findByText(/between 3 and 30/i);
+    expect(identifier).toHaveAccessibleDescription(/between 3 and 30/i);
   });
 
   it("never sends an invalid request", async () => {
@@ -205,10 +205,10 @@ describe("LoginPanel", () => {
     await fillAndSubmit(user, "probe1");
 
     const password = screen.getByLabelText("password");
-    const message = await screen.findByText("Password is required.");
+    await screen.findByText("Password is required.");
 
     expect(password).toHaveAttribute("aria-invalid", "true");
-    expect(password).toHaveAttribute("aria-describedby", message.id);
+    expect(password).toHaveAccessibleDescription(/Password is required\./);
     // Nothing attached to a field belongs on the banner.
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });

@@ -4,10 +4,9 @@ import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import classnames from "classnames";
-import Drawer from "@mui/material/Drawer";
-import IconButton from "@mui/material/IconButton";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
+import { Drawer, IconButton } from "@/components/Elements";
 import { APP_NAV_PAGES, PATHS, isActivePath } from "@/constants/path";
 import NavList from "../NavList/NavList";
 
@@ -69,15 +68,16 @@ const MobileTabBar = () => {
       </nav>
 
       <Drawer
-        anchor="bottom"
+        placement="block-end"
+        label="All pages"
         open={isMoreOpen}
         onClose={closeMore}
-        PaperProps={{ className: styles.sheet }}
+        className={styles.sheet}
       >
         <div className={styles.sheetHandle} aria-hidden="true" />
         <div className={styles.sheetHeader}>
           <h2 className={styles.sheetTitle}>All pages</h2>
-          <IconButton size="small" onClick={closeMore} aria-label="Close">
+          <IconButton size="sm" onClick={closeMore} aria-label="Close">
             <CloseRoundedIcon fontSize="small" />
           </IconButton>
         </div>

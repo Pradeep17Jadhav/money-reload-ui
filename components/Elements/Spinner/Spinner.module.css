@@ -1,0 +1,6 @@
+@layer elements {
+  .root {
+    --uir-spinner-track: transparent;
+    --uir-spinner-track-width: calc(var(--uir-spinner-size) * 0.1);
+  }
+}

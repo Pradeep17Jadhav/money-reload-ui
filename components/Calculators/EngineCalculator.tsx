@@ -1,6 +1,6 @@
 "use client";
 
-import Button from "@mui/material/Button";
+import { ActionButton } from "@/components/Elements";
 import CalculatorEngine from "@/components/Calculator/Engine/CalculatorEngine";
 import { useCurrency } from "@/contexts/currency";
 import { ENGINE_CALCULATORS } from "./registry";
@@ -27,13 +27,13 @@ const EngineCalculator = ({ id, indiaOnly = false }: Props) => {
             This calculator follows Indian rules and limits, which are set in
             rupees.
           </span>
-          <Button
-            size="small"
-            variant="contained"
+          <ActionButton
+            size="sm"
+            variant="solid"
             onClick={() => setCurrency("INR")}
           >
             Switch to ₹ INR
-          </Button>
+          </ActionButton>
         </div>
       )}
       <CalculatorEngine definition={definition} />

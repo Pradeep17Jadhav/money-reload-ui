@@ -1,4 +1,3 @@
-import type { Gender } from "@/types/AuthTypes";
 
 /**
  * Declarative field descriptions for the record forms.
@@ -148,5 +147,3 @@ export type CrossFieldRule = {
   /** The field the message is attached to. */
   attachTo: string;
 };
-
-export type GenderOption = { value: Gender; label: string };

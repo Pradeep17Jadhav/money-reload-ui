@@ -1,0 +1,13 @@
+@layer elements {
+  .root {
+    --uir-switch-handle: #ffffff;
+    --uir-switch-height: 30px;
+    --uir-switch-inset: 3px;
+    --uir-switch-track: var(--border-strong);
+    --uir-switch-width: 50px;
+
+    flex-shrink: 0;
+    margin: 8px;
+    line-height: 30px;
+  }
+}

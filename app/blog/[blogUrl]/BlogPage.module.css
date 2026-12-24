@@ -147,3 +147,20 @@
         font-size: var(--text-sm);
     }
 }
+
+
+/* The article beside its sidebar, one above the other on a phone. */
+.columns {
+    display: grid;
+    gap: 32px;
+}
+
+.columns > * {
+    min-width: 0;
+}
+
+@media (min-width: 600px) {
+    .columns {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}

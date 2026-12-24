@@ -96,7 +96,7 @@ describe("CalculatorEngine", () => {
     render(<CalculatorEngine definition={doubler} />);
     expect(screen.queryByLabelText("Bonus")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("checkbox", { name: /Triple instead/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /Triple instead/ }));
 
     expect(screen.getByLabelText("Bonus")).toBeInTheDocument();
     expect(headline()).toHaveTextContent("₹301");

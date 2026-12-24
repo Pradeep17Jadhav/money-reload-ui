@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import {
+  ActionButton,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  TextField,
+} from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
@@ -8,14 +16,6 @@ import { merchantsService } from "@/services/finance/entities";
 import type { Merchant, CreateMerchantPayload } from "@/types/FinanceTypes";
 import { MerchantType } from "@/types/FinanceTypes";
 import { MERCHANT_TYPE_OPTIONS } from "@/constants/records";
-import {
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  MenuItem,
-  Button,
-} from "@mui/material";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import {
   CardGrid,
@@ -133,37 +133,27 @@ const MerchantsPage = () => {
           <FormStack>
             <TextField
               label="Name"
-              size="small"
               fullWidth
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
             <TextField
               label="Location"
-              size="small"
               fullWidth
               value={form.location ?? ""}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
             />
-            <TextField
-              select
+            <SelectField
               label="Type"
-              size="small"
               fullWidth
               value={form.type}
-              onChange={(e) =>
-                setForm({ ...form, type: e.target.value as MerchantType })
+              onValueChange={(value) =>
+                setForm({ ...form, type: value as MerchantType })
               }
-            >
-              {MERCHANT_TYPE_OPTIONS.map((opt) => (
-                <MenuItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={MERCHANT_TYPE_OPTIONS}
+            />
             <TextField
               label="Notes"
-              size="small"
               fullWidth
               multiline
               value={form.notes ?? ""}
@@ -172,10 +162,12 @@ const MerchantsPage = () => {
           </FormStack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={save}>
+          <ActionButton onClick={() => setDialogOpen(false)}>
+            Cancel
+          </ActionButton>
+          <ActionButton variant="solid" onClick={save}>
             Save
-          </Button>
+          </ActionButton>
         </DialogActions>
       </AppDialog>
       <ConfirmDialog

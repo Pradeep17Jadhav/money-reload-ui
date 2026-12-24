@@ -1,9 +1,8 @@
 "use client";
 
 import { ChangeEvent, useId } from "react";
+import { TextField } from "@/components/Elements";
 import { Tenure } from "@/types/ConfigTypes";
-import TextField from "@mui/material/TextField/TextField";
-import InputAdornment from "@mui/material/InputAdornment/InputAdornment";
 import SelectionButtonsSet from "../SelectionButtonsSet/SelectionButtonsSet";
 
 import styles from "./TenureInputElement.module.css";
@@ -71,46 +70,26 @@ const TenureInputElement = ({
             id={`${id}-years`}
             className={styles.inputItem}
             placeholder={placeholderYears}
-            variant="outlined"
             type="number"
-            value={tenure.years || ""}
+            value={String(tenure.years || "")}
             onChange={handleYearChange}
-            size="small"
-            slotProps={{
-              htmlInput: {
-                min: 0,
-                "aria-label": `${label} in years`,
-                className: styles.inputText,
-              },
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">yrs</InputAdornment>
-                ),
-              },
-            }}
+            min={0}
+            aria-label={`${label} in years`}
+            classNames={{ input: styles.inputText }}
+            endAdornment="yrs"
           />
           {showMonths && (
             <TextField
               className={styles.inputItem}
               placeholder={placeholderMonths}
-              variant="outlined"
               type="number"
-              value={tenure.months || ""}
+              value={String(tenure.months || "")}
               onChange={handleMonthChange}
-              size="small"
-              slotProps={{
-                htmlInput: {
-                  min: 0,
-                  max: 11,
-                  "aria-label": `${label} in months`,
-                  className: styles.inputText,
-                },
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">mos</InputAdornment>
-                  ),
-                },
-              }}
+              min={0}
+              max={11}
+              aria-label={`${label} in months`}
+              classNames={{ input: styles.inputText }}
+              endAdornment="mos"
             />
           )}
         </div>

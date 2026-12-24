@@ -1,10 +1,6 @@
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Typography,
-} from "@mui/material";
-import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+"use client";
+
+import { Accordion } from "uireload";
 import { FAQ } from "@/types/ConfigTypes";
 
 import styles from "./FAQs.module.css";
@@ -24,20 +20,21 @@ const FAQs = async ({ faqs }: Props) => {
       <h2 id="faqs-heading" className={styles.heading}>
         Frequently asked questions
       </h2>
-      <div className={styles.list}>
-        {faqs.map((faq, index) => (
-          <Accordion key={index}>
-            <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />}>
-              <Typography component="span" className={styles.question}>
-                {faq.question}
-              </Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography className={styles.answer}>{faq.answer}</Typography>
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </div>
+      <Accordion
+        className={styles.list}
+        classNames={{
+          item: styles.item,
+          trigger: styles.question,
+          panel: styles.answer,
+        }}
+        items={faqs.map((faq, index) => ({
+          id: `faq-${index}`,
+          title: faq.question,
+          children: faq.answer,
+        }))}
+        selectionMode="multiple"
+        variant="separated"
+      />
     </section>
   );
 };

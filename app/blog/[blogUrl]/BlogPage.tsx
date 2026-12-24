@@ -8,7 +8,6 @@ import {
   getMdxTableComponents,
   getRecentBlogs,
 } from "@/helpers/blogs";
-import Grid from "@mui/material/Grid/Grid";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import PersonIcon from "@mui/icons-material/Person";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -47,8 +46,8 @@ const BlogPage = async ({ metadata, content }: Props) => {
   return (
     <>
       <div className={styles.container}>
-        <Grid container spacing={4} sx={{ mt: 0 }}>
-          <Grid item sm={8} xs={12}>
+        <div className={styles.columns}>
+          <div>
             <div className={styles.leftSection}>
               <div className={styles.title}>
                 <h1>{title}</h1>
@@ -76,8 +75,8 @@ const BlogPage = async ({ metadata, content }: Props) => {
               )}
               <div className={styles.content}>{renderableContent}</div>
             </div>
-          </Grid>
-          <Grid className={styles.rightSection} item sm={4} xs={12}>
+          </div>
+          <div className={styles.rightSection}>
             <div className={styles.sidebarSet}>
               <SidebarLists title="Related Blogs" blogs={relatedBlogs} />
             </div>
@@ -90,8 +89,8 @@ const BlogPage = async ({ metadata, content }: Props) => {
               <SidebarSquareAd />
               <SidebarCards title="Latest Blogs" blogs={recentBlogs} />
             </div>
-          </Grid>
-        </Grid>
+          </div>
+        </div>
         <UnderBlogHorizontalAd />
       </div>
       <div className={styles.container}>

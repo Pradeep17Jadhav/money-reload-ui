@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import Drawer from "@mui/material/Drawer";
-import IconButton from "@mui/material/IconButton";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import { Drawer, IconButton } from "@/components/Elements";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
 import AuthMenu from "@/components/AuthMenu/AuthMenu";
@@ -68,10 +67,11 @@ const AppTopbar = () => {
 
       <Drawer
         id="app-menu"
-        anchor="left"
+        placement="inline-start"
+        label="Menu"
         open={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
-        PaperProps={{ className: styles.sheet }}
+        className={styles.sheet}
       >
         <div className={styles.sheetHeader}>
           <BrandMark tone="onDark" onClick={() => setIsMenuOpen(false)} />

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Autocomplete from "@mui/material/Autocomplete";
-import TextField from "@mui/material/TextField";
+import { SearchField } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { searchStockSymbols } from "@/services/finance/stocks";
 import type { SymbolMatch } from "@/types/StockTypes";
@@ -53,57 +52,32 @@ const SymbolPicker = ({ value, onChange, error, disabled = false }: Props) => {
   }, [authorisedRequest, input]);
 
   return (
-    <Autocomplete<SymbolMatch, false, false, true>
-      freeSolo
+    <SearchField<SymbolMatch>
+      label="Stock symbol"
+      placeholder="Search a company or type e.g. RELIANCE"
+      error={Boolean(error)}
+      helperText={error ?? "Exchange symbol, e.g. RELIANCE or TATASTEEL"}
+      allowCustomValue
       options={options}
       loading={loading}
       disabled={disabled}
-      filterOptions={(items) => items}
-      getOptionLabel={(option) =>
-        typeof option === "string" ? option : option.symbol
-      }
-      isOptionEqualToValue={(option, other) =>
-        option.symbol === other.symbol && option.exchange === other.exchange
-      }
-      renderOption={(props, option) => {
-        const { key: _labelKey, ...rest } = props as typeof props & {
-          key: string;
-        };
-        return (
-          <li key={`${option.exchange}:${option.symbol}`} {...rest}>
-            <strong>{option.symbol}</strong>&nbsp;
-            <small>
-              {option.exchange}
-              {option.name ? ` · ${option.name}` : ""}
-            </small>
-          </li>
-        );
-      }}
+      getOptionLabel={(option) => option.symbol}
+      getOptionKey={(option) => `${option.exchange}:${option.symbol}`}
+      renderOption={(option) => (
+        <span>
+          <strong>{option.symbol}</strong>&nbsp;
+          <small>
+            {option.exchange}
+            {option.name ? ` · ${option.name}` : ""}
+          </small>
+        </span>
+      )}
       inputValue={input}
-      onInputChange={(_, next, reason) => {
+      onInputChange={(next, reason) => {
         setInput(next);
         if (reason === "input") onChange(next.trim().toUpperCase(), null);
       }}
-      onChange={(_, selected) => {
-        if (selected === null) {
-          onChange("", null);
-        } else if (typeof selected === "string") {
-          onChange(selected.trim().toUpperCase(), null);
-        } else {
-          setInput(selected.symbol);
-          onChange(selected.symbol, selected);
-        }
-      }}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label="Stock symbol"
-          placeholder="Search a company or type e.g. RELIANCE"
-          size="small"
-          error={Boolean(error)}
-          helperText={error ?? "Exchange symbol, e.g. RELIANCE or TATASTEEL"}
-        />
-      )}
+      onValueChange={(selected) => onChange(selected?.symbol ?? "", selected)}
     />
   );
 };

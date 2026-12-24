@@ -8,7 +8,7 @@ import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { createLoan, deleteLoan, listBanks, listLoans, updateLoan } from "@/services/finance/records";
 import type { Bank, Loan } from "@/types/FinanceTypes";
-import type { CrossFieldRule } from "@/types/RecordFormTypes";
+import type { CrossFieldRule, FormValues } from "@/types/RecordFormTypes";
 import {
   buildLoanFields,
   LOAN_FILTERS,
@@ -70,12 +70,13 @@ const LoansPage = () => {
     fields,
     crossFieldRules: LOAN_RULES,
     recordToValues: (loan) => loan as unknown as Record<string, unknown>,
-    applyChange: ({ name, value, current }) => {
+    applyChange: ({ name, value, current }): FormValues => {
       if (name === "bankId" && typeof value === "string") {
         const bank = bankById.get(value);
-        return { ...current, lender: bank?.name ?? current.lender };
+        return { lender: bank?.name ?? current.lender };
       }
-      return current;
+      // A patch, never `current`: that still holds the old value of the field being typed in.
+      return {};
     },
     getId: (loan) => loan.id,
     create: (req, payload) => createLoan(req, withLender(payload) as any),

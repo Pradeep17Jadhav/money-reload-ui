@@ -1,0 +1,93 @@
+@layer elements {
+  .root {
+    --uir-combobox-border: transparent;
+    --uir-combobox-border-hover: var(--border-strong);
+    --uir-combobox-fill: var(--surface-input);
+    --uir-combobox-radius: var(--radius-md);
+    --uir-combobox-ring: var(--primary);
+    --uir-control-font-size-md: 1rem;
+    --uir-control-height-md: 40px;
+    --uir-control-pad-inline-md: 14px;
+
+    position: relative;
+    gap: 0;
+  }
+
+  .root :global(.uir-combobox__control) {
+    box-shadow: none;
+    font-weight: 550;
+  }
+
+  .root :global(.uir-combobox__control):focus-within {
+    --uir-combobox-fill: var(--surface-raised);
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* The label floats onto the top edge, as it does on `TextField`. */
+  .root :global(.uir-combobox__label) {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: 9px;
+    max-inline-size: calc(100% - 18px);
+    padding-inline: 5px;
+    overflow: hidden;
+    color: var(--foreground-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    pointer-events: none;
+    text-overflow: ellipsis;
+    translate: 0 -50%;
+    transition:
+      font-size var(--motion-fast),
+      inset-block-start var(--motion-fast);
+    white-space: nowrap;
+  }
+
+  .root:not(:focus-within):has(:global(.uir-combobox__input):placeholder-shown)
+    :global(.uir-combobox__label) {
+    inset-block-start: 20px;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .root:not(:focus-within) :global(.uir-combobox__input)::placeholder {
+    color: transparent;
+  }
+
+  .root:focus-within :global(.uir-combobox__label) {
+    background-color: var(--surface-raised);
+    color: var(--primary);
+  }
+
+  .root[data-invalid] {
+    --uir-combobox-border: var(--loss);
+    --uir-combobox-border-hover: var(--loss);
+    --uir-combobox-ring: var(--loss);
+  }
+
+  .root[data-invalid] :global(.uir-combobox__label) {
+    color: var(--loss);
+  }
+
+  .helper {
+    margin: 3px 14px 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.66;
+  }
+
+  .popup {
+    --uir-popover-border: var(--border-color);
+    --uir-popover-radius: var(--radius-md);
+    --uir-popover-shadow: var(--shadow-lg);
+    --uir-combobox-active: var(--accent-soft);
+
+    margin-block-start: 4px;
+  }
+
+  .hidden {
+    display: none;
+  }
+}

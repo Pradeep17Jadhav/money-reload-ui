@@ -1,6 +1,6 @@
 import { getToolLinks } from "@/constants/tools";
 import { APP_NAV_PAGES } from "@/constants/path";
-import { buildCommandItems, filterCommandItems } from "./commands";
+import { buildCommandItems } from "./commands";
 
 const tools = getToolLinks({ currency: "INR", isINR: true });
 
@@ -32,31 +32,5 @@ describe("buildCommandItems", () => {
 
     expect(hub?.label).toBe("All calculators");
     expect(sip?.label).toMatch(/calculator$/);
-  });
-});
-
-describe("filterCommandItems", () => {
-  const items = buildCommandItems({ tools, isAuthenticated: true });
-
-  it("returns every item for an empty or blank query", () => {
-    expect(filterCommandItems(items, "")).toEqual(items);
-    expect(filterCommandItems(items, "   ")).toEqual(items);
-  });
-
-  it("needs every typed word to match, in any order and case", () => {
-    const results = filterCommandItems(items, "CALCULATOR sip");
-
-    expect(results.length).toBeGreaterThan(0);
-    expect(results[0].to).toBe("/sip-calculator");
-  });
-
-  it("ranks a label that starts with the query above other matches", () => {
-    const results = filterCommandItems(items, "loan");
-
-    expect(results[0].label.toLowerCase().startsWith("loan")).toBe(true);
-  });
-
-  it("returns nothing when no item matches", () => {
-    expect(filterCommandItems(items, "zzzz-no-such-page")).toEqual([]);
   });
 });

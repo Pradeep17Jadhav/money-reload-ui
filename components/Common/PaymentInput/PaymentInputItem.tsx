@@ -1,16 +1,7 @@
 import { ChangeEvent, useCallback } from "react";
+import { MonthField, SelectField, TextField } from "@/components/Elements";
 import dayjs, { Dayjs } from "dayjs";
 import classnames from "classnames";
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  TextField,
-} from "@mui/material";
-import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { PrepaymentInterval } from "@/hooks/Loan/usePrepayments";
 import { convertPriceToInt } from "@/helpers/price";
 import { isNumber } from "@/helpers/numbers";
@@ -61,60 +52,54 @@ const PaymentInputItem = ({
   );
 
   const handleIntervalChange = useCallback(
-    (event: SelectChangeEvent<PrepaymentInterval>) => {
-      onIntervalChange(event.target.value as PrepaymentInterval);
+    (value: string) => {
+      onIntervalChange(value as PrepaymentInterval);
     },
     [onIntervalChange],
   );
 
+  // Keeps the day of the date it changes, which the schedule is counted from.
   const handleDateChange = useCallback(
-    (newValue: Dayjs | null) => {
-      if (!newValue) {
-        newValue = dayjs();
+    (month: string | null) => {
+      if (!month) {
+        onDateChange(dayjs());
+        return;
       }
-      onDateChange(newValue);
+      const [year, monthNumber] = month.split("-").map(Number);
+      onDateChange(dateValue.year(year).month(monthNumber - 1));
     },
-    [onDateChange],
+    [dateValue, onDateChange],
   );
 
   return (
     <div className={classnames(styles.container, className)}>
-      <FormControl size="small" fullWidth>
-        <InputLabel>{intervalLabel}</InputLabel>
-        <Select
-          value={interval}
-          onChange={handleIntervalChange}
-          label={intervalLabel}
-          className={styles.intervalInput}
-        >
-          {Object.values(PrepaymentInterval).map((option) => (
-            <MenuItem key={option} value={option}>
-              {option}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      <SelectField
+        label={intervalLabel}
+        fullWidth
+        value={interval}
+        onValueChange={handleIntervalChange}
+        className={styles.intervalInput}
+        options={Object.values(PrepaymentInterval).map((option) => ({
+          value: option,
+          label: option,
+        }))}
+      />
       <TextField
         className={styles.amountInput}
         placeholder={amountLabel}
-        variant="outlined"
         value={elementValue}
         onChange={handleAmountChange}
         size={size}
-        slotProps={{
-          htmlInput: { "aria-label": amountLabel, inputMode: "decimal" },
-        }}
+        aria-label={amountLabel}
+        inputMode="decimal"
       />
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DatePicker
-          className={styles.dateInput}
-          label={dateLabel}
-          views={["month", "year"]}
-          value={dateValue}
-          slotProps={{ textField: { size: "small" } }}
-          onChange={handleDateChange}
-        />
-      </LocalizationProvider>
+      <MonthField
+        className={styles.dateInput}
+        clearable={false}
+        label={dateLabel}
+        onValueChange={handleDateChange}
+        value={dateValue.format("YYYY-MM")}
+      />
     </div>
   );
 };

@@ -68,12 +68,3 @@ export const INVESTMENT_SORTS = [
   "rate",
   "status",
 ] as const;
-
-/**
- * Sort fields the API will not accept.
- *
- * `amount` and `monthlyAmount` are real fields but only one of them is ever populated, and
- * which one depends on the holding's type — so sorting on either would file most of a list
- * together under "no value". Sorted by title or start date instead, which every record has.
- */
-export const COMPENSATING_SORTS = ["createdAt", "updatedAt", "title", "startDate"] as const;

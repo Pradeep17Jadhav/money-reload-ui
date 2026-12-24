@@ -34,21 +34,3 @@ export const setCached = <T,>(key: string, value: T, ttlMs: number = 5 * 60 * 10
     // Quota or serialization failure: caching is best-effort.
   }
 };
-
-export const clearCached = (key?: string): void => {
-  if (!isBrowser()) return;
-  try {
-    if (key) {
-      localStorage.removeItem(PREFIX + key);
-      return;
-    }
-    const toRemove: string[] = [];
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const name = localStorage.key(i);
-      if (name && name.startsWith(PREFIX)) toRemove.push(name);
-    }
-    toRemove.forEach((name) => localStorage.removeItem(name));
-  } catch {
-    // ignore
-  }
-};

@@ -5,14 +5,13 @@ import Section from "@/components/Section/Section";
 import { formatPrice } from "@/helpers/price";
 import { PAISE_PER_RUPEE } from "@/helpers/money";
 import {
-  Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-} from "@mui/material";
+} from "@/components/Elements";
 import { Budget, CalculatedTaxSlab, ITOtherTax } from "@/types/ConfigTypes";
 import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
 import ProgressChart, { BarData } from "@/components/Charts/ProgressChart";
@@ -141,8 +140,8 @@ const IncomeTaxSummary = ({
         {resultsReady && !!applicableTaxSlabs.length && (
           <>
             <h6 className={styles.summaryTitle}>Tax Slabs Calculation</h6>
-            <TableContainer component={Paper}>
-              <Table size="small" aria-label="simple table">
+            <TableContainer raised>
+              <Table aria-label="simple table">
                 <TableHead>
                   <TableRow>
                     <TableCell>Tax Slab</TableCell>
@@ -154,11 +153,8 @@ const IncomeTaxSummary = ({
                   {applicableTaxSlabs.map((row) => (
                     <TableRow
                       key={row.taxInPercent}
-                      sx={{
-                        "&:last-child td, &:last-child th": { border: 0 },
-                      }}
                     >
-                      <TableCell component="th" scope="row">
+                      <TableCell as="th" scope="row">
                         {`₹${formatPrice(row.incomeFrom)} to ₹${formatPrice(
                           row.incomeTo
                         )}`}

@@ -13,6 +13,10 @@ const authorisedRequest = jest.fn();
 const onClose = jest.fn();
 const onSaved = jest.fn();
 
+// uireload 0.8.2 draws the whole country list on every key, which is slow under Jest.
+// From 0.9.0 it does not, so this can go back down.
+jest.setTimeout(60000);
+
 const user = createAuthUser();
 
 const renderDialog = () => {
@@ -41,8 +45,8 @@ describe("EditProfileDialog", () => {
     expect(screen.getByLabelText("email")).toHaveValue("probe1@example.com");
     expect(screen.getByLabelText("first name")).toHaveValue("Probe");
     expect(screen.getByLabelText("last name")).toHaveValue("One");
-    expect(screen.getByRole("combobox", { name: "country" })).toHaveTextContent("India");
-    expect(screen.getByRole("combobox", { name: "gender" })).toHaveTextContent("Other");
+    expect(screen.getByRole("button", { name: "country" })).toHaveTextContent("India");
+    expect(screen.getByRole("button", { name: "gender" })).toHaveTextContent("Other");
   });
 
   it("keeps submit disabled until the values satisfy the registration rules", async () => {

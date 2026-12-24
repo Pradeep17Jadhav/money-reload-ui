@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { DialogTitle, DialogContent, DialogActions, TextField, Button } from "@mui/material";
+import {
+  ActionButton,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import { TAG_CATALOG } from "@/types/contracts/tagCatalog.generated";
 import { TAG_ICON_COMPONENTS } from "@/constants/tagIcons";
@@ -41,7 +47,6 @@ const TagPicker = ({ open, onClose, value, onChange }: Props) => {
       <DialogContent>
         <TextField
           className={styles.search}
-          size="small"
           fullWidth
           placeholder="Search tags"
           value={query}
@@ -80,7 +85,7 @@ const TagPicker = ({ open, onClose, value, onChange }: Props) => {
         </div>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Close</Button>
+        <ActionButton onClick={onClose}>Close</ActionButton>
       </DialogActions>
     </AppDialog>
   );

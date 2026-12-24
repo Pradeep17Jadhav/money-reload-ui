@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dayjs from "dayjs";
 import { useAuth } from "@/contexts/authContext";
 import { MAX_PAGE_LIMIT } from "@/constants/records";

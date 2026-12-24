@@ -1,0 +1,101 @@
+@layer elements {
+  .root {
+    --uir-control-font-size-md: 1rem;
+    --uir-control-pad-inline-md: 14px;
+    --uir-select-bg: var(--surface-input);
+    --uir-select-border: transparent;
+    --uir-select-border-hover: var(--border-strong);
+    --_height: 40px;
+    --uir-select-height: var(--_height);
+    --uir-select-radius: var(--radius-md);
+    --uir-select-ring: var(--primary);
+
+    gap: 0;
+  }
+
+  .medium {
+    --_height: 56px;
+  }
+
+  .root :global(.uir-select__trigger) {
+    box-shadow: none;
+    font-weight: 550;
+  }
+
+  .root :global(.uir-select__trigger):is(:focus-visible, [aria-expanded="true"]) {
+    --uir-select-bg: var(--surface-raised);
+    box-shadow: var(--focus-ring);
+    outline: none;
+  }
+
+  /* The label floats onto the top edge, as it does on `TextField`. */
+  .root :global(.uir-select__label) {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: 9px;
+    max-inline-size: calc(100% - 18px);
+    padding-inline: 5px;
+    overflow: hidden;
+    color: var(--foreground-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    pointer-events: none;
+    text-overflow: ellipsis;
+    translate: 0 -50%;
+    transition:
+      font-size var(--motion-fast),
+      inset-block-start var(--motion-fast);
+    white-space: nowrap;
+  }
+
+  .root[data-empty]:not(:has(:global(.uir-select__trigger):is(:focus, [aria-expanded="true"])))
+    :global(.uir-select__label) {
+    inset-block-start: calc(var(--_height) / 2);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .root:has(:global(.uir-select__trigger):is(:focus, [aria-expanded="true"]))
+    :global(.uir-select__label) {
+    background-color: var(--surface-raised);
+    color: var(--primary);
+  }
+
+  .root[data-invalid] {
+    --uir-select-border: var(--loss);
+    --uir-select-border-hover: var(--loss);
+    --uir-select-ring: var(--loss);
+  }
+
+  .root[data-invalid] :global(.uir-select__label) {
+    color: var(--loss);
+  }
+
+  .helper {
+    margin: 3px 14px 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.66;
+  }
+
+  .popup {
+    --uir-popover-border: var(--border-color);
+    --uir-popover-radius: var(--radius-md);
+    --uir-popover-shadow: var(--shadow-lg);
+    --uir-select-active: var(--accent-soft);
+    --uir-select-active-border: var(--primary);
+    --uir-select-hover: var(--surface-muted);
+
+    margin-block-start: 4px;
+  }
+
+  .popup :global(.uir-select__listbox) {
+    padding: 6px;
+  }
+
+  .popup :global(.uir-select__option) {
+    min-block-size: 40px;
+    font-size: 0.9rem;
+  }
+}

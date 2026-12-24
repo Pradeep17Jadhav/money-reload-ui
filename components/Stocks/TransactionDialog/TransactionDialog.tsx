@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import TextField from "@mui/material/TextField";
+import { DialogContent, DialogTitle, TextField } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { FormStack } from "@/components/Workspace";
@@ -155,7 +153,6 @@ const TransactionDialog = ({
             <TextField
               key={field.name}
               label={field.optional ? `${field.label} (optional)` : field.label}
-              size="small"
               type={field.kind === "date" ? "date" : "text"}
               inputMode={field.kind === "date" ? undefined : "decimal"}
               value={raw[field.name] ?? ""}
@@ -168,11 +165,7 @@ const TransactionDialog = ({
               }
               error={Boolean(errors[field.name])}
               helperText={errors[field.name] ?? field.helper}
-              slotProps={{
-                inputLabel:
-                  field.kind === "date" ? { shrink: true } : undefined,
-                htmlInput: { "data-testid": `field-${field.name}` },
-              }}
+              data-testid={`field-${field.name}`}
             />
           ))}
         </FormStack>

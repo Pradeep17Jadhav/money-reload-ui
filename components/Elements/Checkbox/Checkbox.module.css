@@ -1,0 +1,16 @@
+@layer elements {
+  .root {
+    --uir-checkbox-border: var(--foreground-caption);
+    --uir-checkbox-gap: 10px;
+    --uir-checkbox-size: 18px;
+
+    margin-inline-end: 16px;
+    padding: 7px 0 7px 1px;
+    line-height: 1.5;
+  }
+
+  .label {
+    font-size: inherit;
+    line-height: inherit;
+  }
+}

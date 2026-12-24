@@ -3,8 +3,7 @@
 import { ChangeEvent } from "react";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
-import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { MonthField } from "@/components/Elements";
 import Section from "@/components/Section/Section";
 import { useAmountSelection } from "@/hooks/Loan/useLoanSelection";
 import { LoanCalculatorType, Tenure } from "@/types/ConfigTypes";
@@ -276,23 +275,20 @@ const CommonLoanCalculatorInput = ({
         </p>
       )}
 
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <div className={styles.startMonthField} data-testid="loan-start-month">
-          <DatePicker
-            label="Start month"
-            // Month granularity: the schedule is built in whole months, so offering
-            // a day would imply a precision the calculation does not have.
-            views={["month", "year"]}
-            value={startMonth}
-            onChange={handleStartMonthChange}
-            maxDate={dayjs().endOf("month")}
-            slotProps={{
-              textField: { size: "small", fullWidth: true },
-              field: { clearable: false },
-            }}
-          />
-        </div>
-      </LocalizationProvider>
+      {/* A month, not a day: the schedule is built in whole months, so offering a day would
+          imply a precision the calculation does not have. */}
+      <div className={styles.startMonthField} data-testid="loan-start-month">
+        <MonthField
+          clearable={false}
+          fullWidth
+          label="Start month"
+          max={dayjs().format("YYYY-MM")}
+          onValueChange={(month) =>
+            handleStartMonthChange(month ? dayjs(`${month}-01`) : null)
+          }
+          value={startMonth.format("YYYY-MM")}
+        />
+      </div>
 
       <PrepaymentInputElement onSaveCalculations={onSaveCalculations} />
 

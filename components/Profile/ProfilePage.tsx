@@ -3,8 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import classnames from "classnames";
-import { Avatar } from "@mui/material";
-import CircularProgress from "@mui/material/CircularProgress";
+import { Avatar, Spinner } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SessionPending from "@/components/SessionPending/SessionPending";
 import { useAuth } from "@/contexts/authContext";
@@ -303,10 +302,7 @@ const ProfilePage = () => {
                 role="status"
                 aria-live="polite"
               >
-                <CircularProgress
-                  size={28}
-                  aria-label="Loading your financial overview"
-                />
+                <Spinner size={28} label="Loading your financial overview" />
               </div>
             ) : (
               <div data-testid="profile-overview" className={styles.overview}>
@@ -406,7 +402,8 @@ const ProfilePage = () => {
               <div className={styles.identityMain}>
                 <Avatar
                   className={styles.avatar}
-                  sx={{ width: 64, height: 64, fontSize: 24 }}
+                  size={64}
+                  style={{ fontSize: 24 }}
                 >
                   {initials}
                 </Avatar>

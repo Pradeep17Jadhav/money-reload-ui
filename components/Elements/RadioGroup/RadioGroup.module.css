@@ -1,0 +1,9 @@
+@layer elements {
+  .root {
+    --uir-control-font-size-md: 1rem;
+    --uir-radio-border: var(--foreground-caption);
+    --uir-radio-option-gap: 14px;
+
+    padding: 7px 0 7px 1px;
+  }
+}

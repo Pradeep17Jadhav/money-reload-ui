@@ -1,18 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  Spinner,
+  TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import TextField from "@mui/material/TextField";
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
-import type { SelectChangeEvent } from "@mui/material";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
-import CircularProgress from "@mui/material/CircularProgress";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPercent } from "@/helpers/money";
@@ -286,8 +284,7 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
   );
 
   const handleSelect = useCallback(
-    (event: SelectChangeEvent<string>) => {
-      const id = event.target.value;
+    (id: string) => {
       setSelectedId(id);
 
       const calculation = available.find((entry) => entry.id === id);
@@ -432,23 +429,21 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
           */}
         {!isEditing && (
           <div className={styles.field}>
-            <FormControl fullWidth size="small" error={!!listError}>
-              <InputLabel id="import-calculation-label">Saved calculation</InputLabel>
-              <Select
-                labelId="import-calculation-label"
+            <div>
+              <SelectField
                 id="import-calculation"
                 label="Saved calculation"
+                fullWidth
+                error={!!listError}
                 value={selectedId}
-                onChange={handleSelect}
+                onValueChange={handleSelect}
                 disabled={isLoadingList || available.length === 0}
-                inputProps={{ "data-testid": "import-calculation-select" }}
-              >
-                {available.map((calculation) => (
-                  <MenuItem key={calculation.id} value={calculation.id}>
-                    {calculation.name}
-                  </MenuItem>
-                ))}
-              </Select>
+                data-testid="import-calculation-select"
+                options={available.map((calculation) => ({
+                  value: calculation.id,
+                  label: calculation.name,
+                }))}
+              />
               {listError && (
                 <p className={styles.error} role="alert">
                   {listError}
@@ -461,13 +456,13 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
                     : "No saved calculations yet. Save one from a loan calculator first."}
                 </p>
               )}
-            </FormControl>
+            </div>
           </div>
         )}
 
         {isLoadingList && (
           <p className={styles.helper} role="status">
-            <CircularProgress size={14} /> Loading saved calculations
+            <Spinner size={14} /> Loading saved calculations
           </p>
         )}
 
@@ -524,67 +519,52 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
 
         <div className={styles.grid}>
           <TextField
-            size="small"
             fullWidth
             label="Title"
             required
             value={values.title}
             onChange={(event) => handleChange("title", event.target.value)}
             error={!!errors.title}
-            helperText={errors.title ?? " "}
+            helperText={errors.title}
+            reserveHelperSpace
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-title" } }}
+            data-testid="import-title"
           />
 
           <TextField
-            size="small"
             fullWidth
             label="Lender"
             required
             value={values.lender}
             onChange={(event) => handleChange("lender", event.target.value)}
             error={!!errors.lender}
-            helperText={errors.lender ?? " "}
+            helperText={errors.lender}
+            reserveHelperSpace
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-lender" } }}
+            data-testid="import-lender"
+          />
+
+          <SelectField
+            fullWidth
+            label="Loan type"
+            value={values.loanType}
+            onValueChange={(value) => handleChange("loanType", value)}
+            disabled={isSaving}
+            data-testid="import-loan-type"
+            options={LOAN_TYPE_OPTIONS}
+          />
+
+          <SelectField
+            fullWidth
+            label="Status"
+            value={values.status}
+            onValueChange={(value) => handleChange("status", value)}
+            disabled={isSaving}
+            data-testid="import-status"
+            options={LOAN_STATUS_OPTIONS}
           />
 
           <TextField
-            size="small"
-            fullWidth
-            select
-            label="Loan type"
-            value={values.loanType}
-            onChange={(event) => handleChange("loanType", event.target.value)}
-            disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-loan-type" } }}
-          >
-            {LOAN_TYPE_OPTIONS.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
-
-          <TextField
-            size="small"
-            fullWidth
-            select
-            label="Status"
-            value={values.status}
-            onChange={(event) => handleChange("status", event.target.value)}
-            disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-status" } }}
-          >
-            {LOAN_STATUS_OPTIONS.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
-
-          <TextField
-            size="small"
             fullWidth
             label="Undisbursed amount"
             value={values.undisbursedAmount}
@@ -592,53 +572,49 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
               handleChange("undisbursedAmount", event.target.value)
             }
             disabled={isSaving}
-            slotProps={{
-              htmlInput: {
-                "data-testid": "import-undisbursed",
-                inputMode: "decimal",
-              },
-            }}
+            data-testid="import-undisbursed"
+            inputMode="decimal"
           />
 
           <TextField
-            size="small"
             fullWidth
             type="number"
             label="EMI date (day of month)"
             value={values.emiDay}
             onChange={(event) => handleChange("emiDay", event.target.value)}
             error={!!errors.emiDay}
-            helperText={errors.emiDay ?? "Set to add this loan's EMI as an expense each month."}
+            helperText={
+              errors.emiDay ??
+              "Set to add this loan's EMI as an expense each month."
+            }
             disabled={isSaving}
-            slotProps={{
-              htmlInput: { "data-testid": "import-emi-day", min: 1, max: 28, step: 1 },
-            }}
+            data-testid="import-emi-day"
+            min={1}
+            max={28}
+            step={1}
           />
 
           <TextField
-            size="small"
             fullWidth
             label="Reference"
             value={values.reference}
             onChange={(event) => handleChange("reference", event.target.value)}
             disabled={isSaving}
-            slotProps={{ htmlInput: { "data-testid": "import-reference" } }}
+            data-testid="import-reference"
           />
         </div>
 
         <TextField
-          size="small"
           fullWidth
           label="Purpose"
           value={values.purpose}
           onChange={(event) => handleChange("purpose", event.target.value)}
           disabled={isSaving}
-          sx={{ mt: 2 }}
-          slotProps={{ htmlInput: { "data-testid": "import-purpose" } }}
+          className={styles.spaced}
+          data-testid="import-purpose"
         />
 
         <TextField
-          size="small"
           fullWidth
           multiline
           minRows={2}
@@ -646,8 +622,8 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
           value={values.notes}
           onChange={(event) => handleChange("notes", event.target.value)}
           disabled={isSaving}
-          sx={{ mt: 2 }}
-          slotProps={{ htmlInput: { "data-testid": "import-notes" } }}
+          className={styles.spaced}
+          data-testid="import-notes"
         />
       </DialogContent>
 
@@ -675,7 +651,7 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
           disabled={isSaving || (!isEditing && !selected)}
           data-testid="import-save"
         >
-          {isSaving && <CircularProgress size={16} thickness={5} aria-label="Saving" />}
+          {isSaving && <Spinner size={16} label="Saving" />}
           {isEditing ? "Save changes" : "Import loan"}
         </button>
       </DialogActions>

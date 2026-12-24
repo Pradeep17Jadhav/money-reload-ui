@@ -1,6 +1,7 @@
 "use client";
 
-import Alert from "@mui/material/Alert";
+import classnames from "classnames";
+import { Alert } from "uireload";
 
 import styles from "./DialogBanner.module.css";
 
@@ -19,8 +20,16 @@ const DialogBanner = ({ message, testId, severity = "error" }: Props) => {
     return null;
   }
 
+  const isWarning = severity === "warning";
+
   return (
-    <Alert severity={severity} className={styles.banner} data-testid={testId}>
+    <Alert
+      role="alert"
+      tone={isWarning ? "warning" : "danger"}
+      className={classnames(styles.banner, { [styles.warning]: isWarning })}
+      classNames={{ icon: styles.icon }}
+      data-testid={testId}
+    >
       {message}
     </Alert>
   );

@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
-import dayjs, { Dayjs } from "dayjs";
+import { useMemo } from "react";
+import type { Dayjs } from "dayjs";
 import { Tenure } from "@/types/ConfigTypes";
 
 import type { PrepaymentsByMonth } from "@/sdk/finance/amortisation";

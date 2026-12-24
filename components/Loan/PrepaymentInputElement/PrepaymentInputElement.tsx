@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback } from "react";
+import { IconButton } from "@/components/Elements";
 import { Dayjs } from "dayjs";
 import PaymentInputItem from "@/components/Common/PaymentInput/PaymentInputItem";
 import { PrepaymentInterval } from "@/hooks/Loan/usePrepayments";
-import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import BookmarkAddOutlinedIcon from "@mui/icons-material/BookmarkAddOutlined";
@@ -115,7 +115,7 @@ const PrepaymentInputElement = ({ onSaveCalculations }: Props) => {
             />
             <Tooltip title="Remove">
               <IconButton
-                size="small"
+                size="sm"
                 className={styles.removeButton}
                 aria-label="Remove prepayment"
                 onClick={onRemove(prepayment.startDate, prepayment.id)}

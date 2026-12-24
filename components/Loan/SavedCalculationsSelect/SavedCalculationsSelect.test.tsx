@@ -129,7 +129,7 @@ describe("SavedCalculationsSelect", () => {
     });
 
     renderSelect();
-    await user.click(await screen.findByRole("combobox"));
+    await user.click(await screen.findByRole("button"));
 
     expect(
       await screen.findByRole("option", { name: "Best case" })
@@ -148,10 +148,10 @@ describe("SavedCalculationsSelect", () => {
     });
 
     renderSelect();
-    await user.click(await screen.findByRole("combobox"));
+    await user.click(await screen.findByRole("button"));
     await user.click(await screen.findByRole("option", { name: "Best case" }));
 
-    expect(screen.getByRole("combobox")).toHaveTextContent("Best case");
+    expect(screen.getByRole("button")).toHaveTextContent("Best case");
   });
 
   it("hands the whole calculation over, so the calculator needs no second read", async () => {
@@ -161,7 +161,7 @@ describe("SavedCalculationsSelect", () => {
     mockListCalculations.mockResolvedValue({ items: [saved], meta });
 
     renderSelect(<Probe />);
-    await user.click(await screen.findByRole("combobox"));
+    await user.click(await screen.findByRole("button"));
     await user.click(await screen.findByRole("option", { name: "Best case" }));
 
     // The whole scenario, not just its id: applying it must not cost another request.
@@ -182,9 +182,9 @@ describe("SavedCalculationsSelect", () => {
     });
 
     renderSelect(<Probe />);
-    await user.click(await screen.findByRole("combobox"));
+    await user.click(await screen.findByRole("button"));
     await user.click(await screen.findByRole("option", { name: "Best case" }));
-    await user.click(await screen.findByRole("combobox"));
+    await user.click(await screen.findByRole("button"));
     await user.click(await screen.findByRole("option", { name: "Rate hike" }));
 
     expect(screen.getByTestId("pending-id")).toHaveTextContent("calculation-2");
@@ -196,7 +196,7 @@ describe("SavedCalculationsSelect", () => {
 
     renderSelect();
 
-    const select = await screen.findByRole("combobox", {
+    const select = await screen.findByRole("button", {
       name: /saved calculations/i,
     });
 
@@ -213,14 +213,13 @@ describe("SavedCalculationsSelect", () => {
 
     renderSelect();
 
-    const select = await screen.findByRole("combobox", {
+    const select = await screen.findByRole("button", {
       name: /saved calculations/i,
     });
 
     await waitFor(() =>
       expect(select).toHaveTextContent("Could not load saved calculations")
     );
-    // MUI marks a disabled Select with aria-disabled rather than the attribute.
-    expect(select).toHaveAttribute("aria-disabled", "true");
+    expect(select).toBeDisabled();
   });
 });

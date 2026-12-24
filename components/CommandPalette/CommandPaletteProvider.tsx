@@ -5,10 +5,10 @@ import {
   ReactNode,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from "react";
+import { useHotkey } from "uireload";
 import CommandPalette from "./CommandPalette";
 
 type CommandPaletteContextValue = {
@@ -25,18 +25,6 @@ const CommandPaletteContext = createContext<CommandPaletteContextValue>({
 
 export const useCommandPalette = () => useContext(CommandPaletteContext);
 
-/** True when a key press happens inside something the user is typing into. */
-const isTypingTarget = (target: EventTarget | null) => {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return (
-    tag === "INPUT" ||
-    tag === "TEXTAREA" ||
-    tag === "SELECT" ||
-    target.isContentEditable
-  );
-};
-
 /**
  * Owns the "jump anywhere" palette: Ctrl/Cmd + K (or "/" outside a field) opens it from
  * any page, and any component can open it through `useCommandPalette()`.
@@ -50,25 +38,11 @@ export const CommandPaletteProvider = ({
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      const isShortcut =
-        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
-      const isSlash =
-        event.key === "/" &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !isTypingTarget(event.target);
-
-      if (isShortcut || isSlash) {
-        event.preventDefault();
-        setIsOpen((current) => (isShortcut ? !current : true));
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  const toggle = () => setIsOpen((current) => !current);
+  useHotkey("ctrl+k", toggle);
+  useHotkey("meta+k", toggle);
+  // Not while typing: useHotkey leaves a key without Ctrl or Cmd to the field that has the focus.
+  useHotkey("/", open);
 
   const value = useMemo(() => ({ open, close, isOpen }), [open, close, isOpen]);
 

@@ -1,8 +1,7 @@
 import { useCallback, useId, useState } from "react";
-import { Checkbox, MenuItem, Popover, Select, TextField } from "@mui/material";
-import type { SelectChangeEvent } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import FilterListIcon from "@mui/icons-material/FilterList";
+import { Popover, SelectField, TextField } from "@/components/Elements";
 import type { SelectOption } from "@/constants/records";
 import { SEARCH_MAX_LENGTH } from "@/constants/records";
 import type { ListQuery } from "@/types/FinanceTypes";
@@ -12,11 +11,6 @@ import styles from "./RecordToolbar.module.css";
 export type MultiFilter = {
   /** Key on `ListQuery`, sent as a repeated query parameter. */
   key: string;
-  label: string;
-  options: SelectOption[];
-};
-
-export type SortFilter = {
   label: string;
   options: SelectOption[];
 };
@@ -96,6 +90,7 @@ const RecordToolbar = ({
   const yearOptions = Array.from({ length: 7 }, (_, index) => currentYear - 5 + index);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [filterButton, setFilterButton] = useState<HTMLButtonElement | null>(null);
   const filterPanelId = useId();
 
   /**
@@ -133,43 +128,20 @@ const RecordToolbar = ({
   );
 
   const handleSort = useCallback(
-    (event: SelectChangeEvent<string>) => {
-      const sort = event.target.value;
+    (sort: string) => {
       onChange((current) => ({ ...current, sort: sort || undefined }));
     },
     [onChange]
   );
 
   const handleMulti = useCallback(
-    (key: string) => (event: SelectChangeEvent<string | string[]>) => {
-      const raw = event.target.value;
-      const selected = Array.isArray(raw) ? raw : raw.split(",");
+    (key: string) => (selected: string[]) => {
       // Repeatable filters are sent as repeated keys; an empty selection is omitted entirely
       // rather than sent as an empty value.
       onChange((current) => ({ ...current, [key]: selected.length ? selected : undefined }));
     },
     [onChange]
   );
-
-  const selectedLabels = (filter: MultiFilter): string[] => {
-    const value = query[filter.key as keyof ListQuery];
-    const chosen = Array.isArray(value) ? value : [];
-
-    return chosen.map(
-      (entry) => filter.options.find((option) => option.value === entry)?.label ?? entry
-    );
-  };
-
-  const popoverSx = {
-    marginTop: 1,
-    // Never wider than the viewport, including on a 320px phone.
-    width: "min(320px, calc(100vw - 32px))",
-    maxWidth: "calc(100vw - 32px)",
-    padding: 2,
-    display: "flex",
-    flexDirection: "column",
-    gap: 1.5,
-  } as const;
 
   return (
     <div className={styles.toolbar} data-testid="records-toolbar">
@@ -180,6 +152,7 @@ const RecordToolbar = ({
        * panel — a search box alone still counts as something to put behind it.
        */}
       <button
+        ref={setFilterButton}
         type="button"
         className={
           activeFilterCount > 0 ? styles.filterButtonActive : styles.filterButton
@@ -202,50 +175,40 @@ const RecordToolbar = ({
 
       {monthYearFilter && (
         <div className={styles.monthYearGroup}>
-          <Select
-            size="small"
-            value={monthYearFilter.month}
-            onChange={(event) =>
-              monthYearFilter.onMonthChange(Number(event.target.value))
+          <SelectField
+            value={String(monthYearFilter.month)}
+            onValueChange={(month) =>
+              monthYearFilter.onMonthChange(Number(month))
             }
             className={styles.monthSelect}
             aria-label="Month"
-          >
-            {MONTH_NAMES.map((name, index) => (
-              <MenuItem key={name} value={index + 1}>
-                {name}
-              </MenuItem>
-            ))}
-          </Select>
-          <Select
-            size="small"
-            value={monthYearFilter.year}
-            onChange={(event) =>
-              monthYearFilter.onYearChange(Number(event.target.value))
-            }
+            options={MONTH_NAMES.map((name, index) => ({
+              value: String(index + 1),
+              label: name,
+            }))}
+          />
+          <SelectField
+            value={String(monthYearFilter.year)}
+            onValueChange={(year) => monthYearFilter.onYearChange(Number(year))}
             className={styles.yearSelect}
             aria-label="Year"
-          >
-            {yearOptions.map((year) => (
-              <MenuItem key={year} value={year}>
-                {year}
-              </MenuItem>
-            ))}
-          </Select>
+            options={yearOptions.map((year) => ({
+              value: String(year),
+              label: String(year),
+            }))}
+          />
         </div>
       )}
 
-      {/*
-       * Anchored to the button's bottom-right corner and opening from its own top-left, so the
-       * panel sits below and just to the right of the button rather than over the screen edge.
-       */}
+      {/* Opens right below the button, which sits at the left edge, so the panel has room. */}
       <Popover
         id={filterPanelId}
         open={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "left" }}
-        slotProps={{ paper: { sx: popoverSx } }}
+        anchorEl={filterButton}
+        align="start"
+        label="Filters"
+        className={styles.popover}
       >
         <div className={styles.popoverHeader}>
           <span className={styles.popoverTitle}>
@@ -256,23 +219,18 @@ const RecordToolbar = ({
         </div>
 
         <div className={styles.popoverBody}>
-          {/*
-           * A plain label, like the ones the toolbar used to carry. MUI's `InputLabel` brings
-           * its own font-size and transform, which is why these read differently from the rest
-           * of the app.
-           */}
+          {/* Plain labels above the controls, like the rest of the toolbar once carried. */}
           <div className={styles.popoverControl}>
             <label className={styles.label} htmlFor="filter-search">
               Search
             </label>
             <TextField
               id="filter-search"
-              size="small"
               fullWidth
               placeholder="Search records"
               value={query.search ?? ""}
               onChange={handleSearch}
-              slotProps={{ htmlInput: { maxLength: SEARCH_MAX_LENGTH } }}
+              maxLength={SEARCH_MAX_LENGTH}
             />
           </div>
 
@@ -283,12 +241,10 @@ const RecordToolbar = ({
               </label>
               <TextField
                 id="filter-from"
-                size="small"
                 fullWidth
                 type="date"
                 value={query.from ?? ""}
                 onChange={handleDate("from")}
-                slotProps={{ inputLabel: { shrink: true } }}
               />
             </div>
 
@@ -298,12 +254,10 @@ const RecordToolbar = ({
               </label>
               <TextField
                 id="filter-to"
-                size="small"
                 fullWidth
                 type="date"
                 value={query.to ?? ""}
                 onChange={handleDate("to")}
-                slotProps={{ inputLabel: { shrink: true } }}
               />
             </div>
           </div>
@@ -312,20 +266,13 @@ const RecordToolbar = ({
             <label className={styles.label} htmlFor="filter-sort">
               Sort by
             </label>
-            <Select
+            <SelectField
               id="filter-sort"
-              size="small"
-              displayEmpty
+              fullWidth
               value={query.sort ?? ""}
-              onChange={handleSort}
-            >
-              <MenuItem value="">Default</MenuItem>
-              {sortOptions.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
+              onValueChange={handleSort}
+              options={[{ value: "", label: "Default" }, ...sortOptions]}
+            />
           </div>
 
           {filters.map((filter) => (
@@ -333,22 +280,19 @@ const RecordToolbar = ({
               <label className={styles.label} htmlFor={`filter-${filter.key}`}>
                 {filter.label}
               </label>
-              <Select
+              <SelectField
                 id={`filter-${filter.key}`}
-                size="small"
+                fullWidth
                 multiple
+                placeholder=""
                 value={(query[filter.key as keyof ListQuery] as string[] | undefined) ?? []}
-                onChange={handleMulti(filter.key)}
-                renderValue={() => selectedLabels(filter).join(", ")}
-                MenuProps={{ PaperProps: { style: { maxHeight: 320 } } }}
-              >
-                {filter.options.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    <Checkbox size="small" checked />
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
+                onValueChange={handleMulti(filter.key)}
+                renderValue={(options) =>
+                  options.map((option) => option.label).join(", ")
+                }
+                menuMaxHeight={320}
+                options={filter.options}
+              />
             </div>
           ))}
         </div>

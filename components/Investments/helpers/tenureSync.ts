@@ -37,9 +37,6 @@ const MAX_DAYS = 30;
 
 export type Term = { years: number; months: number; days: number };
 
-/** A term of nothing at all, which is what a holding with no term looks like. */
-const NO_TERM: Term = { years: 0, months: 0, days: 0 };
-
 const hasTerm = (term: Term): boolean =>
   term.years + term.months + term.days > 0;
 

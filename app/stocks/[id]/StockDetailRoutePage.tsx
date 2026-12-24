@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { useInterval } from "uireload";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import CallSplitOutlinedIcon from "@mui/icons-material/CallSplitOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -91,11 +92,11 @@ const StockDetailRoutePage = () => {
 
   useEffect(() => {
     void load();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void load();
-    }, STOCK_REFRESH_MS);
-    return () => window.clearInterval(timer);
   }, [load]);
+
+  useInterval(() => {
+    if (document.visibilityState === "visible") void load();
+  }, STOCK_REFRESH_MS);
 
   const remove = async () => {
     setDeleting(true);

@@ -36,11 +36,6 @@
     color: var(--foreground-secondary);
 }
 
-.consentCheckbox {
-    color: var(--foreground-secondary);
-    padding: 2px;
-}
-
 .consentError {
     composes: consentMessage;
     color: var(--loss);

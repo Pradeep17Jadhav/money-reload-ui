@@ -1,9 +1,9 @@
 "use client";
 
 import { ReactNode, useState } from "react";
-import Button from "@mui/material/Button";
 import classnames from "classnames";
 
+import { ActionButton } from "@/components/Elements";
 import styles from "./Growth.module.css";
 
 export type ScheduleColumn<Row> = {
@@ -80,14 +80,14 @@ const ScheduleTable = <Row,>({
         </tbody>
       </table>
       {rows.length > previewRows && (
-        <Button
-          variant="outlined"
-          size="small"
+        <ActionButton
+          variant="outline"
+          size="sm"
           onClick={() => setShowAll((current) => !current)}
           className={styles.toggle}
         >
           {showAll ? `Show fewer ${unit}` : `Show all ${rows.length} ${unit}`}
-        </Button>
+        </ActionButton>
       )}
     </div>
   );

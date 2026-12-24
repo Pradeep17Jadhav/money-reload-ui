@@ -6,14 +6,14 @@ sessions; it does not replace `AGENTS.md`.
 
 ## Quick reference
 
-- Stack: Next.js 16.2.1 App Router, React 19.2.4, TypeScript strict, MUI 6, Jest 29 + jsdom.
-- Style: 2 spaces, double quotes, `@/*` imports, CSS Modules + MUI, inline `type Props`.
+- Stack: Next.js 16.2.1 App Router, React 19.2.4, TypeScript strict, uireload 0.8.2 (MUI 6 for tooltips, date pickers and icons), Jest 29 + jsdom.
+- Style: 2 spaces, double quotes, `@/*` imports, CSS Modules + `components/Elements` (uireload), inline `type Props`.
 - UI tokens live in `app/globals.css`; never change the existing brand/light/dark palette values.
   Compose shared CSS from `components/Common/PageStyles/` and `components/Common/DialogStyles/`
   instead of copying rules. One Inter font lives in `app/fonts.ts`; one `buildTheme` in
   `components/ThemeProvider/ThemeProvider.tsx`. The three button sizes wrap
   `components/Buttons/Button/Button.tsx`. All dialogs use `components/Common/AppDialog/`
-  (`AppDialog` + `DialogBanner`) instead of raw MUI `Dialog`.
+  (`AppDialog` + `DialogBanner`) instead of a raw `Dialog`.
 - All authenticated frontend calls go through `useAuth().authorisedRequest` from
   `contexts/authContext.tsx`. Never call `authRequest` directly from a feature component/service.
 - Tokens live in `localStorage` under `moneyreload.auth` (`services/auth/tokenStorage.ts`). Do not

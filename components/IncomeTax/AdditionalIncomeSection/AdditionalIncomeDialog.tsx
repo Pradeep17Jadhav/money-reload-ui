@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import TextField from "@mui/material/TextField";
 import type { AdditionalIncomeEntry } from "@/types/IncomeTax/CalculationTypes";
 import { PAISE_PER_RUPEE } from "@/helpers/money";
 
@@ -100,7 +102,6 @@ const AdditionalIncomeDialog = ({ open, entry, onClose, onSave }: Props) => {
       <DialogContent>
         <div className={styles.field}>
           <TextField
-            size="small"
             fullWidth
             required
             label="Source"
@@ -110,20 +111,16 @@ const AdditionalIncomeDialog = ({ open, entry, onClose, onSave }: Props) => {
               setSourceError((current) => (current ? null : current));
             }}
             error={!!resolvedSourceError}
-            helperText={resolvedSourceError ?? " "}
+            helperText={resolvedSourceError}
+            reserveHelperSpace
             autoFocus
-            slotProps={{
-              htmlInput: {
-                maxLength: 120,
-                "data-testid": "additional-income-source",
-              },
-            }}
+            maxLength={120}
+            data-testid="additional-income-source"
           />
         </div>
 
         <div className={styles.field}>
           <TextField
-            size="small"
             fullWidth
             required
             label="Annual amount"
@@ -133,13 +130,10 @@ const AdditionalIncomeDialog = ({ open, entry, onClose, onSave }: Props) => {
               setAmountError((current) => (current ? null : current));
             }}
             error={!!resolvedAmountError}
-            helperText={resolvedAmountError ?? " "}
-            slotProps={{
-              htmlInput: {
-                inputMode: "numeric",
-                "data-testid": "additional-income-amount",
-              },
-            }}
+            helperText={resolvedAmountError}
+            reserveHelperSpace
+            inputMode="numeric"
+            data-testid="additional-income-amount"
           />
         </div>
       </DialogContent>

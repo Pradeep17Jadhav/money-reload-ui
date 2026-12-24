@@ -1,12 +1,9 @@
 "use client";
 
-import TextField from "@mui/material/TextField";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import AddIcon from "@mui/icons-material/Add";
+import { Checkbox, IconButton, TextField } from "@/components/Elements";
 import { todayAsDateOnly } from "@/helpers/dates";
 import { emptyLotDraft } from "./lotDrafts";
 import type { LotDraft, LotDraftErrors } from "./lotDrafts";
@@ -49,20 +46,15 @@ const LotRowsEditor = ({
             <TextField
               label="Date"
               type="date"
-              size="small"
               value={draft.date}
               disabled={disabled}
               onChange={(event) => update(index, { date: event.target.value })}
               error={Boolean(rowErrors.date)}
               helperText={rowErrors.date}
-              slotProps={{
-                inputLabel: { shrink: true },
-                htmlInput: { max: today },
-              }}
+              max={today}
             />
             <TextField
               label="Shares"
-              size="small"
               inputMode="numeric"
               value={draft.quantity}
               disabled={disabled}
@@ -74,7 +66,6 @@ const LotRowsEditor = ({
             />
             <TextField
               label="Price per share (₹)"
-              size="small"
               inputMode="decimal"
               value={draft.price}
               disabled={disabled}
@@ -83,37 +74,23 @@ const LotRowsEditor = ({
               helperText={rowErrors.price}
             />
             <div className={styles.lotFlags}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    size="small"
-                    checked={draft.isIPO}
-                    disabled={disabled}
-                    onChange={(event) =>
-                      update(index, { isIPO: event.target.checked })
-                    }
-                  />
-                }
+              <Checkbox
+                checked={draft.isIPO}
+                disabled={disabled}
+                onCheckedChange={(isIPO) => update(index, { isIPO })}
                 label="IPO"
               />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    size="small"
-                    checked={draft.isGift}
-                    disabled={disabled}
-                    onChange={(event) =>
-                      update(index, { isGift: event.target.checked })
-                    }
-                  />
-                }
+              <Checkbox
+                checked={draft.isGift}
+                disabled={disabled}
+                onCheckedChange={(isGift) => update(index, { isGift })}
                 label="Gift"
               />
               {drafts.length > 1 ? (
                 <Tooltip title="Remove purchase">
                   <IconButton
-                    size="small"
-                    color="error"
+                    size="sm"
+                    tone="danger"
                     disabled={disabled}
                     aria-label={`Remove purchase ${index + 1}`}
                     onClick={() => remove(index)}

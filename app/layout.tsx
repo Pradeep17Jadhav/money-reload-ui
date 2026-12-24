@@ -1,3 +1,6 @@
+// The layer order has to reach the browser before any other style does.
+import "./layers.css";
+import "./globals.css";
 import type { Metadata } from "next";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import Script from "next/script";
@@ -9,8 +12,6 @@ import { CurrencyProvider } from "@/contexts/currency";
 import { AuthProvider } from "@/contexts/authContext";
 import CanonicalTag from "@/components/System/CanonicalTag/CanonicalTag";
 import { inter, manrope } from "./fonts";
-
-import "./globals.css";
 
 export const viewport = {
   themeColor: "#0a1511",

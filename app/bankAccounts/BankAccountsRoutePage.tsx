@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import {
+  ActionButton,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  TextField,
+} from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
@@ -9,17 +17,6 @@ import type { Bank, CreateBankPayload } from "@/types/FinanceTypes";
 import { AccountType } from "@/types/FinanceTypes";
 import { ACCOUNT_TYPE_OPTIONS } from "@/constants/records";
 import { POPULAR_BANKS } from "@/constants/popularBanks";
-import {
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  MenuItem,
-  Button,
-  FormControl,
-  InputLabel,
-  Select,
-} from "@mui/material";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import {
   CardGrid,
@@ -182,58 +179,58 @@ const BankAccountsPage = () => {
         </DialogTitle>
         <DialogContent>
           <FormStack>
-            <FormControl fullWidth size="small">
-              <InputLabel>Bank</InputLabel>
-              <Select
-                value={customMode ? "Other" : form.name}
-                label="Bank"
-                onChange={(e) => {
-                  const val = String(e.target.value);
-                  if (val === "Other") {
-                    setCustomMode(true);
-                    setForm({ ...form, name: "", logoKey: undefined });
-                  } else {
-                    setCustomMode(false);
-                    const bank = POPULAR_BANKS.find((b) => b.name === val);
-                    setForm({
-                      ...form,
-                      name: val,
-                      logoKey: bank?.slug ?? undefined,
-                    });
-                  }
-                }}
-                renderValue={(val) => {
+            <SelectField
+              label="Bank"
+              fullWidth
+              value={customMode ? "Other" : form.name}
+              onValueChange={(value) => {
+                const val = value;
+                if (val === "Other") {
+                  setCustomMode(true);
+                  setForm({ ...form, name: "", logoKey: undefined });
+                } else {
+                  setCustomMode(false);
                   const bank = POPULAR_BANKS.find((b) => b.name === val);
-                  return (
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 8,
-                      }}
-                    >
-                      {bank && (
-                        <img
-                          src={bank.logoUrl}
-                          alt=""
-                          width={18}
-                          height={18}
-                          style={{ objectFit: "contain" }}
-                          onError={(e) =>
-                            ((
-                              e.currentTarget as HTMLImageElement
-                            ).style.display = "none")
-                          }
-                        />
-                      )}
-                      {val || "Select a bank"}
-                    </span>
-                  );
-                }}
-              >
-                <MenuItem value="">Select a bank</MenuItem>
-                {POPULAR_BANKS.map((bank) => (
-                  <MenuItem key={bank.slug} value={bank.name}>
+                  setForm({
+                    ...form,
+                    name: val,
+                    logoKey: bank?.slug ?? undefined,
+                  });
+                }
+              }}
+              renderValue={(option) => {
+                const val = option?.value;
+                const bank = POPULAR_BANKS.find((b) => b.name === val);
+                return (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
+                    }}
+                  >
+                    {bank && (
+                      <img
+                        src={bank.logoUrl}
+                        alt=""
+                        width={18}
+                        height={18}
+                        style={{ objectFit: "contain" }}
+                        onError={(e) =>
+                          ((e.currentTarget as HTMLImageElement).style.display =
+                            "none")
+                        }
+                      />
+                    )}
+                    {val || "Select a bank"}
+                  </span>
+                );
+              }}
+              options={[
+                { value: "", label: "Select a bank" },
+                ...POPULAR_BANKS.map((bank) => ({
+                  value: bank.name,
+                  label: (
                     <span
                       style={{
                         display: "inline-flex",
@@ -254,15 +251,14 @@ const BankAccountsPage = () => {
                       />
                       {bank.name}
                     </span>
-                  </MenuItem>
-                ))}
-                <MenuItem value="Other">Other (type manually)</MenuItem>
-              </Select>
-            </FormControl>
+                  ),
+                })),
+                { value: "Other", label: "Other (type manually)" },
+              ]}
+            />
             {customMode && (
               <TextField
                 label="Bank name"
-                size="small"
                 fullWidth
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -270,7 +266,6 @@ const BankAccountsPage = () => {
             )}
             <TextField
               label="Account holder"
-              size="small"
               fullWidth
               value={form.accountHolderName}
               onChange={(e) =>
@@ -279,18 +274,15 @@ const BankAccountsPage = () => {
             />
             <TextField
               label="Last 4 digits"
-              size="small"
               fullWidth
               value={form.accountLast4}
               onChange={(e) => {
                 const v = e.target.value.replace(/\D/g, "").slice(0, 4);
                 setForm({ ...form, accountLast4: v });
               }}
-              inputProps={{
-                inputMode: "numeric",
-                pattern: "[0-9]*",
-                maxLength: 4,
-              }}
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={4}
               error={touched && !last4Valid}
               helperText={
                 touched && !last4Valid ? "Enter exactly 4 digits" : ""
@@ -298,30 +290,21 @@ const BankAccountsPage = () => {
             />
             <TextField
               label="Branch"
-              size="small"
               fullWidth
               value={form.branch ?? ""}
               onChange={(e) => setForm({ ...form, branch: e.target.value })}
             />
-            <TextField
-              select
+            <SelectField
               label="Account type"
-              size="small"
               fullWidth
               value={form.accountType}
-              onChange={(e) =>
-                setForm({ ...form, accountType: e.target.value as AccountType })
+              onValueChange={(value) =>
+                setForm({ ...form, accountType: value as AccountType })
               }
-            >
-              {ACCOUNT_TYPE_OPTIONS.map((opt) => (
-                <MenuItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </MenuItem>
-              ))}
-            </TextField>
+              options={ACCOUNT_TYPE_OPTIONS}
+            />
             <TextField
               label="Notes"
-              size="small"
               fullWidth
               multiline
               value={form.notes ?? ""}
@@ -330,10 +313,12 @@ const BankAccountsPage = () => {
           </FormStack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={save} disabled={!isValid}>
+          <ActionButton onClick={() => setDialogOpen(false)}>
+            Cancel
+          </ActionButton>
+          <ActionButton variant="solid" onClick={save} disabled={!isValid}>
             Save
-          </Button>
+          </ActionButton>
         </DialogActions>
       </AppDialog>
       <ConfirmDialog

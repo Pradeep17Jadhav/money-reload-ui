@@ -39,7 +39,7 @@
   overflow-y: auto;
 }
 
-.tocTitle {
+.toc .tocTitle {
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -47,14 +47,14 @@
   color: var(--foreground-caption);
 }
 
-.toc ol {
+.toc .tocList {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.toc a {
+.toc .tocLink {
   display: block;
   padding: 6px 10px;
   border-left: 2px solid var(--border-color);
@@ -64,11 +64,11 @@
   transition: color var(--motion-fast), border-color var(--motion-fast);
 }
 
-.toc a:hover {
+.toc .tocLink:hover {
   color: var(--foreground-strongest);
 }
 
-.toc a.tocActive {
+.toc .tocLink[aria-current] {
   border-left-color: var(--primary);
   color: var(--primary-strong);
   font-weight: 600;

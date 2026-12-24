@@ -1,0 +1,108 @@
+@layer elements {
+  .root {
+    --_field-height: 40px;
+    --_h: var(--_field-height);
+    --uir-control-font-size-md: 1rem;
+    --uir-control-font-size-xs: 0.75rem;
+    --uir-control-pad-inline-md: 14px;
+    --uir-control-pad-block-md: 8.5px;
+    --uir-textbox-bg: var(--surface-input);
+    --uir-textbox-border: transparent;
+    --uir-textbox-border-hover: var(--border-strong);
+    --uir-textbox-notch-bg: transparent;
+    --uir-textbox-radius: var(--radius-md);
+    --uir-textbox-ring: var(--primary);
+
+    gap: 0;
+    padding-block-start: 0;
+  }
+
+  .medium {
+    --_field-height: 56px;
+    --uir-control-pad-block-md: 16.5px;
+  }
+
+  .root :global(.uir-textbox__control) {
+    box-shadow: none;
+  }
+
+  .root:not([data-readonly]) :global(.uir-textbox__control):focus-within {
+    --uir-textbox-bg: var(--surface-raised);
+    --uir-textbox-notch-bg: var(--surface-raised);
+    box-shadow: var(--focus-ring);
+    outline: none;
+  }
+
+  .root :global(.uir-textbox__label) {
+    font-weight: 400;
+  }
+
+  .root :global(.uir-textbox__required) {
+    color: inherit;
+  }
+
+  .root :global(.uir-textbox__input) {
+    font-weight: 550;
+  }
+
+  /* uireload hides the hint until focus to make room for a floating label. No label, no need. */
+  .root:not(:has(:global(.uir-textbox__label)))
+    :global(.uir-textbox__input)::placeholder {
+    color: var(--foreground-caption);
+  }
+
+  .root[data-invalid] {
+    --uir-textbox-border: var(--loss);
+    --uir-textbox-border-hover: var(--loss);
+    --uir-textbox-ring: var(--loss);
+  }
+
+  /*
+   * A field that the browser filled in: one colour over the whole box, not only behind the text.
+   * uireload 0.9.0 does this by itself. Remove this block then.
+   */
+  .root :global(.uir-textbox__control):has(:autofill) {
+    --_autofill: color-mix(
+      in srgb,
+      var(--uir-primary) 14%,
+      var(--uir-surface-raised)
+    );
+
+    background-image: linear-gradient(var(--_autofill), var(--_autofill));
+  }
+
+  .root :global(.uir-textbox__input):autofill {
+    -webkit-text-fill-color: var(--uir-text);
+    box-shadow: inset 0 0 0 100vmax var(--_autofill);
+    caret-color: var(--uir-text);
+  }
+
+  /* Until then Chrome shows the value in its own small font, of which only the first line can be styled. */
+  .root :global(.uir-textbox__input):autofill::first-line {
+    font-family: var(--uir-font-family);
+    font-size: var(--uir-control-font-size-md);
+  }
+
+  /*
+   * After a reload the page gets the value only at the first click or key, so uireload leaves the label
+   * resting on the text. Float it here. Its lower half lies on the box.
+   */
+  .root
+    :global(.uir-textbox__control):has(:autofill)
+    :global(.uir-textbox__label) {
+    background-color: var(--uir-textbox-notch-bg, var(--uir-textbox-bg));
+    background-image: linear-gradient(transparent 50%, var(--_autofill) 50%);
+    font-size: var(--uir-control-font-size-xs);
+    inset-block-start: calc(var(--uir-control-border-width) * -1);
+    inset-inline-start: calc(var(--_label-inline) - var(--uir-space-5));
+    padding-inline: var(--uir-space-5);
+    translate: 0 -50%;
+  }
+
+  .helper {
+    margin: 3px 14px 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.66;
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ActionButton, SelectField, TextField } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import { PATHS } from "@/constants/path";
@@ -18,18 +19,6 @@ import {
   RECURRENCE_OPTIONS,
 } from "@/constants/records";
 import { createRecurringItem } from "@/services/finance/recurring";
-import { formatPaise } from "@/helpers/money";
-import {
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  MenuItem,
-  Button,
-  FormControl,
-  InputLabel,
-  Select,
-} from "@mui/material";
 
 const RecurringItemNewPage = () => {
   const { authorisedRequest } = useAuth();
@@ -107,24 +96,26 @@ const RecurringItemNewPage = () => {
         footer={
           <>
             {step > 1 && (
-              <Button onClick={() => setStep(step - 1)}>Back</Button>
+              <ActionButton onClick={() => setStep(step - 1)}>
+                Back
+              </ActionButton>
             )}
             {step < 3 ? (
-              <Button
-                variant="contained"
+              <ActionButton
+                variant="solid"
                 onClick={() => setStep(step + 1)}
                 disabled={!form.title}
               >
                 Next
-              </Button>
+              </ActionButton>
             ) : (
-              <Button
-                variant="contained"
+              <ActionButton
+                variant="solid"
                 onClick={save}
                 disabled={saving || !form.title}
               >
                 {saving ? "Saving…" : "Save"}
-              </Button>
+              </ActionButton>
             )}
           </>
         }
@@ -135,56 +126,41 @@ const RecurringItemNewPage = () => {
           <FormStack>
             <TextField
               label="Name"
-              size="small"
               fullWidth
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
-            <FormControl fullWidth size="small">
-              <InputLabel>Frequency</InputLabel>
-              <Select
-                value={form.frequency}
-                label="Frequency"
-                onChange={(e) =>
-                  setForm({ ...form, frequency: String(e.target.value) })
-                }
-              >
-                {RECURRENCE_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <SelectField
+              label="Frequency"
+              fullWidth
+              value={form.frequency}
+              onValueChange={(value) => setForm({ ...form, frequency: value })}
+              options={RECURRENCE_OPTIONS}
+            />
             {form.frequency === "weekly" || form.frequency === "biweekly" ? (
-              <FormControl fullWidth size="small">
-                <InputLabel>Day of week</InputLabel>
-                <Select
-                  value={form.frequencyDay || "1"}
-                  label="Day of week"
-                  onChange={(e) =>
-                    setForm({ ...form, frequencyDay: String(e.target.value) })
-                  }
-                >
-                  {[
-                    "Sunday",
-                    "Monday",
-                    "Tuesday",
-                    "Wednesday",
-                    "Thursday",
-                    "Friday",
-                    "Saturday",
-                  ].map((name, index) => (
-                    <MenuItem key={name} value={String(index + 1)}>
-                      {name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <SelectField
+                label="Day of week"
+                fullWidth
+                value={form.frequencyDay || "1"}
+                onValueChange={(value) =>
+                  setForm({ ...form, frequencyDay: value })
+                }
+                options={[
+                  "Sunday",
+                  "Monday",
+                  "Tuesday",
+                  "Wednesday",
+                  "Thursday",
+                  "Friday",
+                  "Saturday",
+                ].map((name, index) => ({
+                  value: String(index + 1),
+                  label: name,
+                }))}
+              />
             ) : form.frequency !== "daily" ? (
               <TextField
                 label={dayLabel}
-                size="small"
                 fullWidth
                 value={form.frequencyDay}
                 onChange={(e) =>
@@ -197,26 +173,16 @@ const RecurringItemNewPage = () => {
 
         {step === 2 && (
           <FormStack>
-            <FormControl fullWidth size="small">
-              <InputLabel>Amount</InputLabel>
-              <Select
-                value={form.amountMode}
-                label="Amount"
-                onChange={(e) =>
-                  setForm({ ...form, amountMode: String(e.target.value) })
-                }
-              >
-                {AMOUNT_MODE_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <SelectField
+              label="Amount"
+              fullWidth
+              value={form.amountMode}
+              onValueChange={(value) => setForm({ ...form, amountMode: value })}
+              options={AMOUNT_MODE_OPTIONS}
+            />
             {form.amountMode === "fixed" && (
               <TextField
                 label="Fixed amount (₹)"
-                size="small"
                 fullWidth
                 value={form.fixedAmount}
                 onChange={(e) =>
@@ -224,27 +190,22 @@ const RecurringItemNewPage = () => {
                 }
               />
             )}
-            <FormControl fullWidth size="small">
-              <InputLabel>Payee type</InputLabel>
-              <Select
-                value={form.counterpartyKind}
-                label="Payee type"
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    counterpartyKind: String(e.target.value),
-                    counterpartyId: "",
-                  })
-                }
-              >
-                <MenuItem value="">None</MenuItem>
-                {COUNTERPARTY_KIND_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <SelectField
+              label="Payee type"
+              fullWidth
+              value={form.counterpartyKind}
+              onValueChange={(value) =>
+                setForm({
+                  ...form,
+                  counterpartyKind: value,
+                  counterpartyId: "",
+                })
+              }
+              options={[
+                { value: "", label: "None" },
+                ...COUNTERPARTY_KIND_OPTIONS,
+              ]}
+            />
             {form.counterpartyKind && (
               <EntityPicker
                 label="Payee"
@@ -261,9 +222,12 @@ const RecurringItemNewPage = () => {
               />
             )}
             <div>
-              <Button variant="outlined" onClick={() => setTagPickerOpen(true)}>
+              <ActionButton
+                variant="outline"
+                onClick={() => setTagPickerOpen(true)}
+              >
                 {form.tagId ? "Change tag" : "Select tag"}
-              </Button>
+              </ActionButton>
               {form.tagId && (
                 <span className={styles.tag}>
                   {form.tagId} / {form.subtagId}
@@ -290,41 +254,26 @@ const RecurringItemNewPage = () => {
 
         {step === 3 && (
           <FormStack>
-            <FormControl fullWidth size="small">
-              <InputLabel>Due reminder</InputLabel>
-              <Select
-                value={form.dueReminder}
-                label="Due reminder"
-                onChange={(e) =>
-                  setForm({ ...form, dueReminder: String(e.target.value) })
-                }
-              >
-                {REMINDER_OFFSET_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl fullWidth size="small">
-              <InputLabel>Stop reminder</InputLabel>
-              <Select
-                value={form.stopReminder}
-                label="Stop reminder"
-                onChange={(e) =>
-                  setForm({ ...form, stopReminder: String(e.target.value) })
-                }
-              >
-                {REMINDER_OFFSET_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <SelectField
+              label="Due reminder"
+              fullWidth
+              value={form.dueReminder}
+              onValueChange={(value) =>
+                setForm({ ...form, dueReminder: value })
+              }
+              options={REMINDER_OFFSET_OPTIONS}
+            />
+            <SelectField
+              label="Stop reminder"
+              fullWidth
+              value={form.stopReminder}
+              onValueChange={(value) =>
+                setForm({ ...form, stopReminder: value })
+              }
+              options={REMINDER_OFFSET_OPTIONS}
+            />
             <TextField
               label="Notes"
-              size="small"
               fullWidth
               multiline
               value={form.notes}

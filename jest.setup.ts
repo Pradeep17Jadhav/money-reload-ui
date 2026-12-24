@@ -11,9 +11,7 @@ if (typeof globalThis.TextDecoder === "undefined") {
   globalThis.TextDecoder = TextDecoder as typeof globalThis.TextDecoder;
 }
 
-// framer-motion's `whileInView` (used throughout the landing page) observes its
-// target on mount. jsdom ships no IntersectionObserver, so the observer throws
-// during React's commit and the whole page render fails with an AggregateError.
+// jsdom ships no IntersectionObserver, which components that wait to be seen ask for on mount.
 if (typeof globalThis.IntersectionObserver === "undefined") {
   globalThis.IntersectionObserver = class implements IntersectionObserver {
     readonly root = null;
@@ -50,3 +48,6 @@ jest.mock("next/navigation", () => {
     useSearchParams: () => new URLSearchParams(),
   };
 });
+
+// jsdom has no layout, so it leaves this out. uireload's dropdown scrolls to the chosen row.
+Element.prototype.scrollIntoView ??= () => undefined;

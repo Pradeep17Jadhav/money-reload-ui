@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SelectChangeEvent } from "@mui/material";
 import { useIncomeTax } from "@/hooks/IncomeTax/useIncomeTax";
 import { useSavedIncomeTaxCalculationsProvider } from "@/contexts/incomeTax/savedCalculationsContext";
 import { useAuth } from "@/contexts/authContext";
@@ -81,8 +80,8 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
 
-  const onBudgetSelectionChange = useCallback((event: SelectChangeEvent) => {
-    setBudgetIndex(parseInt(event.target.value));
+  const onBudgetSelectionChange = useCallback((index: string) => {
+    setBudgetIndex(parseInt(index));
   }, []);
 
   const handleIncomeChange = useCallback(

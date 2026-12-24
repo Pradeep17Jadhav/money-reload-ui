@@ -1,0 +1,29 @@
+@layer elements {
+  .root {
+    --uir-button-radius: var(--radius-sm);
+    --uir-button-height: var(--_size);
+    --_size: 40px;
+
+    min-inline-size: var(--_size);
+    border: 0;
+    transition:
+      background-color var(--motion-fast),
+      color var(--motion-fast);
+  }
+
+  .root[data-size="sm"] {
+    --_size: 30px;
+  }
+
+  .root[data-size="lg"] {
+    --_size: 52px;
+  }
+
+  .root[data-tone="neutral"] {
+    color: var(--foreground-secondary);
+  }
+
+  .root[data-edge="end"] {
+    margin-inline-end: -3px;
+  }
+}

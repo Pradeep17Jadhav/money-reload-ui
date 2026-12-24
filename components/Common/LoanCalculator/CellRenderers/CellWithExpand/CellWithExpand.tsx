@@ -1,14 +1,13 @@
-import { SxProps, TableCell, Theme } from "@mui/material";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { TableCell } from "@/components/Elements";
 import { YEAR_COLUMN_WIDTH } from "../../constants";
 
 import styles from "./CellWithExpand.module.css";
 
 type Props = {
   value: string | number;
-  sx?: SxProps<Theme>;
-  align?: "center" | "left" | "right" | "inherit" | "justify";
+  align?: "center" | "left" | "right";
   isExpanded: boolean;
   key: string;
 };
@@ -23,9 +22,9 @@ type Props = {
 const CellWithExpand = ({ value, isExpanded, align }: Props) => {
   return (
     <TableCell
-      sx={{
+      style={{
         width: `${YEAR_COLUMN_WIDTH}px`,
-        padding: "0",
+        padding: 0,
       }}
       align={align}
     >

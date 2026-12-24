@@ -185,7 +185,7 @@ export const useRecordCollection = <TItem,>(config: {
     // Keeps the screen's own filter: clearing a category filter should not also escape the tab
     // the user is on.
     setQuery({ ...DEFAULT_QUERY, ...baseQuery });
-  }, []);
+  }, [baseQuery]);
 
   const refetch = useCallback(() => {
     setReloadToken((token) => token + 1);

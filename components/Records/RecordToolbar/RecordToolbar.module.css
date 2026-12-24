@@ -11,16 +11,6 @@
     min-width: 160px;
 }
 
-.controlNarrow {
-    composes: control;
-    min-width: 120px;
-}
-
-.controlWide {
-    composes: control;
-    flex: 1 1 220px;
-}
-
 .label {
     font-size: 0.75em;
     text-transform: uppercase;
@@ -87,10 +77,6 @@
     color: var(--primary);
 }
 
-.multiSelect {
-    min-width: 200px;
-}
-
 /*
  * The filter button, at the extreme left of the toolbar. Square-ish rather than a pill
  * because it is an icon and not a labelled action, and the same height as the controls beside
@@ -152,6 +138,16 @@
     color: var(--background-primary);
 }
 
+/* Never wider than the viewport, including on a 320px phone. */
+.popover {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(320px, calc(100vw - 32px));
+    margin-top: 8px;
+    padding: 16px;
+}
+
 /* Header, body and footer of the panel, so the scroll is bounded to the body alone. */
 .popoverHeader {
     flex: 0 0 auto;
@@ -164,6 +160,7 @@
     /* The panel is fixed-height on purpose: search, a date range, the sort and every filter is a
        tall stack, and a panel that grew to fit all of them would run off the bottom of a laptop
        screen. Scrolling the body keeps the reset in the footer reachable. */
+    min-height: 0;
     max-height: 360px;
     overflow-y: auto;
     display: flex;
@@ -231,26 +228,13 @@
     outline-offset: 2px;
 }
 
-.footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 20px;
-    font-size: 0.85em;
-    color: var(--foreground-secondary);
-}
-
 @media (max-width: 700px) {
     .toolbar {
         gap: var(--space-3);
         align-items: center;
     }
 
-    .control,
-    .controlNarrow,
-    .controlWide {
+    .control {
         min-width: 140px;
         flex: 1 1 140px;
     }

@@ -50,10 +50,6 @@ export const isFixedReturn = (type: InvestmentType): boolean =>
 export const isRecurring = (type: InvestmentType): boolean =>
   RECURRING_TYPES.includes(type);
 
-/** Whether a step-up applies. Only a SIP's instalment rises on its own. */
-export const supportsStepUp = (type: InvestmentType): boolean =>
-  type === InvestmentType.SIP;
-
 /** What one investment is worth, worked out from what it stores. */
 export type InvestmentProjection = ReturnsSummary & {
   /** Worth at the end of its term, whether or not that has happened yet. */

@@ -202,9 +202,3 @@ export const TAG_ICON_COMPONENTS: Record<string, TagIconComponent> = {
   Wifi,
   Work,
 };
-
-export const TagIcon = ({ icon, ...props }: { icon: string } & SvgIconProps) => {
-  const Component = TAG_ICON_COMPONENTS[icon];
-  if (!Component) return null;
-  return <Component {...props} />;
-};

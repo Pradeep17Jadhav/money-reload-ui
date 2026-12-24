@@ -1,10 +1,10 @@
 "use client";
-import { useTheme } from "@mui/material";
+
+import { usePrefersDark } from "uireload";
 import AdWidget from "../AdWidget/AdWidget";
 
 const ArticleAd = () => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
+  const isDark = usePrefersDark();
   const articleSlot = isDark ? "4967096076" : "6781928555";
 
   return (

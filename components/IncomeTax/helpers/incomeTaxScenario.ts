@@ -4,7 +4,7 @@ import {
 } from "@/components/IncomeTax/helpers";
 import { splitTaxAcrossSlabs } from "@/components/IncomeTax/helpers/slabSplit";
 import { PAISE_PER_RUPEE } from "@/helpers/money";
-import type { Budget, CalculatedTaxSlab, TaxSlab } from "@/types/ConfigTypes";
+import type { Budget } from "@/types/ConfigTypes";
 import type { SavedIncomeTaxCalculation } from "@/types/IncomeTax/CalculationTypes";
 import { toDisplayRegime } from "@/types/IncomeTax/CalculationTypes";
 

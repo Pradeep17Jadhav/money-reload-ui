@@ -260,8 +260,6 @@ export const COUNTRIES: CountryOption[] = [
   { code: "ZW", name: "Zimbabwe" },
 ];
 
-export const DEFAULT_COUNTRY_CODE = "IN";
-
 export const getCountryName = (code: string): string =>
   COUNTRIES.find((country) => country.code === code.toUpperCase())?.name ?? "";
 

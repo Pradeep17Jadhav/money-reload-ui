@@ -1,5 +1,4 @@
-import CircularProgress from "@mui/material/CircularProgress";
-
+import { Spinner } from "@/components/Elements";
 import styles from "./SessionPending.module.css";
 
 type Props = {
@@ -12,7 +11,7 @@ type Props = {
  */
 const SessionPending = ({ label }: Props) => (
   <div className={styles.pending} role="status" aria-live="polite">
-    <CircularProgress size={32} aria-label={label} />
+    <Spinner size={32} label={label} />
     <span className={styles.pendingText}>{label}</span>
   </div>
 );

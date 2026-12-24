@@ -1,5 +1,6 @@
 import classnames from "classnames";
-import { Avatar } from "@mui/material";
+import PersonIcon from "@mui/icons-material/Person";
+import { Avatar } from "@/components/Elements";
 
 import styles from "./AvatarInitials.module.css";
 
@@ -21,9 +22,10 @@ const AvatarInitials = ({ initials, size = 88, className }: Props) => (
   >
     <Avatar
       className={styles.avatar}
-      sx={{ width: size, height: size, fontSize: size / 2.6 }}
+      size={size}
+      style={{ fontSize: size / 2.6 }}
     >
-      {initials}
+      {initials || <PersonIcon fontSize="inherit" className={styles.icon} />}
     </Avatar>
   </div>
 );

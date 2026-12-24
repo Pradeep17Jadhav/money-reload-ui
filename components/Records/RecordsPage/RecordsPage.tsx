@@ -1,5 +1,4 @@
-import CircularProgress from "@mui/material/CircularProgress";
-import Pagination from "@mui/material/Pagination";
+import { Pagination, Spinner } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordTable from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
@@ -176,10 +175,7 @@ const RecordsPage = <TItem,>({
                 aria-live="polite"
                 data-testid="records-seeding"
               >
-                <CircularProgress
-                  size={28}
-                  aria-label="Adding loan instalments"
-                />
+                <Spinner size={28} label="Adding loan instalments" />
                 <span>Adding this month&apos;s loan instalments</span>
               </div>
             )}
@@ -219,11 +215,12 @@ const RecordsPage = <TItem,>({
                       {meta.total} record{meta.total === 1 ? "" : "s"}
                     </span>
                     <Pagination
-                      count={meta.totalPages}
-                      page={query.page ?? 1}
-                      onChange={(_event, page) => collection.setPage(page)}
-                      color="primary"
-                      size="small"
+                      pageCount={meta.totalPages}
+                      page={(query.page ?? 1) - 1}
+                      onPageChange={(page) => collection.setPage(page + 1)}
+                      shape="pill"
+                      showEdges={false}
+                      size="sm"
                     />
                   </div>
                 )}

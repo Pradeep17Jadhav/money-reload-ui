@@ -6,13 +6,6 @@ import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import type { AuthedRequest } from "@/services/finance/records";
 import type { ListQuery } from "@/types/FinanceTypes";
 
-export type RecordSummary<TSummary> = {
-  summary: TSummary | null;
-  isLoading: boolean;
-  error: string | null;
-  refetch: () => void;
-};
-
 /** A stable reference for callers that want unfiltered totals. */
 export const NO_FILTERS: ListQuery = {};
 

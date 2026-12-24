@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { TableContainer, useMediaQuery, useTheme } from "@mui/material";
+import { useMediaQuery } from "uireload";
+import { TableContainer } from "@/components/Elements";
+import { FROM_MD_QUERY } from "@/constants/breakpoints";
 import Section from "@/components/Section/Section";
 import {
   AmortisationTableFrequency,
@@ -35,12 +37,11 @@ const LoanAmortisation = ({
   onApplyMonthChange,
   onResetMonthChange,
 }: Props) => {
-  const theme = useTheme();
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
   const [selectedMonthIndex, setSelectedMonthIndex] = useState<number | null>(
     null
   );
-  const isDesktop = useMediaQuery(theme.breakpoints.up("md")); // >900px
+  const isDesktop = useMediaQuery(FROM_MD_QUERY);
 
   const columns = isDesktop
     ? getDesktopColumns(hasPrepayments, hasManualChanges)

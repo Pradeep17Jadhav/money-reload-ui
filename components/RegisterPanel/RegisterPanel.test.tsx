@@ -28,9 +28,9 @@ jest.mock("@/contexts/authContext", () => ({
 const mockUseAuth = useAuth as unknown as jest.Mock;
 const signUp = jest.fn();
 
-// Nine fields, and a MUI Select that has to open a portal: typing the whole
-// form out is slower than Jest's default allowance.
-jest.setTimeout(30000);
+// uireload 0.8.2 draws the whole country list on every key, which is slow under Jest.
+// From 0.9.0 it does not, so this can go back down.
+jest.setTimeout(60000);
 
 const renderPanel = () => {
   const user = userEvent.setup();
@@ -48,7 +48,7 @@ const fillValidForm = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.type(screen.getByLabelText("last name"), "One");
   await user.type(screen.getByLabelText("username"), "probe1");
   await user.type(screen.getByLabelText("email address"), "probe1@example.com");
-  await user.click(screen.getByRole("combobox", { name: "country" }));
+  await user.click(screen.getByRole("button", { name: "country" }));
   await user.click(await screen.findByRole("option", { name: "India" }));
   await user.click(screen.getByRole("radio", { name: "other" }));
   await user.type(screen.getByLabelText("password"), PASSWORD);
@@ -132,7 +132,7 @@ describe("RegisterPanel", () => {
     await user.type(screen.getByLabelText("last name"), "One");
     await user.type(screen.getByLabelText("username"), "probe1");
     await user.type(screen.getByLabelText("email address"), "probe1@example.com");
-    await user.click(screen.getByRole("combobox", { name: "country" }));
+    await user.click(screen.getByRole("button", { name: "country" }));
     await user.click(await screen.findByRole("option", { name: "India" }));
     await user.click(screen.getByRole("radio", { name: "other" }));
     await user.type(screen.getByLabelText("password"), PASSWORD);
@@ -180,7 +180,7 @@ describe("RegisterPanel", () => {
     await user.type(screen.getByLabelText("last name"), "One");
     await user.type(screen.getByLabelText("username"), "Probe1");
     await user.type(screen.getByLabelText("email address"), "Probe1@Example.COM");
-    await user.click(screen.getByRole("combobox", { name: "country" }));
+    await user.click(screen.getByRole("button", { name: "country" }));
     await user.click(await screen.findByRole("option", { name: "India" }));
     await user.click(screen.getByRole("radio", { name: "other" }));
     await user.type(screen.getByLabelText("password"), PASSWORD);

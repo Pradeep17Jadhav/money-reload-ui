@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import TextField from "@mui/material/TextField";
+import { TextField } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
@@ -183,7 +183,6 @@ const NewFundRoutePage = () => {
                 label={
                   field.optional ? `${field.label} (optional)` : field.label
                 }
-                size="small"
                 type={field.kind === "date" ? "date" : "text"}
                 inputMode={field.kind === "date" ? undefined : "decimal"}
                 value={raw[field.name] ?? ""}
@@ -196,11 +195,7 @@ const NewFundRoutePage = () => {
                 }
                 error={Boolean(errors[field.name])}
                 helperText={errors[field.name] ?? field.helper}
-                slotProps={{
-                  inputLabel:
-                    field.kind === "date" ? { shrink: true } : undefined,
-                  htmlInput: { "data-testid": `fund-field-${field.name}` },
-                }}
+                data-testid={`fund-field-${field.name}`}
               />
             ))}
             {scheme && nav ? (

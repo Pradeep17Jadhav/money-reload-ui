@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IconButton, useMediaQuery, useTheme } from "@mui/material";
+import classnames from "classnames";
+import { useMediaQuery } from "uireload";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { IconButton } from "@/components/Elements";
+import { BELOW_MD_QUERY } from "@/constants/breakpoints";
+
+import styles from "./ScrollToTop.module.css";
 
 const ScrollToTop = () => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isMobile = useMediaQuery(BELOW_MD_QUERY);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -25,24 +29,10 @@ const ScrollToTop = () => {
 
   return (
     <IconButton
+      aria-label="Scroll to top"
       onClick={scrollToTop}
-      size="large"
-      sx={{
-        position: "fixed",
-        bottom: visible ? 32 : -50,
-        right: { xs: 16, md: 48 },
-        opacity: visible ? 1 : 0,
-        pointerEvents: visible ? "auto" : "none",
-        backgroundColor: "var(--background-secondary)",
-        color: "var(--foreground)",
-        border: "1px solid var(--border-color)",
-        boxShadow: "var(--shadow-primary)",
-        transition: "bottom 300ms ease, opacity 500ms ease",
-        "&:hover": {
-          backgroundColor: "var(--primary)",
-          color: "var(--foreground-strongest)",
-        },
-      }}
+      size="lg"
+      className={classnames(styles.button, { [styles.visible]: visible })}
     >
       <KeyboardArrowUpIcon />
     </IconButton>

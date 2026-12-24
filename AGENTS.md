@@ -44,8 +44,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 ## Toolchain and conventions
 
 - Next **16.2.1** (App Router, `output: "standalone"`, Turbopack dev), React **19.2.4**,
-  TypeScript **5.7** with `strict: true`, Jest 29 + jsdom, Testing Library, MUI 6
-  (`@mui/material`, `@mui/icons-material`, x-date-pickers 7), dayjs, recharts, framer-motion.
+  TypeScript **5.7** with `strict: true`, Jest 29 + jsdom, Testing Library,
+  uireload 0.8.2 for the controls, MUI 6 for tooltips, date pickers and icons only, dayjs, recharts.
 - **2 spaces and double quotes** in production code; Prettier defaults apply (`.prettierrc` only
   overrides MDX `printWidth: 1000`). Legacy `app/**/__tests__/*.tsx` files use tabs; do not copy
   that style into new code.
@@ -67,7 +67,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   dependencies.
 - `react-hooks/exhaustive-deps` is configured as **error**. Do not add new suppressions; a handful
   of existing ones are legacy. `eslint.config.mjs` uses `next/core-web-vitals` + `next/typescript`.
-- CSS Modules use variables from `app/globals.css`; MUI theming lives in
+- CSS Modules use variables from `app/globals.css`; `app/uireloadTheme.css` hands them to
+  uireload and `app/layers.css` ranks the style layers. The theme of what is left on MUI lives in
   `components/ThemeProvider/ThemeProvider.tsx` with `AppRouterCacheProvider` in `app/layout.tsx`.
 - The Inter font is declared once in `app/fonts.ts` and shared by `app/layout.tsx` and the MUI
   theme. The theme is built by one `buildTheme(mode)` function; light and dark differ only in the
@@ -81,8 +82,12 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `SmallButton` and `TinyButton` are thin size-specific wrappers kept for call-site compatibility.
 - Every dialog goes through `components/Common/AppDialog/AppDialog.tsx` for its surface, scrim,
   responsive sizing and close affordance; callers keep their own `DialogTitle`/`DialogContent`/
-  `DialogActions` markup. Form-level messages use `DialogBanner` from the same folder. Do not add a
-  raw MUI `Dialog` to a feature component.
+  `DialogActions` from `components/Elements`. Form-level messages use `DialogBanner` from the same folder. Do not add a
+  raw `Dialog` to a feature component.
+- Controls come from `components/Elements`, thin layers over uireload; do not import a MUI control in
+  a feature component. `tone`, `variant` and `size` are uireload's typed strings, never constants of
+  our own. A Server Component imports uireload only through a file with `"use client"`.
+  `docs/uireload-migration.md` says what is still on MUI and why.
 
 ## Testing strategy
 
@@ -102,7 +107,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   direct test of the real auth state machine (cross-tab sync, expiry replay, single-flight).
 - Never silence a failing suite by weakening its assertion. Fix the mock/provider setup, or establish
   from the source which side (test or production) is wrong. `jest.setup.ts` provides a no-op
-  `IntersectionObserver` for framer-motion; do not stub more of the DOM than a suite needs.
+  `IntersectionObserver` for uireload; do not stub more of the DOM than a suite needs.
 - All money assertions stay in integer paise; assert on stable wire codes and roles/testids, not
   copy text, unless the copy itself is the behaviour under test.
 
@@ -114,8 +119,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `--focus-ring`, `--chart-1…5`, `--appbar-height`, `--drawer-width*`, `--mobile-tabbar-height`)
   is the v2 contract pinned by `components/ThemeProvider/themeTokens.test.ts`. Add new colours,
   spacing, radii or type sizes as tokens there, never as literals in a module.
-- `components/ThemeProvider/ThemeProvider.tsx` exports `buildTheme(mode)`: MUI components are
-  styled from the same tokens, so prefer plain MUI components over local restyling.
+- `components/ThemeProvider/ThemeProvider.tsx` exports `buildTheme(mode)` for the date pickers and
+  tooltips, styled from the same tokens. Prefer `components/Elements` over local restyling.
 - Headings use fluid `clamp()` scales, body copy uses `--leading-*`, interactive elements get a
   visible `:focus-visible` ring, and `prefers-reduced-motion` disables animation. The ambient
   background wash is decorative and derived from theme tokens — do not hard-code light/dark values.
@@ -134,8 +139,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `toolNavPages()`. Route pages must not wrap themselves in a shell.
 - Command palette: `components/CommandPalette` (`CommandPaletteProvider` in the root layout, opened
   with Ctrl/Cmd+K, "/" or `SearchTrigger`). Items come from `buildCommandItems` (workspace pages
-  only when authenticated, then calculators, then general pages); `filterCommandItems` is pure
-  and tested.
+  only when authenticated, then calculators, then general pages); uireload's `CommandPalette` searches
+  and ranks them.
 - Calculators: `CalculatorPageShell` renders header band → calculator → `afterCalculator` →
   `RelatedCalculators` → `LearnSection` (`learn` article with a sticky TOC, `faqs` beside it on
   very wide screens). Every calculator body uses `components/Calculator/Workbench` (sticky inputs
@@ -167,10 +172,9 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   overlays should account for that offset. The plain nav links scroll inside `.linkStrip`; the
   `ToolsMenu` is a sibling of that strip. Never put an `overflow` container around `ToolsMenu` —
   it would clip its absolutely-positioned dropdown panel.
-- `components/Records/RecordTable/RecordTable.tsx` renders one table in the DOM for every record
-  screen. At ≤700px its CSS reflows the rows into labelled cards (2–3 field/value pairs per line)
-  instead of scrolling sideways; `data-label` on each cell supplies the visible label and explicit
-  ARIA roles preserve table semantics. Keep the header row, caption, testids and actions intact.
+- `components/Records/RecordTable/RecordTable.tsx` is uireload's `DataTable` for every record screen.
+  `narrowColumns="cards"` turns the rows into labelled cards on a phone instead of scrolling sideways.
+  Keep the caption, testids and actions intact.
 - Responsive rules are additive: keep the existing class names in JSX and add media queries in the
   component's own CSS module. Never introduce fixed widths that can overflow a 320px viewport;
   prefer `max-width: 100%`, wrapping/flex-wrap and the shared spacing tokens.

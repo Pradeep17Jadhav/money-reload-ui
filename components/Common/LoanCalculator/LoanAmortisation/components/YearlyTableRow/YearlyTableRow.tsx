@@ -4,7 +4,7 @@ import {
   AmortisationTableFrequency,
   TableColumns,
 } from "@/types/Loan/LoanTypes";
-import { TableRow, TableCell } from "@mui/material";
+import { TableCell, TableRow } from "@/components/Elements";
 import { getCellValue } from "../../../helpers/loan";
 import CellWithExpand from "../../../CellRenderers/CellWithExpand/CellWithExpand";
 import { PREPAYMENTS_COLUMN_WIDTH, TableColumnKeys } from "../../../constants";
@@ -74,7 +74,7 @@ const YearlyTableRow = ({
           return (
             <TableCell
               key={key}
-              sx={{
+              style={{
                 width: `${PREPAYMENTS_COLUMN_WIDTH}px`,
                 padding: "6px",
               }}
@@ -86,7 +86,7 @@ const YearlyTableRow = ({
         }
         default: {
           return (
-            <TableCell key={key} sx={{ padding: "6px" }} align="right">
+            <TableCell key={key} style={{ padding: "6px" }} align="right">
               {value}
             </TableCell>
           );
@@ -98,7 +98,6 @@ const YearlyTableRow = ({
 
   return (
     <TableRow
-      hover
       tabIndex={0}
       role="button"
       aria-expanded={isExpanded}

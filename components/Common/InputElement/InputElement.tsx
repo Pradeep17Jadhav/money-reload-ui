@@ -2,10 +2,8 @@
 
 import { ChangeEvent, useCallback, useId, useMemo } from "react";
 import classnames from "classnames";
+import { Slider, TextField } from "@/components/Elements";
 import { amountInWords } from "@/helpers/words";
-import InputAdornment from "@mui/material/InputAdornment/InputAdornment";
-import TextField from "@mui/material/TextField/TextField";
-import Slider from "@mui/material/Slider";
 import SelectionButtonsSet, {
   ButtonObject,
 } from "../SelectionButtonsSet/SelectionButtonsSet";
@@ -85,10 +83,8 @@ const InputElement = ({
   );
 
   const onSliderChange = useCallback(
-    (_event: Event, next: number | number[]) => {
-      const newValue = getScale
-        ? getScale(next as number).toString()
-        : next.toString();
+    (next: number) => {
+      const newValue = (getScale ? getScale(next) : next).toString();
       handleChange(undefined, newValue);
     },
     [getScale, handleChange],
@@ -135,26 +131,12 @@ const InputElement = ({
           id={id}
           className={styles.input}
           placeholder={placeholder}
-          variant="outlined"
-          value={elementValue}
+          value={String(elementValue)}
           onChange={handleChange}
-          size="small"
-          slotProps={{
-            htmlInput: {
-              inputMode: "decimal",
-              className: styles.inputText,
-            },
-            input: {
-              startAdornment: isPrice ? (
-                <InputAdornment position="start" sx={{ mr: "2px" }}>
-                  {currencySymbol}
-                </InputAdornment>
-              ) : undefined,
-              endAdornment: isROI ? (
-                <InputAdornment position="end">%</InputAdornment>
-              ) : undefined,
-            },
-          }}
+          inputMode="decimal"
+          classNames={{ input: styles.inputText }}
+          startAdornment={isPrice ? currencySymbol : undefined}
+          endAdornment={isROI ? "%" : undefined}
         />
       </div>
 
@@ -162,8 +144,8 @@ const InputElement = ({
         <Slider
           className={styles.slider}
           value={Math.min(Math.max(inverseValue, min), max)}
-          aria-label={`${label} slider`}
-          onChange={onSliderChange}
+          label={`${label} slider`}
+          onValueChange={onSliderChange}
           min={min}
           max={max}
           step={step}

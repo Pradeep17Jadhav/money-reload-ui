@@ -1,0 +1,32 @@
+.backdrop {
+  position: fixed;
+  z-index: var(--uir-z-index-overlay);
+  inset: 0;
+}
+
+@layer elements {
+  /* `Backdrop` stands in for it: a popover never dims the page. */
+  .ownBackdrop {
+    display: none;
+  }
+
+  .root {
+    --uir-popover-border: var(--border-color);
+    --uir-popover-radius: var(--radius-lg);
+    --uir-popover-shadow: var(--shadow-lg);
+
+    max-block-size: calc(100dvh - 32px);
+    max-inline-size: calc(100vw - 32px);
+    min-inline-size: 16px;
+    overflow: hidden auto;
+    outline: none;
+  }
+
+  /* The panel lays its own children out, so a long body can scroll between a fixed head and foot. */
+  .content {
+    display: contents;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+}

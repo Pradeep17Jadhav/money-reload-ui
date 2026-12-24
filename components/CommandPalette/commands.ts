@@ -48,32 +48,3 @@ export const buildCommandItems = ({
     }),
   ),
 ];
-
-const normalise = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
-
-/**
- * Keeps the items whose words contain every typed word, best matches (label starts with
- * the query) first, and otherwise in their original order.
- */
-export const filterCommandItems = (
-  items: CommandItem[],
-  query: string,
-): CommandItem[] => {
-  const q = normalise(query);
-  if (!q) return items;
-  const words = q.split(" ");
-
-  return items
-    .map((item, order) => {
-      const haystack = normalise(
-        `${item.label} ${item.hint} ${item.section} ${item.keywords ?? ""}`,
-      );
-      const matches = words.every((word) => haystack.includes(word));
-      const label = normalise(item.label);
-      const rank = label.startsWith(q) ? 0 : label.includes(q) ? 1 : 2;
-      return { item, order, matches, rank };
-    })
-    .filter((entry) => entry.matches)
-    .sort((a, b) => a.rank - b.rank || a.order - b.order)
-    .map((entry) => entry.item);
-};

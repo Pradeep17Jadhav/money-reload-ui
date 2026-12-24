@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 import { AmortisationRow, TableColumns } from "@/types/Loan/LoanTypes";
 import {
-  TableRow,
-  TableCell,
   Table,
   TableBody,
+  TableCell,
   TableHead,
-} from "@mui/material";
+  TableRow,
+} from "@/components/Elements";
 import MonthlyTableRow from "../MonthlyTableRow/MonthlyTableRow";
 import type { AmortisationOverrides } from "@/types/Loan/LoanTypes";
 
@@ -33,7 +33,7 @@ const MonthlyTable = ({
         <TableCell
           key={key}
           align="right"
-          sx={
+          style={
             key === "year" ? { width: "72px", padding: 0 } : { padding: "6px" }
           }
         >
@@ -44,11 +44,7 @@ const MonthlyTable = ({
   );
 
   return (
-    <Table
-      className={styles.collapsibleTable}
-      size="small"
-      sx={{ tableLayout: "fixed" }}
-    >
+    <Table className={styles.collapsibleTable} style={{ tableLayout: "fixed" }}>
       <TableHead className={styles.hiddenHeader}>
         <TableRow>{headerRows}</TableRow>
       </TableHead>

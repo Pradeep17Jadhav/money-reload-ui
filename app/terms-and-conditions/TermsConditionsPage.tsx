@@ -14,6 +14,8 @@ const termsData = {
   ],
   intellectualProperty:
     "All content on MoneyReload is protected by copyright laws. You may not use, copy, distribute, or modify any part of the website’s content without prior written consent from the website owner.",
+  namesAndLogos:
+    "The names and logos of banks and other companies shown on MoneyReload belong to their owners. We show them only so that you can recognise an account or a service. It does not mean that these companies are connected with MoneyReload or endorse it. If you own one of them and want it removed, write to us at the address below.",
   limitationOfLiability:
     "In no event will we be liable for any direct, indirect, incidental, special, or consequential damages arising from the use of our website or calculators.",
   laws: " These Terms and Conditions shall be governed by and construed in accordance with the laws of India. Any disputes arising out of the use of the website will be subject to the exclusive jurisdiction of the courts in India.",
@@ -50,6 +52,11 @@ const TermsConditionsPage = async () => {
       <div className={styles.section}>
         <h3>Intellectual Property</h3>
         <p>{termsData.intellectualProperty}</p>
+      </div>
+
+      <div className={styles.section}>
+        <h3>Names and Logos of Other Companies</h3>
+        <p>{termsData.namesAndLogos}</p>
       </div>
 
       <div className={styles.section}>

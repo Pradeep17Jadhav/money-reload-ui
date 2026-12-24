@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import classnames from "classnames";
+import {
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import TextField from "@mui/material/TextField";
 import { AmortisationTableFrequency } from "@/types/Loan/LoanTypes";
 import type { AmortisationRow, MonthOverride } from "@/types/Loan/LoanTypes";
-import InputAdornment from "@mui/material/InputAdornment";
 import CurrencyRupee from "@mui/icons-material/CurrencyRupee";
 import { getPrintableMonthYear } from "@/components/Common/LoanCalculator/helpers/loan";
 import { MAX_ROI, MIN_ROI } from "@/constants/calculator";
@@ -280,42 +281,26 @@ const AmortisationMonthDialog = ({
                 id={`amortisation-${field.name}`}
                 label={field.label}
                 type="number"
-                variant="outlined"
-                size="small"
                 fullWidth
                 value={values[field.name]}
                 onChange={(event) => handleChange(field.name, event.target.value)}
                 error={!!error}
                 helperText={error || field.hint}
-                slotProps={{
-                  htmlInput: {
-                    // On the control itself, so a query finds the input rather
-                    // than the wrapper.
-                    "data-testid": `amortisation-${field.name}`,
-                    ...(field.kind === "rate"
-                      ? { step: "0.01", min: MIN_ROI, max: MAX_ROI }
-                      : { step: "1", min: 0 }),
-                  },
-                  input:
-                    field.kind === "money"
-                      ? {
-                          startAdornment: (
-                            <InputAdornment position="start">
-                              <CurrencyRupee fontSize="small" />
-                            </InputAdornment>
-                          ),
-                        }
-                      : {
-                          // A rate is a percentage, so it reads with a trailing %.
-                          endAdornment: (
-                            <InputAdornment position="end">%</InputAdornment>
-                          ),
-                        },
-                  formHelperText: {
-                    className: classnames(styles.message, {
-                      [styles.error]: !!error,
-                    }),
-                  },
+                data-testid={`amortisation-${field.name}`}
+                {...(field.kind === "rate"
+                  ? { step: "0.01", min: MIN_ROI, max: MAX_ROI }
+                  : { step: "1", min: 0 })}
+                startAdornment={
+                  field.kind === "money" ? (
+                    <CurrencyRupee fontSize="small" />
+                  ) : undefined
+                }
+                // A rate is a percentage, so it reads with a trailing %.
+                endAdornment={field.kind === "money" ? undefined : "%"}
+                classNames={{
+                  helper: classnames(styles.message, {
+                    [styles.error]: !!error,
+                  }),
                 }}
               />
             </div>

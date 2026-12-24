@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
-import type { SelectChangeEvent } from "@mui/material";
+import { SelectField } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { useSavedIncomeTaxCalculationsProvider } from "@/contexts/incomeTax/savedCalculationsContext";
 import { formatPaise } from "@/helpers/money";
@@ -44,8 +42,7 @@ const SavedIncomeTaxCalculationsSelect = () => {
   }, [isSignedIn]);
 
   const handleChange = useCallback(
-    (event: SelectChangeEvent<string>) => {
-      const id = event.target.value;
+    (id: string) => {
       setSelectedId(id);
 
       const calculation = calculations.find((entry) => entry.id === id);
@@ -74,31 +71,26 @@ const SavedIncomeTaxCalculationsSelect = () => {
       <label className={styles.label} htmlFor="saved-income-tax-calculation">
         Saved Calculations
       </label>
-      <Select
+      {/*
+       * The year and regime on each row, not just the name: two scenarios saved a year apart
+       * are the same name far more often than not, and picking the wrong one silently quotes
+       * last year's slabs.
+       */}
+      <SelectField
         id="saved-income-tax-calculation"
-        size="small"
-        displayEmpty
+        aria-label="Saved Calculations"
+        className={styles.select}
+        placeholder={placeholder}
         disabled={isLoading || !!error || calculations.length === 0}
         value={selectedId}
-        onChange={handleChange}
-        inputProps={{ "aria-label": "Saved Calculations" }}
-      >
-        <MenuItem value="" disabled>
-          <em>{placeholder}</em>
-        </MenuItem>
-        {/*
-          * The year and regime on each row, not just the name: two scenarios saved a year apart
-          * are the same name far more often than not, and picking the wrong one silently quotes
-          * last year's slabs.
-         */}
-        {calculations.map((calculation) => (
-          <MenuItem key={calculation.id} value={calculation.id}>
-            {`${calculation.name} — ${calculation.financialYear} · ${toDisplayRegime(
-              calculation.regime
-            )} · ${formatPaise(calculation.annualIncome)}`}
-          </MenuItem>
-        ))}
-      </Select>
+        onValueChange={handleChange}
+        options={calculations.map((calculation) => ({
+          value: calculation.id,
+          label: `${calculation.name} — ${calculation.financialYear} · ${toDisplayRegime(
+            calculation.regime,
+          )} · ${formatPaise(calculation.annualIncome)}`,
+        }))}
+      />
     </div>
   );
 };

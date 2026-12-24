@@ -43,7 +43,7 @@ describe("MobileTabBar", () => {
 
     await user.click(screen.getByRole("button", { name: "More" }));
 
-    const sheet = screen.getByRole("presentation");
+    const sheet = screen.getByRole("dialog", { name: "All pages" });
     expect(
       within(sheet).getByRole("link", { name: /Bank Accounts/ }),
     ).toHaveAttribute("aria-current", "page");

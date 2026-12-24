@@ -9,10 +9,7 @@ import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
+import { SelectField } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import {
   ConfirmDialog,
@@ -318,36 +315,20 @@ const FundDetailRoutePage = () => {
                     {
                       label: "Taxed as",
                       value: (
-                        <FormControl size="small" variant="standard">
-                          <InputLabel
-                            id="tax-class-label"
-                            sx={{ display: "none" }}
-                          >
-                            Taxed as
-                          </InputLabel>
-                          <Select
-                            labelId="tax-class-label"
-                            value={fund.taxClassOverride ?? "auto"}
-                            onChange={(event) =>
-                              void setTaxClass(String(event.target.value))
-                            }
-                            data-testid="fund-tax-class"
-                          >
-                            <MenuItem value="auto">
-                              Auto (
-                              {fund.taxClass === "equity"
-                                ? "equity"
-                                : "debt/other"}
-                              )
-                            </MenuItem>
-                            <MenuItem value="equity">
-                              Equity (12.5% / 20%)
-                            </MenuItem>
-                            <MenuItem value="other">
-                              Debt/other (slab rate)
-                            </MenuItem>
-                          </Select>
-                        </FormControl>
+                        <SelectField
+                          aria-label="Taxed as"
+                          value={fund.taxClassOverride ?? "auto"}
+                          onValueChange={(value) => void setTaxClass(value)}
+                          data-testid="fund-tax-class"
+                          options={[
+                            {
+                              value: "auto",
+                              label: `Auto (${fund.taxClass === "equity" ? "equity" : "debt/other"})`,
+                            },
+                            { value: "equity", label: "Equity (12.5% / 20%)" },
+                            { value: "other", label: "Debt/other (slab rate)" },
+                          ]}
+                        />
                       ),
                     },
                   ]}

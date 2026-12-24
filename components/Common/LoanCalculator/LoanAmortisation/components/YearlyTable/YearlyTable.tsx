@@ -1,6 +1,6 @@
 import { AmortisationRow, TableColumns } from "@/types/Loan/LoanTypes";
 import type { AmortisationOverrides } from "@/types/Loan/LoanTypes";
-import { Table } from "@mui/material";
+import { Table } from "@/components/Elements";
 import YearlyTableHeader from "../YearlyTableHeader/YearlyTableHeader";
 import YearlyTableBody from "../YearlyTableBody/YearlyTableBody";
 
@@ -30,8 +30,7 @@ const YearlyTable = ({
   return (
     <Table
       className={styles.table}
-      size="small"
-      sx={{
+      style={{
         tableLayout: "fixed",
         minWidth: "450px",
       }}

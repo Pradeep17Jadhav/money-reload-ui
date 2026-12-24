@@ -1,3 +1,8 @@
 .section {
     composes: infoSection from "../Common/PageStyles/PageStyles.module.css";
 }
+
+
+.slabs {
+    max-width: 400px;
+}

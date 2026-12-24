@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import classnames from "classnames";
 import Link from "next/link";
-import { Checkbox, FormControlLabel } from "@mui/material";
+import { Checkbox } from "@/components/Elements";
 import AuthPanel from "@/components/AuthPanel/AuthPanel";
 import AuthField from "@/components/AuthField/AuthField";
 import AuthSelectField from "@/components/AuthField/AuthSelectField";
@@ -121,8 +121,8 @@ const RegisterPanel = () => {
   }, [signUp, values]);
 
   const handleConsentChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setField("acceptedTerms", event.target.checked);
+    (checked: boolean) => {
+      setField("acceptedTerms", checked);
     },
     [setField]
   );
@@ -249,20 +249,15 @@ const RegisterPanel = () => {
       />
 
       <div>
-        <FormControlLabel
-          control={
-            <Checkbox
-              className={styles.consentCheckbox}
-              id="register-acceptedTerms"
-              checked={values.acceptedTerms}
-              onChange={handleConsentChange}
-              onBlur={() => markTouched("acceptedTerms")}
-              inputProps={{
-                "aria-describedby": visibleError("acceptedTerms")
-                  ? "register-acceptedTerms-message"
-                  : undefined,
-              }}
-            />
+        <Checkbox
+          id="register-acceptedTerms"
+          checked={values.acceptedTerms}
+          onCheckedChange={handleConsentChange}
+          onBlur={() => markTouched("acceptedTerms")}
+          aria-describedby={
+            visibleError("acceptedTerms")
+              ? "register-acceptedTerms-message"
+              : undefined
           }
           label={
             <span className={styles.consent}>

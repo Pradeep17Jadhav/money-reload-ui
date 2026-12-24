@@ -170,11 +170,11 @@ const pickSavedCalculation = async (
 ) => {
   /*
    * Scoped to the dropdown, because the calculator's own interval selects are
-   * comboboxes too and `findByRole` would refuse to guess between them.
+   * dropdowns too and `findByRole` would refuse to guess between them.
    */
   const dropdown = screen.getByTestId("saved-calculations");
 
-  await user.click(await within(dropdown).findByRole("combobox"));
+  await user.click(await within(dropdown).findByRole("button"));
   await user.click(
     await screen.findByRole("option", { name: "HDB plan with top-up" }),
   );

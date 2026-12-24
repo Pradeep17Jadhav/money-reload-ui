@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/ChangePasswordDialog";
 import { useAuth } from "@/contexts/authContext";
@@ -35,9 +35,11 @@ describe("ChangePasswordDialog", () => {
     expect(screen.getByLabelText("new password")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("confirm new password")).toHaveAttribute("type", "password");
 
-    expect(screen.queryByRole("button", { name: /show current password/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /show new password/i })).toBeNull();
-    expect(screen.getByRole("button", { name: /show confirm new password/i })).toBeInTheDocument();
+    // `getByRole` fails when there is more than one.
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByLabelText("current password")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("new password")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("confirm new password")).toHaveAttribute("type", "text");
   });
 
   it("applies the registration rules to the new password and checks confirmation", async () => {

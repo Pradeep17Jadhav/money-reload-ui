@@ -1,0 +1,8 @@
+/*
+ * Ranks the style layers, weakest first: the element resets, uireload, then this app's own
+ * elements (`components/Elements`). Everything outside a layer beats all three.
+ *
+ * It has to be the first stylesheet the root layout imports: a layer's rank is fixed the first
+ * time the browser meets its name.
+ */
+@layer reset, uireload, elements;

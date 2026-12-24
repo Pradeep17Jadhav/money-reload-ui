@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Avatar, IconButton, Popover, Tooltip } from "@mui/material";
+import { Tooltip } from "@mui/material";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { useRouter } from "next/navigation";
+import { Avatar, IconButton, Popover } from "@/components/Elements";
 import { PATHS } from "@/constants/path";
 import { getInitials } from "@/helpers/initials";
 
@@ -50,7 +51,6 @@ const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           onClick={handleOpen}
-          color="inherit"
         >
           <AccountCircleOutlinedIcon />
         </IconButton>
@@ -60,12 +60,11 @@ const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
         open={isOpen}
         anchorEl={anchorEl}
         onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slotProps={{ paper: { className: styles.paper } }}
+        label="Account"
+        className={styles.paper}
       >
         <div className={styles.card}>
-          <Avatar className={styles.avatar} sx={{ width: 56, height: 56, fontSize: 20 }}>
+          <Avatar className={styles.avatar} size={56}>
             {initials}
           </Avatar>
 

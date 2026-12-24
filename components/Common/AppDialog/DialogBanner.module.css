@@ -1,25 +1,25 @@
-.banner:global(.MuiAlert-root) {
+.banner {
     margin-bottom: var(--space-4);
     padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--danger-border);
     border-radius: var(--radius-md);
+    background-color: var(--danger-soft);
+    color: var(--foreground);
     font-size: var(--text-sm);
     line-height: var(--leading-normal);
     align-items: flex-start;
-    background-color: var(--danger-soft);
-    border: 1px solid var(--danger-border);
-    color: var(--foreground);
 }
 
-.banner:global(.MuiAlert-root) :global(.MuiAlert-icon) {
-    color: var(--loss);
+.icon {
     padding-top: 1px;
+    color: var(--loss);
 }
 
-.banner:global(.MuiAlert-colorWarning) {
-    background-color: var(--accent-soft);
+.warning {
     border-color: var(--accent-border);
+    background-color: var(--accent-soft);
 }
 
-.banner:global(.MuiAlert-colorWarning) :global(.MuiAlert-icon) {
+.warning .icon {
     color: var(--primary);
 }

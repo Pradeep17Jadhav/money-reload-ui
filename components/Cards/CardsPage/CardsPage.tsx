@@ -2,11 +2,11 @@
 
 import { useMemo } from "react";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
-import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import classnames from "classnames";
+import { IconButton } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import { FieldGroup } from "@/components/Records/Field/Field";
@@ -68,11 +68,6 @@ const CONFIG: Record<
   },
 };
 
-const STATUS_TONE: Record<string, "success" | "warning" | "error" | "neutral"> =
-  {
-    [CardStatus.ACTIVE]: "success",
-  };
-
 /** One card drawn as a card: bank, number, expiry and, for credit, the limit. */
 const PaymentCardTile = ({
   card,
@@ -113,7 +108,7 @@ const PaymentCardTile = ({
     </div>
     <div className={styles.details}>
       <div className={styles.facts}>
-        <StatusPill tone={STATUS_TONE[card.status] ?? "neutral"}>
+        <StatusPill tone={card.status === CardStatus.ACTIVE ? "success" : "neutral"}>
           {card.status}
         </StatusPill>
         {card.creditLimit !== null && kind === "credit" ? (
@@ -127,14 +122,14 @@ const PaymentCardTile = ({
       </div>
       <div className={styles.actions}>
         <Tooltip title="Edit">
-          <IconButton size="small" onClick={onEdit} aria-label={`Edit ${noun}`}>
+          <IconButton size="sm" onClick={onEdit} aria-label={`Edit ${noun}`}>
             <EditOutlinedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
         <Tooltip title="Delete">
           <IconButton
-            size="small"
-            color="error"
+            size="sm"
+            tone="danger"
             onClick={onDelete}
             aria-label={`Delete ${noun}`}
           >

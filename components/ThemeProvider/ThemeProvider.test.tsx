@@ -32,21 +32,6 @@ const ThemeProbe = () => {
       data-outline={JSON.stringify(
         overrides.MuiOutlinedInput?.styleOverrides?.root ?? {},
       )}
-      data-table={JSON.stringify(
-        overrides.MuiTable?.styleOverrides?.root ?? {},
-      )}
-      data-cell={JSON.stringify(
-        overrides.MuiTableCell?.styleOverrides?.root ?? {},
-      )}
-      data-accordion={JSON.stringify(
-        overrides.MuiAccordion?.styleOverrides?.root ?? {},
-      )}
-      data-accordion-summary={JSON.stringify(
-        overrides.MuiAccordionSummary?.styleOverrides?.root ?? {},
-      )}
-      data-accordion-details={JSON.stringify(
-        overrides.MuiAccordionDetails?.styleOverrides?.root ?? {},
-      )}
     />
   );
 };
@@ -59,17 +44,12 @@ const readProbe = () => {
     font: probe.getAttribute("data-font"),
     primary: probe.getAttribute("data-primary"),
     outline: JSON.parse(probe.getAttribute("data-outline") ?? "{}"),
-    table: JSON.parse(probe.getAttribute("data-table") ?? "{}"),
-    cell: JSON.parse(probe.getAttribute("data-cell") ?? "{}"),
-    accordion: JSON.parse(probe.getAttribute("data-accordion") ?? "{}"),
-    summary: JSON.parse(probe.getAttribute("data-accordion-summary") ?? "{}"),
-    details: JSON.parse(probe.getAttribute("data-accordion-details") ?? "{}"),
   };
 };
 
 describe("ThemeProvider", () => {
   it.each(["light", "dark"] as const)(
-    "keeps the %s v2 theme contract for every MUI override",
+    "keeps the %s v2 theme contract for the parts still drawn by MUI",
     (mode) => {
       mockUseMediaQuery.mockReturnValue(mode === "dark");
 
@@ -98,26 +78,6 @@ describe("ThemeProvider", () => {
           borderColor: "var(--primary)",
           borderWidth: "1px",
         },
-      });
-      // Every surface reads the theme tokens, so the two modes differ only in the
-      // CSS variables and never in the overrides themselves.
-      expect(probe.table.backgroundColor).toBe("var(--background-secondary)");
-      expect(probe.cell.backgroundColor).toBe("var(--background-secondary)");
-      expect(probe.accordion).toMatchObject({
-        backgroundColor: "var(--background-secondary)",
-        color: "var(--foreground)",
-        border: "1px solid var(--border-color)",
-        borderRadius: "var(--radius-md)",
-        "&.Mui-expanded": { borderColor: "var(--accent-border)" },
-      });
-      expect(probe.summary).toMatchObject({
-        backgroundColor: "var(--background-secondary)",
-        color: "var(--foreground)",
-        "&.Mui-expanded": { borderBottom: "1px solid var(--border-color)" },
-      });
-      expect(probe.details).toEqual({
-        backgroundColor: "var(--background-secondary)",
-        color: "var(--foreground)",
       });
       expect(probe.primary).toBe("#06b26b");
     },

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import TextField from "@mui/material/TextField";
-import MenuItem from "@mui/material/MenuItem";
+import { SelectField } from "@/components/Elements";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { FormStack } from "@/components/Workspace";
 import { useAuth } from "@/contexts/authContext";
@@ -91,19 +90,16 @@ const PurchaseForm = ({ onSaved, onCancel }: Props) => {
               if (match) setExchange(match.exchange);
             }}
           />
-          <TextField
-            select
+          <SelectField
             label="Exchange"
-            size="small"
             value={exchange}
             disabled={saving}
-            onChange={(event) =>
-              setExchange(event.target.value as StockExchange)
-            }
-          >
-            <MenuItem value="NSE">NSE</MenuItem>
-            <MenuItem value="BSE">BSE</MenuItem>
-          </TextField>
+            onValueChange={(value) => setExchange(value as StockExchange)}
+            options={[
+              { value: "NSE", label: "NSE" },
+              { value: "BSE", label: "BSE" },
+            ]}
+          />
         </div>
         <LotRowsEditor
           drafts={drafts}

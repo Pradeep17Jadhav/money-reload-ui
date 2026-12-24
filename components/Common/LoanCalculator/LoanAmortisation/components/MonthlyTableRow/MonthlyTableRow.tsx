@@ -6,7 +6,9 @@ import {
   TableColumn,
   TableColumns,
 } from "@/types/Loan/LoanTypes";
-import { TableRow, TableCell, useMediaQuery, useTheme } from "@mui/material";
+import { useMediaQuery } from "uireload";
+import { TableCell, TableRow } from "@/components/Elements";
+import { BELOW_MD_QUERY } from "@/constants/breakpoints";
 import { getCellValue } from "../../../helpers/loan";
 import { PREPAYMENTS_COLUMN_WIDTH, TableColumnKeys } from "../../../constants";
 import { useCurrency } from "@/contexts/currency";
@@ -29,8 +31,7 @@ const MonthlyTableRow = ({
   hasChanges,
   onSelectMonth,
 }: Props) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isMobile = useMediaQuery(BELOW_MD_QUERY);
   const { formatAmount } = useCurrency();
 
   const label = useMemo(
@@ -54,7 +55,7 @@ const MonthlyTableRow = ({
     [handleSelect]
   );
 
-  const getSX = useCallback(
+  const getStyle = useCallback(
     (col: TableColumn) => {
       const common = {
         backgroundColor: "var(--background)",
@@ -78,7 +79,6 @@ const MonthlyTableRow = ({
   return (
     <TableRow
       key={monthlyRow.year}
-      hover
       tabIndex={0}
       aria-label={label}
       data-testid={`amortisation-month-${monthlyRow.monthIndex}`}
@@ -88,10 +88,9 @@ const MonthlyTableRow = ({
       })}
       onClick={handleSelect}
       onKeyDown={handleKeyDown}
-      sx={{ cursor: "pointer" }}
     >
       {columns.map((col) => (
-        <TableCell key={col.key} align="right" sx={getSX(col)}>
+        <TableCell key={col.key} align="right" style={getStyle(col)}>
           {getCellValue(
             col,
             monthlyRow,

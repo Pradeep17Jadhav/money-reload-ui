@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import TextField from "@mui/material/TextField";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
+import {
+  Checkbox,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { FormStack } from "@/components/Workspace";
@@ -91,7 +92,6 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
           <div className={shared.toolbar}>
             <TextField
               label="Old shares"
-              size="small"
               inputMode="numeric"
               value={from}
               disabled={busy}
@@ -100,7 +100,6 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
             />
             <TextField
               label="New shares"
-              size="small"
               inputMode="numeric"
               value={to}
               disabled={busy}
@@ -108,15 +107,10 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
               error={toValue === null}
             />
           </div>
-          <FormControlLabel
-            control={
-              <Checkbox
-                size="small"
-                checked={allExchanges}
-                disabled={busy}
-                onChange={(event) => setAllExchanges(event.target.checked)}
-              />
-            }
+          <Checkbox
+            checked={allExchanges}
+            disabled={busy}
+            onCheckedChange={setAllExchanges}
             label={`Also split ${holding.symbol} on ${otherExchange}, if you hold it there`}
           />
           <p data-testid="split-preview">

@@ -1,0 +1,110 @@
+/*
+ * uireload theme bridge.
+ *
+ * The tokens in `globals.css` stay the source of truth. This file only hands them to uireload's
+ * `--uir-*` variables, so every uireload component follows light and dark with the rest of the app.
+ */
+:root {
+  --uir-primary: var(--primary);
+  --uir-primary-hover: color-mix(in srgb, var(--primary) 88%, black);
+  --uir-primary-active: color-mix(in srgb, var(--primary) 78%, black);
+  --uir-primary-contrast: var(--on-primary);
+  --uir-primary-text: var(--primary);
+  --uir-primary-border: var(--primary);
+  --uir-primary-soft: color-mix(in srgb, var(--primary) 11%, transparent);
+  --uir-primary-on-soft: var(--primary);
+  --uir-primary-wash: color-mix(in srgb, var(--primary) 11%, transparent);
+  --uir-primary-wash-active: color-mix(in srgb, var(--primary) 20%, transparent);
+  --uir-primary-on-wash: var(--primary);
+
+  --uir-success: var(--profit);
+  --uir-success-hover: color-mix(in srgb, var(--profit) 88%, black);
+  --uir-success-active: color-mix(in srgb, var(--profit) 78%, black);
+  --uir-success-contrast: #ffffff;
+  --uir-success-text: var(--profit);
+  --uir-success-border: var(--profit);
+  --uir-success-soft: color-mix(in srgb, var(--profit) 11%, transparent);
+  --uir-success-on-soft: var(--profit);
+  --uir-success-wash: color-mix(in srgb, var(--profit) 11%, transparent);
+  --uir-success-wash-active: color-mix(in srgb, var(--profit) 20%, transparent);
+  --uir-success-on-wash: var(--profit);
+
+  --uir-warning: var(--warning);
+  --uir-warning-hover: color-mix(in srgb, var(--warning) 88%, black);
+  --uir-warning-active: color-mix(in srgb, var(--warning) 78%, black);
+  --uir-warning-contrast: #1f1300;
+  --uir-warning-text: var(--warning);
+  --uir-warning-border: var(--warning);
+  --uir-warning-soft: color-mix(in srgb, var(--warning) 11%, transparent);
+  --uir-warning-on-soft: var(--warning);
+  --uir-warning-wash: color-mix(in srgb, var(--warning) 11%, transparent);
+  --uir-warning-wash-active: color-mix(in srgb, var(--warning) 20%, transparent);
+  --uir-warning-on-wash: var(--warning);
+
+  --uir-danger: var(--loss);
+  --uir-danger-hover: color-mix(in srgb, var(--loss) 88%, black);
+  --uir-danger-active: color-mix(in srgb, var(--loss) 78%, black);
+  --uir-danger-contrast: #ffffff;
+  --uir-danger-text: var(--loss);
+  --uir-danger-border: var(--loss);
+  --uir-danger-soft: color-mix(in srgb, var(--loss) 11%, transparent);
+  --uir-danger-on-soft: var(--loss);
+  --uir-danger-wash: color-mix(in srgb, var(--loss) 11%, transparent);
+  --uir-danger-wash-active: color-mix(in srgb, var(--loss) 20%, transparent);
+  --uir-danger-on-wash: var(--loss);
+
+  --uir-info: var(--info);
+  --uir-info-hover: color-mix(in srgb, var(--info) 88%, black);
+  --uir-info-active: color-mix(in srgb, var(--info) 78%, black);
+  --uir-info-contrast: #ffffff;
+  --uir-info-text: var(--info);
+  --uir-info-border: var(--info);
+  --uir-info-soft: color-mix(in srgb, var(--info) 11%, transparent);
+  --uir-info-on-soft: var(--info);
+  --uir-info-wash: color-mix(in srgb, var(--info) 11%, transparent);
+  --uir-info-wash-active: color-mix(in srgb, var(--info) 20%, transparent);
+  --uir-info-on-wash: var(--info);
+
+  --uir-neutral: var(--foreground);
+  --uir-neutral-hover: var(--foreground-secondary);
+  --uir-neutral-active: var(--foreground-secondary);
+  --uir-neutral-contrast: var(--background-secondary);
+  --uir-neutral-text: var(--foreground);
+  --uir-neutral-border: var(--border-strong);
+  --uir-neutral-soft: var(--surface-muted);
+  --uir-neutral-on-soft: var(--foreground);
+  --uir-neutral-wash: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --uir-neutral-wash-active: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --uir-neutral-on-wash: var(--foreground);
+
+  --uir-background: var(--background);
+  --uir-surface: var(--background-secondary);
+  --uir-surface-raised: var(--surface-raised);
+  --uir-surface-sunken: var(--surface-muted);
+  --uir-backdrop: rgba(7, 18, 14, 0.45);
+  --uir-border: var(--border-color);
+  --uir-border-strong: var(--border-strong);
+  --uir-text: var(--foreground);
+  --uir-text-muted: var(--foreground-secondary);
+  --uir-text-disabled: var(--foreground-caption);
+
+  --uir-font-family: "Inter", Helvetica, sans-serif;
+  --uir-focus-ring-color: var(--primary);
+  --uir-focus-halo-width: 4px;
+
+  --uir-radius-sm: var(--radius-xs);
+  --uir-radius-md: var(--radius-sm);
+  --uir-radius-lg: var(--radius-md);
+  --uir-radius-xl: var(--radius-lg);
+
+  --uir-shadow-xs: var(--shadow-xs);
+  --uir-shadow-sm: var(--shadow-sm);
+  --uir-shadow-md: var(--shadow-md);
+  --uir-shadow-lg: var(--shadow-lg);
+  --uir-shadow-xl: var(--shadow-lg);
+
+  /* The same rank MUI gives its layers, which the date pickers and tooltips still use. */
+  --uir-z-index-overlay: 1300;
+  --uir-z-index-toast: 1400;
+  --uir-z-index-tooltip: 1500;
+}

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Autocomplete from "@mui/material/Autocomplete";
-import TextField from "@mui/material/TextField";
+import { SearchField } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { formatNav } from "@/sdk/finance/mutualFunds";
 import { searchSchemes } from "@/services/finance/mutualFunds";
@@ -51,53 +50,37 @@ const SchemePicker = ({ value, onChange, error, disabled = false }: Props) => {
   }, [authorisedRequest, input, value]);
 
   return (
-    <Autocomplete<SchemeMatch, false, false, false>
+    <SearchField<SchemeMatch>
+      label="Mutual fund"
+      placeholder="Search by fund name or AMFI scheme code"
+      error={Boolean(error)}
+      helperText={
+        error ?? "Pick the exact plan: Direct or Regular, Growth or IDCW"
+      }
       options={
         value && !options.includes(value) ? [value, ...options] : options
       }
       value={value}
       loading={loading}
       disabled={disabled}
-      filterOptions={(items) => items}
       getOptionLabel={(option) => option.name}
-      isOptionEqualToValue={(option, other) =>
-        option.schemeCode === other.schemeCode
-      }
+      getOptionKey={(option) => String(option.schemeCode)}
       noOptionsText={
         input.trim().length < 3 ? "Type at least 3 letters" : "No fund found"
       }
-      renderOption={(props, option) => {
-        const { key: _labelKey, ...rest } = props as typeof props & {
-          key: string;
-        };
-        return (
-          <li key={option.schemeCode} {...rest}>
-            <span>
-              <strong>{option.name}</strong>
-              <br />
-              <small>
-                {option.amc ?? "Fund"} · {option.category ?? "Uncategorised"} ·
-                NAV {formatNav(option.nav)} · code {option.schemeCode}
-              </small>
-            </span>
-          </li>
-        );
-      }}
-      inputValue={input}
-      onInputChange={(_, next) => setInput(next)}
-      onChange={(_, selected) => onChange(selected)}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          label="Mutual fund"
-          placeholder="Search by fund name or AMFI scheme code"
-          size="small"
-          error={Boolean(error)}
-          helperText={
-            error ?? "Pick the exact plan: Direct or Regular, Growth or IDCW"
-          }
-        />
+      renderOption={(option) => (
+        <span>
+          <strong>{option.name}</strong>
+          <br />
+          <small>
+            {option.amc ?? "Fund"} · {option.category ?? "Uncategorised"} · NAV{" "}
+            {formatNav(option.nav)} · code {option.schemeCode}
+          </small>
+        </span>
       )}
+      inputValue={input}
+      onInputChange={setInput}
+      onValueChange={onChange}
     />
   );
 };

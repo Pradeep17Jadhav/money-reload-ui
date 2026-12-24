@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import Slider from "@mui/material/Slider";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import { Slider } from "@/components/Elements";
 import { useCurrency } from "@/contexts/currency";
 import { calculateEmi } from "@/sdk/finance/loan";
 import { fixedDepositValue, sipValue } from "@/sdk/finance/returns";
@@ -178,13 +178,12 @@ const QuickCalc = () => {
                 <strong>{row.display}</strong>
               </div>
               <Slider
-                size="small"
                 min={min}
                 max={max}
                 step={step}
                 value={current[row.key]}
-                onChange={(_, value) => update(row.key, value as number)}
-                aria-label={row.label}
+                onValueChange={(value) => update(row.key, value)}
+                label={row.label}
               />
             </div>
           );

@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
 import CalculatorBannerItem from "@/components/CalculatorBannerItem/CalculatorBannerItem";
 
 jest.mock("next/link", () => ({
@@ -23,8 +22,12 @@ jest.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
 
-const light = createTheme({ palette: { mode: "light" } });
-const dark = createTheme({ palette: { mode: "dark" } });
+const mockPrefersDark = jest.fn(() => false);
+
+jest.mock("uireload", () => ({
+  __esModule: true,
+  usePrefersDark: () => mockPrefersDark(),
+}));
 
 describe("CalculatorBannerItem", () => {
   it("keeps its destination, label, description and image", () => {
@@ -67,17 +70,16 @@ describe("CalculatorBannerItem", () => {
   });
 
   it.each([
-    ["light", light, "/images/sip.png"],
-    ["dark", dark, "/images/sip-dark.png"],
-  ] as const)("uses the %s image variant", (_, theme, expectedSrc) => {
+    ["light", false, "/images/sip.png"],
+    ["dark", true, "/images/sip-dark.png"],
+  ] as const)("uses the %s image variant", (_, prefersDark, expectedSrc) => {
+    mockPrefersDark.mockReturnValue(prefersDark);
     render(
-      <ThemeProvider theme={theme}>
-        <CalculatorBannerItem
-          img="/images/sip.png"
-          label="SIP Calculator"
-          path="/sip-calculator"
-        />
-      </ThemeProvider>
+      <CalculatorBannerItem
+        img="/images/sip.png"
+        label="SIP Calculator"
+        path="/sip-calculator"
+      />
     );
 
     expect(screen.getByRole("img", { name: "SIP Calculator" })).toHaveAttribute(

@@ -6,27 +6,15 @@
 }
 
 .tile {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 0;
-    padding: var(--space-4) var(--space-5);
-    background-color: var(--background-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
+    --uir-metric-panel-value-size: var(--text-xl);
+
     overflow: hidden;
     transition: box-shadow var(--motion-fast), border-color var(--motion-fast);
 }
 
 /* A thin brand accent on the first tile, so the row has a starting point. */
-.tile:first-child::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--primary);
+.grid > .tile:first-child {
+    border-left: 3px solid var(--primary);
 }
 
 .tile:hover {
@@ -34,31 +22,12 @@
     box-shadow: var(--shadow-sm);
 }
 
-.label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--foreground-secondary);
+.grid > .tile:first-child:hover {
+    border-left-color: var(--primary);
 }
 
-.value {
-    font-size: var(--text-xl);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-}
-
-.subValue {
-    font-size: 0.8rem;
-    color: var(--foreground-caption);
-}
-
-.errorTile {
-    composes: tile;
+.error {
     margin-bottom: var(--space-5);
-    color: var(--loss);
-    border-color: var(--danger-border);
-    background: var(--danger-soft);
 }
 
 @media (max-width: 600px) {
@@ -68,10 +37,7 @@
     }
 
     .tile {
-        padding: var(--space-3) var(--space-4);
-    }
-
-    .value {
-        font-size: var(--text-lg);
+        --uir-metric-panel-value-size: var(--text-lg);
+        --uir-tile-pad: var(--space-3);
     }
 }

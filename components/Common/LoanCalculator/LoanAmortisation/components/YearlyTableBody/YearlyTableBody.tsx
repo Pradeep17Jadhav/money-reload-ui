@@ -1,7 +1,12 @@
 import { Fragment } from "react";
 import { AmortisationRow, TableColumns } from "@/types/Loan/LoanTypes";
 import type { AmortisationOverrides } from "@/types/Loan/LoanTypes";
-import { TableRow, TableCell, TableBody, Collapse } from "@mui/material";
+import {
+  Collapse,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@/components/Elements";
 import YearlyTableRow from "../YearlyTableRow/YearlyTableRow";
 import MonthlyTable from "../MonthlyTable/MonthlyTable";
 
@@ -47,7 +52,7 @@ const YearlyTableBody = ({
             />
             <TableRow>
               <TableCell colSpan={columns.length} style={{ padding: 0 }}>
-                <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                <Collapse in={isExpanded} unmountOnExit>
                   <MonthlyTable
                   monthlyData={monthlyData}
                   columns={columns}

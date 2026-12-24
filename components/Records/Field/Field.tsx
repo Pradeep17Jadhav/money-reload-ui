@@ -1,8 +1,9 @@
 import { useCallback, useMemo } from "react";
+import type { ComponentProps } from "react";
+import { Checkbox, SelectField, TextField } from "@/components/Elements";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
 import classnames from "classnames";
-import { Checkbox, FormControlLabel, InputAdornment, MenuItem, TextField } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -54,6 +55,28 @@ const DATE_PLACEHOLDER = "dd/mm/yyyy";
 const messageClassName = (error?: string) =>
   classnames(styles.message, { [styles.errorMessage]: !!error });
 
+/** What the browser is told about the typed value, so it offers the right keyboard and steps. */
+const inputAttributes = (
+  field: FieldConfig,
+): ComponentProps<typeof TextField> => {
+  switch (field.kind) {
+    case "money":
+      return { type: "number" };
+    case "percent":
+      return { type: "number", step: "0.01", min: 0 };
+    case "number":
+      return { type: "number", step: "1", min: field.min ?? 0 };
+    case "text":
+      return {
+        type: "text",
+        maxLength: field.maxLength,
+        inputMode: field.inputMode,
+      };
+    default:
+      return {};
+  }
+};
+
 /**
  * Renders one configured field. Each kind maps to the control that matches how
  * the API stores the value: money is typed in rupees but sent in paise, a
@@ -61,21 +84,9 @@ const messageClassName = (error?: string) =>
  * calendar date rather than a timestamp.
  */
 const Field = ({ field, value, error, disabled = false, onChange, onBlur }: FieldProps) => {
-  /**
-   * Typed structurally rather than as a DOM `ChangeEvent`, because a MUI Select
-   * raises its own event type while a TextField raises the DOM one. Both carry
-   * the control's value on `target`.
-   */
-  const handleChange = useCallback(
-    (event: { target: { value: string } }) => {
-      onChange(field.name, event.target.value);
-    },
-    [field.name, onChange]
-  );
-
-  const handleSwitchChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      onChange(field.name, event.target.checked);
+  const handleValue = useCallback(
+    (next: string | boolean) => {
+      onChange(field.name, next);
     },
     [field.name, onChange]
   );
@@ -101,7 +112,7 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
     "required" in field && field.required ? `${field.label} *` : field.label;
 
   /**
-   * Errors only. A blank space otherwise, because MUI reserves the helper row's height whether
+   * Errors only. A blank space otherwise, because the field reserves the helper row's height whether
    * or not it has text — so returning `undefined` would leave every field without an error
    * sitting a row shorter than its neighbours, and the whole form would shuffle the first time
    * a message appeared.
@@ -152,85 +163,71 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
 
   if (field.kind === "switch") {
     return (
-      <FormControlLabel
-        control={
-          <Checkbox
-            id={`field-${field.name}`}
-            checked={value === true}
-            onChange={handleSwitchChange}
-            onBlur={handleBlur}
-            disabled={disabled}
-            data-testid={`field-${field.name}`}
-          />
-        }
+      <Checkbox
+        id={`field-${field.name}`}
+        checked={value === true}
+        onCheckedChange={handleValue}
+        onBlur={handleBlur}
+        disabled={disabled}
+        data-testid={`field-${field.name}`}
         label={<span className={styles.switchLabel}>{field.label}</span>}
         className={styles.switchRow}
       />
     );
   }
 
+  const shared = {
+    id: `field-${field.name}`,
+    "data-testid": `field-${field.name}`,
+    label,
+    fullWidth: true,
+    value: stringValue,
+    onBlur: handleBlur,
+    disabled,
+    error: !!error,
+    helperText: <span className={messageClassName(error)}>{helperText}</span>,
+  };
+
+  if (field.kind === "select") {
+    const { optionIcon } = field;
+
+    return (
+      <SelectField
+        {...shared}
+        onValueChange={handleValue}
+        options={field.options.map((option) => ({
+          value: option.value,
+          textValue: option.label,
+          label: optionIcon ? (
+            <span className={styles.optionWithIcon}>
+              {optionIcon(option.value)}
+              <span>{option.label}</span>
+            </span>
+          ) : (
+            option.label
+          ),
+        }))}
+      />
+    );
+  }
+
+  const isMultiline = isWide(field);
+
   return (
-    <div className={styles.field}>
-      <TextField
-        id={`field-${field.name}`}
-        className={styles.input}
-        data-testid={`field-${field.name}`}
-        label={label}
-        variant="outlined"
-        size="small"
-        fullWidth
-        select={field.kind === "select"}
-        multiline={isWide(field)}
-        minRows={isWide(field) ? 3 : undefined}
-        value={stringValue}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        disabled={disabled}
-        type={
-          field.kind === "money" || field.kind === "number" || field.kind === "percent"
-            ? "number"
-            : "text"
-        }
-        error={!!error}
-        helperText={helperText}
-        slotProps={{
-          input: {
-            startAdornment:
-              field.kind === "money" ? (
-                <InputAdornment position="start">
-                  <CurrencyRupee fontSize="small" />
-                </InputAdornment>
-              ) : field.kind === "text" && field.prefix ? (
-                <InputAdornment position="start">{field.prefix}</InputAdornment>
-              ) : undefined,
-          },
-          htmlInput:
-            field.kind === "percent"
-              ? { step: "0.01", min: 0 }
-              : field.kind === "number"
-                ? { step: "1", min: field.min ?? 0 }
-                : field.kind === "text"
-                  ? { maxLength: field.maxLength, inputMode: field.inputMode }
-                  : undefined,
-          formHelperText: { className: messageClassName(error) },
-        }}
-      >
-        {field.kind === "select"
-          ? field.options.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {field.optionIcon ? (
-                  <span className={styles.optionWithIcon}>
-                    {field.optionIcon(option.value)}
-                    <span>{option.label}</span>
-                  </span>
-                ) : (
-                  option.label
-                )}
-              </MenuItem>
-            ))
-          : null}
-      </TextField>
-    </div>
+    <TextField
+      {...shared}
+      {...inputAttributes(field)}
+      multiline={isMultiline}
+      minRows={isMultiline ? 3 : undefined}
+      onChange={(event) => handleValue(event.target.value)}
+      startAdornment={
+        field.kind === "money" ? (
+          <CurrencyRupee fontSize="small" />
+        ) : field.kind === "text" ? (
+          field.prefix
+        ) : undefined
+      }
+    />
   );
 };
 

@@ -4,7 +4,7 @@ import Image from "next/image";
 import classnames from "classnames";
 import Link from "next/link";
 import type { ElementType } from "react";
-import { useTheme } from "@mui/material";
+import { usePrefersDark } from "uireload";
 
 import styles from "./CalculatorBannerItem.module.css";
 
@@ -26,8 +26,7 @@ const CalculatorBannerItem = ({
   path,
   desciption,
 }: Props) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
+  const isDark = usePrefersDark();
 
   const convertImgSrcToDark = (img: string) => {
     const parts = img.split(".");

@@ -1,3 +1,5 @@
+import type { Tone } from "uireload";
+
 import { humaniseEnumValue } from "@/helpers/dates";
 import {
   AccountType,
@@ -6,7 +8,6 @@ import {
   CardType,
   CounterpartyKind,
   Destination,
-  DueState,
   ExpenseCategory,
   GoalCategory,
   GoalPriority,
@@ -19,7 +20,6 @@ import {
   MerchantType,
   PaymentSource,
   RecurrenceFrequency,
-  RecurringStatus,
   Relationship,
   ReminderOffset,
 } from "@/types/FinanceTypes";
@@ -78,46 +78,44 @@ export const MERCHANT_TYPE_OPTIONS = optionsFrom(Object.values(MerchantType));
 export const RELATIONSHIP_OPTIONS = optionsFrom(Object.values(Relationship));
 export const REMINDER_OFFSET_OPTIONS = optionsFrom(Object.values(ReminderOffset));
 export const COUNTERPARTY_KIND_OPTIONS = optionsFrom(Object.values(CounterpartyKind));
-export const RECURRING_STATUS_OPTIONS = optionsFrom(Object.values(RecurringStatus));
-export const DUE_STATE_OPTIONS = optionsFrom(Object.values(DueState));
 export const AMOUNT_MODE_OPTIONS = optionsFrom(Object.values(AmountMode));
 export const CARD_STATUS_OPTIONS = optionsFrom(Object.values(CardStatus));
 
 /** Status values that read better with tone than with a plain word. */
-export const LOAN_STATUS_TONE: Record<string, "success" | "warning" | "error" | "neutral"> = {
+export const LOAN_STATUS_TONE = {
   [LoanStatus.ACTIVE]: "success",
   [LoanStatus.CLOSED]: "neutral",
   [LoanStatus.PREPAID]: "warning",
-  [LoanStatus.OVERDUE]: "error",
+  [LoanStatus.OVERDUE]: "danger",
   [LoanStatus.FORECLOSED]: "neutral",
-};
+} satisfies Record<LoanStatus, Tone>;
 
-export const GOAL_STATUS_TONE: Record<string, "success" | "warning" | "error" | "neutral"> = {
+export const GOAL_STATUS_TONE = {
   [GoalStatus.ACTIVE]: "success",
   [GoalStatus.ACHIEVED]: "success",
   [GoalStatus.PAUSED]: "warning",
   [GoalStatus.CANCELLED]: "neutral",
-  [GoalStatus.EXPIRED]: "error",
-};
+  [GoalStatus.EXPIRED]: "danger",
+} satisfies Record<GoalStatus, Tone>;
 
-export const GOAL_PRIORITY_TONE: Record<string, "success" | "warning" | "error" | "neutral"> = {
-  [GoalPriority.CRITICAL]: "error",
+export const GOAL_PRIORITY_TONE = {
+  [GoalPriority.CRITICAL]: "danger",
   [GoalPriority.HIGH]: "warning",
   [GoalPriority.MEDIUM]: "neutral",
   [GoalPriority.LOW]: "neutral",
-};
+} satisfies Record<GoalPriority, Tone>;
 
-export const CARD_STATUS_TONE: Record<string, "success" | "warning" | "error" | "neutral"> = {
+export const CARD_STATUS_TONE = {
   [CardStatus.ACTIVE]: "success",
-  [CardStatus.BLOCKED]: "error",
+  [CardStatus.BLOCKED]: "danger",
   [CardStatus.EXPIRED]: "warning",
   [CardStatus.CLOSED]: "neutral",
-};
+} satisfies Record<CardStatus, Tone>;
 
-export const CARD_TYPE_TONE: Record<string, "success" | "warning" | "error" | "neutral"> = {
+export const CARD_TYPE_TONE = {
   [CardType.CREDIT]: "warning",
   [CardType.DEBIT]: "neutral",
-};
+} satisfies Record<CardType, Tone>;
 
 /** Sort keys accepted per resource. `progressPercent` is deliberately absent. */
 export const LOAN_SORTS = [
@@ -152,15 +150,6 @@ export const CARD_SORTS = [
   "cardType",
   "status",
   "creditLimit",
-] as const;
-
-export const CARD_BILL_SORTS = [
-  "createdAt",
-  "updatedAt",
-  "month",
-  "amount",
-  "dueDate",
-  "paymentDate",
 ] as const;
 
 export const sortOptions = (keys: readonly string[]): SelectOption[] =>

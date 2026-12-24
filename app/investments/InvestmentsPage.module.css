@@ -71,10 +71,6 @@
   font-weight: 600;
 }
 
-.empty {
-  color: var(--foreground-secondary);
-}
-
 .breakdown {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
