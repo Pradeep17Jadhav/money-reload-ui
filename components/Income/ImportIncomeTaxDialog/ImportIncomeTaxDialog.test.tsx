@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import ImportIncomeTaxDialog from "@/components/Income/ImportIncomeTaxDialog/ImportIncomeTaxDialog";
 import { useAuth } from "@/contexts/authContext";
 import {
-  createIncomeTaxCalculation,
   getIncomeTaxCalculationsByIds,
   listIncomeTaxCalculations,
 } from "@/services/incomeTax/calculations";
@@ -34,7 +33,6 @@ jest.mock("@/services/finance/records", () => ({
 const mockUseAuth = useAuth as unknown as jest.Mock;
 const mockListCalculations = listIncomeTaxCalculations as jest.Mock;
 const mockGetByIds = getIncomeTaxCalculationsByIds as jest.Mock;
-const mockCreateCalculation = createIncomeTaxCalculation as jest.Mock;
 const mockCreateIncome = createIncome as jest.Mock;
 const mockUpdateIncome = updateIncome as jest.Mock;
 const mockListIncomes = listIncomes as jest.Mock;

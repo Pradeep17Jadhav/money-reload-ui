@@ -79,8 +79,8 @@ const LoansPage = () => {
       return {};
     },
     getId: (loan) => loan.id,
-    create: (req, payload) => createLoan(req, withLender(payload) as any),
-    update: (req, id, payload) => updateLoan(req, id, withLender(payload) as any),
+    create: (req, payload) => createLoan(req, withLender(payload) as Parameters<typeof createLoan>[1]),
+    update: (req, id, payload) => updateLoan(req, id, withLender(payload) as Parameters<typeof updateLoan>[2]),
     remove: deleteLoan,
     onMutated: collection.refetch,
   });

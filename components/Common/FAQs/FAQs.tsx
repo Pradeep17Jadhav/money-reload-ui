@@ -10,7 +10,7 @@ type Props = {
 };
 
 /** Frequently asked questions under a calculator, as a quiet accordion list. */
-const FAQs = async ({ faqs }: Props) => {
+const FAQs = ({ faqs }: Props) => {
   if (!faqs.length) {
     return null;
   }

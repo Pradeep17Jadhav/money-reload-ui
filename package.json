@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack -p 3500",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "jest",
     "test:watch": "jest --watch",
     "postbuild": "next-sitemap",
@@ -30,7 +30,6 @@
     "uireload": "0.9.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@testing-library/jest-dom": "^6.4.0",
     "@testing-library/react": "^16.0.0",
     "@testing-library/user-event": "^14.5.0",

@@ -1,7 +1,7 @@
 import { Inter, Manrope } from "next/font/google";
 
 /**
- * One font instance for the document and for MUI's typography theme.
+ * One font instance for the whole document.
  * Declaring it twice created two font-family names for the same face.
  */
 export const inter = Inter({

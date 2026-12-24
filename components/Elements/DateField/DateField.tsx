@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useState } from "react";
 import classnames from "classnames";
 import { DateField as UirDateField } from "uireload";
 import type { DateFieldProps } from "uireload";
@@ -33,9 +33,10 @@ const DateField = ({
   ...props
 }: Props) => {
   // While the text is no date, the control keeps the last real one, and with it the text itself.
-  const lastDate = useRef(value);
-  if (value === "" || DATE.test(value)) lastDate.current = value;
-  const date = lastDate.current;
+  const isDate = value === "" || DATE.test(value);
+  const [lastDate, setLastDate] = useState(isDate ? value : "");
+  if (isDate && value !== lastDate) setLastDate(value);
+  const date = isDate ? value : lastDate;
 
   return (
     <UirDateField

@@ -12,6 +12,10 @@ import { ErrorBanner, FormStack } from "@/components/Workspace";
 import styles from "./RecurringItemNewRoutePage.module.css";
 import TagPicker from "@/components/Common/TagPicker/TagPicker";
 import EntityPicker from "@/components/Common/EntityPicker/EntityPicker";
+import type { EntityOption } from "@/components/Common/EntityPicker/EntityPicker";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
+import { listBanks, listContacts, listMerchants } from "@/services/finance/records";
+import type { Bank, Contact, Merchant } from "@/types/FinanceTypes";
 import {
   REMINDER_OFFSET_OPTIONS,
   AMOUNT_MODE_OPTIONS,
@@ -43,13 +47,36 @@ const RecurringItemNewPage = () => {
     notes: "",
   });
 
-  const [merchants, setMerchants] = useState<
-    { value: string; label: string }[]
-  >([]);
-  const [contacts, setContacts] = useState<{ value: string; label: string }[]>(
-    [],
+  const merchants = useCachedList<Merchant>("payeeMerchants", (req) =>
+    listMerchants(req, { limit: 100 }),
   );
-  const [banks, setBanks] = useState<{ value: string; label: string }[]>([]);
+  const contacts = useCachedList<Contact>("payeeContacts", (req) =>
+    listContacts(req, { limit: 100 }),
+  );
+  const banks = useCachedList<Bank>("banks", (req) =>
+    listBanks(req, { limit: 100 }),
+  );
+  const payees: Record<
+    string,
+    { error: string | null; options: EntityOption[] }
+  > = {
+    merchant: {
+      error: merchants.error,
+      options: merchants.items.map(({ id, name }) => ({ value: id, label: name })),
+    },
+    contact: {
+      error: contacts.error,
+      options: contacts.items.map(({ id, name }) => ({ value: id, label: name })),
+    },
+    bank: {
+      error: banks.error,
+      options: banks.items.map((bank) => ({
+        value: bank.id,
+        label: `${bank.name} ··${bank.accountLast4}`,
+      })),
+    },
+  };
+  const payee = payees[form.counterpartyKind];
 
   const dayLabel =
     form.frequency === "weekly" || form.frequency === "biweekly"
@@ -206,18 +233,13 @@ const RecurringItemNewPage = () => {
                 ...COUNTERPARTY_KIND_OPTIONS,
               ]}
             />
-            {form.counterpartyKind && (
+            {payee?.error && <ErrorBanner>{payee.error}</ErrorBanner>}
+            {payee && (
               <EntityPicker
                 label="Payee"
                 value={form.counterpartyId}
                 onChange={(v) => setForm({ ...form, counterpartyId: v })}
-                options={
-                  form.counterpartyKind === "merchant"
-                    ? merchants
-                    : form.counterpartyKind === "contact"
-                      ? contacts
-                      : banks
-                }
+                options={payee.options}
                 kind={form.counterpartyKind as "merchant" | "contact" | "bank"}
               />
             )}

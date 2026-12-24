@@ -16,6 +16,8 @@ const privacyPolicyData = {
     "We implement a variety of security measures to ensure the protection of your personal information when you access or use our website. However, please note that no method of transmission over the internet is 100% secure.",
   cookies:
     "We may use cookies to enhance the user experience on our website. Cookies are small files stored on your device that help us understand how you interact with our site.",
+  bankLogos:
+    "Where the app shows the logo of a bank, your browser loads it from Google's favicon service. Google then receives the web address of that bank, your IP address and the usual details a browser sends. It does not receive your account data from us.",
   tplinks:
     "Our website may contain links to third-party websites. Please note that we are not responsible for the privacy practices of those sites. We encourage you to review their privacy policies before sharing any personal information.",
   changesToPolicy:
@@ -56,6 +58,11 @@ const PrivacyPolicyPage = async () => {
       <div className={styles.section}>
         <h3>Cookies</h3>
         <p>{privacyPolicyData.cookies}</p>
+      </div>
+
+      <div className={styles.section}>
+        <h3>Bank Logos</h3>
+        <p>{privacyPolicyData.bankLogos}</p>
       </div>
 
       <div className={styles.section}>

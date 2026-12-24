@@ -47,7 +47,6 @@ const BankAccountsPage = () => {
     loading,
     error,
     reload: load,
-    setItems,
   } = useCachedList<Bank>(
     "bankAccounts",
     (req) => banksService.list(req) as Promise<{ items?: Bank[] } | Bank[]>,
@@ -113,8 +112,6 @@ const BankAccountsPage = () => {
       setActionError(e instanceof Error ? e.message : "Delete failed");
     }
   });
-
-  const selectedBank = POPULAR_BANKS.find((b) => b.name === form.name);
 
   return (
     <WorkspacePage

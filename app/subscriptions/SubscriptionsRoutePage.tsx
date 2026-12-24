@@ -249,7 +249,7 @@ const SubscriptionsPage = () => {
     setItems(next);
     setCached("recurringItems", next);
     try {
-      await updateRecurringItem(authorisedRequest, item.id, { status } as any);
+      await updateRecurringItem(authorisedRequest, item.id, { status });
     } catch (e) {
       setItems(prev);
       setCached("recurringItems", prev);

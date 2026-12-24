@@ -228,6 +228,7 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
       income,
       isSignedIn,
       isValidForm,
+      onBudgetSelectionChange,
       standardDeduction,
       toggleStdDeduction,
     ],

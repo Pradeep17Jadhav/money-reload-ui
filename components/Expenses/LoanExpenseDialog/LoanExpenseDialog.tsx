@@ -317,7 +317,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
     } finally {
       setIsSaving(false);
     }
-  }, [authorisedRequest, derived, expense, onClose, onSaved, selectedId, values]);
+  }, [authorisedRequest, derived, expense, loans, onClose, onSaved, selectedId, values]);
 
   return (
     <AppDialog open={open} onClose={onClose} testId="loan-expense-dialog">

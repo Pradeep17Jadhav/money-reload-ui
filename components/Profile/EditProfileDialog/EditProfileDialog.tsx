@@ -70,7 +70,6 @@ const initialValues = (user: AuthUser | null): FormValues =>
 const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
   const { authorisedRequest } = useAuth();
   const [values, setValues] = useState<FormValues>(() => initialValues(user));
-  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [serverErrors, setServerErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -82,7 +81,6 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
     }
 
     setValues(initialValues(user));
-    setErrors({});
     setServerErrors({});
     setBanner(null);
   }, [open, user]);

@@ -93,7 +93,7 @@ const YearlyTableRow = ({
         }
       }
     },
-    [yearlyRow.year, toggleRow, isExpanded]
+    [isExpanded]
   );
 
   return (
