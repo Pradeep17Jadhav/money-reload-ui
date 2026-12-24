@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import LogoutIcon from "uireload/icons/Logout";
 import { Avatar } from "@/components/Elements";
 import ProfileMenu from "@/components/ProfileMenu/ProfileMenu";
 import { useAuth } from "@/contexts/authContext";
@@ -73,7 +73,7 @@ const AuthMenu = ({ variant, onNavigate }: Props) => {
           className={styles.sheetSignOut}
           onClick={handleSignOut}
         >
-          <LogoutRoundedIcon fontSize="small" />
+          <LogoutIcon size="1.25rem" />
           Sign out
         </button>
       </div>

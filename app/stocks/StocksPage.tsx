@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import CandlestickChartOutlinedIcon from "@mui/icons-material/CandlestickChartOutlined";
-import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
-import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
-import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
+import DownloadIcon from "uireload/icons/Download";
+import FileUploadOutlinedIcon from "uireload/icons/FileUploadOutlined";
+import RefreshIcon from "uireload/icons/Refresh";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
@@ -69,7 +69,7 @@ const StocksPage = () => {
               disabled={isRefreshing}
               aria-label="Refresh prices"
             >
-              <RefreshRoundedIcon fontSize="small" />
+              <RefreshIcon size="1.25rem" />
               <span>{isRefreshing ? "Refreshing…" : "Refresh"}</span>
             </button>
             {allHoldings.length > 0 ? (
@@ -83,7 +83,7 @@ const StocksPage = () => {
                   )
                 }
               >
-                <FileDownloadOutlinedIcon fontSize="small" />
+                <DownloadIcon size="1.25rem" />
                 <span>Export</span>
               </button>
             ) : null}
@@ -92,7 +92,7 @@ const StocksPage = () => {
               className={styles.ghostButton}
               onClick={() => setImportOpen(true)}
             >
-              <UploadFileOutlinedIcon fontSize="small" />
+              <FileUploadOutlinedIcon size="1.25rem" />
               <span>Import</span>
             </button>
             <AddButton href={PATHS.STOCKS_NEW}>Add stock</AddButton>
@@ -108,7 +108,7 @@ const StocksPage = () => {
             <LoadingState label="Loading your portfolio" />
           ) : allHoldings.length === 0 ? (
             <EmptyState
-              icon={<CandlestickChartOutlinedIcon />}
+              icon={<CandlestickChartOutlinedIcon size="1.5rem" />}
               title="No stocks yet."
               message={
                 <>

@@ -23,7 +23,6 @@ const customJestConfig = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
   },
-  transformIgnorePatterns: ["/node_modules/(?!(@mui|@emotion|@babel)/)"],
 };
 
 export default createJestConfig(customJestConfig);

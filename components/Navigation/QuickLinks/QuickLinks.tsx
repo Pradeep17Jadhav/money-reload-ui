@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import classnames from "classnames";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import AddIcon from "uireload/icons/Add";
 import { APP_NAV_PAGES, PATHS, isActivePath } from "@/constants/path";
 
 import styles from "./QuickLinks.module.css";
@@ -39,7 +39,7 @@ const QuickLinks = ({ className }: { className?: string }) => {
         );
       })}
       <Link href={PATHS.RECURRING_ITEMS_NEW} className={styles.add}>
-        <AddRoundedIcon fontSize="small" aria-hidden="true" />
+        <AddIcon size="1.25rem" aria-hidden="true" />
         New recurring
       </Link>
     </nav>

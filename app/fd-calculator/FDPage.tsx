@@ -1,4 +1,4 @@
-import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
+import BankFilledIcon from "uireload/icons/BankFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
 import { CalculatorType, Config } from "@/types/ConfigTypes";
@@ -17,7 +17,7 @@ const FDPage = async () => {
     <CalculatorPageShell
       title="Fixed Deposit (FD) Calculator"
       subtitle="Calculate Fixed Deposit Interest & Maturity Value"
-      icon={<AccountBalanceRoundedIcon />}
+      icon={<BankFilledIcon />}
       highlights={["Quarterly compounding", "Months and years", "Live results"]}
       learn={<FDPageInformation />}
       faqs={<FAQs faqs={faqs} />}

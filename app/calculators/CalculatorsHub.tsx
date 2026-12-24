@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import SearchIcon from "uireload/icons/Search";
 import CalculatorBannerItem from "@/components/CalculatorBannerItem/CalculatorBannerItem";
 import { buildHubTiles, HUB_CATEGORY_ORDER, type ConfigTile } from "./hubTiles";
 
@@ -60,7 +60,7 @@ const CalculatorsHub = ({ configTiles, hints }: Props) => {
       {tiles.length > 0 && (
         <div className={styles.controls}>
           <label className={styles.search}>
-            <SearchRoundedIcon fontSize="small" aria-hidden="true" />
+            <SearchIcon size="1.25rem" aria-hidden="true" />
             <input
               type="search"
               placeholder="Find a calculator"

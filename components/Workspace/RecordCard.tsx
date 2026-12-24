@@ -2,10 +2,9 @@
 
 import React from "react";
 import classnames from "classnames";
-import { Badge, RecordCard as UirRecordCard } from "uireload";
-import Tooltip from "@mui/material/Tooltip";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import { Badge, RecordCard as UirRecordCard, Tooltip } from "uireload";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
+import EditOutlinedIcon from "uireload/icons/EditOutlined";
 
 import { IconButton } from "@/components/Elements";
 import type { BadgeTone } from "@/components/Records/RecordTable/RecordTable";
@@ -66,21 +65,21 @@ const RecordCard = ({
         <>
           {extraActions}
           {onEdit ? (
-            <Tooltip title="Edit">
+            <Tooltip label="Edit">
               <IconButton size="sm" onClick={onEdit} aria-label={`Edit ${noun}`}>
-                <EditOutlinedIcon fontSize="small" />
+                <EditOutlinedIcon size="1.25rem" />
               </IconButton>
             </Tooltip>
           ) : null}
           {onDelete ? (
-            <Tooltip title="Delete">
+            <Tooltip label="Delete">
               <IconButton
                 size="sm"
                 tone="danger"
                 onClick={onDelete}
                 aria-label={`Delete ${noun}`}
               >
-                <DeleteOutlineOutlinedIcon fontSize="small" />
+                <DeleteOutlinedIcon size="1.25rem" />
               </IconButton>
             </Tooltip>
           ) : null}

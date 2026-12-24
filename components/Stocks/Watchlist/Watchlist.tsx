@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import SymbolPicker from "@/components/Stocks/PurchaseForm/SymbolPicker";
 import { Money, SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import { EmptyState, ErrorBanner, LoadingState } from "@/components/Workspace";
@@ -163,7 +163,7 @@ const Watchlist = () => {
                 aria-label={`Remove ${item.symbol} from the watchlist`}
                 onClick={() => void remove(item)}
               >
-                <DeleteOutlineOutlinedIcon fontSize="small" />
+                <DeleteOutlinedIcon size="1.25rem" />
               </button>
             </li>
           ))}

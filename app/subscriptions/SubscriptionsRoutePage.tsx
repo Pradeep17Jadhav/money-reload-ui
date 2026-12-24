@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "uireload";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Tone } from "uireload";
 import {
@@ -47,10 +48,9 @@ import {
   yearlyEquivalent,
 } from "@/sdk/finance/recurring";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
-import { Tooltip } from "@mui/material";
-import PauseOutlinedIcon from "@mui/icons-material/PauseOutlined";
-import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
-import StopOutlinedIcon from "@mui/icons-material/StopOutlined";
+import PauseOutlinedIcon from "uireload/icons/PauseOutlined";
+import PlayOutlinedIcon from "uireload/icons/PlayOutlined";
+import StopOutlinedIcon from "uireload/icons/StopOutlined";
 import {
   SUBSCRIPTION_PRESETS,
   getSubscriptionPreset,
@@ -383,35 +383,35 @@ const SubscriptionsPage = () => {
                 extraActions={
                   <>
                     {item.status !== "active" && (
-                      <Tooltip title="Resume">
+                      <Tooltip label="Resume">
                         <IconButton
                           size="sm"
                           onClick={() => void setStatus(item, "active")}
                           aria-label="Resume subscription"
                         >
-                          <PlayArrowOutlinedIcon fontSize="small" />
+                          <PlayOutlinedIcon size="1.25rem" />
                         </IconButton>
                       </Tooltip>
                     )}
                     {item.status === "active" && (
-                      <Tooltip title="Pause">
+                      <Tooltip label="Pause">
                         <IconButton
                           size="sm"
                           onClick={() => void setStatus(item, "paused")}
                           aria-label="Pause subscription"
                         >
-                          <PauseOutlinedIcon fontSize="small" />
+                          <PauseOutlinedIcon size="1.25rem" />
                         </IconButton>
                       </Tooltip>
                     )}
                     {item.status !== "stopped" && (
-                      <Tooltip title="Stop">
+                      <Tooltip label="Stop">
                         <IconButton
                           size="sm"
                           onClick={() => void setStatus(item, "stopped")}
                           aria-label="Stop subscription"
                         >
-                          <StopOutlinedIcon fontSize="small" />
+                          <StopOutlinedIcon size="1.25rem" />
                         </IconButton>
                       </Tooltip>
                     )}

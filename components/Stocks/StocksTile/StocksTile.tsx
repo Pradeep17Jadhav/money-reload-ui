@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import CandlestickChartOutlinedIcon from "@mui/icons-material/CandlestickChartOutlined";
-import DonutSmallOutlinedIcon from "@mui/icons-material/DonutSmallOutlined";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
+import ChevronRightIcon from "uireload/icons/ChevronRight";
+import DonutChartIcon from "uireload/icons/DonutChart";
 import { useAuth } from "@/contexts/authContext";
 import { SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import { formatPaise } from "@/helpers/money";
@@ -91,7 +91,7 @@ const MarketTile = ({ href, title, icon, testId, emptyHint, load }: Props) => {
           </span>
         )}
       </span>
-      <ChevronRightRoundedIcon className={styles.chevron} />
+      <ChevronRightIcon size="1.5rem" className={styles.chevron} />
     </Link>
   );
 };
@@ -107,7 +107,7 @@ const StocksTile = () => (
   <MarketTile
     href={PATHS.STOCKS}
     title="Stocks"
-    icon={<CandlestickChartOutlinedIcon />}
+    icon={<CandlestickChartOutlinedIcon size="1.5rem" />}
     testId="stocks-tile"
     emptyHint="Track your shares at live market prices"
     load={loadStocks}
@@ -119,7 +119,7 @@ export const FundsTile = () => (
   <MarketTile
     href={PATHS.MUTUAL_FUNDS}
     title="Mutual Funds"
-    icon={<DonutSmallOutlinedIcon />}
+    icon={<DonutChartIcon size="1.5rem" />}
     testId="funds-tile"
     emptyHint="Track funds and SIPs at the latest NAV"
     load={loadFunds}

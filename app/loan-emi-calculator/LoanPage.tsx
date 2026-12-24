@@ -1,4 +1,4 @@
-import CalculateRoundedIcon from "@mui/icons-material/CalculateRounded";
+import CalculatorFilledIcon from "uireload/icons/CalculatorFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
 import { Config } from "@/types/ConfigTypes";
@@ -15,7 +15,7 @@ const LoanPage = async () => {
   return (
     <CalculatorPageShell
       title="Loan EMI and Tenure Calculator"
-      icon={<CalculateRoundedIcon />}
+      icon={<CalculatorFilledIcon />}
       highlights={[
         "Solve for EMI, tenure or rate",
         "Prepayments",

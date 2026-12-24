@@ -1,4 +1,4 @@
-import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
+import TrendingUpIcon from "uireload/icons/TrendingUp";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
 import { CalculatorType, Config } from "@/types/ConfigTypes";
@@ -17,7 +17,7 @@ const SIPPage = async () => {
     <CalculatorPageShell
       title="SIP Calculator"
       subtitle="Calculate SIP Returns With Annual Step up and Initial Investment"
-      icon={<TrendingUpRoundedIcon />}
+      icon={<TrendingUpIcon />}
       highlights={["Annual step-up", "Initial investment", "Live results"]}
       learn={<SIPPageInformation />}
       faqs={<FAQs faqs={faqs} />}

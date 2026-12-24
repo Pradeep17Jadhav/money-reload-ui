@@ -1,7 +1,7 @@
 "use client";
 
 import classnames from "classnames";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import SearchIcon from "uireload/icons/Search";
 import { useCommandPalette } from "./CommandPaletteProvider";
 
 import styles from "./CommandPalette.module.css";
@@ -32,7 +32,7 @@ const SearchTrigger = ({
         className,
       )}
     >
-      <SearchRoundedIcon fontSize="small" aria-hidden="true" />
+      <SearchIcon size="1.25rem" aria-hidden="true" />
       {variant === "field" && (
         <>
           <span className={styles.triggerText}>{placeholder}</span>

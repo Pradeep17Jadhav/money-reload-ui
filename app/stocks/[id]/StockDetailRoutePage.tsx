@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useInterval } from "uireload";
-import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
-import CallSplitOutlinedIcon from "@mui/icons-material/CallSplitOutlined";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
-import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import ArrowLeftIcon from "uireload/icons/ArrowLeft";
+import BanknotesOutlinedIcon from "uireload/icons/BanknotesOutlined";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
+import EditOutlinedIcon from "uireload/icons/EditOutlined";
+import SplitIcon from "uireload/icons/Split";
+import TagOutlinedIcon from "uireload/icons/TagOutlined";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import {
   ConfirmDialog,
@@ -145,14 +145,14 @@ const StockDetailRoutePage = () => {
           holding ? (
             <>
               <Link href={PATHS.STOCKS} className={styles.action}>
-                <ArrowBackRoundedIcon fontSize="small" /> All stocks
+                <ArrowLeftIcon size="1.25rem" /> All stocks
               </Link>
               <button
                 type="button"
                 className={styles.action}
                 onClick={() => setDialog("edit")}
               >
-                <EditOutlinedIcon fontSize="small" /> Edit purchases
+                <EditOutlinedIcon size="1.25rem" /> Edit purchases
               </button>
               <button
                 type="button"
@@ -160,28 +160,28 @@ const StockDetailRoutePage = () => {
                 onClick={() => setDialog("sell")}
                 disabled={figures?.quantity === 0}
               >
-                <SellOutlinedIcon fontSize="small" /> Record sale
+                <TagOutlinedIcon size="1.25rem" /> Record sale
               </button>
               <button
                 type="button"
                 className={styles.action}
                 onClick={() => setDialog("dividend")}
               >
-                <PaymentsOutlinedIcon fontSize="small" /> Dividend
+                <BanknotesOutlinedIcon size="1.25rem" /> Dividend
               </button>
               <button
                 type="button"
                 className={styles.action}
                 onClick={() => setDialog("split")}
               >
-                <CallSplitOutlinedIcon fontSize="small" /> Split / bonus
+                <SplitIcon size="1.25rem" /> Split / bonus
               </button>
               <button
                 type="button"
                 className={`${styles.action} ${styles.danger}`}
                 onClick={() => setDialog("delete")}
               >
-                <DeleteOutlineOutlinedIcon fontSize="small" /> Delete
+                <DeleteOutlinedIcon size="1.25rem" /> Delete
               </button>
             </>
           ) : null
@@ -512,7 +512,7 @@ const StockDetailRoutePage = () => {
                                 })
                               }
                             >
-                              <DeleteOutlineOutlinedIcon fontSize="small" />
+                              <DeleteOutlinedIcon size="1.25rem" />
                             </button>
                           </td>
                         </tr>
@@ -562,7 +562,7 @@ const StockDetailRoutePage = () => {
                                 })
                               }
                             >
-                              <DeleteOutlineOutlinedIcon fontSize="small" />
+                              <DeleteOutlinedIcon size="1.25rem" />
                             </button>
                           </td>
                         </tr>

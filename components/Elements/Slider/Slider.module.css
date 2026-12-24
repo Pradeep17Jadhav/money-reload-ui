@@ -10,11 +10,6 @@
     padding-block: 6px;
   }
 
-  /* The call site shows the label and the value itself, so this row only names the input. */
-  .header {
-    display: none;
-  }
-
   .root :global(.uir-slider__track) {
     background: linear-gradient(90deg, var(--primary-bright), var(--primary));
   }

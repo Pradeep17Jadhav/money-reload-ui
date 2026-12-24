@@ -1,4 +1,4 @@
-import HomeWorkRoundedIcon from "@mui/icons-material/HomeWorkRounded";
+import HomeWorkFilledIcon from "uireload/icons/HomeWorkFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
 import CommonLoanCalculator from "@/components/Common/LoanCalculator/CommonLoanCalculator/CommonLoanCalculator";
@@ -12,7 +12,7 @@ const MortgagePage = async () => {
     <CalculatorPageShell
       title="Mortgage Calculator"
       subtitle="Calculate Home Loan, Mortgage, and Refinance Options With Prepayment"
-      icon={<HomeWorkRoundedIcon />}
+      icon={<HomeWorkFilledIcon />}
       highlights={[
         "Solve for EMI, tenure or rate",
         "Prepayments",

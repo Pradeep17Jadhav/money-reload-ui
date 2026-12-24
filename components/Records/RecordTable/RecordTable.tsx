@@ -1,11 +1,10 @@
 "use client";
 
 import classnames from "classnames";
-import { Badge as UirBadge, DataTable } from "uireload";
+import { Badge as UirBadge, DataTable, Tooltip } from "uireload";
 import type { DataTableColumn, Tone } from "uireload";
-import Tooltip from "@mui/material/Tooltip";
-import EditIcon from "@mui/icons-material/EditOutlined";
-import DeleteIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
+import EditOutlinedIcon from "uireload/icons/EditOutlined";
 
 import { IconButton } from "@/components/Elements";
 import styles from "./RecordTable.module.css";
@@ -103,24 +102,24 @@ const RecordTable = <TItem,>({
       align: "end",
       cell: (item) => (
         <div className={styles.actions}>
-          <Tooltip title="Edit">
+          <Tooltip label="Edit">
             <IconButton
               className={styles.iconButton}
               size="sm"
               aria-label={`Edit ${caption} row`}
               onClick={() => onEdit(item)}
             >
-              <EditIcon fontSize="small" />
+              <EditOutlinedIcon size="1.25rem" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Delete">
+          <Tooltip label="Delete">
             <IconButton
               className={styles.iconButton}
               size="sm"
               aria-label={`Delete ${caption} row`}
               onClick={() => onDelete(item)}
             >
-              <DeleteIcon fontSize="small" />
+              <DeleteOutlinedIcon size="1.25rem" />
             </IconButton>
           </Tooltip>
         </div>

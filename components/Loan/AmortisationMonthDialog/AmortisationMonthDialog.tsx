@@ -11,7 +11,7 @@ import {
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import { AmortisationTableFrequency } from "@/types/Loan/LoanTypes";
 import type { AmortisationRow, MonthOverride } from "@/types/Loan/LoanTypes";
-import CurrencyRupee from "@mui/icons-material/CurrencyRupee";
+import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import { getPrintableMonthYear } from "@/components/Common/LoanCalculator/helpers/loan";
 import { MAX_ROI, MIN_ROI } from "@/constants/calculator";
 import { sanitizeROI } from "@/helpers/numbers";
@@ -292,7 +292,7 @@ const AmortisationMonthDialog = ({
                   : { step: "1", min: 0 })}
                 startAdornment={
                   field.kind === "money" ? (
-                    <CurrencyRupee fontSize="small" />
+                    <CurrencyRupeeIcon size="1.25rem" />
                   ) : undefined
                 }
                 // A rate is a percentage, so it reads with a trailing %.

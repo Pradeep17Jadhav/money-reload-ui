@@ -3,8 +3,8 @@
 import React from "react";
 import classnames from "classnames";
 import { EmptyState as UirEmptyState } from "uireload";
-import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
-import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import ErrorOutlinedIcon from "uireload/icons/ErrorOutlined";
+import InboxOutlinedIcon from "uireload/icons/InboxOutlined";
 
 import { Spinner } from "@/components/Elements";
 import styles from "./Workspace.module.css";
@@ -56,7 +56,7 @@ export const EmptyState = ({
     }}
     data-testid={testId}
     description={message}
-    icon={icon ?? <InboxOutlinedIcon />}
+    icon={icon ?? <InboxOutlinedIcon size="1.5rem" />}
     title={title}
     titleAs="p"
   />
@@ -75,7 +75,7 @@ export const ErrorBanner = ({ children, className, testId }: BannerProps) => (
     role="alert"
     data-testid={testId}
   >
-    <ErrorOutlineRoundedIcon fontSize="small" aria-hidden="true" />
+    <ErrorOutlinedIcon size="1.25rem" aria-hidden="true" />
     <span>{children}</span>
   </p>
 );

@@ -1,6 +1,6 @@
 "use client";
 
-import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
+import ArrowDownIcon from "uireload/icons/ArrowDown";
 
 import styles from "./ViewResultsButton.module.css";
 
@@ -22,7 +22,7 @@ const ViewResultsButton = ({ onClick, disabled = false }: Props) => (
     disabled={disabled}
   >
     View results
-    <ArrowDownwardRoundedIcon fontSize="small" aria-hidden="true" />
+    <ArrowDownIcon size="1.25rem" aria-hidden="true" />
   </button>
 );
 

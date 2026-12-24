@@ -4,9 +4,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import classnames from "classnames";
-import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
+import CloseIcon from "uireload/icons/Close";
+import DashboardOutlinedIcon from "uireload/icons/DashboardOutlined";
+import MenuIcon from "uireload/icons/Menu";
 import { Drawer, IconButton } from "@/components/Elements";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
@@ -64,7 +64,7 @@ const AppBar = () => {
                   [styles.activeNavLink]: isAppRoute(pathname),
                 })}
               >
-                <SpaceDashboardOutlinedIcon fontSize="small" />
+                <DashboardOutlinedIcon size="1.25rem" />
                 Dashboard
               </Link>
             </div>
@@ -86,7 +86,7 @@ const AppBar = () => {
             aria-expanded={isMenuOpen}
             onClick={openMenu}
           >
-            <MenuRoundedIcon />
+            <MenuIcon size="1.5rem" />
           </IconButton>
         </div>
       </div>
@@ -102,7 +102,7 @@ const AppBar = () => {
         <div className={styles.sheetHeader}>
           <BrandMark onClick={closeMenu} />
           <IconButton aria-label="Close menu" onClick={closeMenu} size="sm">
-            <CloseRoundedIcon />
+            <CloseIcon size="1.5rem" />
           </IconButton>
         </div>
 
@@ -124,7 +124,7 @@ const AppBar = () => {
                       })}
                     >
                       <span className={styles.sheetToolIcon}>
-                        <Icon fontSize="small" />
+                        <Icon size="1.25rem" />
                       </span>
                       {tool.label}
                     </Link>

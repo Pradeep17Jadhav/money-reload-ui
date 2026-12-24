@@ -48,6 +48,3 @@ jest.mock("next/navigation", () => {
     useSearchParams: () => new URLSearchParams(),
   };
 });
-
-// jsdom has no layout, so it leaves this out. uireload's dropdown scrolls to the chosen row.
-Element.prototype.scrollIntoView ??= () => undefined;

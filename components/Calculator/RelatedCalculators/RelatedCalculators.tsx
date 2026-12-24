@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ArrowOutwardRoundedIcon from "@mui/icons-material/ArrowOutwardRounded";
+import ArrowUpRightIcon from "uireload/icons/ArrowUpRight";
 import { useToolLinks } from "@/hooks/Navigation/useToolLinks";
 import { rememberCalculator } from "@/helpers/recentCalculators";
 import type { ToolLink } from "@/constants/tools";
@@ -60,15 +60,14 @@ const RelatedCalculators = () => {
             <li key={tool.to}>
               <Link href={tool.to} className={styles.card}>
                 <span className={styles.icon}>
-                  <Icon fontSize="small" />
+                  <Icon size="1.25rem" />
                 </span>
                 <span className={styles.text}>
                   <span className={styles.label}>{tool.label}</span>
                   <span className={styles.hint}>{tool.description}</span>
                 </span>
-                <ArrowOutwardRoundedIcon
-                  className={styles.arrow}
-                  fontSize="small"
+                <ArrowUpRightIcon
+                  className={styles.arrow} size="1.25rem"
                 />
               </Link>
             </li>

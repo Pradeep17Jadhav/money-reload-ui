@@ -10,9 +10,9 @@ import {
 } from "react";
 import Link from "next/link";
 import classnames from "classnames";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import ArrowRightIcon from "uireload/icons/ArrowRight";
+import ChevronDownIcon from "uireload/icons/ChevronDown";
+import SearchIcon from "uireload/icons/Search";
 import { AnalyticsEventType, trackEvent } from "@/helpers/analytics";
 import { readRecentCalculators } from "@/helpers/recentCalculators";
 import { filterTools, groupTools, HUB_PATH } from "./groupTools";
@@ -38,7 +38,7 @@ const ToolRow = ({
     >
       {Icon ? (
         <span className={styles.panelIcon} aria-hidden="true">
-          <Icon fontSize="small" />
+          <Icon size="1.25rem" />
         </span>
       ) : null}
       <span className={styles.panelText}>
@@ -155,8 +155,7 @@ const ToolsMenu = ({
         onClick={toggle}
       >
         {label}
-        <ExpandMoreIcon
-          fontSize="small"
+        <ChevronDownIcon size="1.25rem"
           className={classnames(styles.caret, { [styles.openCaret]: isOpen })}
         />
       </button>
@@ -170,7 +169,7 @@ const ToolsMenu = ({
         >
           <div className={styles.panelTop}>
             <label className={styles.filter}>
-              <SearchRoundedIcon fontSize="small" aria-hidden="true" />
+              <SearchIcon size="1.25rem" aria-hidden="true" />
               <input
                 type="search"
                 value={query}
@@ -185,7 +184,7 @@ const ToolsMenu = ({
               className={styles.hubLink}
             >
               All calculators
-              <ArrowForwardRoundedIcon fontSize="small" aria-hidden="true" />
+              <ArrowRightIcon size="1.25rem" aria-hidden="true" />
             </Link>
           </div>
 

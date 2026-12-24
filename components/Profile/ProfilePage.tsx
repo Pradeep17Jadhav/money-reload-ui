@@ -33,7 +33,7 @@ import {
 } from "@/services/finance/records";
 import { APP_NAV_PAGES, PATHS } from "@/constants/path";
 import { WorkspacePage } from "@/components/Workspace";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import ChevronRightIcon from "uireload/icons/ChevronRight";
 import type {
   CardBillsSummary,
   CardsSummary,
@@ -380,15 +380,14 @@ const ProfilePage = () => {
                     href={section.to}
                   >
                     <span className={styles.linkIcon}>
-                      <Icon fontSize="small" />
+                      <Icon size="1.25rem" />
                     </span>
                     <span className={styles.linkText}>
                       <span className={styles.linkLabel}>{section.label}</span>
                       <span className={styles.linkHint}>{section.tooltip}</span>
                     </span>
-                    <ChevronRightRoundedIcon
-                      className={styles.linkChevron}
-                      fontSize="small"
+                    <ChevronRightIcon
+                      className={styles.linkChevron} size="1.25rem"
                     />
                   </Link>
                 );

@@ -1,10 +1,10 @@
 "use client";
 
+import { Tooltip } from "uireload";
 import { useMemo } from "react";
-import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
-import Tooltip from "@mui/material/Tooltip";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import CreditCardOutlinedIcon from "uireload/icons/CreditCardOutlined";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
+import EditOutlinedIcon from "uireload/icons/EditOutlined";
 import classnames from "classnames";
 import { IconButton } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
@@ -121,19 +121,19 @@ const PaymentCardTile = ({
         ) : null}
       </div>
       <div className={styles.actions}>
-        <Tooltip title="Edit">
+        <Tooltip label="Edit">
           <IconButton size="sm" onClick={onEdit} aria-label={`Edit ${noun}`}>
-            <EditOutlinedIcon fontSize="small" />
+            <EditOutlinedIcon size="1.25rem" />
           </IconButton>
         </Tooltip>
-        <Tooltip title="Delete">
+        <Tooltip label="Delete">
           <IconButton
             size="sm"
             tone="danger"
             onClick={onDelete}
             aria-label={`Delete ${noun}`}
           >
-            <DeleteOutlineOutlinedIcon fontSize="small" />
+            <DeleteOutlinedIcon size="1.25rem" />
           </IconButton>
         </Tooltip>
       </div>
@@ -244,7 +244,7 @@ const CardsPage = ({ kind }: { kind: CardKind }) => {
           <LoadingState label={`Loading ${config.noun}s`} />
         ) : collection.items.length === 0 ? (
           <EmptyState
-            icon={<CreditCardOutlinedIcon />}
+            icon={<CreditCardOutlinedIcon size="1.5rem" />}
             title={`No ${config.noun}s yet.`}
             message="Only the last four digits are stored. Never the full number."
             action={

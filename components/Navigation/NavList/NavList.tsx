@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
+import { Tooltip } from "uireload";
 import Link from "next/link";
 import classnames from "classnames";
-import Tooltip from "@mui/material/Tooltip";
 import { groupNavPages, isActivePath } from "@/constants/path";
 import type { PrivatePage } from "@/constants/path";
 
@@ -58,14 +58,14 @@ const NavList = ({
               className={classnames(styles.link, { [styles.active]: active })}
             >
               <span className={styles.iconWrap}>
-                <Icon className={styles.icon} fontSize="small" />
+                <Icon className={styles.icon} />
               </span>
               <span className={styles.label}>{page.label}</span>
             </Link>
           );
 
           return collapsed ? (
-            <Tooltip key={page.to} title={page.label} placement="right">
+            <Tooltip key={page.to} label={page.label} placement="inline-end">
               {link}
             </Tooltip>
           ) : (

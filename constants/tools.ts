@@ -1,6 +1,6 @@
 import type { ElementType } from "react";
-import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
-import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
+import EditNoteFilledIcon from "uireload/icons/EditNoteFilled";
+import GridViewFilledIcon from "uireload/icons/GridViewFilled";
 import { catalogFor, type CalculatorCategory } from "./calculatorCatalog";
 
 /** One destination in the calculators menus, search and hub. */
@@ -34,7 +34,7 @@ export const getToolLinks = ({
     to: "/calculators",
     label: "Calculators",
     description: "Browse every calculator",
-    icon: GridViewRoundedIcon,
+    icon: GridViewFilledIcon,
   },
   ...catalogFor({ currency, isINR }).map<ToolLink>((entry) => ({
     to: entry.path,
@@ -51,7 +51,7 @@ export const getToolLinks = ({
           to: "/addBlog",
           label: "Add Blog",
           description: "Write a new post",
-          icon: EditNoteRoundedIcon,
+          icon: EditNoteFilledIcon,
         },
       ]
     : []),

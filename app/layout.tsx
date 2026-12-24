@@ -2,9 +2,7 @@
 import "./layers.css";
 import "./globals.css";
 import type { Metadata } from "next";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import Script from "next/script";
-import ThemeProvider from "@/components/ThemeProvider/ThemeProvider";
 import SiteFrame from "@/components/Navigation/SiteFrame/SiteFrame";
 import { CommandPaletteProvider } from "@/components/CommandPalette/CommandPaletteProvider";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
@@ -133,19 +131,14 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <ThemeProvider>
-          <CurrencyProvider>
-            <AuthProvider>
-              {/* One emotion cache for everything MUI renders, so server and client styles match. */}
-              <AppRouterCacheProvider>
-                <CommandPaletteProvider>
-                  <SiteFrame>{children}</SiteFrame>
-                  <ScrollToTop />
-                </CommandPaletteProvider>
-              </AppRouterCacheProvider>
-            </AuthProvider>
-          </CurrencyProvider>
-        </ThemeProvider>
+        <CurrencyProvider>
+          <AuthProvider>
+            <CommandPaletteProvider>
+              <SiteFrame>{children}</SiteFrame>
+              <ScrollToTop />
+            </CommandPaletteProvider>
+          </AuthProvider>
+        </CurrencyProvider>
       </body>
     </html>
   );

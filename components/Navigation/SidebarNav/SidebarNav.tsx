@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
+import GridViewFilledIcon from "uireload/icons/GridViewFilled";
 import { APP_NAV_PAGES, type PrivatePage } from "@/constants/path";
 import NavList from "../NavList/NavList";
 
@@ -15,7 +15,7 @@ export const CALCULATORS_NAV_PAGE: PrivatePage = {
   label: "Calculators",
   tooltip: "Every calculator, by category",
   group: "Tools",
-  icon: GridViewRoundedIcon,
+  icon: GridViewFilledIcon,
 };
 
 const PAGES = [...APP_NAV_PAGES, CALCULATORS_NAV_PAGE];

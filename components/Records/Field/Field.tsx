@@ -1,13 +1,8 @@
 import { useCallback, useMemo } from "react";
 import type { ComponentProps } from "react";
-import { Checkbox, SelectField, TextField } from "@/components/Elements";
-import dayjs from "dayjs";
-import type { Dayjs } from "dayjs";
+import { Checkbox, DateField, SelectField, TextField } from "@/components/Elements";
 import classnames from "classnames";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import CurrencyRupee from "@mui/icons-material/CurrencyRupee";
+import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import type { FieldConfig, FormValues } from "@/types/RecordFormTypes";
 import { isFieldEnabled } from "@/helpers/recordForm";
 
@@ -26,31 +21,6 @@ export type FieldProps = {
 /** Controls that want the full width of the dialog rather than half a row. */
 const isWide = (field: FieldConfig): boolean =>
   field.kind === "text" && field.multiline === true;
-
-/**
- * How a date is written in every date box on every record form.
- *
- * Day first, which is the order the rest of this app's dates are quoted in — `dd/mm/yyyy`, the
- * Indian convention the rupee and paise formatting already follows. MUI's own default is
- * `MM/DD/YYYY`, which reads `03/04/2026` as April the third to anyone who writes dates the other
- * way round, and a start date silently read a month early is the kind of mistake nobody notices
- * until a schedule has been built on it.
- *
- * A `format`, not a locale: it fixes the text and the placeholder without also reordering the
- * calendar's weekday columns, which is a separate change to make on purpose rather than as a
- * side effect of this one.
- */
-const DATE_FORMAT = "DD/MM/YYYY";
-
-/**
- * What an empty date box says about the order, which is the only place the order is visible
- * before anything has been typed.
- *
- * Spelled out separately rather than left to MUI, which has no entry for `DD/MM/YYYY` in its
- * default locale and so falls back to showing the format tokens themselves — the box would read
- * "DD/MM/YYYY", which looks like a mistake rather than an instruction.
- */
-const DATE_PLACEHOLDER = "dd/mm/yyyy";
 
 const messageClassName = (error?: string) =>
   classnames(styles.message, { [styles.errorMessage]: !!error });
@@ -119,48 +89,6 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
    */
   const helperText = error || " ";
 
-  /**
-   * A date field draws a real calendar rather than the browser's native date input.
-   *
-   * Native `<input type="date">` is rendered by the operating system, not by us: it cannot be
-   * styled to match the rest of the form, and it is the one control in this dialog that
-   * looks like it belongs to a different product.
-   *
-   * The stored value is still a plain `YYYY-MM-DD` string — the picker is a *drawing*, not a
-   * change of contract — so `onChange` hands the field the same string the form has always
-   * held, and every other kind of field is untouched by this.
-   */
-  if (field.kind === "date") {
-    return (
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <div className={styles.field}>
-          <DatePicker
-            data-testid={`field-${field.name}`}
-            label={label}
-            format={DATE_FORMAT}
-            value={stringValue ? dayjs(stringValue) : null}
-            onChange={(next: Dayjs | null) =>
-              onChange(field.name, next ? next.format("YYYY-MM-DD") : "")
-            }
-            slotProps={{
-              textField: {
-                id: `field-${field.name}`,
-                fullWidth: true,
-                size: "small",
-                onBlur: handleBlur,
-                placeholder: DATE_PLACEHOLDER,
-                error: !!error,
-                disabled,
-                helperText,
-                FormHelperTextProps: { className: messageClassName(error) },
-              },
-            }}
-          />
-        </div>
-      </LocalizationProvider>
-    );
-  }
-
   if (field.kind === "switch") {
     return (
       <Checkbox
@@ -187,6 +115,10 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
     error: !!error,
     helperText: <span className={messageClassName(error)}>{helperText}</span>,
   };
+
+  if (field.kind === "date") {
+    return <DateField {...shared} onValueChange={handleValue} />;
+  }
 
   if (field.kind === "select") {
     const { optionIcon } = field;
@@ -222,7 +154,7 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
       onChange={(event) => handleValue(event.target.value)}
       startAdornment={
         field.kind === "money" ? (
-          <CurrencyRupee fontSize="small" />
+          <CurrencyRupeeIcon size="1.25rem" />
         ) : field.kind === "text" ? (
           field.prefix
         ) : undefined

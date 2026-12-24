@@ -1,29 +1,29 @@
 import type { ElementType } from "react";
-import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
-import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
-import AutoGraphRoundedIcon from "@mui/icons-material/AutoGraphRounded";
-import BadgeRoundedIcon from "@mui/icons-material/BadgeRounded";
-import BeachAccessRoundedIcon from "@mui/icons-material/BeachAccessRounded";
-import CalculateRoundedIcon from "@mui/icons-material/CalculateRounded";
-import CompareArrowsRoundedIcon from "@mui/icons-material/CompareArrowsRounded";
-import CreditCardRoundedIcon from "@mui/icons-material/CreditCardRounded";
-import ElderlyRoundedIcon from "@mui/icons-material/ElderlyRounded";
-import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
-import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
-import HomeWorkRoundedIcon from "@mui/icons-material/HomeWorkRounded";
-import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
-import LockClockRoundedIcon from "@mui/icons-material/LockClockRounded";
-import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
-import PercentRoundedIcon from "@mui/icons-material/PercentRounded";
-import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
-import PriceChangeRoundedIcon from "@mui/icons-material/PriceChangeRounded";
-import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
-import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
-import ShowChartRoundedIcon from "@mui/icons-material/ShowChartRounded";
-import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
-import VerifiedRoundedIcon from "@mui/icons-material/VerifiedRounded";
-import VolunteerActivismRoundedIcon from "@mui/icons-material/VolunteerActivismRounded";
-import WorkHistoryRoundedIcon from "@mui/icons-material/WorkHistoryRounded";
+import ApartmentFilledIcon from "uireload/icons/ApartmentFilled";
+import AutoGraphIcon from "uireload/icons/AutoGraph";
+import BankFilledIcon from "uireload/icons/BankFilled";
+import BanknotesFilledIcon from "uireload/icons/BanknotesFilled";
+import CalculatorFilledIcon from "uireload/icons/CalculatorFilled";
+import CompareArrowsIcon from "uireload/icons/CompareArrows";
+import CreditCardFilledIcon from "uireload/icons/CreditCardFilled";
+import ElderlyFilledIcon from "uireload/icons/ElderlyFilled";
+import EventRepeatFilledIcon from "uireload/icons/EventRepeatFilled";
+import FlagFilledIcon from "uireload/icons/FlagFilled";
+import HandHeartFilledIcon from "uireload/icons/HandHeartFilled";
+import HomeWorkFilledIcon from "uireload/icons/HomeWorkFilled";
+import IdCardFilledIcon from "uireload/icons/IdCardFilled";
+import KeyFilledIcon from "uireload/icons/KeyFilled";
+import LineChartIcon from "uireload/icons/LineChart";
+import LockClockFilledIcon from "uireload/icons/LockClockFilled";
+import PercentIcon from "uireload/icons/Percent";
+import PersonFilledIcon from "uireload/icons/PersonFilled";
+import PiggyBankFilledIcon from "uireload/icons/PiggyBankFilled";
+import PriceChangeFilledIcon from "uireload/icons/PriceChangeFilled";
+import ReceiptLongFilledIcon from "uireload/icons/ReceiptLongFilled";
+import TrendingUpIcon from "uireload/icons/TrendingUp";
+import UmbrellaFilledIcon from "uireload/icons/UmbrellaFilled";
+import VerifiedFilledIcon from "uireload/icons/VerifiedFilled";
+import WorkHistoryFilledIcon from "uireload/icons/WorkHistoryFilled";
 
 /** The shelves calculators sit on, in display order. */
 export const CALCULATOR_CATEGORIES = [
@@ -69,7 +69,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "SIP",
     description: "Monthly investing with step-ups",
     category: "Investing",
-    icon: TrendingUpRoundedIcon,
+    icon: TrendingUpIcon,
     region: "any",
     keywords: "mutual fund systematic investment",
     popular: true,
@@ -80,7 +80,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Lumpsum",
     description: "One-time investment growth",
     category: "Investing",
-    icon: SavingsRoundedIcon,
+    icon: PiggyBankFilledIcon,
     region: "any",
     keywords: "one time mutual fund",
   },
@@ -90,7 +90,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Goal planner",
     description: "What to invest to reach a target",
     category: "Investing",
-    icon: FlagRoundedIcon,
+    icon: FlagFilledIcon,
     region: "any",
     keywords: "target goal reverse sip",
     popular: true,
@@ -101,7 +101,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "SWP",
     description: "How long withdrawals will last",
     category: "Investing",
-    icon: PaymentsRoundedIcon,
+    icon: BanknotesFilledIcon,
     region: "any",
     keywords: "systematic withdrawal plan income",
   },
@@ -111,7 +111,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "CAGR",
     description: "Yearly growth rate of an investment",
     category: "Investing",
-    icon: ShowChartRoundedIcon,
+    icon: LineChartIcon,
     region: "any",
     keywords: "compound annual growth rate return",
   },
@@ -122,7 +122,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Fixed Deposit",
     description: "Maturity value and interest",
     category: "Saving",
-    icon: AccountBalanceRoundedIcon,
+    icon: BankFilledIcon,
     region: "any",
     keywords: "fd bank deposit",
   },
@@ -132,7 +132,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Recurring Deposit",
     description: "Monthly deposit returns",
     category: "Saving",
-    icon: EventRepeatRoundedIcon,
+    icon: EventRepeatFilledIcon,
     region: "any",
     keywords: "rd bank deposit",
   },
@@ -142,7 +142,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "PPF",
     description: "Public Provident Fund maturity",
     category: "Saving",
-    icon: LockClockRoundedIcon,
+    icon: LockClockFilledIcon,
     region: "IN",
     keywords: "public provident fund tax free",
     popular: true,
@@ -153,7 +153,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Sukanya Samriddhi",
     description: "SSY maturity for a daughter",
     category: "Saving",
-    icon: VolunteerActivismRoundedIcon,
+    icon: HandHeartFilledIcon,
     region: "IN",
     keywords: "ssy girl child",
   },
@@ -164,7 +164,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Retirement planner",
     description: "Corpus and monthly savings needed",
     category: "Retirement",
-    icon: BeachAccessRoundedIcon,
+    icon: UmbrellaFilledIcon,
     region: "any",
     keywords: "fire pension corpus",
     popular: true,
@@ -175,7 +175,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "EPF",
     description: "Provident fund at retirement",
     category: "Retirement",
-    icon: BadgeRoundedIcon,
+    icon: IdCardFilledIcon,
     region: "IN",
     keywords: "pf provident fund vpf employee",
   },
@@ -185,7 +185,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "NPS",
     description: "Pension, lump sum and annuity",
     category: "Retirement",
-    icon: ElderlyRoundedIcon,
+    icon: ElderlyFilledIcon,
     region: "IN",
     keywords: "national pension system annuity",
   },
@@ -195,7 +195,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Gratuity",
     description: "Gratuity on leaving a job",
     category: "Retirement",
-    icon: WorkHistoryRoundedIcon,
+    icon: WorkHistoryFilledIcon,
     region: "IN",
     keywords: "salary service years",
   },
@@ -206,7 +206,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Loan EMI",
     description: "EMI, tenure or rate, with prepayments",
     category: "Borrowing",
-    icon: CalculateRoundedIcon,
+    icon: CalculatorFilledIcon,
     region: "notUSD",
     keywords: "home car loan emi",
     popular: true,
@@ -217,7 +217,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Mortgage",
     description: "Monthly payment, with prepayments",
     category: "Borrowing",
-    icon: HomeWorkRoundedIcon,
+    icon: HomeWorkFilledIcon,
     region: "USD",
     keywords: "home loan payment",
     popular: true,
@@ -228,7 +228,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Personal loan",
     description: "Personal loan EMI and interest",
     category: "Borrowing",
-    icon: PersonRoundedIcon,
+    icon: PersonFilledIcon,
     region: "any",
     keywords: "emi",
   },
@@ -238,7 +238,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Loan eligibility",
     description: "How much you can borrow",
     category: "Borrowing",
-    icon: VerifiedRoundedIcon,
+    icon: VerifiedFilledIcon,
     region: "any",
     keywords: "home loan affordability foir income",
   },
@@ -248,7 +248,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Prepay or invest",
     description: "Pay down the loan or invest the money",
     category: "Borrowing",
-    icon: CompareArrowsRoundedIcon,
+    icon: CompareArrowsIcon,
     region: "any",
     keywords: "prepayment part payment home loan",
   },
@@ -258,7 +258,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Credit card payoff",
     description: "Months to clear a card balance",
     category: "Borrowing",
-    icon: CreditCardRoundedIcon,
+    icon: CreditCardFilledIcon,
     region: "any",
     keywords: "debt payoff interest",
   },
@@ -268,7 +268,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Rent vs buy",
     description: "Is buying a home worth it",
     category: "Borrowing",
-    icon: ApartmentRoundedIcon,
+    icon: ApartmentFilledIcon,
     region: "any",
     keywords: "house home rent buy",
   },
@@ -279,7 +279,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Income Tax",
     description: "Old vs new regime",
     category: "Tax & salary",
-    icon: ReceiptLongRoundedIcon,
+    icon: ReceiptLongFilledIcon,
     region: "IN",
     keywords: "tax slab regime",
     popular: true,
@@ -290,7 +290,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "HRA exemption",
     description: "Tax-free part of your HRA",
     category: "Tax & salary",
-    icon: KeyRoundedIcon,
+    icon: KeyFilledIcon,
     region: "IN",
     keywords: "house rent allowance tax",
   },
@@ -300,7 +300,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "GST",
     description: "Add or remove GST from a price",
     category: "Tax & salary",
-    icon: PercentRoundedIcon,
+    icon: PercentIcon,
     region: "IN",
     keywords: "goods services tax cgst sgst",
   },
@@ -311,7 +311,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Compound interest",
     description: "Interest on interest, any frequency",
     category: "Everyday maths",
-    icon: AutoGraphRoundedIcon,
+    icon: AutoGraphIcon,
     region: "any",
     keywords: "simple interest",
   },
@@ -321,7 +321,7 @@ export const CALCULATOR_CATALOG: CatalogEntry[] = [
     label: "Inflation",
     description: "Future cost and buying power",
     category: "Everyday maths",
-    icon: PriceChangeRoundedIcon,
+    icon: PriceChangeFilledIcon,
     region: "any",
     keywords: "purchasing power future value",
   },

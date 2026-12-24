@@ -1,10 +1,10 @@
 "use client";
 
+import { Tooltip } from "uireload";
 import { useCallback, useState } from "react";
-import { Tooltip } from "@mui/material";
-import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import LogoutIcon from "@mui/icons-material/Logout";
+import AccountCircleOutlinedIcon from "uireload/icons/AccountCircleOutlined";
+import LogoutIcon from "uireload/icons/Logout";
+import PersonOutlinedIcon from "uireload/icons/PersonOutlined";
 import { useRouter } from "next/navigation";
 import { Avatar, IconButton, Popover } from "@/components/Elements";
 import { PATHS } from "@/constants/path";
@@ -44,7 +44,7 @@ const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
 
   return (
     <>
-      <Tooltip title="Account">
+      <Tooltip label="Account">
         <IconButton
           className={styles.trigger}
           aria-label="Account"
@@ -52,7 +52,7 @@ const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
           aria-expanded={isOpen}
           onClick={handleOpen}
         >
-          <AccountCircleOutlinedIcon />
+          <AccountCircleOutlinedIcon size="1.5rem" />
         </IconButton>
       </Tooltip>
 
@@ -78,7 +78,7 @@ const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
             onClick={handleProfile}
             data-testid="profile-menu-profile"
           >
-            <PersonOutlineIcon fontSize="small" />
+            <PersonOutlinedIcon size="1.25rem" />
             Profile
           </button>
 
@@ -88,7 +88,7 @@ const ProfileMenu = ({ user, onSignOut }: ProfileMenuProps) => {
             onClick={handleSignOut}
             data-testid="profile-menu-sign-out"
           >
-            <LogoutIcon fontSize="small" />
+            <LogoutIcon size="1.25rem" />
             Sign out
           </button>
         </div>

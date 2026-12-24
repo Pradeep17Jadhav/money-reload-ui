@@ -4,10 +4,10 @@ import { formatPaise } from "@/helpers/money";
 import { labelForEnumValue } from "@/constants/investments";
 import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
 import Link from "next/link";
-import ShowChartOutlinedIcon from "@mui/icons-material/ShowChartOutlined";
-import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
-import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import ChevronRightIcon from "uireload/icons/ChevronRight";
+import LineChartIcon from "uireload/icons/LineChart";
+import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
+import SyncIcon from "uireload/icons/Sync";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import StocksTile, {
   FundsTile,
@@ -99,7 +99,7 @@ const InvestmentsPage = () => {
               <LoadingState label="Loading investments" />
             ) : typesPresent.length === 0 ? (
               <EmptyState
-                icon={<ShowChartOutlinedIcon />}
+                icon={<LineChartIcon size="1.5rem" />}
                 title="No investments recorded yet."
                 message="Add a fixed or recurring deposit to start tracking what you have saved."
               />
@@ -182,7 +182,7 @@ const InvestmentsPage = () => {
           <nav className={styles.shortcuts} aria-label="Investment pages">
             <Link href={PATHS.FD} className={styles.shortcut}>
               <span className={styles.shortcutIcon}>
-                <SavingsOutlinedIcon fontSize="small" />
+                <PiggyBankOutlinedIcon size="1.25rem" />
               </span>
               <span className={styles.shortcutText}>
                 <span className={styles.shortcutTitle}>Fixed deposits</span>
@@ -190,11 +190,11 @@ const InvestmentsPage = () => {
                   Value today and at maturity
                 </span>
               </span>
-              <ChevronRightRoundedIcon className={styles.shortcutChevron} />
+              <ChevronRightIcon size="1.5rem" className={styles.shortcutChevron} />
             </Link>
             <Link href={PATHS.RD} className={styles.shortcut}>
               <span className={styles.shortcutIcon}>
-                <AutorenewOutlinedIcon fontSize="small" />
+                <SyncIcon size="1.25rem" />
               </span>
               <span className={styles.shortcutText}>
                 <span className={styles.shortcutTitle}>Recurring deposits</span>
@@ -202,7 +202,7 @@ const InvestmentsPage = () => {
                   Monthly deposits and returns
                 </span>
               </span>
-              <ChevronRightRoundedIcon className={styles.shortcutChevron} />
+              <ChevronRightIcon size="1.5rem" className={styles.shortcutChevron} />
             </Link>
           </nav>
         </div>

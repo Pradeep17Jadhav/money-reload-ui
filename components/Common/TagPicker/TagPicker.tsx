@@ -58,7 +58,7 @@ const TagPicker = ({ open, onClose, value, onChange }: Props) => {
             return (
               <div key={tag.id}>
                 <div className={styles.categoryTitle}>
-                  {Icon && <Icon fontSize="small" style={{ verticalAlign: "middle", marginRight: 6 }} />}
+                  {Icon && <Icon size="1.25rem" style={{ verticalAlign: "middle", marginRight: 6 }} />}
                   {tag.label}
                 </div>
                 <div className={styles.subtags}>

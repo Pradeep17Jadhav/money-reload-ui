@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import classnames from "classnames";
-import SouthWestRoundedIcon from "@mui/icons-material/SouthWestRounded";
-import NorthEastRoundedIcon from "@mui/icons-material/NorthEastRounded";
-import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
+import ArrowDownLeftIcon from "uireload/icons/ArrowDownLeft";
+import ArrowUpRightIcon from "uireload/icons/ArrowUpRight";
+import SwapHorizIcon from "uireload/icons/SwapHoriz";
 import { useAuth } from "@/contexts/authContext";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
@@ -118,7 +118,7 @@ const TransactionsPage = () => {
           <LoadingState label="Loading transactions" />
         ) : items.length === 0 ? (
           <EmptyState
-            icon={<SwapHorizOutlinedIcon />}
+            icon={<SwapHorizIcon size="1.5rem" />}
             title="No transactions"
             message="Nothing recorded yet."
           />
@@ -146,9 +146,9 @@ const TransactionsPage = () => {
                           aria-hidden="true"
                         >
                           {isIncome ? (
-                            <SouthWestRoundedIcon fontSize="small" />
+                            <ArrowDownLeftIcon size="1.25rem" />
                           ) : (
-                            <NorthEastRoundedIcon fontSize="small" />
+                            <ArrowUpRightIcon size="1.25rem" />
                           )}
                         </span>
                         <span className={styles.text}>

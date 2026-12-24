@@ -1,8 +1,8 @@
 "use client";
 
-import Tooltip from "@mui/material/Tooltip";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import AddIcon from "@mui/icons-material/Add";
+import { Tooltip } from "uireload";
+import AddIcon from "uireload/icons/Add";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import { Checkbox, IconButton, TextField } from "@/components/Elements";
 import { todayAsDateOnly } from "@/helpers/dates";
 import { emptyLotDraft } from "./lotDrafts";
@@ -87,7 +87,7 @@ const LotRowsEditor = ({
                 label="Gift"
               />
               {drafts.length > 1 ? (
-                <Tooltip title="Remove purchase">
+                <Tooltip label="Remove purchase">
                   <IconButton
                     size="sm"
                     tone="danger"
@@ -95,7 +95,7 @@ const LotRowsEditor = ({
                     aria-label={`Remove purchase ${index + 1}`}
                     onClick={() => remove(index)}
                   >
-                    <DeleteOutlineOutlinedIcon fontSize="small" />
+                    <DeleteOutlinedIcon size="1.25rem" />
                   </IconButton>
                 </Tooltip>
               ) : null}
@@ -109,7 +109,7 @@ const LotRowsEditor = ({
         disabled={disabled}
         onClick={() => onChange([...drafts, emptyLotDraft()])}
       >
-        <AddIcon fontSize="small" /> Add another purchase
+        <AddIcon size="1.25rem" /> Add another purchase
       </button>
     </div>
   );

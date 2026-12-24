@@ -1,7 +1,7 @@
+import { Tooltip } from "uireload";
 import classnames from "classnames";
 
 import styles from "./SummaryItem.module.css";
-import { Tooltip } from "@mui/material";
 
 type Props = {
   left: string;
@@ -15,7 +15,7 @@ const SummaryItem = ({ left, right, profit, loss, tooltip }: Props) => {
   return (
     <span className={styles.summaryItem}>
       <span>{left}</span>
-      <Tooltip title={tooltip}>
+      <Tooltip label={tooltip}>
         <span
           className={classnames(styles.value, {
             [styles.profit]: profit,

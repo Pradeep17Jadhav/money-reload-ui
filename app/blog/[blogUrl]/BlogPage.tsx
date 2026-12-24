@@ -8,9 +8,9 @@ import {
   getMdxTableComponents,
   getRecentBlogs,
 } from "@/helpers/blogs";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import PersonIcon from "@mui/icons-material/Person";
-import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import CalendarTodayFilledIcon from "uireload/icons/CalendarTodayFilled";
+import ClockFilledIcon from "uireload/icons/ClockFilled";
+import PersonFilledIcon from "uireload/icons/PersonFilled";
 import SidebarLists from "@/components/Blog/Sidebar/SidebarLists/SidebarLists";
 import SidebarCards from "@/components/Blog/Sidebar/SidebarCards/SidebarCards";
 import DisqusComments from "@/components/Disqus/Disqus";
@@ -54,15 +54,15 @@ const BlogPage = async ({ metadata, content }: Props) => {
               </div>
               <div className={styles.blogInfo}>
                 <div className={styles.blogInfoItem}>
-                  <CalendarTodayIcon className={styles.icon} fontSize="small" />
+                  <CalendarTodayFilledIcon className={styles.icon} size="1.25rem" />
                   {formatDate(date)}
                 </div>
                 <div className={styles.blogInfoItem}>
-                  <PersonIcon className={styles.icon} fontSize="small" />
+                  <PersonFilledIcon className={styles.icon} size="1.25rem" />
                   <div>{author}</div>
                 </div>
                 <div className={styles.blogInfoItem}>
-                  <AccessTimeIcon className={styles.icon} fontSize="small" />
+                  <ClockFilledIcon className={styles.icon} size="1.25rem" />
                   <div>{`${readTime} min read`}</div>
                 </div>
               </div>

@@ -1,4 +1,4 @@
-import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
+import PiggyBankFilledIcon from "uireload/icons/PiggyBankFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
 import { CalculatorType, Config } from "@/types/ConfigTypes";
@@ -17,7 +17,7 @@ const LumpsumPage = async () => {
     <CalculatorPageShell
       title="Lumpsum Investment Calculator"
       subtitle="Calculate Lumpsum Investment Returns"
-      icon={<SavingsRoundedIcon />}
+      icon={<PiggyBankFilledIcon />}
       highlights={["One-time investment", "Compound growth", "Live results"]}
       learn={<LumpsumPageInformation />}
       faqs={<FAQs faqs={faqs} />}

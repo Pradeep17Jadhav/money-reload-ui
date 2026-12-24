@@ -4,8 +4,8 @@ import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import classnames from "classnames";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
+import AppsFilledIcon from "uireload/icons/AppsFilled";
+import CloseIcon from "uireload/icons/Close";
 import { Drawer, IconButton } from "@/components/Elements";
 import { APP_NAV_PAGES, PATHS, isActivePath } from "@/constants/path";
 import NavList from "../NavList/NavList";
@@ -47,7 +47,7 @@ const MobileTabBar = () => {
               className={classnames(styles.link, { [styles.active]: active })}
             >
               <span className={styles.pill}>
-                <Icon fontSize="small" />
+                <Icon size="1.25rem" />
               </span>
               <span className={styles.label}>{page.label}</span>
             </Link>
@@ -61,7 +61,7 @@ const MobileTabBar = () => {
           className={classnames(styles.link, { [styles.active]: !isOnTab })}
         >
           <span className={styles.pill}>
-            <AppsRoundedIcon fontSize="small" />
+            <AppsFilledIcon size="1.25rem" />
           </span>
           <span className={styles.label}>More</span>
         </button>
@@ -78,7 +78,7 @@ const MobileTabBar = () => {
         <div className={styles.sheetHeader}>
           <h2 className={styles.sheetTitle}>All pages</h2>
           <IconButton size="sm" onClick={closeMore} aria-label="Close">
-            <CloseRoundedIcon fontSize="small" />
+            <CloseIcon size="1.25rem" />
           </IconButton>
         </div>
         <NavList

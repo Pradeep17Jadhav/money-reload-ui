@@ -1,4 +1,4 @@
-import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
+import EventRepeatFilledIcon from "uireload/icons/EventRepeatFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
 import { CalculatorType, Config } from "@/types/ConfigTypes";
@@ -17,7 +17,7 @@ const RDPage = async () => {
     <CalculatorPageShell
       title="Recurring Deposit (RD) Calculator"
       subtitle="Calculate Recurring Deposit Interest & Maturity Value"
-      icon={<EventRepeatRoundedIcon />}
+      icon={<EventRepeatFilledIcon />}
       highlights={["Monthly deposits", "Quarterly compounding", "Live results"]}
       learn={<RDPageInformation />}
       faqs={<FAQs faqs={faqs} />}

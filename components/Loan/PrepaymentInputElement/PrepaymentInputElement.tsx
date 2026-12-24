@@ -1,14 +1,14 @@
 "use client";
 
+import { Tooltip } from "uireload";
 import { useCallback } from "react";
 import { IconButton } from "@/components/Elements";
 import { Dayjs } from "dayjs";
 import PaymentInputItem from "@/components/Common/PaymentInput/PaymentInputItem";
 import { PrepaymentInterval } from "@/hooks/Loan/usePrepayments";
-import Tooltip from "@mui/material/Tooltip";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import BookmarkAddOutlinedIcon from "@mui/icons-material/BookmarkAddOutlined";
-import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import AddIcon from "uireload/icons/Add";
+import BookmarkAddOutlinedIcon from "uireload/icons/BookmarkAddOutlined";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import {
   PrepaymentsActionType,
   usePrepaymentsProvider,
@@ -113,14 +113,14 @@ const PrepaymentInputElement = ({ onSaveCalculations }: Props) => {
                 prepayment.id,
               )}
             />
-            <Tooltip title="Remove">
+            <Tooltip label="Remove">
               <IconButton
                 size="sm"
                 className={styles.removeButton}
                 aria-label="Remove prepayment"
                 onClick={onRemove(prepayment.startDate, prepayment.id)}
               >
-                <DeleteOutlineRoundedIcon fontSize="small" />
+                <DeleteOutlinedIcon size="1.25rem" />
               </IconButton>
             </Tooltip>
           </div>
@@ -133,7 +133,7 @@ const PrepaymentInputElement = ({ onSaveCalculations }: Props) => {
           className={styles.addButton}
           onClick={onAddPrepaymentClick}
         >
-          <AddRoundedIcon fontSize="small" aria-hidden="true" />
+          <AddIcon size="1.25rem" aria-hidden="true" />
           Add Prepayment
         </button>
 
@@ -144,7 +144,7 @@ const PrepaymentInputElement = ({ onSaveCalculations }: Props) => {
             className={styles.saveButton}
             onClick={onSaveCalculations}
           >
-            <BookmarkAddOutlinedIcon fontSize="small" aria-hidden="true" />
+            <BookmarkAddOutlinedIcon size="1.25rem" aria-hidden="true" />
             Save Calculations
           </button>
         )}

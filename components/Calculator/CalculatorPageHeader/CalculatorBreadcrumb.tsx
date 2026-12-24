@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Breadcrumbs } from "uireload";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import ChevronRightIcon from "uireload/icons/ChevronRight";
 
 import styles from "./CalculatorPageHeader.module.css";
 
@@ -16,7 +16,7 @@ const CalculatorBreadcrumb = ({ title }: { title: string }) => (
     ]}
     label="Breadcrumb"
     linkComponent={Link}
-    separator={<ChevronRightRoundedIcon fontSize="inherit" />}
+    separator={<ChevronRightIcon />}
     underline="none"
     wrap={false}
   />

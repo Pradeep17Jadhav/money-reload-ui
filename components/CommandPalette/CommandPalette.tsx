@@ -31,7 +31,7 @@ const CommandPalette = ({ open, onClose }: Props) => {
         label,
         description: hint,
         group: section,
-        icon: <Icon fontSize="small" />,
+        icon: <Icon size="1.25rem" />,
         keywords: keywords ? [keywords] : undefined,
         onSelect: () => router.push(to),
       })),

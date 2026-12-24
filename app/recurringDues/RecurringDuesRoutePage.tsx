@@ -11,7 +11,7 @@ import {
   LoadingState,
   WorkspacePage,
 } from "@/components/Workspace";
-import EventRepeatOutlinedIcon from "@mui/icons-material/EventRepeatOutlined";
+import EventRepeatOutlinedIcon from "uireload/icons/EventRepeatOutlined";
 
 import styles from "@/components/Recurring/RecurringPages.module.css";
 import RecurringItemCard from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
@@ -98,7 +98,7 @@ const RecurringDuesPage = () => {
           <LoadingState label="Loading dues" />
         ) : filtered.length === 0 ? (
           <EmptyState
-            icon={<EventRepeatOutlinedIcon />}
+            icon={<EventRepeatOutlinedIcon size="1.5rem" />}
             title="No dues"
             message="Nothing in this tab for the selected month."
           />

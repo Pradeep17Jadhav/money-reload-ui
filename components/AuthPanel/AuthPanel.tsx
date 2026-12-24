@@ -1,6 +1,6 @@
 import { useCallback, useId } from "react";
 import Link from "next/link";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import CheckCircleFilledIcon from "uireload/icons/CheckCircleFilled";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import AuthBanner from "./AuthBanner";
 import AuthSubmitButton from "./AuthSubmitButton";
@@ -70,7 +70,7 @@ const AuthPanel = ({
           <ul className={styles.asideList}>
             {BENEFITS.map((benefit) => (
               <li key={benefit}>
-                <CheckCircleRoundedIcon fontSize="small" />
+                <CheckCircleFilledIcon size="1.25rem" />
                 {benefit}
               </li>
             ))}

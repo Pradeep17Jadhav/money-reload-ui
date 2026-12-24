@@ -3,8 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import classnames from "classnames";
-import RepeatRoundedIcon from "@mui/icons-material/RepeatRounded";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import ChevronRightIcon from "uireload/icons/ChevronRight";
+import RepeatIcon from "uireload/icons/Repeat";
 import { formatPaise } from "@/helpers/money";
 import { formatDateOnly } from "@/helpers/dates";
 import { formatFrequency } from "@/sdk/finance/recurring";
@@ -39,7 +39,7 @@ const RecurringItemCard = ({ item }: Props) => {
       data-testid="recurring-item-card"
     >
       <div className={styles.iconWrap} aria-hidden>
-        <RepeatRoundedIcon fontSize="small" />
+        <RepeatIcon size="1.25rem" />
       </div>
       <div className={styles.body}>
         <div className={styles.title}>{item.title}</div>
@@ -56,7 +56,7 @@ const RecurringItemCard = ({ item }: Props) => {
         </div>
         <div className={styles.due}>{dueText}</div>
       </div>
-      <ChevronRightRoundedIcon className={styles.chevron} aria-hidden />
+      <ChevronRightIcon size="1.5rem" className={styles.chevron} aria-hidden />
     </Link>
   );
 };

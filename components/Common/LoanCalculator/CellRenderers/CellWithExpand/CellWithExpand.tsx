@@ -1,5 +1,5 @@
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import ChevronDownIcon from "uireload/icons/ChevronDown";
+import ChevronUpIcon from "uireload/icons/ChevronUp";
 import { TableCell } from "@/components/Elements";
 import { YEAR_COLUMN_WIDTH } from "../../constants";
 
@@ -30,7 +30,7 @@ const CellWithExpand = ({ value, isExpanded, align }: Props) => {
     >
       <div className={styles.renderer}>
         <span className={styles.chevron} aria-hidden="true">
-          {isExpanded ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+          {isExpanded ? <ChevronUpIcon size="1.5rem" /> : <ChevronDownIcon size="1.5rem" />}
         </span>
         {value}
       </div>

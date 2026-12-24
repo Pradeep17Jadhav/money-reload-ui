@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
-import AddShoppingCartOutlinedIcon from "@mui/icons-material/AddShoppingCartOutlined";
-import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
-import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
-import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import ArrowLeftIcon from "uireload/icons/ArrowLeft";
+import BanknotesOutlinedIcon from "uireload/icons/BanknotesOutlined";
+import CartAddOutlinedIcon from "uireload/icons/CartAddOutlined";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
+import SyncIcon from "uireload/icons/Sync";
+import TagOutlinedIcon from "uireload/icons/TagOutlined";
 import { SelectField } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import {
@@ -175,21 +175,21 @@ const FundDetailRoutePage = () => {
           fund ? (
             <>
               <Link href={PATHS.MUTUAL_FUNDS} className={styles.action}>
-                <ArrowBackRoundedIcon fontSize="small" /> All funds
+                <ArrowLeftIcon size="1.25rem" /> All funds
               </Link>
               <button
                 type="button"
                 className={styles.action}
                 onClick={() => setDialog("buy")}
               >
-                <AddShoppingCartOutlinedIcon fontSize="small" /> Purchase
+                <CartAddOutlinedIcon size="1.25rem" /> Purchase
               </button>
               <button
                 type="button"
                 className={styles.action}
                 onClick={() => setDialog("sip")}
               >
-                <AutorenewOutlinedIcon fontSize="small" /> SIP
+                <SyncIcon size="1.25rem" /> SIP
               </button>
               <button
                 type="button"
@@ -197,21 +197,21 @@ const FundDetailRoutePage = () => {
                 onClick={() => setDialog("redeem")}
                 disabled={figures?.units === 0}
               >
-                <SellOutlinedIcon fontSize="small" /> Redeem
+                <TagOutlinedIcon size="1.25rem" /> Redeem
               </button>
               <button
                 type="button"
                 className={styles.action}
                 onClick={() => setDialog("dividend")}
               >
-                <PaymentsOutlinedIcon fontSize="small" /> Payout
+                <BanknotesOutlinedIcon size="1.25rem" /> Payout
               </button>
               <button
                 type="button"
                 className={`${styles.action} ${styles.danger}`}
                 onClick={() => setDialog("delete")}
               >
-                <DeleteOutlineOutlinedIcon fontSize="small" /> Delete
+                <DeleteOutlinedIcon size="1.25rem" /> Delete
               </button>
             </>
           ) : null
@@ -414,7 +414,7 @@ const FundDetailRoutePage = () => {
                                 })
                               }
                             >
-                              <DeleteOutlineOutlinedIcon fontSize="small" />
+                              <DeleteOutlinedIcon size="1.25rem" />
                             </button>
                           ) : null}
                         </td>
@@ -497,7 +497,7 @@ const FundDetailRoutePage = () => {
                                 })
                               }
                             >
-                              <DeleteOutlineOutlinedIcon fontSize="small" />
+                              <DeleteOutlinedIcon size="1.25rem" />
                             </button>
                           </td>
                         </tr>
@@ -545,7 +545,7 @@ const FundDetailRoutePage = () => {
                                 })
                               }
                             >
-                              <DeleteOutlineOutlinedIcon fontSize="small" />
+                              <DeleteOutlinedIcon size="1.25rem" />
                             </button>
                           </td>
                         </tr>

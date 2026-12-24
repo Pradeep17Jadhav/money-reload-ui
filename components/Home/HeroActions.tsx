@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import ArrowRightIcon from "uireload/icons/ArrowRight";
 import { ActionButton } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
 import { PATHS } from "@/constants/path";
@@ -20,7 +20,7 @@ const HeroActions = () => {
         href="/calculators"
         variant="solid"
         size="lg"
-        endIcon={<ArrowForwardRoundedIcon />}
+        endIcon={<ArrowRightIcon size="1.5rem" />}
       >
         Explore calculators
       </ActionButton>

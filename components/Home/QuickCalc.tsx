@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import ArrowRightIcon from "uireload/icons/ArrowRight";
 import { Slider } from "@/components/Elements";
 import { useCurrency } from "@/contexts/currency";
 import { calculateEmi } from "@/sdk/finance/loan";
@@ -192,7 +192,7 @@ const QuickCalc = () => {
 
       <Link href={MODES[mode].href} className={styles.more}>
         Open the full {MODES[mode].tab} calculator
-        <ArrowForwardRoundedIcon fontSize="small" />
+        <ArrowRightIcon size="1.25rem" />
       </Link>
     </div>
   );

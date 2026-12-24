@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
-import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import DownloadIcon from "uireload/icons/Download";
+import InsightsOutlinedIcon from "uireload/icons/InsightsOutlined";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import {
@@ -99,7 +99,7 @@ const GainsYear = ({ year }: { year: CapitalGainsYear }) => (
           )
         }
       >
-        <FileDownloadOutlinedIcon fontSize="small" />
+        <DownloadIcon size="1.25rem" />
         <span>CSV</span>
       </button>
     </div>
@@ -274,7 +274,7 @@ const PortfolioPage = () => {
           ) : null}
           {empty ? (
             <EmptyState
-              icon={<InsightsOutlinedIcon />}
+              icon={<InsightsOutlinedIcon size="1.5rem" />}
               title="Nothing to show yet."
               message={
                 <>

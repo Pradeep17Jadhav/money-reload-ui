@@ -21,4 +21,17 @@
   .root :global(.uir-date-field__input) {
     font-weight: 550;
   }
+
+  .root[data-invalid] {
+    --uir-date-field-border: var(--loss);
+    --uir-date-field-border-hover: var(--loss);
+    --uir-date-field-ring: var(--loss);
+  }
+
+  .helper {
+    margin: 3px 14px 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.66;
+  }
 }

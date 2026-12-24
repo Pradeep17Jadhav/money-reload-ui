@@ -13,8 +13,6 @@ type Props<T> = Omit<
   error?: boolean;
 };
 
-const keepAll = <T,>(options: readonly T[]): readonly T[] => options;
-
 /**
  * A text box that suggests matches the server found, so nothing is filtered again here.
  *
@@ -25,7 +23,6 @@ const SearchField = <T,>({
   allowCustomValue = false,
   className,
   error = false,
-  options,
   popupClassName,
   ...props
 }: Props<T>) => (
@@ -35,14 +32,12 @@ const SearchField = <T,>({
     autoHighlight={false}
     className={classnames(styles.root, className)}
     classNames={{ helper: styles.helper }}
-    filterOptions={keepAll}
+    filterOptions={false}
+    floatingLabel={Boolean(props.label)}
     fullWidth
     invalid={error}
-    options={options}
-    popupClassName={classnames(styles.popup, popupClassName, {
-      [styles.hidden]:
-        allowCustomValue && !props.loading && options.length === 0,
-    })}
+    noOptionsText={allowCustomValue ? null : undefined}
+    popupClassName={classnames(styles.popup, popupClassName)}
   />
 );
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import AddIcon from "@mui/icons-material/Add";
+import AddIcon from "uireload/icons/Add";
 import {
   DialogActions,
   DialogContent,
@@ -279,7 +279,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
             disabled={!canHaveBills(card)}
             data-testid="card-bills-add"
           >
-            <AddIcon fontSize="small" />
+            <AddIcon size="1.25rem" />
             Add bill
           </button>
         </DialogActions>

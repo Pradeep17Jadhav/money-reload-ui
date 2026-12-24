@@ -12,7 +12,7 @@ import {
   LoadingState,
   WorkspacePage,
 } from "@/components/Workspace";
-import RepeatOutlinedIcon from "@mui/icons-material/RepeatOutlined";
+import RepeatIcon from "uireload/icons/Repeat";
 import { formatFrequency } from "@/sdk/finance/recurring";
 
 import styles from "@/components/Recurring/RecurringPages.module.css";
@@ -99,7 +99,7 @@ const RecurringItemsPage = () => {
           <LoadingState label="Loading recurring items" />
         ) : filtered.length === 0 ? (
           <EmptyState
-            icon={<RepeatOutlinedIcon />}
+            icon={<RepeatIcon size="1.5rem" />}
             title="No recurring items"
             message="Nothing in this tab."
           />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import AddIcon from "@mui/icons-material/Add";
+import AddIcon from "uireload/icons/Add";
 import type { ReactNode } from "react";
 
 import styles from "./AddButton.module.css";
@@ -21,7 +21,7 @@ const AddButton = ({ children, onClick, href, className }: Props) => {
       : children;
   const content = (
     <>
-      <AddIcon fontSize="small" />
+      <AddIcon size="1.25rem" />
       <span>{label}</span>
     </>
   );

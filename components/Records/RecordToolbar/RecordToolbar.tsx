@@ -1,6 +1,6 @@
 import { useCallback, useId, useState } from "react";
-import AddIcon from "@mui/icons-material/Add";
-import FilterListIcon from "@mui/icons-material/FilterList";
+import AddIcon from "uireload/icons/Add";
+import FilterListIcon from "uireload/icons/FilterList";
 import { Popover, SelectField, TextField } from "@/components/Elements";
 import type { SelectOption } from "@/constants/records";
 import { SEARCH_MAX_LENGTH } from "@/constants/records";
@@ -165,7 +165,7 @@ const RecordToolbar = ({
         }
         data-testid="records-filter-toggle"
       >
-        <FilterListIcon fontSize="small" />
+        <FilterListIcon size="1.25rem" />
         {activeFilterCount > 0 && (
           <span className={styles.filterCount} data-testid="records-filter-count">
             {activeFilterCount}
@@ -334,7 +334,7 @@ const RecordToolbar = ({
           onClick={onAdd}
           data-testid="records-add"
         >
-          <AddIcon fontSize="small" />
+          <AddIcon size="1.25rem" />
           {addLabel}
         </button>
       </div>

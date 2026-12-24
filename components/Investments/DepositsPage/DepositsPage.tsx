@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import dayjs from "dayjs";
-import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
+import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import { FieldGroup } from "@/components/Records/Field/Field";
@@ -253,7 +253,7 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
           <LoadingState label={`Loading ${config.noun}s`} />
         ) : rows.length === 0 ? (
           <EmptyState
-            icon={<SavingsOutlinedIcon />}
+            icon={<PiggyBankOutlinedIcon size="1.5rem" />}
             title={`No ${config.noun}s yet.`}
             message="Add one to see its value today and at maturity."
             action={

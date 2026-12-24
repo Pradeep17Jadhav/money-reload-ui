@@ -5,7 +5,7 @@ import Link from "next/link";
 import classnames from "classnames";
 import { DataTable, useStoredState } from "uireload";
 import type { DataTableColumn, DataTableSort } from "uireload";
-import ViewColumnOutlinedIcon from "@mui/icons-material/ViewColumnOutlined";
+import ViewColumnOutlinedIcon from "uireload/icons/ViewColumnOutlined";
 import { Checkbox, Popover } from "@/components/Elements";
 import {
   Money,
@@ -284,7 +284,7 @@ const HoldingsTable = ({ holdings }: Props) => {
             onClick={(event) => setChooserAnchor(event.currentTarget)}
             data-testid="holdings-columns-button"
           >
-            <ViewColumnOutlinedIcon fontSize="small" />
+            <ViewColumnOutlinedIcon size="1.25rem" />
             Columns
           </button>
           <Popover

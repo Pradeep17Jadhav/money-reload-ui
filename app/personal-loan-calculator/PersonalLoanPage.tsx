@@ -1,4 +1,4 @@
-import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
+import BanknotesFilledIcon from "uireload/icons/BanknotesFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
 import CommonLoanCalculator from "@/components/Common/LoanCalculator/CommonLoanCalculator/CommonLoanCalculator";
@@ -12,7 +12,7 @@ const PersonalLoanPage = async () => {
     <CalculatorPageShell
       title="Personal Loan Calculator"
       subtitle="Calculate EMI and Tenure with Prepayment Options"
-      icon={<PaymentsRoundedIcon />}
+      icon={<BanknotesFilledIcon />}
       highlights={[
         "Solve for EMI, tenure or rate",
         "Prepayments",

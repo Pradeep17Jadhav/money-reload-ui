@@ -9,8 +9,8 @@ import {
   TableHead,
   TableRow,
 } from "@/components/Elements";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
+import EditOutlinedIcon from "uireload/icons/EditOutlined";
 import Section from "@/components/Section/Section";
 import LargeButton from "@/components/Buttons/LargeButton/LargeButton";
 import { formatPaise } from "@/helpers/money";
@@ -119,7 +119,7 @@ const AdditionalIncomeSection = ({ entries, onChange, onRemove }: Props) => {
                           onClick={() => openEdit(index)}
                           data-testid={`edit-additional-income-${index}`}
                         >
-                          <EditOutlinedIcon fontSize="small" />
+                          <EditOutlinedIcon size="1.25rem" />
                         </button>
                         <button
                           type="button"
@@ -128,7 +128,7 @@ const AdditionalIncomeSection = ({ entries, onChange, onRemove }: Props) => {
                           onClick={() => onRemove(index)}
                           data-testid={`remove-additional-income-${index}`}
                         >
-                          <DeleteOutlineIcon fontSize="small" />
+                          <DeleteOutlinedIcon size="1.25rem" />
                         </button>
                       </TableCell>
                     </TableRow>

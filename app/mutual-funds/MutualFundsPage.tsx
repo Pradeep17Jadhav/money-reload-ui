@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import DonutSmallOutlinedIcon from "@mui/icons-material/DonutSmallOutlined";
-import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
+import DonutChartIcon from "uireload/icons/DonutChart";
+import FileUploadOutlinedIcon from "uireload/icons/FileUploadOutlined";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
@@ -46,7 +46,7 @@ const MutualFundsPage = () => {
               className={styles.ghostButton}
               onClick={() => setImportOpen(true)}
             >
-              <UploadFileOutlinedIcon fontSize="small" />
+              <FileUploadOutlinedIcon size="1.25rem" />
               <span>Import</span>
             </button>
             <AddButton href={PATHS.MUTUAL_FUNDS_NEW}>Add fund</AddButton>
@@ -60,7 +60,7 @@ const MutualFundsPage = () => {
             <LoadingState label="Loading your funds" />
           ) : all.length === 0 ? (
             <EmptyState
-              icon={<DonutSmallOutlinedIcon />}
+              icon={<DonutChartIcon size="1.5rem" />}
               title="No mutual funds yet."
               message="Add a fund you invested in (a lump sum or a SIP), or import your holdings file."
               action={

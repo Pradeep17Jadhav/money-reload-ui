@@ -1,29 +1,28 @@
 import type { ElementType } from "react";
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
-import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
-import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
-import ShowChartOutlinedIcon from "@mui/icons-material/ShowChartOutlined";
-import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
-import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
-import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
-import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
-import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
-import EventRepeatOutlinedIcon from "@mui/icons-material/EventRepeatOutlined";
-import RepeatOutlinedIcon from "@mui/icons-material/RepeatOutlined";
-import SubscriptionsOutlinedIcon from "@mui/icons-material/SubscriptionsOutlined";
-import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
-import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
-import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
-import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
-import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
-import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
-import DonutSmallOutlinedIcon from "@mui/icons-material/DonutSmallOutlined";
-import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
-import CandlestickChartOutlinedIcon from "@mui/icons-material/CandlestickChartOutlined";
+import ArticleOutlinedIcon from "uireload/icons/ArticleOutlined";
+import BankOutlinedIcon from "uireload/icons/BankOutlined";
+import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
+import CreditCardOutlinedIcon from "uireload/icons/CreditCardOutlined";
+import DashboardOutlinedIcon from "uireload/icons/DashboardOutlined";
+import DonutChartIcon from "uireload/icons/DonutChart";
+import EventRepeatOutlinedIcon from "uireload/icons/EventRepeatOutlined";
+import FileTextOutlinedIcon from "uireload/icons/FileTextOutlined";
+import FlagOutlinedIcon from "uireload/icons/FlagOutlined";
+import GavelOutlinedIcon from "uireload/icons/GavelOutlined";
+import InfoOutlinedIcon from "uireload/icons/InfoOutlined";
+import InsightsOutlinedIcon from "uireload/icons/InsightsOutlined";
+import LineChartIcon from "uireload/icons/LineChart";
+import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
+import ReceiptLongOutlinedIcon from "uireload/icons/ReceiptLongOutlined";
+import RepeatIcon from "uireload/icons/Repeat";
+import ShieldOutlinedIcon from "uireload/icons/ShieldOutlined";
+import StorefrontOutlinedIcon from "uireload/icons/StorefrontOutlined";
+import SubscriptionsOutlinedIcon from "uireload/icons/SubscriptionsOutlined";
+import SwapHorizIcon from "uireload/icons/SwapHoriz";
+import SyncIcon from "uireload/icons/Sync";
+import TrendingUpIcon from "uireload/icons/TrendingUp";
+import UsersOutlinedIcon from "uireload/icons/UsersOutlined";
+import WalletOutlinedIcon from "uireload/icons/WalletOutlined";
 
 export const BLOG_PATH = "/blog";
 export const ABOUT_US_PATH = "/about-us";
@@ -94,14 +93,14 @@ export const PRIVATE_PAGES: PrivatePage[] = [
     label: "Loans",
     tooltip: "Loans you are tracking",
     group: "Money",
-    icon: AccountBalanceWalletOutlinedIcon,
+    icon: WalletOutlinedIcon,
   },
   {
     to: PATHS.INCOME,
     label: "Income",
     tooltip: "Income you have recorded",
     group: "Money",
-    icon: TrendingUpOutlinedIcon,
+    icon: TrendingUpIcon,
   },
   {
     to: PATHS.EXPENSES,
@@ -115,7 +114,7 @@ export const PRIVATE_PAGES: PrivatePage[] = [
     label: "Investments",
     tooltip: "Savings and investments you hold",
     group: "Investments",
-    icon: ShowChartOutlinedIcon,
+    icon: LineChartIcon,
   },
   {
     to: PATHS.GOALS,
@@ -136,14 +135,14 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     label: "Fixed Deposits",
     tooltip: "Fixed deposits you hold",
     group: "Investments",
-    icon: SavingsOutlinedIcon,
+    icon: PiggyBankOutlinedIcon,
   },
   {
     to: PATHS.RD,
     label: "Recurring Deposits",
     tooltip: "Recurring deposits you hold",
     group: "Investments",
-    icon: AutorenewOutlinedIcon,
+    icon: SyncIcon,
   },
   {
     to: PATHS.STOCKS,
@@ -157,7 +156,7 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     label: "Mutual Funds",
     tooltip: "Mutual funds and SIPs, at the latest NAV",
     group: "Investments",
-    icon: DonutSmallOutlinedIcon,
+    icon: DonutChartIcon,
   },
   {
     to: PATHS.PORTFOLIO,
@@ -178,14 +177,14 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     label: "Debit Cards",
     tooltip: "Debit cards you hold",
     group: "Cards",
-    icon: PaymentOutlinedIcon,
+    icon: CreditCardOutlinedIcon,
   },
   {
     to: PATHS.TRANSACTIONS,
     label: "Transactions",
     tooltip: "All transactions by date",
     group: "Money",
-    icon: SwapHorizOutlinedIcon,
+    icon: SwapHorizIcon,
   },
   {
     to: PATHS.RECURRING_DUES,
@@ -199,7 +198,7 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     label: "Recurring Items",
     tooltip: "Manage recurring payments",
     group: "Recurring",
-    icon: RepeatOutlinedIcon,
+    icon: RepeatIcon,
   },
   {
     to: PATHS.SUBSCRIPTIONS,
@@ -220,14 +219,14 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     label: "Contacts",
     tooltip: "People you pay",
     group: "Reference",
-    icon: PeopleAltOutlinedIcon,
+    icon: UsersOutlinedIcon,
   },
   {
     to: PATHS.BANK_ACCOUNTS,
     label: "Bank Accounts",
     tooltip: "Bank accounts you hold",
     group: "Reference",
-    icon: AccountBalanceOutlinedIcon,
+    icon: BankOutlinedIcon,
   },
   {
     to: PATHS.BLOG,
@@ -255,7 +254,7 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     label: "Terms",
     tooltip: "Terms and conditions",
     group: "General",
-    icon: DescriptionOutlinedIcon,
+    icon: FileTextOutlinedIcon,
   },
   {
     to: PATHS.LEGAL,
@@ -274,7 +273,7 @@ export const OVERVIEW_PAGE: PrivatePage = {
   label: "Overview",
   tooltip: "Your money at a glance",
   group: "Overview",
-  icon: SpaceDashboardOutlinedIcon,
+  icon: DashboardOutlinedIcon,
 };
 
 /** Order the groups appear in, in the side drawer and the mobile "More" sheet. */

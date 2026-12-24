@@ -1,4 +1,4 @@
-import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
+import ReceiptLongFilledIcon from "uireload/icons/ReceiptLongFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import IncomeTaxCalculatorWithSavedCalculations from "@/components/IncomeTax/IncomeTaxCalculatorWithSavedCalculations/IncomeTaxCalculatorWithSavedCalculations";
 import { getConfig } from "@/helpers/config";
@@ -15,7 +15,7 @@ const IncomeTaxPage = async () => {
     <CalculatorPageShell
       title="Income Tax Calculator"
       subtitle="According to Budget February 2026"
-      icon={<ReceiptLongRoundedIcon />}
+      icon={<ReceiptLongFilledIcon />}
       highlights={[
         "Old vs new regime",
         "Slab-wise breakdown",

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import classnames from "classnames";
 import { useMediaQuery } from "uireload";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import ChevronUpIcon from "uireload/icons/ChevronUp";
 import { IconButton } from "@/components/Elements";
 import { BELOW_MD_QUERY } from "@/constants/breakpoints";
 
@@ -34,7 +34,7 @@ const ScrollToTop = () => {
       size="lg"
       className={classnames(styles.button, { [styles.visible]: visible })}
     >
-      <KeyboardArrowUpIcon />
+      <ChevronUpIcon size="1.5rem" />
     </IconButton>
   );
 };

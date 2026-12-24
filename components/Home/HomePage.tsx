@@ -1,19 +1,19 @@
 import Link from "next/link";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import ArrowOutwardRoundedIcon from "@mui/icons-material/ArrowOutwardRounded";
-import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
-import CalculateRoundedIcon from "@mui/icons-material/CalculateRounded";
-import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
-import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
-import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
-import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
-import HomeWorkRoundedIcon from "@mui/icons-material/HomeWorkRounded";
-import ReceiptOutlinedIcon from "@mui/icons-material/ReceiptOutlined";
-import CreditCardRoundedIcon from "@mui/icons-material/CreditCardRounded";
-import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
-import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
-import TelegramIcon from "@mui/icons-material/Telegram";
-import ShowChartRoundedIcon from "@mui/icons-material/ShowChartRounded";
+import ArrowUpRightIcon from "uireload/icons/ArrowUpRight";
+import BankFilledIcon from "uireload/icons/BankFilled";
+import CalculatorFilledIcon from "uireload/icons/CalculatorFilled";
+import CheckCircleFilledIcon from "uireload/icons/CheckCircleFilled";
+import CreditCardFilledIcon from "uireload/icons/CreditCardFilled";
+import EventRepeatFilledIcon from "uireload/icons/EventRepeatFilled";
+import FlagFilledIcon from "uireload/icons/FlagFilled";
+import HomeWorkFilledIcon from "uireload/icons/HomeWorkFilled";
+import LineChartIcon from "uireload/icons/LineChart";
+import PiggyBankFilledIcon from "uireload/icons/PiggyBankFilled";
+import ReceiptLongFilledIcon from "uireload/icons/ReceiptLongFilled";
+import ReceiptOutlinedIcon from "uireload/icons/ReceiptOutlined";
+import SyncIcon from "uireload/icons/Sync";
+import TelegramFilledIcon from "uireload/icons/TelegramFilled";
+import TrendingUpIcon from "uireload/icons/TrendingUp";
 import QuickCalc from "./QuickCalc";
 import HeroActions from "./HeroActions";
 
@@ -24,55 +24,55 @@ const TOOLS = [
     href: "/loan-emi-calculator",
     title: "Loan EMI",
     text: "Solve for the EMI, the tenure or the interest rate. Add prepayments and edit the amortisation table month by month.",
-    icon: CalculateRoundedIcon,
+    icon: CalculatorFilledIcon,
     size: "wide",
   },
   {
     href: "/sip-calculator",
     title: "SIP",
     text: "Monthly investing with annual step-ups and an opening lump sum.",
-    icon: TrendingUpRoundedIcon,
+    icon: TrendingUpIcon,
     size: "tall",
   },
   {
     href: "/income-tax-calculator",
     title: "Income tax",
     text: "Old vs new regime, side by side.",
-    icon: ReceiptLongRoundedIcon,
+    icon: ReceiptLongFilledIcon,
   },
   {
     href: "/fd-calculator",
     title: "Fixed deposit",
     text: "Maturity value and interest earned.",
-    icon: AccountBalanceRoundedIcon,
+    icon: BankFilledIcon,
   },
   {
     href: "/rd-calculator",
     title: "Recurring deposit",
     text: "What monthly deposits grow into.",
-    icon: EventRepeatRoundedIcon,
+    icon: EventRepeatFilledIcon,
   },
   {
     href: "/lumpsum-calculator",
     title: "Lumpsum",
     text: "Growth of a one-time investment.",
-    icon: SavingsRoundedIcon,
+    icon: PiggyBankFilledIcon,
   },
   {
     href: "/mortgage-calculator",
     title: "Mortgage",
     text: "Home loan repayments with prepayments.",
-    icon: HomeWorkRoundedIcon,
+    icon: HomeWorkFilledIcon,
   },
 ] as const;
 
 const WORKSPACE_FEATURES = [
   { icon: ReceiptOutlinedIcon, title: "Expenses & income", text: "Every rupee in and out, by day, category and payment mode." },
-  { icon: CalculateRoundedIcon, title: "Loans", text: "EMIs, outstanding balance and the interest still to pay." },
-  { icon: ShowChartRoundedIcon, title: "Investments", text: "SIPs, FDs and RDs valued with the same maths as the calculators." },
-  { icon: CreditCardRoundedIcon, title: "Cards", text: "Credit limits, bills due and what is still unpaid." },
-  { icon: AutorenewRoundedIcon, title: "Recurring & subscriptions", text: "Upcoming dues before they surprise you." },
-  { icon: FlagRoundedIcon, title: "Goals", text: "Targets, progress and how far there is to go." },
+  { icon: CalculatorFilledIcon, title: "Loans", text: "EMIs, outstanding balance and the interest still to pay." },
+  { icon: LineChartIcon, title: "Investments", text: "SIPs, FDs and RDs valued with the same maths as the calculators." },
+  { icon: CreditCardFilledIcon, title: "Cards", text: "Credit limits, bills due and what is still unpaid." },
+  { icon: SyncIcon, title: "Recurring & subscriptions", text: "Upcoming dues before they surprise you." },
+  { icon: FlagFilledIcon, title: "Goals", text: "Targets, progress and how far there is to go." },
 ];
 
 const STEPS = [
@@ -103,7 +103,7 @@ const HomePage = () => (
           {["No sign-up for calculators", "Works in your currency", "Built for phones too"].map(
             (item) => (
               <li key={item}>
-                <CheckCircleRoundedIcon fontSize="small" aria-hidden="true" />
+                <CheckCircleFilledIcon size="1.25rem" aria-hidden="true" />
                 {item}
               </li>
             ),
@@ -150,17 +150,17 @@ const HomePage = () => (
               className={`${styles.tile} ${size ? styles[size] : ""}`}
             >
               <span className={styles.tileIcon}>
-                <Icon />
+                <Icon size="1.5rem" />
               </span>
               <span className={styles.tileTitle}>{tool.title}</span>
               <span className={styles.tileText}>{tool.text}</span>
-              <ArrowOutwardRoundedIcon className={styles.tileArrow} aria-hidden="true" />
+              <ArrowUpRightIcon size="1.5rem" className={styles.tileArrow} aria-hidden="true" />
             </Link>
           );
         })}
         <Link href="/calculators" className={`${styles.tile} ${styles.tileAll}`}>
           <span className={styles.tileTitle}>See every calculator</span>
-          <ArrowOutwardRoundedIcon className={styles.tileArrow} aria-hidden="true" />
+          <ArrowUpRightIcon size="1.5rem" className={styles.tileArrow} aria-hidden="true" />
         </Link>
       </div>
     </section>
@@ -180,7 +180,7 @@ const HomePage = () => (
           {WORKSPACE_FEATURES.map(({ icon: Icon, title, text }) => (
             <li key={title}>
               <span className={styles.featureIcon}>
-                <Icon fontSize="small" />
+                <Icon size="1.25rem" />
               </span>
               <span>
                 <strong>{title}</strong>
@@ -218,7 +218,7 @@ const HomePage = () => (
           ))}
         </div>
         <div className={styles.mockTelegram}>
-          <TelegramIcon fontSize="small" /> “spent 450 on lunch” → added to Expenses
+          <TelegramFilledIcon size="1.25rem" /> “spent 450 on lunch” → added to Expenses
         </div>
       </div>
     </section>

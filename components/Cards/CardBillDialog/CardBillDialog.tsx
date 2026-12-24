@@ -2,21 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  DateField,
   DialogActions,
   DialogContent,
   DialogTitle,
+  MonthField,
   SelectField,
   Spinner,
   TextField,
 } from "@/components/Elements";
-import dayjs from "dayjs";
-import type { Dayjs } from "dayjs";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import CurrencyRupee from "@mui/icons-material/CurrencyRupee";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatDateOnly, formatMonthOnly, todayAsMonth } from "@/helpers/dates";
@@ -39,6 +36,7 @@ type Props = {
   onSaved: () => void;
 };
 
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /** Paise back to the rupees the user types, without a trailing `.00` they did not enter. */
@@ -102,16 +100,15 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
   }, []);
 
   const handleMonth = useCallback(
-    (next: Dayjs | null) => {
-      setMonth(next ? next.format("YYYY-MM") : "");
+    (next: string | null) => {
+      setMonth(next ?? "");
       clearError("month");
     },
     [clearError]
   );
 
   const handlePaymentDate = useCallback(
-    (next: Dayjs | null) => {
-      const value = next ? next.format("YYYY-MM-DD") : "";
+    (value: string) => {
       setPaymentDate(value);
 
       // Clearing the date makes the bill pending, and a source without a date describes a
@@ -163,6 +160,10 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
 
     if (hasDate && !hasSource) {
       nextErrors.paymentSource = "Choose how the bill was paid.";
+    }
+
+    if (hasDate && !DATE_PATTERN.test(paymentDate)) {
+      nextErrors.paymentDate = "Enter the date as DD/MM/YYYY.";
     }
 
     if (!hasDate && hasSource) {
@@ -261,24 +262,15 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
           </dl>
         </div>
 
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
           <div className={styles.grid}>
-            <DatePicker
+            <MonthField
+              fullWidth
               label="Statement month"
-              views={["year", "month"]}
-              openTo="year"
-              format="MMMM YYYY"
-              value={month ? dayjs(`${month}-01`) : null}
-              onChange={handleMonth}
+              value={month}
+              onValueChange={handleMonth}
               disabled={isSaving}
-              slotProps={{
-                textField: {
-                  size: "small",
-                  fullWidth: true,
-                  error: !!errors.month,
-                  helperText: errors.month ?? " ",
-                },
-              }}
+              invalid={!!errors.month}
+              helperText={errors.month ?? " "}
             />
 
             <TextField
@@ -294,26 +286,20 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
               helperText={errors.amount}
               reserveHelperSpace
               disabled={isSaving}
-              startAdornment={<CurrencyRupee fontSize="small" />}
+              startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
               step="0.01"
               min={0}
               data-testid="card-bill-amount"
             />
 
-            <DatePicker
+            <DateField
+              fullWidth
               label="Payment date"
-              format="DD/MM/YYYY"
-              value={paymentDate ? dayjs(paymentDate) : null}
-              onChange={handlePaymentDate}
+              value={paymentDate}
+              onValueChange={handlePaymentDate}
               disabled={isSaving}
-              slotProps={{
-                textField: {
-                  size: "small",
-                  fullWidth: true,
-                  error: !!errors.paymentDate,
-                  helperText: errors.paymentDate ?? " ",
-                },
-              }}
+              error={!!errors.paymentDate}
+              helperText={errors.paymentDate ?? " "}
             />
 
             <SelectField
@@ -348,7 +334,6 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
               />
             </div>
           </div>
-        </LocalizationProvider>
 
         <p className={styles.helper}>
           Leave the payment date and source blank while the bill is unpaid. A paid bill can be

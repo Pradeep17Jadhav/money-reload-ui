@@ -2,10 +2,9 @@
 
 import React from "react";
 import classnames from "classnames";
-import { useStoredState } from "uireload";
-import Tooltip from "@mui/material/Tooltip";
-import KeyboardDoubleArrowLeftRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowLeftRounded";
-import KeyboardDoubleArrowRightRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowRightRounded";
+import { useStoredState, Tooltip } from "uireload";
+import ChevronsLeftIcon from "uireload/icons/ChevronsLeft";
+import ChevronsRightIcon from "uireload/icons/ChevronsRight";
 import { IconButton } from "@/components/Elements";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import SidebarNav from "../SidebarNav/SidebarNav";
@@ -40,7 +39,7 @@ const SideDrawer = () => {
         <SidebarNav collapsed={collapsed} />
       </div>
       <div className={styles.footer}>
-        <Tooltip title={toggleLabel} placement="right">
+        <Tooltip label={toggleLabel} placement="inline-end">
           <IconButton
             size="sm"
             onClick={toggle}
@@ -48,9 +47,9 @@ const SideDrawer = () => {
             className={styles.toggle}
           >
             {collapsed ? (
-              <KeyboardDoubleArrowRightRoundedIcon fontSize="small" />
+              <ChevronsRightIcon size="1.25rem" />
             ) : (
-              <KeyboardDoubleArrowLeftRoundedIcon fontSize="small" />
+              <ChevronsLeftIcon size="1.25rem" />
             )}
           </IconButton>
         </Tooltip>

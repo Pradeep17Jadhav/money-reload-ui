@@ -4,6 +4,7 @@
  */
 export { default as ActionButton } from "./ActionButton/ActionButton";
 export { default as Checkbox } from "./Checkbox/Checkbox";
+export { default as DateField } from "./DateField/DateField";
 export {
   DialogActions,
   DialogContent,

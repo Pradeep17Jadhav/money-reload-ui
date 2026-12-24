@@ -1,15 +1,4 @@
-.backdrop {
-  position: fixed;
-  z-index: var(--uir-z-index-overlay);
-  inset: 0;
-}
-
 @layer elements {
-  /* `Backdrop` stands in for it: a popover never dims the page. */
-  .ownBackdrop {
-    display: none;
-  }
-
   .root {
     --uir-popover-border: var(--border-color);
     --uir-popover-radius: var(--radius-lg);

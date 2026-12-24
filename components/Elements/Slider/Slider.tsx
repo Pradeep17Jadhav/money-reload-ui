@@ -17,15 +17,11 @@ type Props = {
 };
 
 /** A one-thumb slider. The number itself is shown, and can be typed, next to it. */
-const Slider = ({ className, onValueChange, value, ...props }: Props) => (
+const Slider = ({ className, ...props }: Props) => (
   <UirSlider
     {...props}
     className={classnames(styles.root, className)}
-    classNames={{ header: styles.header }}
-    onValueChange={([next]) => {
-      if (next !== undefined) onValueChange(next);
-    }}
-    value={[value]}
+    hideLabel
   />
 );
 

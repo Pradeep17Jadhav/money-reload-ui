@@ -1,4 +1,4 @@
-import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
+import ReceiptLongFilledIcon from "uireload/icons/ReceiptLongFilled";
 import { ActionButton } from "@/components/Elements";
 import { formatDateOnly, formatMonthOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
@@ -215,7 +215,7 @@ export const cardColumns = (
         card.cardType === CardType.CREDIT ? (
           <ActionButton
             size="sm"
-            startIcon={<ReceiptLongIcon fontSize="small" />}
+            startIcon={<ReceiptLongFilledIcon size="1.25rem" />}
             onClick={() => onViewBills(card)}
             aria-label={`View bills for ${card.title}`}
           >

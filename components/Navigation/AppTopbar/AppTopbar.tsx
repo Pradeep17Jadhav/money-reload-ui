@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import CloseIcon from "uireload/icons/Close";
+import MenuIcon from "uireload/icons/Menu";
 import { Drawer, IconButton } from "@/components/Elements";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
@@ -40,7 +40,7 @@ const AppTopbar = () => {
           aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen(true)}
         >
-          <MenuRoundedIcon />
+          <MenuIcon size="1.5rem" />
         </IconButton>
         <BrandMark />
       </div>
@@ -80,7 +80,7 @@ const AppTopbar = () => {
             onClick={() => setIsMenuOpen(false)}
             className={styles.sheetClose}
           >
-            <CloseRoundedIcon />
+            <CloseIcon size="1.5rem" />
           </IconButton>
         </div>
         <div className={styles.sheetBody}>
