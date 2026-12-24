@@ -27,14 +27,14 @@ npm run start          # next start
 npm test               # jest
 npm run test:watch
 npx tsc --noEmit       # TypeScript check
-npx eslint .           # flat config in eslint.config.mjs
+npm run lint           # eslint, flat config in eslint.config.mjs
 ```
 
 Known baseline issues (do **not** silently "fix" unrelated problems):
 
-- `npm run lint` is broken: it calls `next lint`, which was removed in Next 16. Use `npx eslint .`.
-- Direct `npx eslint .` currently fails on an existing circular plugin/config reference.
-- `npm test -- --runInBand` is green: **81 suites / 862 tests pass**, 0 failures. The legacy page
+- `npm run lint` has no errors. It warns about `<img>` and about state set in an effect, which is new in
+  this version of the rules; do not add more of either.
+- `npm test -- --runInBand` is green: **117 suites / 1,091 tests pass**, 0 failures. The legacy page
   suites were consolidated into table-driven suites that mount the real providers; the
   `ImportLoanDialog` assertion drift was corrected to include the user-owned `emiDay: null`. Keep
   the suite green rather than reintroducing "renders without crashing" tests.
@@ -45,7 +45,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 - Next **16.2.1** (App Router, `output: "standalone"`, Turbopack dev), React **19.2.4**,
   TypeScript **5.7** with `strict: true`, Jest 29 + jsdom, Testing Library,
-  uireload 0.8.2 for the controls, MUI 6 for tooltips, date pickers and icons only, dayjs, recharts.
+  uireload 0.9.0 for every control and icon, dayjs, recharts.
 - **2 spaces and double quotes** in production code; Prettier defaults apply (`.prettierrc` only
   overrides MDX `printWidth: 1000`). Legacy `app/**/__tests__/*.tsx` files use tabs; do not copy
   that style into new code.
@@ -68,11 +68,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `react-hooks/exhaustive-deps` is configured as **error**. Do not add new suppressions; a handful
   of existing ones are legacy. `eslint.config.mjs` uses `next/core-web-vitals` + `next/typescript`.
 - CSS Modules use variables from `app/globals.css`; `app/uireloadTheme.css` hands them to
-  uireload and `app/layers.css` ranks the style layers. The theme of what is left on MUI lives in
-  `components/ThemeProvider/ThemeProvider.tsx` with `AppRouterCacheProvider` in `app/layout.tsx`.
-- The Inter font is declared once in `app/fonts.ts` and shared by `app/layout.tsx` and the MUI
-  theme. The theme is built by one `buildTheme(mode)` function; light and dark differ only in the
-  accordion border. Keep it that way.
+  uireload and `app/layers.css` ranks the style layers.
+- The Inter font is declared once in `app/fonts.ts` and used by `app/layout.tsx`. Keep it that way.
 - Shared CSS Modules are composed, not copied: `components/Common/PageStyles/PageStyles.module.css`
   (`pageContainer`, `pageTitle`, `pageSubtitle`, `contentContainer`, `contentSection`,
   `infoSection`, `summaryStack`) and `components/Common/DialogStyles/DialogStyles.module.css`
@@ -84,10 +81,10 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   responsive sizing and close affordance; callers keep their own `DialogTitle`/`DialogContent`/
   `DialogActions` from `components/Elements`. Form-level messages use `DialogBanner` from the same folder. Do not add a
   raw `Dialog` to a feature component.
-- Controls come from `components/Elements`, thin layers over uireload; do not import a MUI control in
-  a feature component. `tone`, `variant` and `size` are uireload's typed strings, never constants of
+- Controls come from `components/Elements`, thin layers over uireload; do not add a second
+  component or icon library. `tone`, `variant` and `size` are uireload's typed strings, never constants of
   our own. A Server Component imports uireload only through a file with `"use client"`.
-  `docs/uireload-migration.md` says what is still on MUI and why.
+  `docs/uireload-migration.md` says what replaced what, and what was kept.
 
 ## Testing strategy
 
@@ -117,10 +114,9 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `--primary-light` are fixed and must keep their values; the rest of the palette (backgrounds,
   foregrounds, borders, shadows `--shadow-xs…lg`, radii `--radius-xs…xl`, `--gradient-hero`,
   `--focus-ring`, `--chart-1…5`, `--appbar-height`, `--drawer-width*`, `--mobile-tabbar-height`)
-  is the v2 contract pinned by `components/ThemeProvider/themeTokens.test.ts`. Add new colours,
+  is the v2 contract pinned by `app/__tests__/themeTokens.test.ts`. Add new colours,
   spacing, radii or type sizes as tokens there, never as literals in a module.
-- `components/ThemeProvider/ThemeProvider.tsx` exports `buildTheme(mode)` for the date pickers and
-  tooltips, styled from the same tokens. Prefer `components/Elements` over local restyling.
+- Prefer `components/Elements` over local restyling.
 - Headings use fluid `clamp()` scales, body copy uses `--leading-*`, interactive elements get a
   visible `:focus-visible` ring, and `prefers-reduced-motion` disables animation. The ambient
   background wash is decorative and derived from theme tokens — do not hard-code light/dark values.
@@ -179,8 +175,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   component's own CSS module. Never introduce fixed widths that can overflow a 320px viewport;
   prefer `max-width: 100%`, wrapping/flex-wrap and the shared spacing tokens.
 - CSS changes must not change behaviour. Characterization tests for the shared pieces live beside
-  them: `components/ThemeProvider/ThemeProvider.test.tsx` (theme overrides in both modes),
-  `components/ThemeProvider/themeTokens.test.ts` (palette + token contract),
+  them: `app/__tests__/themeTokens.test.ts` (palette + token contract),
   `components/Buttons/Buttons.test.tsx` (link/action/toggle behaviour),
   `components/CalculatorBannerItem/CalculatorBannerItem.test.tsx` (tile link, copy, light/dark
   image), `app/calculators/__tests__/CalculatorsPage.component.test.tsx` (config-driven grid) and

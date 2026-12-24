@@ -6,10 +6,7 @@ import type { MultiFilter } from "@/components/Records/RecordToolbar/RecordToolb
 import type { ListQuery } from "@/types/FinanceTypes";
 
 /**
- * MUI's `Select` renders a hidden input carrying the `id`, and an external
- * `<label htmlFor>` does not reach it, so `getByLabelText` cannot see a select at all. That
- * gap is pre-existing and applies to the sort and the multi-selects alike; these helpers look
- * a control up the way its label claims to, by id.
+ * The selects are looked up by id, the way an external `<label htmlFor>` finds them.
  */
 const queryById = (id: string): HTMLElement | null => document.getElementById(id);
 

@@ -153,7 +153,7 @@ describe("importing an income", () => {
     await user.click(await screen.findByRole("option", { name: /FY25-26 salaried/ }));
 
     await user.type(screen.getByTestId("import-income-source"), "Acme Corp");
-    // By the label, not the testid: the testid sits on MUI's hidden input, which cannot be
+    // By the label, not the testid: the testid sits on a hidden input, which cannot be
     // clicked, and this dialog has several dropdowns.
     await user.click(screen.getByRole("button", { name: /payment mode/i }));
     await user.click(await screen.findByRole("option", { name: /NEFT/i }));

@@ -51,7 +51,7 @@ describe("the additional income list", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 
-  it("draws the lines as a MUI table, with the figures on screen", () => {
+  it("draws the lines as a table, with the figures on screen", () => {
     render(
       <AdditionalIncomeSection
         entries={[RENT, { source: "Interest", amount: 15_000_000 }]}

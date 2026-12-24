@@ -13,9 +13,8 @@ const authorisedRequest = jest.fn();
 const onClose = jest.fn();
 const onSaved = jest.fn();
 
-// uireload 0.8.2 draws the whole country list on every key, which is slow under Jest.
-// From 0.9.0 it does not, so this can go back down.
-jest.setTimeout(60000);
+// These fill a whole form key by key, which takes a while on a busy machine.
+jest.setTimeout(20000);
 
 const user = createAuthUser();
 

@@ -302,7 +302,7 @@ describe("importing a loan", () => {
 
     expect(screen.getByTestId("import-calculation-select")).toBeInTheDocument();
 
-    // The testid sits on MUI's hidden input, which cannot be clicked, and this dialog has
+    // The testid sits on a hidden input, which cannot be clicked, and this dialog has
     // several dropdowns — so the label is what identifies the one to press.
     await user.click(screen.getByLabelText("Saved calculation"));
     await user.click(await screen.findByRole("option", { name: "Best case" }));

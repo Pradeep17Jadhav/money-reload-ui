@@ -1,6 +1,6 @@
 # From MUI to uireload
 
-Status on 24 December 2026, with `uireload` 0.8.2. The look, the theme and the behaviour stay
+Status on 24 December 2026, with `uireload` 0.9.0. MUI and emotion are gone. The look, the theme and the behaviour stay
 MoneyReload's own. Where uireload has a fitting component it is used, also when it looks a little different.
 
 ## How it is wired
@@ -10,8 +10,8 @@ MoneyReload's own. Where uireload has a fitting component it is used, also when 
 - `app/layers.css` ranks the style layers. The app's own CSS Modules are not in a layer, so they
   win over uireload without `!important`.
 - `app/uireloadTheme.css` hands the tokens of `app/globals.css` to uireload's `--uir-*` variables.
-- uireload 0.8.2 does not mark its components as client code. A Server Component must therefore
-  import them from a file with `"use client"`, such as `components/Elements/primitives.ts`.
+- `Tooltip` and the icons (`uireload/icons/<Name>`) come straight from uireload. A Server Component
+  imports components from a file with `"use client"`, such as `components/Elements/primitives.ts`.
 - `tone`, `variant` and `size` are uireload's own typed strings. Do not repeat them in constants.
   A map from an app status to a tone ends with `satisfies Record<Status, Tone>`.
 
@@ -57,6 +57,10 @@ The number is how often the component was used before the move.
 | Password fields | `PasswordField` |
 | Month of a loan start and of a prepayment | `MonthField` (uireload `MonthPicker`) |
 | Tables of the blog posts | `BlogTable` (uireload `Table`) |
+| `NavList`: the sidebar, the "More" sheet and the menu of the app bar | `SideNav`, with its groups, tooltips and collapse button |
+| Tabs of `MobileTabBar` | `BottomNav`; "More" is no longer coloured while you are on a page that has no tab |
+| Date pickers | `DateField`, which hands on a typed date that is not valid, so that forms refuse it |
+| Statement month of `CardBillDialog` | `MonthField` |
 
 Most keep their file name and props, so the screens that use them changed little.
 
@@ -78,46 +82,15 @@ Most keep their file name and props, so the screens that use them changed little
 | What | Why |
 | --- | --- |
 | `SelectionButtonsSet` | the caller decides which buttons are active, which can be none |
-| `SideDrawer`, `SidebarNav`, `MobileTabBar`, `AppTopbar`, `ToolsMenu` | the app's frame, a step of its own after the icons |
+| `AppShell` | uireload's `AppShell` would replace the frame that also holds the footer, the ink colours and the 1024px breakpoint, and add nothing |
+| `AppTopbar`, `AppBar`, `ToolsMenu` | search, currency and account beside a wide calculators menu; `Navbar` has no place for that menu |
 | `EntityCard`, `PortfolioHero`, `StepShell` | layout and brand look, with hardly any logic to hand over |
 | Slider and field of the calculators | the slider moves on a curved scale, which uireload's `PresetSlider` does not have |
 | Advance / decline bar | the unchanged share is left empty on purpose |
 | `BankLogo`, charts | images and recharts |
-| `ThemeProvider` | the app follows the system setting through its own tokens, so `ThemeSwitch` and `useColorScheme` have nothing to do |
+| Theme | the app follows the system setting through its own tokens, so `ThemeSwitch` and `useColorScheme` have nothing to do |
 | Search delay in `SchemePicker` and `SymbolPicker` | it also cancels a request that is out of date, so `useDebouncedValue` would only replace half |
 | `localCache`, currency and sign-in storage | values expire, or are stored as plain text that `useStoredState` cannot read |
-
-## Still on MUI, and why
-
-| What | Why | Can move when |
-| --- | --- | --- |
-| `Tooltip` | in 0.8.2 the wrapper of a tooltip takes the focus too, which adds a tab stop to every button | uireload 0.9.0 is published |
-| `DatePicker`, `LocalizationProvider`, also for the statement month of `CardBillDialog` | in 0.8.2 `DateField` does not report a typed date that is not valid, and the forms need that | uireload 0.9.0 is published |
-| `ThemeProvider`, `useMediaQuery` in `ThemeProvider.tsx`, `AppRouterCacheProvider` | the two above need them | those two are gone |
-| `@mui/icons-material` | the icons are a step of their own | uireload 0.9.0 is published |
-
-The emotion packages stay for as long as `@mui/material` does.
-
-## Step 4, once uireload 0.9.0 is published
-
-1. Install 0.9.0 and run the type check and the tests.
-2. Replace the icons, by the table below. The type `SvgIconProps` in `constants/tagIcons.tsx` becomes `IconProps`.
-3. Replace `Tooltip`. Around a button it now belongs to the button: no extra tab stop, and no box around it.
-   `title` is `label` there, and `placement` is `inline-start` or `inline-end` for left or right.
-4. Replace the day pickers with `DateField`, and hold back saving with `onInvalidChange`. The value is a string,
-   `YYYY-MM-DD`, and no longer a dayjs object.
-5. Look at the statement month of `CardBillDialog`. `MonthPicker` is chosen and not typed, so it can use `MonthField`.
-6. Remove the MUI theme, `AppRouterCacheProvider`, `@mui/*` and `@emotion/*`.
-7. Clean up what 0.8.2 made necessary: in `TextField.module.css` the blocks for autofill and for the hint without a label go,
-   the `Backdrop` in `Popover` becomes `backdrop="clear"`, `createFocusRefs` and `useInnerLayerPress` in `Dialog` become
-   `initialFocus="container"`, `SelectField` no longer needs its own `onBlur`, and its blank message is `reserveHelperSpace`,
-   the label that `SelectField` and `SearchField` place on the edge is `floatingLabel`, `keepAll` in `SearchField` is
-   `filterOptions={false}` and its hidden empty list `noOptionsText={null}`, `Slider` takes a plain number and `hideLabel`,
-   `scrollIntoView` in `jest.setup.ts` is not needed, `primitives.ts` is not needed when a page imports from
-   `uireload/components/<name>`, the nine derived colours of each tone in `uireloadTheme.css` can come from
-   `uireload/tones.css`, and `DistributiveOmit` in `SelectField` from `OmitProps`. The minute that `RegisterPanel.test.tsx` and
-   `EditProfileDialog.test.tsx` allow can go down too: closed lists no longer draw their options.
-8. Test by hand: forms with dates, tables on a phone, the palette and the dialogs.
 
 ## Small differences you may notice
 
@@ -131,206 +104,206 @@ The emotion packages stay for as long as `@mui/material` does.
 - Tables, tabs and tiles have uireload's spacing.
 - An email field left empty on the register form now shows its message.
 
-## Icons, for uireload 0.9.0
+## Icons
 
-Not replaced yet. When 0.9.0 is out, swap each import as below, then remove `@mui/icons-material`.
+Every icon was replaced, as below.
 
-| MUI icon                          | uireload icon              | Status           |
-| --------------------------------- | -------------------------- | ---------------- |
-| `AccessTime`                      | `ClockFilled`              | exists           |
-| `AccountBalance`                  | `BankFilled`               | exists           |
-| `AccountBalanceOutlined`          | `BankOutlined`             | exists           |
-| `AccountBalanceRounded`           | `BankFilled`               | exists           |
-| `AccountBalanceWallet`            | `WalletFilled`             | exists           |
-| `AccountBalanceWalletOutlined`    | `WalletOutlined`           | exists           |
-| `AccountCircleOutlined`           | `AccountCircleOutlined`    | exists           |
-| `Add`                             | `Add`                      | exists           |
-| `AddRounded`                      | `Add`                      | exists           |
-| `AddShoppingCartOutlined`         | `CartAddOutlined`          | exists           |
-| `AirlineSeatReclineNormal`        | `SeatFilled`               | exists           |
-| `Apartment`                       | `ApartmentFilled`          | exists           |
-| `ApartmentRounded`                | `ApartmentFilled`          | exists           |
-| `Apple`                           | `AppleFilled`              | exists           |
-| `Apps`                            | `AppsFilled`               | exists           |
-| `AppsRounded`                     | `AppsFilled`               | exists           |
-| `ArrowBackRounded`                | `ArrowLeft`                | exists           |
-| `ArrowDownwardRounded`            | `ArrowDown`                | exists           |
-| `ArrowForwardRounded`             | `ArrowRight`               | exists           |
-| `ArrowOutwardRounded`             | `ArrowUpRight`             | exists           |
-| `ArticleOutlined`                 | `ArticleOutlined`          | exists           |
-| `AutoAwesome`                     | `AISparkleFilled`          | exists           |
-| `AutoGraphRounded`                | `AutoGraph`                | exists           |
-| `AutorenewOutlined`               | `Sync`                     | exists           |
-| `AutorenewRounded`                | `Sync`                     | exists           |
-| `BadgeRounded`                    | `IdCardFilled`             | exists           |
-| `BeachAccessRounded`              | `UmbrellaFilled`           | exists           |
-| `Biotech`                         | `MicroscopeFilled`         | exists           |
-| `Bolt`                            | `BoltFilled`               | exists           |
-| `BookmarkAddOutlined`             | `BookmarkAddOutlined`      | exists           |
-| `BugReport`                       | `BugFilled`                | exists           |
-| `Build`                           | `BuildFilled`              | exists           |
-| `Business`                        | `BusinessFilled`           | exists           |
-| `Cake`                            | `CakeFilled`               | exists           |
-| `CalculateRounded`                | `CalculatorFilled`         | exists           |
-| `CalendarToday`                   | `CalendarTodayFilled`      | exists           |
-| `CallSplitOutlined`               | `Split`                    | exists           |
-| `CandlestickChartOutlined`        | `CandlestickChartOutlined` | exists           |
-| `Celebration`                     | `CelebrateFilled`          | exists           |
-| `Chair`                           | `ChairFilled`              | exists           |
-| `CheckCircleRounded`              | `CheckCircleFilled`        | exists           |
-| `Checkroom`                       | `Hanger`                   | exists           |
-| `ChevronRightRounded`             | `ChevronRight`             | exists           |
-| `ChildCare`                       | `BabyFilled`               | exists           |
-| `CloseRounded`                    | `Close`                    | exists           |
-| `CompareArrowsRounded`            | `CompareArrows`            | exists           |
-| `Computer`                        | `ComputerFilled`           | exists           |
-| `Construction`                    | `ConstructionFilled`       | exists           |
-| `ContentCut`                      | `CutFilled`                | exists           |
-| `Cookie`                          | `CookieFilled`             | exists           |
-| `CreditCard`                      | `CreditCardFilled`         | exists           |
-| `CreditCardOutlined`              | `CreditCardOutlined`       | exists           |
-| `CreditCardRounded`               | `CreditCardFilled`         | exists           |
-| `CurrencyBitcoin`                 | `CurrencyBitcoin`          | exists           |
-| `CurrencyRupee`                   | `CurrencyRupee`            | exists           |
-| `DeleteOutline`                   | `DeleteOutlined`           | exists           |
-| `DeleteOutlineOutlined`           | `DeleteOutlined`           | exists           |
-| `DeleteOutlineRounded`            | `DeleteOutlined`           | exists           |
-| `DeliveryDining`                  | `DeliveryFilled`           | exists           |
-| `DescriptionOutlined`             | `FileTextOutlined`         | exists           |
-| `Devices`                         | `DevicesFilled`            | exists           |
-| `Diamond`                         | `DiamondFilled`            | exists           |
-| `DirectionsBus`                   | `BusFilled`                | exists           |
-| `DirectionsCar`                   | `CarFilled`                | exists           |
-| `DirectionsWalk`                  | `WalkFilled`               | exists           |
-| `DonutSmallOutlined`              | `DonutChart`               | exists           |
-| `Edit`                            | `EditFilled`               | exists           |
-| `EditNoteRounded`                 | `EditNoteFilled`           | exists           |
-| `EditOutlined`                    | `EditOutlined`             | exists           |
-| `Egg`                             | `EggFilled`                | redrawn in 0.9.0 |
-| `ElderlyRounded`                  | `ElderlyFilled`            | exists           |
-| `ErrorOutlineRounded`             | `ErrorOutlined`            | exists           |
-| `Event`                           | `EventFilled`              | exists           |
-| `EventRepeatOutlined`             | `EventRepeatOutlined`      | exists           |
-| `EventRepeatRounded`              | `EventRepeatFilled`        | exists           |
-| `ExpandMore`                      | `ChevronDown`              | exists           |
-| `FamilyRestroom`                  | `FamilyFilled`             | exists           |
-| `FileDownloadOutlined`            | `Download`                 | exists           |
-| `FilterList`                      | `FilterList`               | exists           |
-| `FitnessCenter`                   | `DumbbellFilled`           | exists           |
-| `FlagOutlined`                    | `FlagOutlined`             | exists           |
-| `FlagRounded`                     | `FlagFilled`               | exists           |
-| `Flight`                          | `FlightFilled`             | exists           |
-| `FreeBreakfast`                   | `BreadFilled`              | exists           |
-| `Gavel`                           | `GavelFilled`              | exists           |
-| `GavelOutlined`                   | `GavelOutlined`            | exists           |
-| `GridViewRounded`                 | `GridViewFilled`           | exists           |
-| `Groups`                          | `GroupsFilled`             | exists           |
-| `Hiking`                          | `HikingFilled`             | exists           |
-| `Home`                            | `HomeFilled`               | exists           |
-| `HomeWorkRounded`                 | `HomeWorkFilled`           | exists           |
-| `Hotel`                           | `HotelFilled`              | exists           |
-| `House`                           | `CottageFilled`            | exists           |
-| `InboxOutlined`                   | `InboxOutlined`            | exists           |
-| `InfoOutlined`                    | `InfoOutlined`             | exists           |
-| `InsightsOutlined`                | `InsightsOutlined`         | exists           |
-| `KeyRounded`                      | `KeyFilled`                | exists           |
-| `KeyboardArrowDown`               | `ChevronDown`              | exists           |
-| `KeyboardArrowUp`                 | `ChevronUp`                | exists           |
-| `KeyboardDoubleArrowLeftRounded`  | `ChevronsLeft`             | exists           |
-| `KeyboardDoubleArrowRightRounded` | `ChevronsRight`            | exists           |
-| `Kitchen`                         | `FridgeFilled`             | exists           |
-| `Laptop`                          | `LaptopFilled`             | exists           |
-| `LiveTv`                          | `TvFilled`                 | exists           |
-| `LocalBar`                        | `CocktailFilled`           | exists           |
-| `LocalCafe`                       | `CoffeeFilled`             | exists           |
-| `LocalDining`                     | `RestaurantFilled`         | exists           |
-| `LocalDrink`                      | `DrinkFilled`              | exists           |
-| `LocalFlorist`                    | `FlowerFilled`             | exists           |
-| `LocalGasStation`                 | `FuelFilled`               | exists           |
-| `LocalHospital`                   | `HospitalFilled`           | exists           |
-| `LocalLaundryService`             | `LaundryFilled`            | exists           |
-| `LocalShipping`                   | `TruckFilled`              | exists           |
-| `LocalTaxi`                       | `TaxiFilled`               | exists           |
-| `LockClockRounded`                | `LockClockFilled`          | exists           |
-| `Logout`                          | `Logout`                   | exists           |
-| `LogoutRounded`                   | `Logout`                   | exists           |
-| `LunchDining`                     | `BurgerFilled`             | exists           |
-| `MedicalServices`                 | `MedicalKitFilled`         | exists           |
-| `Medication`                      | `PillFilled`               | exists           |
-| `MenuBook`                        | `BookOpenFilled`           | exists           |
-| `MenuRounded`                     | `Menu`                     | exists           |
-| `MonetizationOn`                  | `CoinFilled`               | exists           |
-| `MoreHoriz`                       | `MoreHoriz`                | exists           |
-| `Movie`                           | `MovieFilled`              | exists           |
-| `NorthEastRounded`                | `ArrowUpRight`             | exists           |
-| `Paid`                            | `CoinFilled`               | exists           |
-| `Palette`                         | `PaletteFilled`            | exists           |
-| `PauseOutlined`                   | `PauseOutlined`            | exists           |
-| `PaymentOutlined`                 | `CreditCardOutlined`       | exists           |
-| `Payments`                        | `BanknotesFilled`          | exists           |
-| `PaymentsOutlined`                | `BanknotesOutlined`        | exists           |
-| `PaymentsRounded`                 | `BanknotesFilled`          | exists           |
-| `PeopleAltOutlined`               | `UsersOutlined`            | exists           |
-| `PercentRounded`                  | `Percent`                  | exists           |
-| `Person`                          | `PersonFilled`             | exists           |
-| `PersonOutline`                   | `PersonOutlined`           | exists           |
-| `PersonRounded`                   | `PersonFilled`             | exists           |
-| `PhoneAndroid`                    | `SmartphoneFilled`         | exists           |
-| `PlayArrowOutlined`               | `PlayOutlined`             | exists           |
-| `Plumbing`                        | `FaucetFilled`             | exists           |
-| `PriceChangeRounded`              | `PriceChangeFilled`        | exists           |
-| `QueryStats`                      | `QueryStats`               | exists           |
-| `Receipt`                         | `ReceiptFilled`            | exists           |
-| `ReceiptLong`                     | `ReceiptLongFilled`        | exists           |
-| `ReceiptLongOutlined`             | `ReceiptLongOutlined`      | exists           |
-| `ReceiptLongRounded`              | `ReceiptLongFilled`        | exists           |
-| `ReceiptOutlined`                 | `ReceiptOutlined`          | exists           |
-| `RefreshRounded`                  | `Refresh`                  | exists           |
-| `RepeatOutlined`                  | `Repeat`                   | exists           |
-| `RepeatRounded`                   | `Repeat`                   | exists           |
-| `Restaurant`                      | `RestaurantFilled`         | exists           |
-| `Sanitizer`                       | `SanitizerFilled`          | exists           |
-| `Savings`                         | `PiggyBankFilled`          | exists           |
-| `SavingsOutlined`                 | `PiggyBankOutlined`        | exists           |
-| `SavingsRounded`                  | `PiggyBankFilled`          | exists           |
-| `School`                          | `SchoolFilled`             | exists           |
-| `SearchRounded`                   | `Search`                   | exists           |
-| `SelfImprovement`                 | `MeditationFilled`         | exists           |
-| `SellOutlined`                    | `TagOutlined`              | exists           |
-| `ShieldOutlined`                  | `ShieldOutlined`           | exists           |
-| `ShoppingBag`                     | `ShoppingBagFilled`        | exists           |
-| `ShoppingCart`                    | `CartFilled`               | exists           |
-| `ShowChart`                       | `LineChart`                | exists           |
-| `ShowChartOutlined`               | `LineChart`                | exists           |
-| `ShowChartRounded`                | `LineChart`                | exists           |
-| `SmartToy`                        | `RobotFilled`              | exists           |
-| `SouthWestRounded`                | `ArrowDownLeft`            | exists           |
-| `Spa`                             | `SpaFilled`                | redrawn in 0.9.0 |
-| `SpaceDashboardOutlined`          | `DashboardOutlined`        | exists           |
-| `Sports`                          | `WhistleFilled`            | exists           |
-| `SportsSoccer`                    | `SportsSoccerFilled`       | redrawn in 0.9.0 |
-| `StopOutlined`                    | `StopOutlined`             | exists           |
-| `Store`                           | `StorefrontFilled`         | exists           |
-| `StorefrontOutlined`              | `StorefrontOutlined`       | exists           |
-| `Subscriptions`                   | `SubscriptionsFilled`      | exists           |
-| `SubscriptionsOutlined`           | `SubscriptionsOutlined`    | exists           |
-| `Subway`                          | `SubwayFilled`             | exists           |
-| `SwapHorizOutlined`               | `SwapHoriz`                | exists           |
-| `Telegram`                        | `TelegramFilled`           | new in 0.9.0     |
-| `TempleHindu`                     | `TempleFilled`             | exists           |
-| `Theaters`                        | `MovieFilled`              | exists           |
-| `Toll`                            | `CoinsFilled`              | exists           |
-| `Train`                           | `TrainFilled`              | exists           |
-| `TrendingUp`                      | `TrendingUp`               | exists           |
-| `TrendingUpOutlined`              | `TrendingUp`               | exists           |
-| `TrendingUpRounded`               | `TrendingUp`               | exists           |
-| `TwoWheeler`                      | `MotorcycleFilled`         | exists           |
-| `UploadFileOutlined`              | `FileUploadOutlined`       | exists           |
-| `VerifiedRounded`                 | `VerifiedFilled`           | exists           |
-| `ViewColumnOutlined`              | `ViewColumnOutlined`       | exists           |
-| `VolunteerActivism`               | `HandHeartFilled`          | exists           |
-| `VolunteerActivismRounded`        | `HandHeartFilled`          | exists           |
-| `WaterDrop`                       | `WaterDropFilled`          | exists           |
-| `Wifi`                            | `Wifi`                     | exists           |
-| `Work`                            | `WorkFilled`               | exists           |
-| `WorkHistoryRounded`              | `WorkHistoryFilled`        | exists           |
+| MUI icon | uireload icon |
+| --- | --- |
+| `AccessTime` | `ClockFilled` |
+| `AccountBalance` | `BankFilled` |
+| `AccountBalanceOutlined` | `BankOutlined` |
+| `AccountBalanceRounded` | `BankFilled` |
+| `AccountBalanceWallet` | `WalletFilled` |
+| `AccountBalanceWalletOutlined` | `WalletOutlined` |
+| `AccountCircleOutlined` | `AccountCircleOutlined` |
+| `Add` | `Add` |
+| `AddRounded` | `Add` |
+| `AddShoppingCartOutlined` | `CartAddOutlined` |
+| `AirlineSeatReclineNormal` | `SeatFilled` |
+| `Apartment` | `ApartmentFilled` |
+| `ApartmentRounded` | `ApartmentFilled` |
+| `Apple` | `AppleFilled` |
+| `Apps` | `AppsFilled` |
+| `AppsRounded` | `AppsFilled` |
+| `ArrowBackRounded` | `ArrowLeft` |
+| `ArrowDownwardRounded` | `ArrowDown` |
+| `ArrowForwardRounded` | `ArrowRight` |
+| `ArrowOutwardRounded` | `ArrowUpRight` |
+| `ArticleOutlined` | `ArticleOutlined` |
+| `AutoAwesome` | `AISparkleFilled` |
+| `AutoGraphRounded` | `AutoGraph` |
+| `AutorenewOutlined` | `Sync` |
+| `AutorenewRounded` | `Sync` |
+| `BadgeRounded` | `IdCardFilled` |
+| `BeachAccessRounded` | `UmbrellaFilled` |
+| `Biotech` | `MicroscopeFilled` |
+| `Bolt` | `BoltFilled` |
+| `BookmarkAddOutlined` | `BookmarkAddOutlined` |
+| `BugReport` | `BugFilled` |
+| `Build` | `BuildFilled` |
+| `Business` | `BusinessFilled` |
+| `Cake` | `CakeFilled` |
+| `CalculateRounded` | `CalculatorFilled` |
+| `CalendarToday` | `CalendarTodayFilled` |
+| `CallSplitOutlined` | `Split` |
+| `CandlestickChartOutlined` | `CandlestickChartOutlined` |
+| `Celebration` | `CelebrateFilled` |
+| `Chair` | `ChairFilled` |
+| `CheckCircleRounded` | `CheckCircleFilled` |
+| `Checkroom` | `Hanger` |
+| `ChevronRightRounded` | `ChevronRight` |
+| `ChildCare` | `BabyFilled` |
+| `CloseRounded` | `Close` |
+| `CompareArrowsRounded` | `CompareArrows` |
+| `Computer` | `ComputerFilled` |
+| `Construction` | `ConstructionFilled` |
+| `ContentCut` | `CutFilled` |
+| `Cookie` | `CookieFilled` |
+| `CreditCard` | `CreditCardFilled` |
+| `CreditCardOutlined` | `CreditCardOutlined` |
+| `CreditCardRounded` | `CreditCardFilled` |
+| `CurrencyBitcoin` | `CurrencyBitcoin` |
+| `CurrencyRupee` | `CurrencyRupee` |
+| `DeleteOutline` | `DeleteOutlined` |
+| `DeleteOutlineOutlined` | `DeleteOutlined` |
+| `DeleteOutlineRounded` | `DeleteOutlined` |
+| `DeliveryDining` | `DeliveryFilled` |
+| `DescriptionOutlined` | `FileTextOutlined` |
+| `Devices` | `DevicesFilled` |
+| `Diamond` | `DiamondFilled` |
+| `DirectionsBus` | `BusFilled` |
+| `DirectionsCar` | `CarFilled` |
+| `DirectionsWalk` | `WalkFilled` |
+| `DonutSmallOutlined` | `DonutChart` |
+| `Edit` | `EditFilled` |
+| `EditNoteRounded` | `EditNoteFilled` |
+| `EditOutlined` | `EditOutlined` |
+| `Egg` | `EggFilled` |
+| `ElderlyRounded` | `ElderlyFilled` |
+| `ErrorOutlineRounded` | `ErrorOutlined` |
+| `Event` | `EventFilled` |
+| `EventRepeatOutlined` | `EventRepeatOutlined` |
+| `EventRepeatRounded` | `EventRepeatFilled` |
+| `ExpandMore` | `ChevronDown` |
+| `FamilyRestroom` | `FamilyFilled` |
+| `FileDownloadOutlined` | `Download` |
+| `FilterList` | `FilterList` |
+| `FitnessCenter` | `DumbbellFilled` |
+| `FlagOutlined` | `FlagOutlined` |
+| `FlagRounded` | `FlagFilled` |
+| `Flight` | `FlightFilled` |
+| `FreeBreakfast` | `BreadFilled` |
+| `Gavel` | `GavelFilled` |
+| `GavelOutlined` | `GavelOutlined` |
+| `GridViewRounded` | `GridViewFilled` |
+| `Groups` | `GroupsFilled` |
+| `Hiking` | `HikingFilled` |
+| `Home` | `HomeFilled` |
+| `HomeWorkRounded` | `HomeWorkFilled` |
+| `Hotel` | `HotelFilled` |
+| `House` | `CottageFilled` |
+| `InboxOutlined` | `InboxOutlined` |
+| `InfoOutlined` | `InfoOutlined` |
+| `InsightsOutlined` | `InsightsOutlined` |
+| `KeyRounded` | `KeyFilled` |
+| `KeyboardArrowDown` | `ChevronDown` |
+| `KeyboardArrowUp` | `ChevronUp` |
+| `KeyboardDoubleArrowLeftRounded` | `ChevronsLeft` |
+| `KeyboardDoubleArrowRightRounded` | `ChevronsRight` |
+| `Kitchen` | `FridgeFilled` |
+| `Laptop` | `LaptopFilled` |
+| `LiveTv` | `TvFilled` |
+| `LocalBar` | `CocktailFilled` |
+| `LocalCafe` | `CoffeeFilled` |
+| `LocalDining` | `RestaurantFilled` |
+| `LocalDrink` | `DrinkFilled` |
+| `LocalFlorist` | `FlowerFilled` |
+| `LocalGasStation` | `FuelFilled` |
+| `LocalHospital` | `HospitalFilled` |
+| `LocalLaundryService` | `LaundryFilled` |
+| `LocalShipping` | `TruckFilled` |
+| `LocalTaxi` | `TaxiFilled` |
+| `LockClockRounded` | `LockClockFilled` |
+| `Logout` | `Logout` |
+| `LogoutRounded` | `Logout` |
+| `LunchDining` | `BurgerFilled` |
+| `MedicalServices` | `MedicalKitFilled` |
+| `Medication` | `PillFilled` |
+| `MenuBook` | `BookOpenFilled` |
+| `MenuRounded` | `Menu` |
+| `MonetizationOn` | `CoinFilled` |
+| `MoreHoriz` | `MoreHoriz` |
+| `Movie` | `MovieFilled` |
+| `NorthEastRounded` | `ArrowUpRight` |
+| `Paid` | `CoinFilled` |
+| `Palette` | `PaletteFilled` |
+| `PauseOutlined` | `PauseOutlined` |
+| `PaymentOutlined` | `CreditCardOutlined` |
+| `Payments` | `BanknotesFilled` |
+| `PaymentsOutlined` | `BanknotesOutlined` |
+| `PaymentsRounded` | `BanknotesFilled` |
+| `PeopleAltOutlined` | `UsersOutlined` |
+| `PercentRounded` | `Percent` |
+| `Person` | `PersonFilled` |
+| `PersonOutline` | `PersonOutlined` |
+| `PersonRounded` | `PersonFilled` |
+| `PhoneAndroid` | `SmartphoneFilled` |
+| `PlayArrowOutlined` | `PlayOutlined` |
+| `Plumbing` | `FaucetFilled` |
+| `PriceChangeRounded` | `PriceChangeFilled` |
+| `QueryStats` | `QueryStats` |
+| `Receipt` | `ReceiptFilled` |
+| `ReceiptLong` | `ReceiptLongFilled` |
+| `ReceiptLongOutlined` | `ReceiptLongOutlined` |
+| `ReceiptLongRounded` | `ReceiptLongFilled` |
+| `ReceiptOutlined` | `ReceiptOutlined` |
+| `RefreshRounded` | `Refresh` |
+| `RepeatOutlined` | `Repeat` |
+| `RepeatRounded` | `Repeat` |
+| `Restaurant` | `RestaurantFilled` |
+| `Sanitizer` | `SanitizerFilled` |
+| `Savings` | `PiggyBankFilled` |
+| `SavingsOutlined` | `PiggyBankOutlined` |
+| `SavingsRounded` | `PiggyBankFilled` |
+| `School` | `SchoolFilled` |
+| `SearchRounded` | `Search` |
+| `SelfImprovement` | `MeditationFilled` |
+| `SellOutlined` | `TagOutlined` |
+| `ShieldOutlined` | `ShieldOutlined` |
+| `ShoppingBag` | `ShoppingBagFilled` |
+| `ShoppingCart` | `CartFilled` |
+| `ShowChart` | `LineChart` |
+| `ShowChartOutlined` | `LineChart` |
+| `ShowChartRounded` | `LineChart` |
+| `SmartToy` | `RobotFilled` |
+| `SouthWestRounded` | `ArrowDownLeft` |
+| `Spa` | `SpaFilled` |
+| `SpaceDashboardOutlined` | `DashboardOutlined` |
+| `Sports` | `WhistleFilled` |
+| `SportsSoccer` | `SportsSoccerFilled` |
+| `StopOutlined` | `StopOutlined` |
+| `Store` | `StorefrontFilled` |
+| `StorefrontOutlined` | `StorefrontOutlined` |
+| `Subscriptions` | `SubscriptionsFilled` |
+| `SubscriptionsOutlined` | `SubscriptionsOutlined` |
+| `Subway` | `SubwayFilled` |
+| `SwapHorizOutlined` | `SwapHoriz` |
+| `Telegram` | `TelegramFilled` |
+| `TempleHindu` | `TempleFilled` |
+| `Theaters` | `MovieFilled` |
+| `Toll` | `CoinsFilled` |
+| `Train` | `TrainFilled` |
+| `TrendingUp` | `TrendingUp` |
+| `TrendingUpOutlined` | `TrendingUp` |
+| `TrendingUpRounded` | `TrendingUp` |
+| `TwoWheeler` | `MotorcycleFilled` |
+| `UploadFileOutlined` | `FileUploadOutlined` |
+| `VerifiedRounded` | `VerifiedFilled` |
+| `ViewColumnOutlined` | `ViewColumnOutlined` |
+| `VolunteerActivism` | `HandHeartFilled` |
+| `VolunteerActivismRounded` | `HandHeartFilled` |
+| `WaterDrop` | `WaterDropFilled` |
+| `Wifi` | `Wifi` |
+| `Work` | `WorkFilled` |
+| `WorkHistoryRounded` | `WorkHistoryFilled` |

@@ -108,7 +108,7 @@ describe("a date box", () => {
     render(<Field field={startDate} value="2026-03-04" onChange={jest.fn()} />);
 
     /*
-     * `03/04/2026` under MUI's own `MM/DD/YYYY` default reads as April the third to anyone who
+     * `03/04/2026` in the order `MM/DD/YYYY` reads as April the third to anyone who
      * writes dates the other way round — and a start date read a month early is not noticed
      * until a schedule has been built on it.
      */

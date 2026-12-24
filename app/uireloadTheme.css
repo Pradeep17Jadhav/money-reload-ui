@@ -103,7 +103,7 @@
   --uir-shadow-lg: var(--shadow-lg);
   --uir-shadow-xl: var(--shadow-lg);
 
-  /* The same rank MUI gives its layers, which the date pickers and tooltips still use. */
+  /* Above the app bar, the sidebar and the tab bar. */
   --uir-z-index-overlay: 1300;
   --uir-z-index-toast: 1400;
   --uir-z-index-tooltip: 1500;
