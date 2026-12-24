@@ -29,6 +29,8 @@ export const ABOUT_US_PATH = "/about-us";
 export const PRIVACY_POLICY_PATH = "/privacy-policy";
 export const TERMS_AND_CONDITIONS_PATH = "/terms-and-conditions";
 export const LEGAL_PATH = "/legal-and-regulatory";
+export const COOKIE_POLICY_PATH = "/cookie-policy";
+export const COPYRIGHT_PATH = "/copyright";
 export const LOGIN_PATH = "/login";
 export const REGISTER_PATH = "/register";
 
@@ -39,6 +41,8 @@ export enum PATHS {
   PRIVACY_POLICY = "/privacy-policy",
   TERMS_AND_CONDITIONS = "/terms-and-conditions",
   LEGAL = "/legal-and-regulatory",
+  COOKIE_POLICY = "/cookie-policy",
+  COPYRIGHT = "/copyright",
   LOGIN = "/login",
   REGISTER = "/register",
   PROFILE = "/profile",
@@ -259,9 +263,23 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
   {
     to: PATHS.LEGAL,
     label: "Legal",
-    tooltip: "Legal and regulatory",
+    tooltip: "Legal and disclaimer",
     group: "General",
     icon: GavelOutlinedIcon,
+  },
+  {
+    to: PATHS.COOKIE_POLICY,
+    label: "Cookies",
+    tooltip: "Cookies and browser storage",
+    group: "General",
+    icon: ShieldOutlinedIcon,
+  },
+  {
+    to: PATHS.COPYRIGHT,
+    label: "Copyright",
+    tooltip: "Copyright and removal requests",
+    group: "General",
+    icon: FileTextOutlinedIcon,
   },
 ];
 

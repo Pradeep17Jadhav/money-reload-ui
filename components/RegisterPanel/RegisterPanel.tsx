@@ -138,9 +138,7 @@ const RegisterPanel = () => {
       isSubmitting={isSubmitting}
       isValid={isValid}
       submitLabel="create account"
-      switchPrompt="Already have an account?"
-      switchHref={PATHS.LOGIN}
-      switchLabel="Sign in"
+      switchLink={{ prompt: "Already have an account?", href: PATHS.LOGIN, label: "Sign in" }}
     >
       <div className={styles.preview}>
         <AvatarInitials initials={initials} size={56} />
@@ -261,8 +259,10 @@ const RegisterPanel = () => {
           }
           label={
             <span className={styles.consent}>
-              I agree to the{" "}
-              <Link href={PATHS.TERMS_AND_CONDITIONS}>terms and conditions</Link>
+              I am 18 or over and agree to the{" "}
+              <Link href={PATHS.TERMS_AND_CONDITIONS}>terms and conditions</Link>,
+              and I have read the{" "}
+              <Link href={PATHS.PRIVACY_POLICY}>privacy policy</Link>
             </span>
           }
         />

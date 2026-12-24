@@ -2,6 +2,7 @@ import { useCallback, useId } from "react";
 import Link from "next/link";
 import CheckCircleFilledIcon from "uireload/icons/CheckCircleFilled";
 import BrandMark from "@/components/BrandMark/BrandMark";
+import { PATHS } from "@/constants/path";
 import AuthBanner from "./AuthBanner";
 import AuthSubmitButton from "./AuthSubmitButton";
 
@@ -18,9 +19,8 @@ type Props = {
   isSubmitting: boolean;
   isValid: boolean;
   submitLabel: string;
-  switchPrompt: string;
-  switchHref: string;
-  switchLabel: string;
+  /** The line that leads to the other auth screen, when there is one. */
+  switchLink?: { prompt: string; href: string; label: string };
   children: React.ReactNode;
 };
 
@@ -43,9 +43,7 @@ const AuthPanel = ({
   isSubmitting,
   isValid,
   submitLabel,
-  switchPrompt,
-  switchHref,
-  switchLabel,
+  switchLink,
   children,
 }: Props) => {
   const panelId = useId();
@@ -101,11 +99,18 @@ const AuthPanel = ({
             </div>
           </form>
 
-          <p className={styles.switch}>
-            {switchPrompt}{" "}
-            <Link className={styles.switchLink} href={switchHref}>
-              {switchLabel}
-            </Link>
+          {switchLink && (
+            <p className={styles.switch}>
+              {switchLink.prompt}{" "}
+              <Link className={styles.switchLink} href={switchLink.href}>
+                {switchLink.label}
+              </Link>
+            </p>
+          )}
+          <p className={styles.legal}>
+            <Link href={PATHS.PRIVACY_POLICY}>Privacy</Link>
+            <Link href={PATHS.TERMS_AND_CONDITIONS}>Terms</Link>
+            <Link href={PATHS.LEGAL}>Disclaimer</Link>
           </p>
         </div>
       </div>

@@ -65,7 +65,8 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 ## Authentication
 
 - **Public routes** need no session: every calculator, the blog and the static pages are unchanged.
-- **Sign in**: `/login` · **Register**: `/register`
+- **Sign in**: `/login` · **Register**: `/register` (closed: shows a short notice unless
+  `NEXT_PUBLIC_REGISTRATION_OPEN=true`; the API refuses new accounts with its own `REGISTRATION_OPEN`)
 - **Private routes**, which require a session and redirect to `/login` without one:
   `/profile`, `/loans`, `/income`, `/expenses`, `/goals`, `/cards`, `/investments`, plus
   `/recurringDues`, `/recurringItems`, `/recurringItems/new`, `/recurring/[recurrenceId]`,

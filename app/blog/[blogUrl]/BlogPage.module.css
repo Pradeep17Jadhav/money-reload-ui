@@ -73,6 +73,19 @@
     margin-bottom: var(--space-2);
 }
 
+.note {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-color);
+    font-size: var(--text-sm);
+    color: var(--foreground-caption);
+}
+
+.note a {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
 .title {
     margin-bottom: var(--space-5);
     user-select: text;

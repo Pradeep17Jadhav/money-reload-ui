@@ -71,7 +71,7 @@ Most keep their file name and props, so the screens that use them changed little
 | Theme variables (`--uir-*`) and `@layer uireload` | `app/uireloadTheme.css`, `app/layers.css`; light and dark follow `globals.css` |
 | `Tone` and the props types | `constants/records.ts`, `components/Elements` |
 | `useMediaQuery` | dialogs, scroll button, loan amortisation table |
-| `usePrefersDark` | `ArticleAd`, `CalculatorBannerItem` |
+| `usePrefersDark` | `CalculatorBannerItem` |
 | `useInterval` | price refresh on the stock pages |
 | `useHotkey` | Ctrl/Cmd+K and `/` for the command palette |
 | `useStoredState` | collapsed sidebar, chosen holdings columns; the stored format is the same |

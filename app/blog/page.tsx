@@ -1,11 +1,11 @@
 import BlogsListPage from "./BlogListPage/BlogsListPage";
 
 const title =
-  "Investment Blogs - Expert Insights on Investments, Taxes, Mutual Funds & Financial Planning";
+  "Blog - Plain Guides to Loans, Savings, Taxes and Investing - MoneyReload";
 const description =
-  "Explore expert insights on finance, investment, and insurance. Stay updated with the latest trends, strategies, and guides to grow your wealth.";
+  "General guides that explain loans, savings, taxes, insurance and investing. For information only, not financial advice.";
 const keywords =
-  "finance blog, investment insights, mutual funds, stock market tips, personal finance, insurance guides, wealth management, financial planning";
+  "finance blog, investment insights, mutual funds, personal finance, insurance guides, wealth management, financial planning";
 
 export const metadata = {
   title,

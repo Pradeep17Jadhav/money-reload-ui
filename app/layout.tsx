@@ -42,9 +42,6 @@ export const metadata: Metadata = {
     description:
       "Free investment and tax planning calculators for SIPs, mortgages, CD, loans, FD, RD and more.",
   },
-  other: {
-    "google-adsense-account": "ca-pub-8297185763828699",
-  },
   alternates: {
     canonical: process.env.PROD_URL,
   },
@@ -74,14 +71,6 @@ export default function RootLayout({
               gtag('config', 'G-GWRNM1EMVX');
             `,
           }}
-        />
-
-        {/* Google Adsense */}
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8297185763828699"
-          crossOrigin="anonymous"
-          strategy="lazyOnload"
         />
 
         {/* Canonical URL */}

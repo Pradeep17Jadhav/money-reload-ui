@@ -238,13 +238,10 @@ describe("LoginPanel", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/no longer valid/i);
   });
 
-  it("links on to registration", () => {
+  it("does not offer registration while it is closed", () => {
     renderPanel();
 
-    expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute(
-      "href",
-      "/register"
-    );
+    expect(screen.queryByRole("link", { name: "Create an account" })).not.toBeInTheDocument();
   });
 
   it("shows a session-expired message that arrives after the panel is on screen", () => {

@@ -12,6 +12,7 @@ import {
 } from "@/helpers/authValidation";
 import type { LoginFormValues } from "@/helpers/authValidation";
 import { PATHS } from "@/constants/path";
+import { REGISTRATION_OPEN } from "@/constants/registration";
 
 type FieldName = keyof LoginFormValues;
 
@@ -103,9 +104,15 @@ const LoginPanel = () => {
       isSubmitting={isSubmitting}
       isValid={isValid}
       submitLabel="sign in"
-      switchPrompt="New to MoneyReload?"
-      switchHref={PATHS.REGISTER}
-      switchLabel="Create an account"
+      switchLink={
+        REGISTRATION_OPEN
+          ? {
+              prompt: "New to MoneyReload?",
+              href: PATHS.REGISTER,
+              label: "Create an account",
+            }
+          : undefined
+      }
     >
       <AuthField
         id="login-identifier"

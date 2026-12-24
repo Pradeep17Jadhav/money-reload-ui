@@ -5,7 +5,6 @@ import { CalculatorType, Config } from "@/types/ConfigTypes";
 import CommonCalculator from "@/components/Common/CommonCalculator/CommonCalculator";
 import LumpsumCalculatorSummary from "@/components/Lumpsum/LumpsumCalculatorSummary";
 import FAQs from "@/components/Common/FAQs/FAQs";
-import UnderCalculatorAd from "@/components/Ads/UnderCalculatorAd/UnderCalculatorAd";
 import LumpsumPageInformation from "@/components/Lumpsum/LumpsumPageInformation";
 
 const LumpsumPage = async () => {
@@ -21,7 +20,6 @@ const LumpsumPage = async () => {
       highlights={["One-time investment", "Compound growth", "Live results"]}
       learn={<LumpsumPageInformation />}
       faqs={<FAQs faqs={faqs} />}
-      afterCalculator={<UnderCalculatorAd />}
     >
       <CommonCalculator
         calculatorType={CalculatorType.LUMPSUM}

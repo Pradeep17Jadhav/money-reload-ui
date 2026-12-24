@@ -116,6 +116,9 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `--focus-ring`, `--chart-1…5`, `--appbar-height`, `--drawer-width*`, `--mobile-tabbar-height`)
   is the v2 contract pinned by `app/__tests__/themeTokens.test.ts`. Add new colours,
   spacing, radii or type sizes as tokens there, never as literals in a module.
+- The privacy, cookie, terms, legal and copyright pages share `components/Legal/LegalPage.tsx`. When the app
+  starts or stops storing something, or uses another outside service, update their text and the date in
+  `components/Legal/legalInfo.ts`.
 - Prefer `components/Elements` over local restyling.
 - Headings use fluid `clamp()` scales, body copy uses `--leading-*`, interactive elements get a
   visible `:focus-visible` ring, and `prefers-reduced-motion` disables animation. The ambient
@@ -137,7 +140,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   with Ctrl/Cmd+K, "/" or `SearchTrigger`). Items come from `buildCommandItems` (workspace pages
   only when authenticated, then calculators, then general pages); uireload's `CommandPalette` searches
   and ranks them.
-- Calculators: `CalculatorPageShell` renders header band → calculator → `afterCalculator` →
+- Calculators: `CalculatorPageShell` renders header band → calculator →
   `RelatedCalculators` → `LearnSection` (`learn` article with a sticky TOC, `faqs` beside it on
   very wide screens). Every calculator body uses `components/Calculator/Workbench` (sticky inputs
   rail + fluid results). Returns calculators get a `growthSchedule()` (`sdk/finance/growth.ts`)

@@ -1,8 +1,8 @@
 import LegalRegulatoryPage from "./LegalRegulatoryPage";
 
-const title = "Legal & Regulatory - MoneyReload";
+const title = "Legal and Disclaimer - MoneyReload";
 const description =
-  "Explore the legal and regulatory information about MoneyReload, including our disclaimers and compliance with privacy and financial regulations worldwide.";
+  "MoneyReload gives estimates, not financial, tax or legal advice, and is not a registered or regulated financial service.";
 const keywords =
   "legal information, regulatory compliance, financial calculators, investment tools, legal disclaimer, financial regulations";
 

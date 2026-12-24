@@ -62,12 +62,20 @@ const footerDataDesktop = [
         href: "./privacy-policy",
       },
       {
-        columnItemLabel: "Terms & Conditions",
+        columnItemLabel: "Terms of Use",
         href: "./terms-and-conditions",
       },
       {
-        columnItemLabel: "Legal & Regulatory",
+        columnItemLabel: "Legal & Disclaimer",
         href: "./legal-and-regulatory",
+      },
+      {
+        columnItemLabel: "Cookies",
+        href: "./cookie-policy",
+      },
+      {
+        columnItemLabel: "Copyright",
+        href: "./copyright",
       },
     ],
   },

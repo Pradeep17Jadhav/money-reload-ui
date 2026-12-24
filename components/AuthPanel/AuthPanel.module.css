@@ -187,6 +187,18 @@
     color: var(--foreground-secondary);
 }
 
+.legal {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.legal a {
+    color: var(--foreground-secondary);
+}
+
 .switchLink {
     color: var(--primary);
     font-weight: 600;

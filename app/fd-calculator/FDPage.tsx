@@ -5,7 +5,6 @@ import { CalculatorType, Config } from "@/types/ConfigTypes";
 import CommonCalculator from "@/components/Common/CommonCalculator/CommonCalculator";
 import FDCalculatorSummary from "@/components/FD/FDCalculatorSummary";
 import FAQs from "@/components/Common/FAQs/FAQs";
-import UnderCalculatorAd from "@/components/Ads/UnderCalculatorAd/UnderCalculatorAd";
 import FDPageInformation from "@/components/FD/FDPageInformation";
 
 const FDPage = async () => {
@@ -21,7 +20,6 @@ const FDPage = async () => {
       highlights={["Quarterly compounding", "Months and years", "Live results"]}
       learn={<FDPageInformation />}
       faqs={<FAQs faqs={faqs} />}
-      afterCalculator={<UnderCalculatorAd />}
     >
       <CommonCalculator
         calculatorType={CalculatorType.FD}

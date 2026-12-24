@@ -8,7 +8,6 @@ import {
   TableRow,
 } from "@/components/Elements/Table/Table";
 import BlogTable, { BlogTableCell } from "@/components/Blog/BlogTable/BlogTable";
-import ArticleAd from "@/components/Ads/ArticleAd/ArticleAd";
 
 const BLOGS_DIR = path.join(process.cwd(), "content/blogs");
 
@@ -101,5 +100,4 @@ export const getMdxTableComponents = () => ({
   TableBody,
   TableRow,
   TableCell: BlogTableCell,
-  Ad: ArticleAd,
 });

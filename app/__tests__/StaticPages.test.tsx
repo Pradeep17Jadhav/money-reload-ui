@@ -5,6 +5,11 @@ import AboutUsPage from "@/app/about-us/page";
 import PrivacyPolicyPage from "@/app/privacy-policy/page";
 import TermsPage from "@/app/terms-and-conditions/page";
 import LegalPage from "@/app/legal-and-regulatory/page";
+import CookiePolicyPage from "@/app/cookie-policy/page";
+import CopyrightPage from "@/app/copyright/page";
+import { NAVIGATION_PAGES } from "@/constants/path";
+import { getFooterData } from "@/components/Footer/helpers";
+import pagesMeta from "@/pages-meta.json";
 
 type StaticPageCase = {
   name: string;
@@ -23,20 +28,32 @@ const staticPages: StaticPageCase[] = [
   {
     name: "Privacy policy",
     Page: PrivacyPolicyPage,
-    heading: /data protection/i,
-    content: /committed to safeguarding the privacy of our users/i,
+    heading: /your choices and rights/i,
+    content: /most records stay in our database, marked as deleted/i,
   },
   {
     name: "Terms and conditions",
     Page: TermsPage,
-    heading: /calculators disclaimer/i,
+    heading: /results are estimates, not advice/i,
     content: /results are not guaranteed/i,
   },
   {
     name: "Legal and regulatory",
     Page: LegalPage,
-    heading: /regulatory oversight/i,
-    content: /not subject to financial regulatory oversight/i,
+    heading: /not a regulated service/i,
+    content: /gives no financial, investment, trading, tax or legal advice, free or paid/i,
+  },
+  {
+    name: "Cookies",
+    Page: CookiePolicyPage,
+    heading: /cookies set by other companies/i,
+    content: /MoneyReload itself sets no cookies/i,
+  },
+  {
+    name: "Copyright",
+    Page: CopyrightPage,
+    heading: /ask us to change or remove something/i,
+    content: /no need to start a legal process/i,
   },
 ];
 
@@ -50,4 +67,15 @@ describe("static information pages", () => {
       expect(screen.getByText(content)).toBeInTheDocument();
     }
   );
+
+  it("lists every general page in the footer and the sitemap", () => {
+    const footerPaths = getFooterData().flatMap((column) =>
+      column.columnItems.map((item) => item.href.replace(/^[.]/, ""))
+    );
+
+    for (const { to } of NAVIGATION_PAGES.filter((page) => page.group === "General")) {
+      expect(footerPaths).toContain(to);
+      if (to !== "/blog") expect(Object.keys(pagesMeta)).toContain(to);
+    }
+  });
 });

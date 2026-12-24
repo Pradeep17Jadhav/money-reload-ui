@@ -23,7 +23,6 @@ import {
   MIN_ROI,
   ROI_STEP,
 } from "@/constants/calculator";
-import UnderCalculatorAd from "@/components/Ads/UnderCalculatorAd/UnderCalculatorAd";
 import {
   getLoanAmountInverseScaleByCurrency,
   getLoanAmountScaleByCurrency,
@@ -534,8 +533,6 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
           />
         }
       />
-
-      <UnderCalculatorAd />
 
       {amortisationError && (
         <p

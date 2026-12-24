@@ -1,7 +1,0 @@
-.container {
-    composes: contentContainer from "../../components/Common/PageStyles/PageStyles.module.css";
-}
-
-.section {
-    composes: contentSection from "../../components/Common/PageStyles/PageStyles.module.css";
-}

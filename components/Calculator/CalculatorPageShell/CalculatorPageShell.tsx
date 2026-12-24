@@ -12,8 +12,6 @@ type Props = {
   highlights?: string[];
   /** The calculator itself (its own Workbench of inputs and results). */
   children: ReactNode;
-  /** Anything that sits right under the calculator, such as an ad slot. */
-  afterCalculator?: ReactNode;
   /** The explainer article. Rendered in the "Learn" section with a contents rail. */
   learn?: ReactNode;
   /** The FAQ list, shown beside the article's end. */
@@ -31,7 +29,6 @@ const CalculatorPageShell = ({
   icon,
   highlights,
   children,
-  afterCalculator,
   learn,
   faqs,
 }: Props) => (
@@ -43,7 +40,6 @@ const CalculatorPageShell = ({
       highlights={highlights}
     />
     <div className={styles.calculator}>{children}</div>
-    {afterCalculator}
     <RelatedCalculators />
     {(learn || faqs) && <LearnSection faqs={faqs}>{learn}</LearnSection>}
   </div>

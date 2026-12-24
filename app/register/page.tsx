@@ -1,9 +1,9 @@
 import RegisterPage from "./RegisterPage";
 
-const title = "Create your MoneyReload account";
+const title = "Registration - MoneyReload";
 const description =
-  "Create a MoneyReload account to track your loans, income, expenses and financial goals in one place.";
-const keywords = "moneyreload register, create account, moneyreload sign up, track loans and expenses";
+  "MoneyReload is not taking new accounts. Existing users can sign in.";
+const keywords = "moneyreload register";
 
 export const metadata = {
   title,

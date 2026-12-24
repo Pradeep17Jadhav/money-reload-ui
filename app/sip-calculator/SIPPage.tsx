@@ -6,7 +6,6 @@ import CommonCalculator from "@/components/Common/CommonCalculator/CommonCalcula
 import SIPCalculatorSummary from "@/components/SIP/SIPCalculatorSummary";
 import FAQs from "@/components/Common/FAQs/FAQs";
 import SIPPageInformation from "@/components/SIP/SIPPageInformation";
-import UnderCalculatorAd from "@/components/Ads/UnderCalculatorAd/UnderCalculatorAd";
 
 const SIPPage = async () => {
   const config: Config = await getConfig();
@@ -21,7 +20,6 @@ const SIPPage = async () => {
       highlights={["Annual step-up", "Initial investment", "Live results"]}
       learn={<SIPPageInformation />}
       faqs={<FAQs faqs={faqs} />}
-      afterCalculator={<UnderCalculatorAd />}
     >
       <CommonCalculator
         calculatorType={CalculatorType.SIP}

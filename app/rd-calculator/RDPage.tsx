@@ -5,7 +5,6 @@ import { CalculatorType, Config } from "@/types/ConfigTypes";
 import CommonCalculator from "@/components/Common/CommonCalculator/CommonCalculator";
 import RDCalculatorSummary from "@/components/RD/RDCalculatorSummary";
 import FAQs from "@/components/Common/FAQs/FAQs";
-import UnderCalculatorAd from "@/components/Ads/UnderCalculatorAd/UnderCalculatorAd";
 import RDPageInformation from "@/components/RD/RDPageInformation";
 
 const RDPage = async () => {
@@ -21,7 +20,6 @@ const RDPage = async () => {
       highlights={["Monthly deposits", "Quarterly compounding", "Live results"]}
       learn={<RDPageInformation />}
       faqs={<FAQs faqs={faqs} />}
-      afterCalculator={<UnderCalculatorAd />}
     >
       <CommonCalculator
         calculatorType={CalculatorType.RD}

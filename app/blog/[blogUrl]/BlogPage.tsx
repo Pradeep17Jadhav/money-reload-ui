@@ -1,6 +1,7 @@
 import { compileMDX } from "next-mdx-remote/rsc";
 import { headers } from "next/headers";
 import Image from "next/image";
+import Link from "next/link";
 import classnames from "classnames";
 import {
   BlogMetadata,
@@ -14,8 +15,8 @@ import PersonFilledIcon from "uireload/icons/PersonFilled";
 import SidebarLists from "@/components/Blog/Sidebar/SidebarLists/SidebarLists";
 import SidebarCards from "@/components/Blog/Sidebar/SidebarCards/SidebarCards";
 import DisqusComments from "@/components/Disqus/Disqus";
-import SidebarSquareAd from "@/components/Ads/SidebarSquareAd/SidebarSquareAd";
-import UnderBlogHorizontalAd from "@/components/Ads/UnderBlogHorizontalAd/UnderBlogHorizontalAd";
+
+import { PATHS } from "@/constants/path";
 
 import styles from "./BlogPage.module.css";
 
@@ -74,6 +75,11 @@ const BlogPage = async ({ metadata, content }: Props) => {
                 </div>
               )}
               <div className={styles.content}>{renderableContent}</div>
+              <p className={styles.note}>
+                This article is general information. It is not financial,
+                investment, tax or legal advice. Please read the{" "}
+                <Link href={PATHS.LEGAL}>disclaimer</Link>.
+              </p>
             </div>
           </div>
           <div className={styles.rightSection}>
@@ -86,12 +92,10 @@ const BlogPage = async ({ metadata, content }: Props) => {
                 styles.sidebarSetFloating
               )}
             >
-              <SidebarSquareAd />
               <SidebarCards title="Latest Blogs" blogs={recentBlogs} />
             </div>
           </div>
         </div>
-        <UnderBlogHorizontalAd />
       </div>
       <div className={styles.container}>
         <DisqusComments url={absoluteUrl} title={title} id={metadata.slug} />
