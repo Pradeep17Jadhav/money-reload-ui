@@ -25,8 +25,7 @@ const PrivacyPolicyPage = async () => (
         </li>
         <li>We do not sell your personal data to anyone.</li>
         <li>
-          We show no ads. The site uses Google Analytics to count visits, and blog
-          articles use Disqus for comments.
+          We show no ads. The site uses Google Analytics to count visits.
         </li>
         <li>You can ask us to show, correct or erase your data at any time.</li>
       </ul>
@@ -101,20 +100,6 @@ const PrivacyPolicyPage = async () => (
           <strong>Google Analytics</strong> tells us which pages and calculators are
           used. It receives the pages you open, a random visitor ID and details of
           your browser and device. We do not send it the amounts you enter.
-        </li>
-        <li>
-          <strong>Disqus</strong> runs the comments under blog articles. When you
-          open an article, your browser loads Disqus, which can set its own cookies
-          and receives your IP address, the page address and anything you post there.
-          Its own{" "}
-          <a
-            href="https://help.disqus.com/en/articles/1717103-disqus-privacy-policy"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            privacy policy
-          </a>{" "}
-          applies.
         </li>
         <li>
           <strong>ipapi.co</strong> is asked for your country on your first visit,

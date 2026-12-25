@@ -16,7 +16,6 @@
   "dependencies": {
     "classnames": "^2.5.1",
     "dayjs": "^1.11.13",
-    "disqus-react": "^1.1.6",
     "gray-matter": "^4.0.3",
     "jspdf": "^3.0.1",
     "jspdf-autotable": "^5.0.2",

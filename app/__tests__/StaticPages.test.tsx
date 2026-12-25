@@ -46,7 +46,7 @@ const staticPages: StaticPageCase[] = [
   {
     name: "Cookies",
     Page: CookiePolicyPage,
-    heading: /cookies set by other companies/i,
+    heading: /cookies set by google analytics/i,
     content: /MoneyReload itself sets no cookies/i,
   },
   {

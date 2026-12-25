@@ -1,5 +1,4 @@
 import { compileMDX } from "next-mdx-remote/rsc";
-import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import classnames from "classnames";
@@ -14,7 +13,6 @@ import ClockFilledIcon from "uireload/icons/ClockFilled";
 import PersonFilledIcon from "uireload/icons/PersonFilled";
 import SidebarLists from "@/components/Blog/Sidebar/SidebarLists/SidebarLists";
 import SidebarCards from "@/components/Blog/Sidebar/SidebarCards/SidebarCards";
-import DisqusComments from "@/components/Disqus/Disqus";
 
 import { PATHS } from "@/constants/path";
 
@@ -33,9 +31,6 @@ const BlogPage = async ({ metadata, content }: Props) => {
     },
     components: getMdxTableComponents(),
   });
-  const headersList = await headers();
-  const host = headersList.get("host");
-  const absoluteUrl = `https://${host}/blog/${metadata.slug}`;
   const recentBlogs = getRecentBlogs(metadata.slug, 3);
   const relatedBlogs = getRecentBlogs(metadata.slug, 5, true);
   const title = metadata.title;
@@ -96,9 +91,6 @@ const BlogPage = async ({ metadata, content }: Props) => {
             </div>
           </div>
         </div>
-      </div>
-      <div className={styles.container}>
-        <DisqusComments url={absoluteUrl} title={title} id={metadata.slug} />
       </div>
     </>
   );

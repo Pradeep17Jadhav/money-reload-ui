@@ -5,7 +5,7 @@ const CookiePolicyPage = async () => (
   <LegalPage
     path={PATHS.COOKIE_POLICY}
     title="Cookies and Browser Storage"
-    intro="This page lists what MoneyReload, Google Analytics and Disqus save in your browser. We show no ads. MoneyReload itself sets no cookies. It uses your browser's local storage, which stays on your device."
+    intro="This page lists what MoneyReload and Google Analytics save in your browser. We show no ads. MoneyReload itself sets no cookies. It uses your browser's local storage, which stays on your device."
   >
     <LegalSection title="What MoneyReload saves">
       <ul>
@@ -33,19 +33,15 @@ const CookiePolicyPage = async () => (
       </ul>
     </LegalSection>
 
-    <LegalSection title="Cookies set by other companies">
+    <LegalSection title="Cookies set by Google Analytics">
       <ul>
         <li>
           <strong>Google Analytics</strong> sets cookies whose names start with{" "}
           <code>_ga</code>. They hold a random ID that lets us count visits.
         </li>
-        <li>
-          <strong>Disqus</strong>, which runs the comments under blog articles, may set
-          its own cookies when you open an article.
-        </li>
       </ul>
       <p>
-        These are not needed for the calculators or your account to work. You can
+        They are not needed for the calculators or your account to work. You can
         switch off Analytics with{" "}
         <a
           href="https://tools.google.com/dlpage/gaoptout"
