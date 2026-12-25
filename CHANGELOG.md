@@ -34,6 +34,7 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ### Fixed
 
+- Date and month fields line up with the fields beside them: their label sits on the edge of the box, as on the others.
 - Dashboard: "Total expenses" includes loan instalments, as on the expenses page, and "Current balance" is no longer too high.
 - Loan calculator: the reset button when editing a month, and a "Loan Details" section that outgrew its container.
 - Long blog titles no longer run over the date and the description.

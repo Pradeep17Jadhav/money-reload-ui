@@ -306,15 +306,17 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
         </div>
 
           <div className={styles.grid}>
-            <MonthField
-              fullWidth
-              label="Statement month"
-              value={month}
-              onValueChange={handleMonth}
-              disabled={isSaving}
-              invalid={!!errors.month}
-              helperText={errors.month ?? " "}
-            />
+            <div className={styles.fullWidth}>
+              <MonthField
+                fullWidth
+                label="Statement month"
+                value={month}
+                onValueChange={handleMonth}
+                disabled={isSaving}
+                invalid={!!errors.month}
+                helperText={errors.month ?? " "}
+              />
+            </div>
 
             <TextField
               fullWidth

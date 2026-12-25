@@ -6,16 +6,41 @@
     --uir-date-field-fill: var(--surface-input);
     --uir-date-field-radius: var(--radius-md);
     --uir-date-field-ring: var(--primary);
+
+    position: relative;
+    gap: 0;
   }
 
   .root :global(.uir-date-field__control) {
     box-shadow: none;
   }
 
+  /*
+   * On the top edge, where `TextField` and `SelectField` put the label of a filled field. Above the
+   * box it would push the box below its neighbours in the same row.
+   */
   .root :global(.uir-date-field__label) {
-    color: var(--foreground-secondary);
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: 14px;
+    max-inline-size: calc(100% - 28px);
+    overflow: hidden;
+    color: var(--uir-text-muted);
     font-size: 0.75rem;
     font-weight: 400;
+    pointer-events: none;
+    text-overflow: ellipsis;
+    translate: 0 -50%;
+    white-space: nowrap;
+  }
+
+  .root:focus-within :global(.uir-date-field__label) {
+    color: var(--primary);
+  }
+
+  .root[data-invalid] :global(.uir-date-field__label) {
+    color: var(--loss);
   }
 
   .root :global(.uir-date-field__input) {
