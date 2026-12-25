@@ -50,6 +50,13 @@
     margin-bottom: 16px;
     text-align: left;
     height: 40px;
+    line-height: 20px;
+    /* Two lines, then "…", so that a long title stays off the description. */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .container:hover .title {
