@@ -31,6 +31,10 @@ type FieldBase = {
   name: string;
   label: string;
   visibleWhen?: FieldVisibility;
+  /** For a rule that reads more than one field, which `visibleWhen` cannot say. */
+  isVisible?: (values: FormValues) => boolean;
+  /** A line under the field, worked out from the form, while it has no error. */
+  hint?: (values: FormValues) => string | undefined;
   /**
    * A field the form owns but the API does not store.
    *
@@ -117,6 +121,8 @@ export type SelectFieldConfig = FieldBase & {
    * enum in this app — must keep being sent as strings.
    */
   numeric?: boolean;
+  /** Can be emptied again; emptying a stored value sends `null`. */
+  clearable?: boolean;
   /** Optional leading element for each option, such as a bank's badge. */
   optionIcon?: (value: string) => React.ReactNode;
 };

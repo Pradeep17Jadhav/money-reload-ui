@@ -17,20 +17,20 @@ import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
-import { listLoans, listExpenses, updateExpense } from "@/services/finance/records";
+import { listBanks, listLoans, listExpenses, updateExpense } from "@/services/finance/records";
 import {
   MAX_PAGE_LIMIT,
-  PAYMENT_MODE_OPTIONS,
+  PAYMENT_FORM_OPTIONS,
+  UPI_APP_OPTIONS,
   labelForEnumValue,
 } from "@/constants/records";
 import { CellStack } from "@/components/Records/RecordTable/RecordTable";
-import {
-  BANK_ACCOUNT_PAYMENT_MODES,
-  CARD_PAYMENT_MODES,
-} from "@/components/Expenses/ExpenseConfig";
+import { CARD_PAYMENT_MODES } from "@/components/Expenses/ExpenseConfig";
+import { asUpiChoice, isBankMode } from "@/helpers/paymentAccounts";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
 import { ExpenseCategory, RecurrenceFrequency } from "@/types/FinanceTypes";
-import type { Expense, Loan, PaymentMode } from "@/types/FinanceTypes";
+import type { Bank, Expense, Loan, PaymentMode } from "@/types/FinanceTypes";
 
 import styles from "./LoanExpenseDialog.module.css";
 
@@ -48,7 +48,7 @@ type Props = {
   expense: Expense;
 };
 
-type TypedField = "title" | "paymentMode" | "isEssential" | "notes";
+type TypedField = "title" | "paymentMode" | "upiApp" | "bankId" | "isEssential" | "notes";
 
 const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   const { authorisedRequest } = useAuth();
@@ -61,6 +61,8 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   const [values, setValues] = useState<Record<TypedField, string | boolean>>({
     title: "",
     paymentMode: "",
+    upiApp: "",
+    bankId: "",
     isEssential: false,
     notes: "",
   });
@@ -69,6 +71,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   const [isSaving, setIsSaving] = useState(false);
 
   const { figuresFor } = useImportedLoanFigures(loans, 0);
+  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) => listBanks(req, { limit: 100 }));
 
   // Reopened, or opened on a different expense, so it must not carry the last one's answers.
   useEffect(() => {
@@ -79,7 +82,9 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
     setSelectedId(expense.loanId ?? "");
     setValues({
       title: expense.title,
-      paymentMode: expense.paymentMode,
+      paymentMode: asUpiChoice(expense.paymentMode, expense.upiApp).mode,
+      upiApp: asUpiChoice(expense.paymentMode, expense.upiApp).upiApp,
+      bankId: expense.bankId ?? "",
       isEssential: expense.isEssential,
       notes: expense.notes ?? "",
     });
@@ -242,18 +247,18 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       nextErrors.paymentMode = "How was this paid?";
     }
 
-    // A bank- or card-funded mode must name its account. Reuse the one already on the expense,
-    // or the selected loan's bank account; otherwise the save would be refused by the API.
+    // A card payment must name its card. The bank account is optional: the one chosen here, or
+    // else the account the selected loan is paid from.
     const selectedLoan = loans.find((loan) => loan.id === selectedId);
-    const needsBank = (BANK_ACCOUNT_PAYMENT_MODES as readonly string[]).includes(paymentMode);
     const needsCard = (CARD_PAYMENT_MODES as readonly string[]).includes(paymentMode);
-    const bankId = needsBank ? (expense.bankId ?? selectedLoan?.bankId ?? null) : null;
+    const bankId = isBankMode(paymentMode)
+      ? String(values.bankId) || (expense.bankId ? null : (selectedLoan?.bankId ?? null))
+      : needsCard
+        ? expense.bankId
+        : null;
     const cardId = needsCard ? (expense.cardId ?? null) : null;
+    const upiApp = paymentMode === "upi" ? String(values.upiApp) || null : null;
 
-    if (paymentMode && needsBank && !bankId) {
-      nextErrors.paymentMode =
-        "This mode needs a bank account. Pick another mode, or set the account in the expense form.";
-    }
     if (paymentMode && needsCard && !cardId) {
       nextErrors.paymentMode =
         "This mode needs a card. Pick another mode, or set the card in the expense form.";
@@ -290,6 +295,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       paymentMode: paymentMode as PaymentMode,
       bankId,
       cardId,
+      upiApp,
       isEssential: values.isEssential === true,
       loanId: selectedId.length > 0 ? selectedId : null,
       ...(String(values.notes).trim() ? { notes: String(values.notes).trim() } : {}),
@@ -411,8 +417,37 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
             reserveHelperSpace
             disabled={isSaving}
             data-testid="expense-mode"
-            options={PAYMENT_MODE_OPTIONS}
+            options={PAYMENT_FORM_OPTIONS}
           />
+
+          {values.paymentMode === "upi" && (
+            <SelectField
+              fullWidth
+              clearable={values.upiApp !== ""}
+              label="UPI app"
+              value={String(values.upiApp)}
+              onValueChange={(value) => handleChange("upiApp", value)}
+              disabled={isSaving}
+              data-testid="expense-upi-app"
+              options={UPI_APP_OPTIONS}
+            />
+          )}
+
+          {isBankMode(String(values.paymentMode)) && (
+            <SelectField
+              fullWidth
+              clearable={values.bankId !== ""}
+              label="Bank account"
+              value={String(values.bankId)}
+              onValueChange={(value) => handleChange("bankId", value)}
+              disabled={isSaving}
+              data-testid="expense-bank"
+              options={bankAccounts.map((bank) => ({
+                value: bank.id,
+                label: `${bank.name} •••• ${bank.accountLast4}`,
+              }))}
+            />
+          )}
         </div>
 
         <Checkbox

@@ -17,6 +17,10 @@ export const getStringValue = (values: FormValues, name: string): string => {
 };
 
 export const isFieldVisible = (field: FieldConfig, values: FormValues): boolean => {
+  if (field.isVisible && !field.isVisible(values)) {
+    return false;
+  }
+
   if (!field.visibleWhen) {
     return true;
   }
@@ -287,7 +291,12 @@ export const buildUpdatePayload = (
       continue;
     }
 
-    if (field.kind === "switch" || isFieldVisible(field, current)) {
+    const emptied =
+      field.kind === "select" &&
+      field.clearable === true &&
+      getStringValue(current, field.name) === "";
+
+    if (field.kind === "switch" || (isFieldVisible(field, current) && !emptied)) {
       continue;
     }
 

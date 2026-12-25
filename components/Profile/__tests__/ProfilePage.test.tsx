@@ -81,7 +81,7 @@ const expenses: ExpenseTotals = {
   recordCount: 7,
   linkedExpenses: 2,
   cardBillCount: 0,
-  cardBillTotal: 0,
+  cardBillTotal: 0, unregisteredTotal: 0,
   unresolved: 0,
   isLoading: false,
   error: null,

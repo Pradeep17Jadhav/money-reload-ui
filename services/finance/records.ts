@@ -4,6 +4,8 @@ import type {
   Bank,
   Card,
   CardBill,
+  CardStatement,
+  UnregisteredSpend,
   Contact,
   Merchant,
   CardBillsSummary,
@@ -307,6 +309,18 @@ export const getCardBillsSummary = (
   query: ListQuery = {}
 ): Promise<CardBillsSummary> =>
   request<CardBillsSummary>(`/cards/bills/summary${toSearchParams(query)}`);
+
+export const listCardStatements = (
+  request: AuthedRequest,
+  cardId: string
+): Promise<{ statements: CardStatement[] }> =>
+  request<{ statements: CardStatement[] }>(`/cards/${cardId}/statements`);
+
+export const getUnregisteredSpend = (
+  request: AuthedRequest,
+  query: ListQuery = {}
+): Promise<UnregisteredSpend> =>
+  request<UnregisteredSpend>(`/cards/unregistered-spend${toSearchParams(query)}`);
 
 export const createCardBill = (
   request: AuthedRequest,

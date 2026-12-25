@@ -6,6 +6,9 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ### Added
 
+- Payments from a bank account take an optional account, and UPI payments an optional app. A debit card expense asks too.
+- Credit card expenses show under the bill of their billing cycle. What a bill holds beyond them appears as
+  "Unregistered expenses" and counts in the month of the statement, so card spending is counted once.
 - Credit cards: a "Bills" button opens the card's bills. Add each month's amount and record a minimum, full bill or total
   outstanding payment; what was paid appears in the expenses.
 - Card faces use the accent colour of the bank's logo, from `constants/popularBanks.ts`.

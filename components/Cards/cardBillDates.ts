@@ -61,6 +61,19 @@ export const deriveBillDates = (
   };
 };
 
+/**
+ * The statement month, `YYYY-MM`, that a purchase made on `date` falls on. One made on the
+ * generation day is on that statement. The API places purchases by the same rule.
+ */
+export const statementMonthOf = (date: string, generationDay: number): string => {
+  const year = Number(date.slice(0, 4));
+  const monthIndex = Number(date.slice(5, 7)) - 1;
+  const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  const offset = Number(date.slice(8, 10)) <= Math.min(generationDay, lastDay) ? 0 : 1;
+
+  return new Date(Date.UTC(year, monthIndex + offset, 1)).toISOString().slice(0, 7);
+};
+
 /** Whether a card can carry bills at all: credit, with both cycle days recorded. */
 export const canHaveBills = (card: Card | null): boolean =>
   card !== null &&

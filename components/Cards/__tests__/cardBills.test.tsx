@@ -36,6 +36,9 @@ const authorisedRequest = jest.fn(
     if (path.startsWith("/cards/bills/summary")) {
       return { month: "2026-12", totalDue: 0, totalPaid: 0, totalPending: 0, totalOverdue: 0 };
     }
+    if (path.endsWith("/statements")) {
+      return { statements: [] };
+    }
     const items = path.startsWith("/cards?") ? cards : [];
     return { items, meta: { total: items.length, page: 1, limit: 20, totalPages: 1 } };
   },

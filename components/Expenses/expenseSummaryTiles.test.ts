@@ -8,7 +8,7 @@ const totals = (overrides: Partial<ExpenseTotals> = {}): ExpenseTotals => ({
   recordCount: 2,
   linkedExpenses: 0,
   cardBillCount: 0,
-  cardBillTotal: 0,
+  cardBillTotal: 0, unregisteredTotal: 0,
   unresolved: 0,
   isLoading: false,
   error: null,

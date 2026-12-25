@@ -27,6 +27,7 @@ import {
   expenseColumns,
   expenseSummaryTiles,
 } from "@/components/Expenses/ExpenseConfig";
+import { asUpiChoice } from "@/helpers/paymentAccounts";
 import BankLogo from "@/components/Cards/BankLogo";
 
 const ExpensePage = () => {
@@ -56,8 +57,8 @@ const ExpensePage = () => {
     [cards]
   );
   const fields = useMemo(
-    () => buildExpenseFields(bankOptions, cardOptions, (value) => <BankLogo bankName={bankById.get(value)?.name ?? ""} size={18} />),
-    [bankOptions, cardOptions, bankById]
+    () => buildExpenseFields(bankOptions, cardOptions, (value) => <BankLogo bankName={bankById.get(value)?.name ?? ""} size={18} />, cards),
+    [bankOptions, cardOptions, bankById, cards]
   );
 
   const collection = useRecordCollection<Expense>({
@@ -71,7 +72,17 @@ const ExpensePage = () => {
     fields,
     // Local calendar date, not `toISOString`, which shifts the day west of UTC.
     createDefaults: { date: todayAsDateOnly() },
-    recordToValues: (expense) => expense as unknown as Record<string, unknown>,
+    recordToValues: (expense) => {
+      const { mode, upiApp } = asUpiChoice(expense.paymentMode, expense.upiApp);
+
+      return { ...expense, paymentMode: mode, upiApp };
+    },
+    // A debit card already says which account it spends from. It can still be changed.
+    applyChange: ({ name, value }): Record<string, string> => {
+      const card = name === "cardId" ? cards.find((item) => item.id === value) : undefined;
+
+      return card?.cardType === "debit" && card.bankId ? { bankId: card.bankId } : {};
+    },
     getId: (expense) => expense.id,
     create: createExpense,
     update: updateExpense,

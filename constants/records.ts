@@ -22,6 +22,7 @@ import {
   RecurrenceFrequency,
   Relationship,
   ReminderOffset,
+  UpiApp,
 } from "@/types/FinanceTypes";
 
 /**
@@ -46,6 +47,9 @@ const LABEL_OVERRIDES: Record<string, string> = {
   paytm: "Paytm",
   cred: "CRED",
   bank_app: "Bank app",
+  bhim: "BHIM",
+  amazon_pay: "Amazon Pay",
+  whatsapp: "WhatsApp",
 };
 
 const labelFor = (value: string): string =>
@@ -66,7 +70,14 @@ export const INSTALLMENT_TYPE_OPTIONS = optionsFrom(Object.values(InstallmentTyp
 /** Every payment source, from one enum, so no screen can grow its own list. */
 export const PAYMENT_SOURCE_OPTIONS = optionsFrom(Object.values(PaymentSource));
 export const PAYMENT_MODE_OPTIONS = PAYMENT_SOURCE_OPTIONS;
-export const CARD_PAYMENT_SOURCE_OPTIONS = PAYMENT_SOURCE_OPTIONS;
+/** Older modes that each name a UPI app. Forms show them as UPI with the app picked. */
+export const LEGACY_UPI_APP_MODES: readonly string[] = ["gpay", "phonepe", "paytm", "cred", "bank_app"];
+/** What a payment form offers: one UPI choice, with its app asked for separately. */
+export const PAYMENT_FORM_OPTIONS = PAYMENT_SOURCE_OPTIONS.filter(
+  (option) => !LEGACY_UPI_APP_MODES.includes(option.value)
+);
+export const CARD_PAYMENT_SOURCE_OPTIONS = PAYMENT_FORM_OPTIONS;
+export const UPI_APP_OPTIONS = optionsFrom(Object.values(UpiApp));
 export const DESTINATION_OPTIONS = optionsFrom(Object.values(Destination));
 export const RECURRENCE_OPTIONS = optionsFrom(Object.values(RecurrenceFrequency));
 export const GOAL_CATEGORY_OPTIONS = optionsFrom(Object.values(GoalCategory));

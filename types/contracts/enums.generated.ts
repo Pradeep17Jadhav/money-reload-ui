@@ -48,6 +48,19 @@ export const IncomeCategory = {
 } as const;
 export type IncomeCategory = (typeof IncomeCategory)[keyof typeof IncomeCategory];
 
+export const UpiApp = {
+  GPAY: "gpay",
+  PHONEPE: "phonepe",
+  PAYTM: "paytm",
+  CRED: "cred",
+  BANK_APP: "bank_app",
+  BHIM: "bhim",
+  AMAZON_PAY: "amazon_pay",
+  WHATSAPP: "whatsapp",
+  OTHER: "other"
+} as const;
+export type UpiApp = (typeof UpiApp)[keyof typeof UpiApp];
+
 export const PaymentSource = {
   CASH: "cash",
   CHEQUE: "cheque",
@@ -337,6 +350,18 @@ export const INCOME_CATEGORIES = [
   "commission",
   "refund",
   "gift",
+  "other"
+] as const;
+
+export const UPI_APPS = [
+  "gpay",
+  "phonepe",
+  "paytm",
+  "cred",
+  "bank_app",
+  "bhim",
+  "amazon_pay",
+  "whatsapp",
   "other"
 ] as const;
 

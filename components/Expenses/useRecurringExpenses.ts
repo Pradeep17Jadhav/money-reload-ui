@@ -156,6 +156,7 @@ export const useRecurringExpenses = ({
                 // without them was rejected, so the next month's entry was never created.
                 ...(source.bankId ? { bankId: source.bankId } : {}),
                 ...(source.cardId ? { cardId: source.cardId } : {}),
+                ...(source.upiApp ? { upiApp: source.upiApp } : {}),
                 destination: source.destination,
                 ...(source.merchant ? { merchant: source.merchant } : {}),
                 ...(source.reason ? { reason: source.reason } : {}),

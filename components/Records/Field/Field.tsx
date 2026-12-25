@@ -12,6 +12,7 @@ export type FieldProps = {
   field: FieldConfig;
   value: string | boolean;
   error?: string;
+  hint?: string;
   /** True while the field this one depends on is still empty. */
   disabled?: boolean;
   onChange: (name: string, value: string | boolean) => void;
@@ -53,7 +54,7 @@ const inputAttributes = (
  * percentage never goes through the money path, and a date is a date-only
  * calendar date rather than a timestamp.
  */
-const Field = ({ field, value, error, disabled = false, onChange, onBlur }: FieldProps) => {
+const Field = ({ field, value, error, hint, disabled = false, onChange, onBlur }: FieldProps) => {
   const handleValue = useCallback(
     (next: string | boolean) => {
       onChange(field.name, next);
@@ -87,7 +88,7 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
    * sitting a row shorter than its neighbours, and the whole form would shuffle the first time
    * a message appeared.
    */
-  const helperText = error || " ";
+  const helperText = error || hint || " ";
 
   if (field.kind === "switch") {
     return (
@@ -114,7 +115,7 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
     disabled,
     error: !!error,
     helperText: (
-      <span className={messageClassName(error)} data-empty-message={!error || undefined}>
+      <span className={messageClassName(error)} data-empty-message={!(error || hint) || undefined}>
         {helperText}
       </span>
     ),
@@ -131,6 +132,7 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
       <SelectField
         {...shared}
         onValueChange={handleValue}
+        clearable={field.clearable && stringValue !== ""}
         options={field.options.map((option) => ({
           value: option.value,
           textValue: option.label,
@@ -232,6 +234,7 @@ const FieldGroup = ({
               field={field}
               value={values[field.name] ?? (field.kind === "switch" ? false : "")}
               error={errors[field.name]}
+              hint={field.hint?.(values)}
               disabled={!isFieldEnabled(field, values)}
               onChange={onChange}
               onBlur={onBlur}

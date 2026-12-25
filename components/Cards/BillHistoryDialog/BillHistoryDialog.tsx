@@ -18,12 +18,13 @@ import { formatPaise } from "@/helpers/money";
 import { Badge, CellStack, RecordTable } from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
 import { MAX_PAGE_LIMIT, labelForEnumValue } from "@/constants/records";
-import { deleteCardBill, listCardBills } from "@/services/finance/records";
+import { deleteCardBill, listCardBills, listCardStatements } from "@/services/finance/records";
+import StatementSpend from "@/components/Cards/StatementSpend/StatementSpend";
 import { canHaveBills } from "@/components/Cards/cardBillDates";
 import BankLogo from "@/components/Cards/BankLogo";
 import CardBillDialog from "@/components/Cards/CardBillDialog/CardBillDialog";
 import { CardBillPaymentType } from "@/types/FinanceTypes";
-import type { Card, CardBill, CardSummaryEntry } from "@/types/FinanceTypes";
+import type { Card, CardBill, CardStatement, CardSummaryEntry } from "@/types/FinanceTypes";
 
 import styles from "./BillHistoryDialog.module.css";
 
@@ -123,6 +124,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
 
   const [bills, setBills] = useState<CardBill[]>([]);
   const [totalBills, setTotalBills] = useState(0);
+  const [statements, setStatements] = useState<CardStatement[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
@@ -155,19 +157,24 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
       setError(null);
 
       try {
-        const result = await listCardBills(authorisedRequest, cardId, {
-          limit: MAX_PAGE_LIMIT,
-          sort: "month",
-          order: "desc",
-        });
+        const [result, spend] = await Promise.all([
+          listCardBills(authorisedRequest, cardId, {
+            limit: MAX_PAGE_LIMIT,
+            sort: "month",
+            order: "desc",
+          }),
+          listCardStatements(authorisedRequest, cardId),
+        ]);
 
         if (!cancelled) {
+          setStatements(spend.statements);
           setBills(result.items);
           setTotalBills(result.meta.total);
         }
       } catch (thrown) {
         if (!cancelled) {
           setBills([]);
+          setStatements([]);
           setTotalBills(0);
           setError(getAuthErrorCopy(thrown).banner);
         }
@@ -283,9 +290,11 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
             </p>
           )}
 
+          {!isLoading && <StatementSpend statements={statements} />}
+
           <p className={styles.helper}>
-            What you pay is added to your expenses on the payment date. Edit a bill to mark it
-            paid.
+            What you pay is added to your expenses on the payment date and is not counted again in
+            spending totals. Edit a bill to mark it paid.
           </p>
         </DialogContent>
 

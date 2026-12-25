@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
-import { listExpenses } from "@/services/finance/records";
+import { getUnregisteredSpend, listExpenses } from "@/services/finance/records";
 import type { AuthedRequest } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
@@ -19,6 +19,7 @@ const EMPTY: ExpenseTotals = {
   linkedExpenses: 0,
   cardBillCount: 0,
   cardBillTotal: 0,
+  unregisteredTotal: 0,
   unresolved: 0,
   isLoading: true,
   error: null,
@@ -56,6 +57,18 @@ export const useExpenseTotals = (
     reloadToken
   );
   const expenses = data ?? NO_EXPENSES;
+  // Card spending that only a bill shows. It is no expense record, so it is read on its own.
+  const loadUnregistered = useCallback(
+    (request: AuthedRequest) =>
+      getUnregisteredSpend(request, { ...(from ? { from } : {}), ...(to ? { to } : {}) }),
+    [from, to]
+  );
+  const unregistered = useCachedRequest(
+    `cards.unregistered::${from ?? ""}::${to ?? ""}`,
+    loadUnregistered,
+    reloadToken
+  );
+  const unregisteredTotal = unregistered.data?.totalAmount ?? 0;
 
   const { figuresFor, isResolving, unresolved } = useLinkedExpenseFigures(
     expenses,
@@ -64,7 +77,7 @@ export const useExpenseTotals = (
 
   const totals = useMemo<ExpenseTotals>(() => {
     // Without the loans the total would first be shown too low, and then jump.
-    if (isLoadingList || isResolving) {
+    if (isLoadingList || isResolving || unregistered.isLoading) {
       return EMPTY;
     }
 
@@ -101,6 +114,8 @@ export const useExpenseTotals = (
       }
     }
 
+    totalExpense += unregisteredTotal;
+
     return {
       totalExpense,
       essentialTotal,
@@ -110,12 +125,23 @@ export const useExpenseTotals = (
       linkedExpenses,
       cardBillCount,
       cardBillTotal,
+      unregisteredTotal,
       unresolved,
       isLoading: false,
       // A list that could not be read has no total. Callers must not show it as zero.
-      error,
+      error: error ?? unregistered.error,
     };
-  }, [error, expenses, figuresFor, isLoadingList, isResolving, unresolved]);
+  }, [
+    error,
+    expenses,
+    figuresFor,
+    isLoadingList,
+    isResolving,
+    unregistered.error,
+    unregistered.isLoading,
+    unregisteredTotal,
+    unresolved,
+  ]);
 
   return totals;
 };

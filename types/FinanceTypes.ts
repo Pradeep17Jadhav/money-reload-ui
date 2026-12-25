@@ -25,6 +25,7 @@ import {
   RecurringStatus,
   Relationship,
   ReminderOffset,
+  UpiApp,
 } from "@/types/contracts/enums.generated";
 
 export {
@@ -56,6 +57,7 @@ export {
   RecurringStatus,
   Relationship,
   ReminderOffset,
+  UpiApp,
 } from "@/types/contracts/enums.generated";
 
 
@@ -295,6 +297,9 @@ export type CardBill = RecordTimestamps & {
   paymentDate: string | null;
   /** `null` while the bill is pending. */
   paymentSource: CardPaymentSource | null;
+  /** The account the payment left, when recorded. */
+  bankId?: string | null;
+  upiApp?: UpiApp | null;
   /** `null` while the bill is pending. */
   paymentType: CardBillPaymentType | null;
   /** Integer paise paid when the whole outstanding balance was cleared, else `null`. */
@@ -348,6 +353,8 @@ export type Expense = RecordTimestamps & {
   paymentMode: PaymentMode;
   bankId: string | null;
   cardId: string | null;
+  /** The app a UPI payment was made with, when recorded. */
+  upiApp?: UpiApp | null;
   destination: Destination;
   merchant: string | null;
   reason: string | null;
@@ -542,6 +549,35 @@ export type CardsSummary = {
 };
 
 /** One card's share of a statement month's bills. */
+/** One billing cycle of a credit card: its purchases, its bill, and what the two leave out. */
+export type CardStatement = {
+  /** `YYYY-MM`. */
+  month: string;
+  generationDate: string;
+  dueDate: string;
+  /** `null` until the bill is added. */
+  bill: CardBill | null;
+  expenses: Expense[];
+  registeredAmount: number;
+  /** What a minimum payment left on the bill before. */
+  carriedInAmount: number;
+  unregisteredAmount: number;
+  excessAmount: number;
+};
+
+/** Bill amounts no recorded card expense accounts for, dated by their statements. */
+export type UnregisteredSpend = {
+  totalAmount: number;
+  items: {
+    cardId: string;
+    cardTitle: string;
+    billId: string;
+    month: string;
+    date: string;
+    amount: number;
+  }[];
+};
+
 export type CardBillSummaryEntry = {
   cardId: string;
   title: string | null;

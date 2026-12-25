@@ -25,12 +25,14 @@ import {
   todayAsMonth,
 } from "@/helpers/dates";
 import { formatPaise, validateMoneyInput } from "@/helpers/money";
-import { CARD_PAYMENT_SOURCE_OPTIONS } from "@/constants/records";
-import { createCardBill, updateCardBill } from "@/services/finance/records";
+import { CARD_PAYMENT_SOURCE_OPTIONS, UPI_APP_OPTIONS } from "@/constants/records";
+import { asUpiChoice, isBankMode } from "@/helpers/paymentAccounts";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
+import { createCardBill, listBanks, updateCardBill } from "@/services/finance/records";
 import { deriveBillDates } from "@/components/Cards/cardBillDates";
 import BankLogo from "@/components/Cards/BankLogo";
 import { CardBillPaymentType } from "@/types/FinanceTypes";
-import type { Card, CardBill } from "@/types/FinanceTypes";
+import type { Bank, Card, CardBill } from "@/types/FinanceTypes";
 
 import styles from "./CardBillDialog.module.css";
 
@@ -78,7 +80,12 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
   const [totalOutstanding, setTotalOutstanding] = useState("");
   const [paymentDate, setPaymentDate] = useState("");
   const [paymentSource, setPaymentSource] = useState("");
+  const [upiApp, setUpiApp] = useState("");
+  const [bankId, setBankId] = useState("");
   const [notes, setNotes] = useState("");
+  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) => listBanks(req, { limit: 100 }));
+  // A debit card draws on an account too.
+  const takesBank = paymentSource === "card" || isBankMode(paymentSource);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -98,7 +105,10 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
       bill?.totalOutstanding ? paiseToInput(bill.totalOutstanding) : ""
     );
     setPaymentDate(bill?.paymentDate ?? "");
-    setPaymentSource(bill?.paymentSource ?? "");
+    const stored = asUpiChoice(bill?.paymentSource ?? "", bill?.upiApp);
+    setPaymentSource(stored.mode);
+    setUpiApp(stored.upiApp);
+    setBankId(bill?.bankId ?? "");
     setNotes(bill?.notes ?? "");
     setErrors({});
     setBanner(null);
@@ -213,6 +223,8 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
             totalOutstanding: outstanding?.paise ?? null,
             paymentDate: isPaid ? paymentDate : null,
             paymentSource: isPaid ? paymentSource : null,
+            bankId: isPaid && takesBank ? bankId || null : null,
+            upiApp: isPaid && paymentSource === "upi" ? upiApp || null : null,
           }),
       notes: notes.trim() ? notes.trim() : null,
     };
@@ -249,7 +261,10 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
     paymentDate,
     paymentSource,
     paymentType,
+    takesBank,
     totalOutstanding,
+    upiApp,
+    bankId,
   ]);
 
   const paymentOptions = useMemo(() => {
@@ -430,6 +445,35 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
                   data-testid="card-bill-payment-source"
                   options={CARD_PAYMENT_SOURCE_OPTIONS}
                 />
+
+                {paymentSource === "upi" ? (
+                  <SelectField
+                    fullWidth
+                    clearable={upiApp !== ""}
+                    label="UPI app (optional)"
+                    value={upiApp}
+                    onValueChange={setUpiApp}
+                    disabled={isSaving}
+                    data-testid="card-bill-upi-app"
+                    options={UPI_APP_OPTIONS}
+                  />
+                ) : null}
+
+                {takesBank ? (
+                  <SelectField
+                    fullWidth
+                    clearable={bankId !== ""}
+                    label="Bank account (optional)"
+                    value={bankId}
+                    onValueChange={setBankId}
+                    disabled={isSaving}
+                    data-testid="card-bill-bank"
+                    options={bankAccounts.map((bank) => ({
+                      value: bank.id,
+                      label: `${bank.name} •••• ${bank.accountLast4}`,
+                    }))}
+                  />
+                ) : null}
               </>
             ) : null}
 

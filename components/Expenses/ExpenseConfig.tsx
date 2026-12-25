@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { formatDateOnly } from "@/helpers/dates";
+import { formatDateOnly, formatMonthOnly } from "@/helpers/dates";
+import { isBankMode, paymentLabel } from "@/helpers/paymentAccounts";
+import { statementMonthOf } from "@/components/Cards/cardBillDates";
 import { formatPaise } from "@/helpers/money";
 import { Badge, CellStack } from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
@@ -9,24 +11,29 @@ import {
   EXPENSE_SORTS,
   INSTALLMENT_TYPE_OPTIONS,
   labelForEnumValue,
+  PAYMENT_FORM_OPTIONS,
   PAYMENT_MODE_OPTIONS,
   RECURRENCE_OPTIONS,
+  UPI_APP_OPTIONS,
   sortOptions,
 } from "@/constants/records";
 import type { MultiFilter } from "@/components/Records/RecordToolbar/RecordToolbar";
 import type { SummaryTile } from "@/components/Records/SummaryTiles/SummaryTiles";
-import type { FieldConfig } from "@/types/RecordFormTypes";
-import type { Expense } from "@/types/FinanceTypes";
+import type { FieldConfig, FormValues } from "@/types/RecordFormTypes";
+import type { Card, Expense } from "@/types/FinanceTypes";
 import type { ResolvedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
 
-export const BANK_ACCOUNT_PAYMENT_MODES = ["cheque", "upi", "neft", "imps", "nach", "net_banking", "dd", "bank_app", "phonepe", "gpay", "paytm", "cred"] as const;
 export const CARD_PAYMENT_MODES = ["card"] as const;
 
 export const buildExpenseFields = (
   bankAccountOptions: { value: string; label: string }[] = [],
   cardOptions: { value: string; label: string }[] = [],
-  optionIcon?: (value: string) => ReactNode
-): FieldConfig[] => [
+  optionIcon?: (value: string) => ReactNode,
+  cards: Card[] = []
+): FieldConfig[] => {
+  const cardOf = (values: FormValues) => cards.find((card) => card.id === values.cardId);
+
+  return [
   { kind: "text", name: "title", label: "title", required: true, minLength: 1, maxLength: 150 },
   { kind: "money", name: "amount", label: "amount", required: true },
   { kind: "date", name: "date", label: "date", required: true },
@@ -45,15 +52,14 @@ export const buildExpenseFields = (
     options: INSTALLMENT_TYPE_OPTIONS,
     visibleWhen: { name: "category", equals: "installment" },
   },
-  { kind: "select", name: "paymentMode", label: "payment mode", required: true, options: PAYMENT_MODE_OPTIONS },
+  { kind: "select", name: "paymentMode", label: "payment mode", required: true, options: PAYMENT_FORM_OPTIONS },
   {
     kind: "select",
-    name: "bankId",
-    label: "bank account",
-    required: true,
-    options: bankAccountOptions,
-    ...(optionIcon ? { optionIcon } : {}),
-    visibleWhen: { name: "paymentMode", equals: [...BANK_ACCOUNT_PAYMENT_MODES] },
+    name: "upiApp",
+    label: "UPI app",
+    clearable: true,
+    options: UPI_APP_OPTIONS,
+    visibleWhen: { name: "paymentMode", equals: "upi" },
   },
   {
     kind: "select",
@@ -62,6 +68,26 @@ export const buildExpenseFields = (
     required: true,
     options: cardOptions,
     visibleWhen: { name: "paymentMode", equals: [...CARD_PAYMENT_MODES] },
+    hint: (values) => {
+      const card = cardOf(values);
+      const date = String(values.date ?? "");
+
+      return card?.cardType === "credit" && card.billGenerationDay && date
+        ? `Goes on the ${formatMonthOnly(statementMonthOf(date, card.billGenerationDay))} bill.`
+        : undefined;
+    },
+  },
+  {
+    kind: "select",
+    name: "bankId",
+    label: "bank account",
+    clearable: true,
+    options: bankAccountOptions,
+    ...(optionIcon ? { optionIcon } : {}),
+    // Only money that leaves an account names one: a bank mode, or a debit card.
+    isVisible: (values) =>
+      isBankMode(String(values.paymentMode)) ||
+      (values.paymentMode === "card" && cardOf(values)?.cardType === "debit"),
   },
   { kind: "text", name: "merchant", label: "merchant", maxLength: 120 },
   { kind: "select", name: "destination", label: "destination", options: DESTINATION_OPTIONS },
@@ -78,7 +104,8 @@ export const buildExpenseFields = (
   { kind: "text", name: "reference", label: "reference", maxLength: 60 },
   { kind: "text", name: "reason", label: "reason", maxLength: 300 },
   { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
-];
+  ];
+};
 
 export const EXPENSE_FIELDS: FieldConfig[] = buildExpenseFields();
 
@@ -143,7 +170,7 @@ export const expenseColumns = (
     header: "Essential",
     render: (expense) => (expense.isEssential ? <Badge tone="success">essential</Badge> : <Badge>optional</Badge>),
   },
-  { key: "paymentMode", phone: "hidden", header: "Mode", render: (expense) => labelForEnumValue(expense.paymentMode) },
+  { key: "paymentMode", phone: "hidden", header: "Mode", render: (expense) => paymentLabel(expense.paymentMode, expense.upiApp) },
   {
     key: "merchant",
     phone: "plain",
@@ -183,6 +210,8 @@ export type ExpenseTotals = {
   /** Credit card bill payments, left out of every total above (the purchases already count). */
   cardBillCount: number;
   cardBillTotal: number;
+  /** Card bill amounts no card expense accounts for. Part of `totalExpense`. */
+  unregisteredTotal: number;
   /** Of those, how many could not be read at all. */
   unresolved: number;
   isLoading: boolean;
@@ -211,7 +240,9 @@ export const expenseSummaryTiles = (totals: ExpenseTotals): SummaryTile[] => {
       subValue:
         totals.recordCount === 0
           ? undefined
-          : `average ${formatPaise(Math.floor(totals.totalExpense / totals.recordCount))}`,
+          : `average ${formatPaise(
+              Math.floor((totals.totalExpense - totals.unregisteredTotal) / totals.recordCount)
+            )}`,
     },
   ];
 
@@ -225,6 +256,14 @@ export const expenseSummaryTiles = (totals: ExpenseTotals): SummaryTile[] => {
         totals.unresolved > 0
           ? `${totals.unresolved} could not be read`
           : "instalments from linked loans",
+    });
+  }
+
+  if (totals.unregisteredTotal > 0) {
+    tiles.push({
+      label: "Unregistered card spend",
+      value: formatPaise(totals.unregisteredTotal),
+      subValue: "on card bills, included in totals",
     });
   }
 
