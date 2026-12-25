@@ -1,5 +1,3 @@
-import Link from "next/link";
-import ArrowUpRightIcon from "uireload/icons/ArrowUpRight";
 import BankFilledIcon from "uireload/icons/BankFilled";
 import CalculatorFilledIcon from "uireload/icons/CalculatorFilled";
 import CheckCircleFilledIcon from "uireload/icons/CheckCircleFilled";
@@ -14,6 +12,16 @@ import ReceiptOutlinedIcon from "uireload/icons/ReceiptOutlined";
 import SyncIcon from "uireload/icons/Sync";
 import TelegramFilledIcon from "uireload/icons/TelegramFilled";
 import TrendingUpIcon from "uireload/icons/TrendingUp";
+import {
+  LinkCard,
+  CallToAction,
+  CheckList,
+  FeatureList,
+  SectionHeader,
+  StatGroup,
+  StepCards,
+} from "@/components/Elements";
+import { CALCULATOR_CATALOG } from "@/constants/calculatorCatalog";
 import QuickCalc from "./QuickCalc";
 import HeroActions from "./HeroActions";
 
@@ -37,7 +45,7 @@ const TOOLS = [
   {
     href: "/income-tax-calculator",
     title: "Income tax",
-    text: "Old vs new regime, side by side.",
+    text: "Your tax for a budget year and regime, slab by slab.",
     icon: ReceiptLongFilledIcon,
   },
   {
@@ -68,8 +76,8 @@ const TOOLS = [
 
 const WORKSPACE_FEATURES = [
   { icon: ReceiptOutlinedIcon, title: "Expenses & income", text: "Every rupee in and out, by day, category and payment mode." },
-  { icon: CalculatorFilledIcon, title: "Loans", text: "EMIs, outstanding balance and the interest still to pay." },
-  { icon: LineChartIcon, title: "Investments", text: "SIPs, FDs and RDs valued with the same maths as the calculators." },
+  { icon: CalculatorFilledIcon, title: "Loans", text: "What you borrowed, the EMI, the rate and when each loan ends." },
+  { icon: LineChartIcon, title: "Investments", text: "Stocks and mutual funds at market prices, beside your FDs, RDs and SIPs." },
   { icon: CreditCardFilledIcon, title: "Cards", text: "Credit limits, bills due and what is still unpaid." },
   { icon: SyncIcon, title: "Recurring & subscriptions", text: "Upcoming dues before they surprise you." },
   { icon: FlagFilledIcon, title: "Goals", text: "Targets, progress and how far there is to go." },
@@ -99,16 +107,13 @@ const HomePage = () => (
           their working, then track the real thing in one calm workspace.
         </p>
         <HeroActions />
-        <ul className={styles.trust}>
-          {["No sign-up for calculators", "Works in your currency", "Built for phones too"].map(
-            (item) => (
-              <li key={item}>
-                <CheckCircleFilledIcon size="1.25rem" aria-hidden="true" />
-                {item}
-              </li>
-            ),
-          )}
-        </ul>
+        <CheckList
+          className={styles.trust}
+          icon={<CheckCircleFilledIcon />}
+          items={["No sign-up for calculators", "Works in your currency", "Built for phones too"]}
+          orientation="horizontal"
+          size="sm"
+        />
       </div>
       <div className={styles.heroVisual}>
         <div className={styles.heroGlow} aria-hidden="true" />
@@ -116,79 +121,71 @@ const HomePage = () => (
       </div>
     </section>
 
-    <section className={styles.stats} aria-label="MoneyReload in numbers">
-      {[
-        ["8", "calculators"],
-        ["3", "ways to solve a loan"],
-        ["0", "cost, forever"],
-        ["1", "place for all your money"],
-      ].map(([figure, label]) => (
-        <div key={label} className={styles.stat}>
-          <span className={styles.statFigure}>{figure}</span>
-          <span className={styles.statLabel}>{label}</span>
-        </div>
-      ))}
+    <section aria-label="MoneyReload in numbers">
+      <StatGroup
+        align="start"
+        className={styles.stats}
+        items={[
+          { value: String(CALCULATOR_CATALOG.length), label: "calculators" },
+          { value: "3", label: "ways to solve a loan" },
+          { value: "0", label: "cost, forever" },
+          { value: "1", label: "place for all your money" },
+        ]}
+        size="lg"
+      />
     </section>
 
     <section className={styles.section}>
-      <header className={styles.sectionHeader}>
-        <span className="mr-eyebrow">Tools</span>
-        <h2 className={styles.sectionTitle}>Smart financial tools, made simple</h2>
-        <p className={styles.sectionLead}>
-          Every calculator answers instantly as you type, explains the result and
-          shows the year-by-year picture.
-        </p>
-      </header>
+      <SectionHeader
+        description="Each calculator explains its result, and most of those about savings, investments and loans also show how it builds up over time."
+        eyebrow={<span className="mr-eyebrow">Tools</span>}
+        size="lg"
+        title="Smart financial tools, made simple"
+      />
       <div className={styles.bento}>
         {TOOLS.map((tool) => {
           const Icon = tool.icon;
           const size = "size" in tool ? tool.size : undefined;
           return (
-            <Link
+            <LinkCard
               key={tool.href}
-              href={tool.href}
               className={`${styles.tile} ${size ? styles[size] : ""}`}
-            >
-              <span className={styles.tileIcon}>
-                <Icon size="1.5rem" />
-              </span>
-              <span className={styles.tileTitle}>{tool.title}</span>
-              <span className={styles.tileText}>{tool.text}</span>
-              <ArrowUpRightIcon size="1.5rem" className={styles.tileArrow} aria-hidden="true" />
-            </Link>
+              description={tool.text}
+              href={tool.href}
+              icon={<Icon />}
+              orientation="vertical"
+              title={tool.title}
+            />
           );
         })}
-        <Link href="/calculators" className={`${styles.tile} ${styles.tileAll}`}>
-          <span className={styles.tileTitle}>See every calculator</span>
-          <ArrowUpRightIcon size="1.5rem" className={styles.tileArrow} aria-hidden="true" />
-        </Link>
+        <LinkCard
+          className={`${styles.tile} ${styles.tileAll}`}
+          description="Retirement, goals, PPF, NPS, HRA, GST, rent vs buy, credit card payoff and more."
+          href="/calculators"
+          orientation="vertical"
+          title="See every calculator"
+        />
       </div>
     </section>
 
     <section className={styles.showcase}>
       <div className={styles.showcaseText}>
-        <span className={`mr-eyebrow ${styles.eyebrowOnDark}`}>Your workspace</span>
-        <h2 className={styles.showcaseTitle}>
-          Your whole financial life, on one calm screen
-        </h2>
-        <p className={styles.showcaseLead}>
-          Sign in and MoneyReload becomes a private ledger for your loans,
-          spending, investments and cards, with a Telegram bot for adding entries
-          on the go.
-        </p>
-        <ul className={styles.featureList}>
-          {WORKSPACE_FEATURES.map(({ icon: Icon, title, text }) => (
-            <li key={title}>
-              <span className={styles.featureIcon}>
-                <Icon size="1.25rem" />
-              </span>
-              <span>
-                <strong>{title}</strong>
-                {text}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <SectionHeader
+          classNames={{ description: styles.showcaseLead, title: styles.showcaseTitle }}
+          description="Sign in and MoneyReload becomes a private ledger for your loans, spending, investments and cards, with a Telegram bot for adding entries on the go."
+          eyebrow={<span className={`mr-eyebrow ${styles.eyebrowOnDark}`}>Your workspace</span>}
+          size="lg"
+          title="Your whole financial life, on one calm screen"
+        />
+        <FeatureList
+          className={styles.featureList}
+          classNames={{ description: styles.featureText, icon: styles.featureIcon, title: styles.featureTitle }}
+          items={WORKSPACE_FEATURES.map(({ icon: Icon, title, text }) => ({
+            title,
+            description: text,
+            icon: <Icon />,
+          }))}
+        />
       </div>
       <div className={styles.mock} aria-hidden="true">
         <div className={styles.mockHero}>
@@ -218,34 +215,30 @@ const HomePage = () => (
           ))}
         </div>
         <div className={styles.mockTelegram}>
-          <TelegramFilledIcon size="1.25rem" /> “spent 450 on lunch” → added to Expenses
+          <TelegramFilledIcon size="1.25rem" /> /add_expense → Lunch, ₹450 added to Expenses
         </div>
       </div>
     </section>
 
     <section className={styles.section}>
-      <header className={styles.sectionHeader}>
-        <span className="mr-eyebrow">How it works</span>
-        <h2 className={styles.sectionTitle}>From a quick sum to a clear plan</h2>
-      </header>
-      <ol className={styles.steps}>
-        {STEPS.map((step, index) => (
-          <li key={step.title} className={styles.step}>
-            <span className={styles.stepNumber}>{String(index + 1).padStart(2, "0")}</span>
-            <h3 className={styles.stepTitle}>{step.title}</h3>
-            <p className={styles.stepText}>{step.text}</p>
-          </li>
-        ))}
-      </ol>
+      <SectionHeader
+        eyebrow={<span className="mr-eyebrow">How it works</span>}
+        size="lg"
+        title="From a quick sum to a clear plan"
+      />
+      <StepCards
+        items={STEPS.map(({ title, text }) => ({ title, description: text }))}
+      />
     </section>
 
-    <section className={styles.cta}>
-      <h2 className={styles.ctaTitle}>Start with a calculator. Stay for the clarity.</h2>
-      <p className={styles.ctaLead}>
-        Free to use, private by default, and made for everyday money decisions.
-      </p>
-      <HeroActions />
-    </section>
+    <CallToAction
+      actions={<HeroActions />}
+      className={styles.cta}
+      description="Free to use, private by default, and made for everyday money decisions."
+      size="lg"
+      title="Start with a calculator. Stay for the clarity."
+      variant="outline"
+    />
   </main>
 );
 

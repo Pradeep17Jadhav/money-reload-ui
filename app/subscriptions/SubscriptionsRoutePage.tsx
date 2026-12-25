@@ -1,7 +1,7 @@
 "use client";
 
 import { Tooltip } from "uireload";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { Tone } from "uireload";
 import {
   ActionButton,
@@ -13,6 +13,7 @@ import {
   TextField,
 } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
 import {
   listRecurringItems,
   createRecurringItem,
@@ -56,7 +57,6 @@ import {
   getSubscriptionPreset,
 } from "@/constants/subscriptions";
 import { formatPaise } from "@/helpers/money";
-import { getCached, setCached } from "@/helpers/localCache";
 import styles from "./SubscriptionsRoutePage.module.css";
 
 const STATUS_TONE = {
@@ -115,43 +115,13 @@ const emptyForm = (): FormState => ({
 
 const SubscriptionsPage = () => {
   const { authorisedRequest } = useAuth();
-  const [items, setItems] = useState<RecurringItem[]>(
-    () => getCached<RecurringItem[]>("recurringItems") ?? [],
-  );
-  const [loading, setLoading] = useState(
-    () => getCached<RecurringItem[]>("recurringItems") === null,
-  );
-  const [error, setError] = useState<string | null>(null);
+  const { items, loading, error, setItems, setError, reload } =
+    useCachedList<RecurringItem>("recurringItems", listRecurringItems);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<RecurringItem | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm());
   const [customMode, setCustomMode] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  const load = useCallback(async () => {
-    const cached = getCached<RecurringItem[]>("recurringItems");
-    if (cached) {
-      setItems(cached);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
-    try {
-      const res = await listRecurringItems(authorisedRequest);
-      const list = (res as { items?: RecurringItem[] }).items ?? [];
-      setItems(list);
-      setCached("recurringItems", list);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load");
-    } finally {
-      setLoading(false);
-    }
-  }, [authorisedRequest]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const subscriptions = useMemo(
     () => items.filter((i) => i.tagId === "subscriptions"),
@@ -232,7 +202,7 @@ const SubscriptionsPage = () => {
         await updateRecurringItem(authorisedRequest, editing.id, payload);
       else await createRecurringItem(authorisedRequest, payload);
       setDialogOpen(false);
-      await load();
+      reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");
     } finally {
@@ -247,12 +217,10 @@ const SubscriptionsPage = () => {
     const prev = items;
     const next = items.map((i) => (i.id === item.id ? { ...i, status } : i));
     setItems(next);
-    setCached("recurringItems", next);
     try {
       await updateRecurringItem(authorisedRequest, item.id, { status });
     } catch (e) {
       setItems(prev);
-      setCached("recurringItems", prev);
       setError(e instanceof Error ? e.message : "Update failed");
     }
   };
@@ -260,7 +228,7 @@ const SubscriptionsPage = () => {
   const deletion = usePendingDelete<RecurringItem>(async (item) => {
     try {
       await removeRecurringItem(authorisedRequest, item.id);
-      await load();
+      reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Delete failed");
     }
@@ -423,11 +391,7 @@ const SubscriptionsPage = () => {
         </CardGrid>
       )}
 
-      <AppDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        fullScreen
-      >
+      <AppDialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
         <DialogTitle>
           {editing ? "Edit subscription" : "Add subscription"}
         </DialogTitle>

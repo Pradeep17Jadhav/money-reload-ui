@@ -11,7 +11,6 @@ const CalculatorsPage = async () => {
   const configTiles = (homePage?.calculatorTiles || []).map((tile) => ({
     path: tile.path,
     label: tile.label,
-    imgSrc: tile.imgSrc,
     description: tile.description,
   }));
 

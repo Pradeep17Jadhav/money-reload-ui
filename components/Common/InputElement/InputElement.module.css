@@ -1,8 +1,8 @@
 .inputContainer {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4) 0;
+    gap: 6px;
+    padding: var(--space-3) 0;
     border-bottom: 1px dashed var(--border-color);
 }
 
@@ -17,6 +17,13 @@
     gap: var(--space-3);
 }
 
+.heading {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+}
+
 .label {
     font-size: var(--text-sm);
     font-weight: 600;
@@ -24,7 +31,7 @@
 }
 
 .input {
-    width: 190px;
+    width: 176px;
     flex-shrink: 0;
 }
 
@@ -37,7 +44,7 @@
 .caption {
     font-size: var(--text-xs);
     color: var(--foreground-caption);
-    line-height: var(--leading-normal);
+    line-height: var(--leading-snug, 1.35);
 }
 
 /* The amount in words ("Five Lakh") reads as a title; helper hints stay as written. */
@@ -55,11 +62,6 @@
     .inputContainer {
         gap: var(--space-1);
         padding: var(--space-3) 0;
-    }
-
-    .label {
-        flex: 1 1 0;
-        min-width: 0;
     }
 
     .input {

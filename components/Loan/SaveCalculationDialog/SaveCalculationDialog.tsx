@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Spinner,
-    TextField,
+  ActionButton,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
@@ -126,27 +126,25 @@ const SaveCalculationDialog = ({ open, isSaving, banner, errors, onClose, onSubm
             </DialogContent>
 
             <DialogActions className={styles.actions}>
-                <button
-                    type="button"
-                    className={styles.secondaryButton}
+                <ActionButton
+                    variant="outline"
                     onClick={onClose}
                     disabled={isSaving}
                     data-testid="save-calculation-cancel"
                 >
                     Cancel
-                </button>
-                <button
-                    type="button"
-                    className={styles.primaryButton}
+                </ActionButton>
+                <ActionButton
+                    variant="solid"
                     onClick={handleSubmit}
                     // Disabled rather than silent: a blank name would otherwise
                     // do nothing at all, which reads as a broken button.
                     disabled={isSaving || name.trim().length === 0}
                     data-testid="save-calculation-submit"
+                    loading={isSaving}
                 >
-                    {isSaving && <Spinner size={16} label="Saving" />}
                     Save
-                </button>
+                </ActionButton>
             </DialogActions>
         </AppDialog>
     );

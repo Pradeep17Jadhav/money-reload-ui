@@ -35,11 +35,3 @@
   color: var(--primary);
   font-size: 0.75rem;
 }
-
-.primaryButton {
-  composes: primaryButton from "../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.secondaryButton {
-  composes: secondaryButton from "../Common/DialogStyles/DialogStyles.module.css";
-}

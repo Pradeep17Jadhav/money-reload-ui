@@ -113,7 +113,11 @@ const Field = ({ field, value, error, disabled = false, onChange, onBlur }: Fiel
     onBlur: handleBlur,
     disabled,
     error: !!error,
-    helperText: <span className={messageClassName(error)}>{helperText}</span>,
+    helperText: (
+      <span className={messageClassName(error)} data-empty-message={!error || undefined}>
+        {helperText}
+      </span>
+    ),
   };
 
   if (field.kind === "date") {

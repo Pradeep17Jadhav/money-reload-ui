@@ -12,23 +12,6 @@
   line-height: var(--leading-normal);
 }
 
-.fileLabel {
-  display: inline-flex;
-  align-self: flex-start;
-  cursor: pointer;
-}
-
-.fileInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.fileLabel:focus-within span {
-  box-shadow: var(--focus-ring);
-}
-
 .preview {
   display: flex;
   flex-direction: column;

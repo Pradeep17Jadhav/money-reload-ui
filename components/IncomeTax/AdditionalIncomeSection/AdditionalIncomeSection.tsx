@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import {
+  IconButton,
   Table,
   TableBody,
   TableCell,
@@ -112,24 +113,22 @@ const AdditionalIncomeSection = ({ entries, onChange, onRemove }: Props) => {
                       <TableCell>{entry.source}</TableCell>
                       <TableCell align="right">{formatPaise(entry.amount)}</TableCell>
                       <TableCell align="right">
-                        <button
-                          type="button"
-                          className={styles.rowButton}
+                        <IconButton
+                          size="sm"
                           aria-label={`Edit ${entry.source}`}
                           onClick={() => openEdit(index)}
                           data-testid={`edit-additional-income-${index}`}
                         >
                           <EditOutlinedIcon size="1.25rem" />
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.rowButton}
+                        </IconButton>
+                        <IconButton
+                          size="sm"
                           aria-label={`Remove ${entry.source}`}
                           onClick={() => onRemove(index)}
                           data-testid={`remove-additional-income-${index}`}
                         >
                           <DeleteOutlinedIcon size="1.25rem" />
-                        </button>
+                        </IconButton>
                       </TableCell>
                     </TableRow>
                   ))}

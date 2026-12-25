@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { ActionButton } from "@/components/Elements";
 import { useClipboard } from "uireload";
 import { useAuth } from "@/contexts/authContext";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { getAuthErrorBanner, getRateLimitMessage } from "@/helpers/apiErrors";
 import type { TelegramLink, TelegramPairingCode } from "@/types/AuthTypes";
 import styles from "./TelegramPanel.module.css";
@@ -14,27 +16,24 @@ import styles from "./TelegramPanel.module.css";
 const TelegramPanel = () => {
   const { createTelegramPairing, getTelegramLinks, disconnectTelegramLink } =
     useAuth();
-  const [links, setLinks] = useState<TelegramLink[]>([]);
+  const loadLinks = useCallback(
+    async () => (await getTelegramLinks()).links,
+    [getTelegramLinks],
+  );
+  const {
+    data,
+    error: linksError,
+    refetch: refetchLinks,
+  } = useCachedRequest<TelegramLink[]>("telegram.links", loadLinks);
+  const links = data ?? [];
   const [pairing, setPairing] = useState<TelegramPairingCode | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setError] = useState<string | null>(null);
+  const error = actionError ?? linksError;
   const { copy, copied, reset: resetCopied } = useClipboard({
     onError: () =>
       setError("Copy is unavailable here. Select and copy the link manually."),
   });
-
-  const loadLinks = useCallback(async () => {
-    try {
-      const result = await getTelegramLinks();
-      setLinks(result.links);
-    } catch (loadError) {
-      setError(getRateLimitMessage(loadError) ?? getAuthErrorBanner(loadError));
-    }
-  }, [getTelegramLinks]);
-
-  useEffect(() => {
-    void loadLinks();
-  }, [loadLinks]);
 
   const handleCreate = useCallback(async () => {
     setBusy(true);
@@ -58,7 +57,7 @@ const TelegramPanel = () => {
       setError(null);
       try {
         await disconnectTelegramLink(telegramUserId);
-        await loadLinks();
+        refetchLinks();
       } catch (disconnectError) {
         setError(
           getRateLimitMessage(disconnectError) ??
@@ -68,7 +67,7 @@ const TelegramPanel = () => {
         setBusy(false);
       }
     },
-    [disconnectTelegramLink, loadLinks],
+    [disconnectTelegramLink, refetchLinks],
   );
 
   const handleCopy = () => {
@@ -89,9 +88,9 @@ const TelegramPanel = () => {
       </p>
 
       <div className={styles.actions}>
-        <button
-          type="button"
-          className={styles.button}
+        <ActionButton
+          size="sm"
+          variant="outline"
           onClick={() => void handleCreate()}
           disabled={busy}
           data-testid="telegram-create"
@@ -101,16 +100,16 @@ const TelegramPanel = () => {
             : isConnected
               ? "Connect another Telegram account"
               : "Connect Telegram"}
-        </button>
+        </ActionButton>
         {pairing ? (
-          <button
-            type="button"
-            className={styles.button}
+          <ActionButton
+            size="sm"
+            variant="outline"
             onClick={() => setPairing(null)}
             data-testid="telegram-dismiss"
           >
             Dismiss link
-          </button>
+          </ActionButton>
         ) : null}
       </div>
 
@@ -135,14 +134,14 @@ const TelegramPanel = () => {
           ) : (
             <span className={styles.codeValue}>{pairing.token}</span>
           )}
-          <button
-            type="button"
-            className={styles.button}
+          <ActionButton
+            size="sm"
+            variant="outline"
             onClick={handleCopy}
             data-testid="telegram-copy"
           >
             {copied ? "Copied" : "Copy link"}
-          </button>
+          </ActionButton>
           <span className={styles.subtitle}>
             Then confirm the connection inside Telegram. This link expires in{" "}
             {pairing.expiresIn} seconds and cannot be reused.
@@ -158,15 +157,16 @@ const TelegramPanel = () => {
                 Telegram ID {link.telegramUserId}
                 {link.telegramUsername ? ` · @${link.telegramUsername}` : ""}
               </span>
-              <button
-                type="button"
-                className={`${styles.button} ${styles.danger}`}
+              <ActionButton
+                size="sm"
+                tone="danger"
+                variant="outline"
                 onClick={() => void handleDisconnect(link.telegramUserId)}
                 disabled={busy}
                 data-testid={`telegram-disconnect-${link.telegramUserId}`}
               >
                 Disconnect
-              </button>
+              </ActionButton>
             </li>
           ))}
         </ul>

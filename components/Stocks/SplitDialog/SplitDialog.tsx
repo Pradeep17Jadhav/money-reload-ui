@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  ActionButton,
   Checkbox,
   DialogContent,
   DialogTitle,
@@ -121,22 +122,16 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
         </FormStack>
       </DialogContent>
       <div className={shared.actions}>
-        <button
-          type="button"
-          className={shared.secondaryButton}
-          onClick={onClose}
-          disabled={busy}
-        >
+        <ActionButton variant="outline" onClick={onClose} disabled={busy}>
           Cancel
-        </button>
-        <button
-          type="button"
-          className={shared.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           disabled={busy || !valid}
           onClick={() => void submit()}
         >
           {busy ? "Applying…" : "Apply"}
-        </button>
+        </ActionButton>
       </div>
     </AppDialog>
   );

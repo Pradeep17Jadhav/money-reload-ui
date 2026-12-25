@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
+import { useCallback, useMemo } from "react";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { listExpenses } from "@/services/finance/records";
+import type { AuthedRequest } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
 import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
 import { ExpenseCategory, type Expense } from "@/types/FinanceTypes";
+
+const NO_EXPENSES: Expense[] = [];
 
 const EMPTY: ExpenseTotals = {
   totalExpense: 0,
@@ -38,50 +41,23 @@ export const useExpenseTotals = (
   from?: string,
   to?: string
 ): ExpenseTotals => {
-  const { authorisedRequest } = useAuth();
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [isLoadingList, setIsLoadingList] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const run = async () => {
-      setIsLoadingList(true);
-      setError(null);
-
-      try {
-        const { items } = await listExpenses(authorisedRequest, {
+  const load = useCallback(
+    async (request: AuthedRequest) =>
+      (
+        await listExpenses(request, {
           limit: MAX_PAGE_LIMIT,
           ...(from ? { from } : {}),
           ...(to ? { to } : {}),
-        });
-
-        if (!cancelled) {
-          setExpenses(items);
-        }
-      } catch (thrown) {
-        if (!cancelled) {
-          setExpenses([]);
-          setError(
-            thrown instanceof Error
-              ? thrown.message
-              : "We could not read your expenses."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingList(false);
-        }
-      }
-    };
-
-    void run();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authorisedRequest, reloadToken, from, to]);
+        })
+      ).items,
+    [from, to]
+  );
+  const { data, isLoading: isLoadingList, error } = useCachedRequest(
+    `expenses.all::${from ?? ""}::${to ?? ""}`,
+    load,
+    reloadToken
+  );
+  const expenses = data ?? NO_EXPENSES;
 
   const { figuresFor, unresolved } = useLinkedExpenseFigures(expenses, reloadToken);
 

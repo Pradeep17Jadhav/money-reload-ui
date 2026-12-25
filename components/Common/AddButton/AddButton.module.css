@@ -1,38 +1,3 @@
-.addButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 42px;
-  padding: 0 var(--space-5) 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
-  border: none;
-  cursor: pointer;
-  text-decoration: none;
-  font-family: inherit;
-  font-weight: 600;
-  font-size: var(--text-sm);
-  line-height: 1.2;
-  white-space: nowrap;
-  box-shadow: var(--shadow-brand);
-  transition: background-color var(--motion-fast), transform var(--motion-fast);
-}
-
-.addButton:hover {
-  background: var(--primary-strong);
-}
-
-.addButton:active {
-  transform: translateY(1px);
-}
-
-.addButton:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 @media (max-width: 600px) {
   .addButton {
     width: 100%;

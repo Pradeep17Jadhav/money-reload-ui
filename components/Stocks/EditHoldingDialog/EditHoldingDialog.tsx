@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { DialogContent, DialogTitle, TextField } from "@/components/Elements";
+import {
+  ActionButton,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { FormStack } from "@/components/Workspace";
@@ -74,7 +79,6 @@ const EditHoldingDialog = ({ holding, open, onClose, onSaved }: Props) => {
       open={open}
       onClose={busy ? undefined : onClose}
       busy={busy}
-      fullScreen
       testId="stock-edit-dialog"
     >
       <DialogTitle>Edit {holding.symbol}</DialogTitle>
@@ -104,22 +108,16 @@ const EditHoldingDialog = ({ holding, open, onClose, onSaved }: Props) => {
         </FormStack>
       </DialogContent>
       <div className={shared.actions}>
-        <button
-          type="button"
-          className={shared.secondaryButton}
-          onClick={onClose}
-          disabled={busy}
-        >
+        <ActionButton variant="outline" onClick={onClose} disabled={busy}>
           Cancel
-        </button>
-        <button
-          type="button"
-          className={shared.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           onClick={() => void submit()}
           disabled={busy}
         >
           {busy ? "Saving…" : "Save changes"}
-        </button>
+        </ActionButton>
       </div>
     </AppDialog>
   );

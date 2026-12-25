@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
-import { useAuth } from "@/contexts/authContext";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { listLoans } from "@/services/finance/records";
+import type { AuthedRequest } from "@/services/finance/records";
 import { getCalculationsByIds } from "@/services/loan/calculations";
 import {
   projectLoanCalculation,
@@ -60,6 +61,33 @@ const INSTALLMENT_TYPE_BY_LOAN_TYPE: Record<Loan["loanType"], InstallmentType> =
 export const isLinkedExpense = (expense: Expense): boolean =>
   typeof expense.loanId === "string" && expense.loanId.length > 0;
 
+type LinkedAmount = {
+  amount: number;
+  category: ExpenseCategory;
+  installmentType: InstallmentType;
+};
+
+/** The loans with these ids, and the calculations behind whichever of them are imported. */
+const loadLinkedLoans = async (request: AuthedRequest, ids: string[]) => {
+  const { items: loans } = await listLoans(request, { ids, limit: ids.length });
+
+  // The calculations route wants the ids of the *calculations* the loans point at, not the
+  // loans' own ids. Those are well-formed enough to look right, and return an empty set.
+  const calculationIds = [
+    ...new Set(
+      loans.filter(isLoanImported).map((loan) => loan.loanCalculationId as string)
+    ),
+  ];
+
+  return {
+    loans,
+    calculations:
+      calculationIds.length > 0
+        ? await getCalculationsByIds(request, calculationIds)
+        : {},
+  };
+};
+
 /**
  * Resolves every linked expense on a page, in two requests.
  *
@@ -76,14 +104,6 @@ export const useLinkedExpenseFigures = (
   expenses: Expense[],
   reloadToken = 0
 ): LinkedExpenseFigures => {
-  const { authorisedRequest } = useAuth();
-  const [linked, setLinked] = useState<
-    Record<string, { amount: number | null; category: ExpenseCategory; installmentType: InstallmentType }>
-  >({});
-  const [lenders, setLenders] = useState<Record<string, string>>({});
-  const [unresolved, setUnresolved] = useState(0);
-  const [isResolving, setIsResolving] = useState(false);
-
   const linkedOnes = useMemo(
     () => expenses.filter(isLinkedExpense),
     [expenses]
@@ -92,7 +112,7 @@ export const useLinkedExpenseFigures = (
   /**
    * The loan ids on this page, as a comma-joined string.
    *
-   * A string rather than the array itself, so the effect below re-runs when the *set* of loans
+   * A string rather than the array itself, so the request below repeats when the *set* of loans
    * changes and not every time a caller hands over a new array holding the same ones.
    */
   const loanKey = useMemo(
@@ -103,133 +123,60 @@ export const useLinkedExpenseFigures = (
     [linkedOnes]
   );
 
-  useEffect(() => {
-    if (loanKey.length === 0) {
-      setLinked({});
-      setLenders({});
-      setUnresolved(0);
+  const load = useCallback(
+    (request: AuthedRequest) => loadLinkedLoans(request, loanKey.split(",")),
+    [loanKey]
+  );
+  const { data, error, isLoading: isResolving } = useCachedRequest(
+    loanKey.length === 0 ? null : `linkedLoans::${loanKey}`,
+    load,
+    reloadToken
+  );
 
-      return;
+  const { linked, lenders, unresolved } = useMemo(() => {
+    const linked: Record<string, LinkedAmount> = {};
+    const lenders: Record<string, string> = {};
+
+    // A failed read must not blank out the expenses that carry their own figures; only the
+    // linked ones lose theirs.
+    if (data === null) {
+      return { linked, lenders, unresolved: error === null ? 0 : linkedOnes.length };
     }
 
-    let cancelled = false;
-    const ids = loanKey.split(",");
+    const loans = new Map(data.loans.map((loan) => [loan.id, loan]));
+    let missing = 0;
 
-    const run = async () => {
-      setIsResolving(true);
+    for (const expense of linkedOnes) {
+      const loan = loans.get(expense.loanId as string);
 
-      try {
-        /*
-         * `listLoans` rather than a hand-built URL: this file previously assembled the path
-         * itself and dropped the leading slash, so every request 404'd, the catch below
-         * swallowed it, and every linked expense silently read as having no figures at all.
-         * Two missing columns, no error anywhere. Letting the one helper own the path means
-         * there is no second place for it to be wrong.
-         */
-        const { items: loansById } = await listLoans(authorisedRequest, {
-          ids,
-          limit: ids.length,
-        });
-
-        if (cancelled) {
-          return;
-        }
-
-        const loans: Record<string, Loan> = Object.fromEntries(
-          loansById.map((loan) => [loan.id, loan])
-        );
-
-        /*
-         * The ids to ask the calculations route for are the *calculations* the loans point
-         * at, not the loans themselves. Passing loan ids here was well-formed enough to look
-         * right and returned an empty set — every loan with a calculation behind it resolved
-         * to no figures, so its expense showed a dash for both amount and category.
-         */
-        const calculationIds = [
-          ...new Set(
-            Object.values(loans)
-              .filter(isLoanImported)
-              .map((loan) => loan.loanCalculationId as string)
-          ),
-        ];
-
-        const calculations =
-          calculationIds.length > 0
-            ? await getCalculationsByIds(authorisedRequest, calculationIds)
-            : {};
-
-        if (cancelled) {
-          return;
-        }
-
-        const resolved: typeof linked = {};
-        const lenderByLoanId: Record<string, string> = {};
-        let missing = 0;
-
-        for (const expense of linkedOnes) {
-          const loanId = expense.loanId as string;
-          const loan = loans[loanId];
-
-          if (loan === undefined) {
-            missing += 1;
-
-            continue;
-          }
-
-          lenderByLoanId[loanId] = loan.lender;
-
-          /*
-           * Keyed by the *calculation's* id, not the loan's. The map came back keyed by what
-           * was asked for — `calculationIds`, which are calculation ids — so looking it up by
-           * the loan id found nothing, and every loan with a calculation behind it silently
-           * resolved to no figures at all.
-           */
-          const calculation =
-            loan.loanCalculationId === null
-              ? undefined
-              : calculations[loan.loanCalculationId];
-
-          const amount = expenseAmountAtDate(expense, loan, calculation);
-
-          if (amount === null) {
-            missing += 1;
-
-            continue;
-          }
-
-          resolved[expense.id] = {
-            amount,
-            category: ExpenseCategory.INSTALLMENT,
-            installmentType: INSTALLMENT_TYPE_BY_LOAN_TYPE[loan.loanType],
-          };
-        }
-
-        setLinked(resolved);
-        setLenders(lenderByLoanId);
-        setUnresolved(missing);
-      } catch {
-        if (!cancelled) {
-          // A failed read must not blank out the expenses that carry their own figures; only
-          // the linked ones lose theirs.
-          setLinked({});
-          setLenders({});
-          setUnresolved(linkedOnes.length);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsResolving(false);
-        }
+      if (loan === undefined) {
+        missing += 1;
+        continue;
       }
-    };
 
-    void run();
+      lenders[loan.id] = loan.lender;
 
-    return () => {
-      cancelled = true;
-    };
-    // `loanKey` stands in for `linkedOnes`: the same set of loans, compared by value.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authorisedRequest, loanKey, reloadToken]);
+      // Keyed by the *calculation's* id, not the loan's: that is what was asked for.
+      const calculation =
+        loan.loanCalculationId === null
+          ? undefined
+          : data.calculations[loan.loanCalculationId];
+      const amount = expenseAmountAtDate(expense, loan, calculation);
+
+      if (amount === null) {
+        missing += 1;
+        continue;
+      }
+
+      linked[expense.id] = {
+        amount,
+        category: ExpenseCategory.INSTALLMENT,
+        installmentType: INSTALLMENT_TYPE_BY_LOAN_TYPE[loan.loanType],
+      };
+    }
+
+    return { linked, lenders, unresolved: missing };
+  }, [data, error, linkedOnes]);
 
   const figuresFor = useCallback(
     (expense: Expense): ResolvedExpense => {

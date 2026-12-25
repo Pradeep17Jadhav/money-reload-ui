@@ -1,6 +1,6 @@
 export const getPrompt = (topic: string) => `Topic: ${topic}
 
-Create .mdx blog for the topic given above, which i can convert to a blog post using gray matter in reactjs. At least 1200 words. Do no use emoji. Use 2-3 internal dynamic links appropriately using pages-meta given below for my site https://moneyreload.pradeepjadhav.com. It should be SEO friendly and use popularly searched long tail keywords. Feel free to change and improve topic name. If tables are used, use MUI table components. For last cells in table pass prop isLastColumn={true}. Use todays date in metadata.
+Create .mdx blog for the topic given above, which i can convert to a blog post using gray matter in reactjs. At least 1200 words. Do no use emoji. Use 2-3 internal dynamic links appropriately using pages-meta given below for my site https://moneyreload.pradeepjadhav.com. It should be SEO friendly and use popularly searched long tail keywords. Feel free to change and improve topic name. If tables are used, use only the site's own blog table tags: Table, TableHead, TableBody, TableRow and TableCell, written as in the example below, without importing anything. Use todays date in metadata.
 
 pages-meta:
 {
@@ -160,29 +160,29 @@ Most fund houses allow you to choose the Step-Up option **at the time of SIP reg
     <TableRow>
       <TableCell>Category</TableCell>
       <TableCell>Regular SIP</TableCell>
-      <TableCell isLastColumn={true}>Step-Up SIP</TableCell>
+      <TableCell>Step-Up SIP</TableCell>
     </TableRow>
   </TableHead>
   <TableBody>
     <TableRow>
       <TableCell>Flexibility</TableCell>
       <TableCell>Fixed amount throughout</TableCell>
-      <TableCell isLastColumn={true}>Increases yearly</TableCell>
+      <TableCell>Increases yearly</TableCell>
     </TableRow>
     <TableRow>
       <TableCell>Wealth Creation</TableCell>
       <TableCell>Moderate</TableCell>
-      <TableCell isLastColumn={true}>Higher</TableCell>
+      <TableCell>Higher</TableCell>
     </TableRow>
     <TableRow>
       <TableCell>Matches Income Growth</TableCell>
       <TableCell>No</TableCell>
-      <TableCell isLastColumn={true}>Yes</TableCell>
+      <TableCell>Yes</TableCell>
     </TableRow>
     <TableRow>
       <TableCell>Inflation Beating</TableCell>
       <TableCell>Low</TableCell>
-      <TableCell isLastColumn={true}>High</TableCell>
+      <TableCell>High</TableCell>
     </TableRow>
   </TableBody>
 </Table>

@@ -7,6 +7,7 @@ import classnames from "classnames";
 import { Menu, useMediaQuery } from "uireload";
 import ArrowLeftIcon from "uireload/icons/ArrowLeft";
 import MoreHorizIcon from "uireload/icons/MoreHoriz";
+import { ActionButton } from "@/components/Elements";
 
 import styles from "./PageActions.module.css";
 
@@ -42,34 +43,40 @@ const PageActions = ({ back, actions }: Props) => {
 
   return (
     <div className={styles.actions}>
-      <Link href={back.href} className={styles.action} aria-label={back.label}>
-        <ArrowLeftIcon size="1.25rem" />
+      <ActionButton
+        as={Link}
+        aria-label={back.label}
+        className={styles.action}
+        href={back.href}
+        startIcon={<ArrowLeftIcon />}
+        variant="outline"
+      >
         <span className={styles.backLabel}>{back.label}</span>
-      </Link>
+      </ActionButton>
       {buttons.map(({ id, label, icon, onSelect, disabled, danger }) => (
-        <button
+        <ActionButton
           key={id}
-          type="button"
           className={classnames(styles.action, { [styles.danger]: danger })}
-          onClick={onSelect}
           disabled={disabled}
+          onClick={onSelect}
+          startIcon={icon}
+          variant="outline"
         >
-          {icon} {label}
-        </button>
+          {label}
+        </ActionButton>
       ))}
       {rest.length > 0 && (
         <>
-          <button
+          <ActionButton
             ref={moreButton}
-            type="button"
-            className={classnames(styles.action, styles.more)}
-            aria-label="More actions"
-            aria-haspopup="menu"
             aria-expanded={isMenuOpen}
+            aria-haspopup="menu"
+            aria-label="More actions"
+            className={classnames(styles.action, styles.more)}
             onClick={() => setIsMenuOpen((open) => !open)}
-          >
-            <MoreHorizIcon size="1.25rem" />
-          </button>
+            startIcon={<MoreHorizIcon />}
+            variant="outline"
+          />
           <Menu
             align="end"
             anchor={moreButton}

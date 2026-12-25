@@ -47,19 +47,6 @@
   color: var(--foreground-secondary);
 }
 
-.remove {
-  border: none;
-  background: transparent;
-  color: var(--foreground-secondary);
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
-}
-
-.remove:hover {
-  color: var(--loss);
-}
-
 @media (max-width: 720px) {
   .row {
     grid-template-columns: 1fr auto auto;

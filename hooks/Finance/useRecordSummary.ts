@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
-import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { useCallback } from "react";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import type { AuthedRequest } from "@/services/finance/records";
 import type { ListQuery } from "@/types/FinanceTypes";
 
@@ -15,58 +14,29 @@ export const NO_FILTERS: ListQuery = {};
  * totals always describe exactly the rows its table is showing.
  *
  * `query` must be a stable reference. An object literal created inline during
- * render would change identity on every pass and re-trigger the effect.
+ * render would change identity on every pass and re-trigger the request.
  */
 export const useRecordSummary = <TSummary,>(
+  /** Names the summary in the cache. Pages that show the same summary share it. */
+  cacheKey: string,
   fetcher: (request: AuthedRequest, query: ListQuery) => Promise<TSummary>,
-  query: ListQuery = {},
+  query: ListQuery = NO_FILTERS,
   /**
    * Shared with the collection so a create, edit or delete refreshes the rows
    * and their totals together. Without this the tiles would keep showing the
    * totals from before the change.
    */
-  reloadToken: number = 0
+  reloadToken: number = 0,
 ) => {
-  const { authorisedRequest } = useAuth();
-  const [summary, setSummary] = useState<TSummary | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [localReloadToken, setLocalReloadToken] = useState(0);
+  const load = useCallback(
+    (request: AuthedRequest) => fetcher(request, query),
+    [fetcher, query],
+  );
+  const { data, isLoading, error, refetch } = useCachedRequest(
+    `${cacheKey}::${JSON.stringify(query)}`,
+    load,
+    reloadToken,
+  );
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const run = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const result = await fetcher(authorisedRequest, query);
-        if (!cancelled) {
-          setSummary(result);
-        }
-      } catch (thrown) {
-        if (!cancelled) {
-          setSummary(null);
-          setError(getAuthErrorCopy(thrown).banner);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    void run();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authorisedRequest, fetcher, query, reloadToken, localReloadToken]);
-
-  const refetch = useCallback(() => {
-    setLocalReloadToken((token) => token + 1);
-  }, []);
-
-  return { summary, isLoading, error, refetch };
+  return { summary: data, isLoading, error, refetch };
 };

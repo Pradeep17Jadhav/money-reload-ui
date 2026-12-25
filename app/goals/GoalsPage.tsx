@@ -42,7 +42,7 @@ const GoalsPage = () => {
     onMutated: collection.refetch,
   });
 
-  const { summary, isLoading, error } = useRecordSummary(getGoalsSummary, collection.query, collection.reloadToken);
+  const { summary, isLoading, error } = useRecordSummary("goals.summary", getGoalsSummary, collection.query, collection.reloadToken);
 
   return (
     <RecordsPage

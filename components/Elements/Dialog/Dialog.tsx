@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import classnames from "classnames";
 import { Dialog as UirDialog } from "uireload";
+import { useBackToClose } from "@/hooks/Common/useBackToClose";
 
 import styles from "./Dialog.module.css";
 
@@ -26,20 +27,24 @@ const Dialog = ({
   onClose,
   size = "sm",
   ...props
-}: Props) => (
-  <UirDialog
-    {...props}
-    className={classnames(styles.root, styles[size], className)}
-    classNames={{
-      backdrop: styles.backdrop,
-      content: styles.content,
-    }}
-    fullWidth
-    initialFocus="container"
-    maxWidth={size}
-    onClose={() => onClose?.()}
-  />
-);
+}: Props) => {
+  useBackToClose(props.open, onClose);
+
+  return (
+    <UirDialog
+      {...props}
+      className={classnames(styles.root, styles[size], className)}
+      classNames={{
+        backdrop: styles.backdrop,
+        content: styles.content,
+      }}
+      fullWidth
+      initialFocus="container"
+      maxWidth={size}
+      onClose={() => onClose?.()}
+    />
+  );
+};
 
 export { DialogActions, DialogContent, DialogTitle } from "uireload";
 export default Dialog;

@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
+import { useState } from "react";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { PATHS } from "@/constants/path";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
@@ -19,7 +19,6 @@ import styles from "@/components/Recurring/RecurringPages.module.css";
 import RecurringItemCard from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
 import { listRecurringItems } from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
-import { getCached, setCached } from "@/helpers/localCache";
 
 const FREQUENCY_GROUPS = [
   "daily",
@@ -33,39 +32,11 @@ const FREQUENCY_GROUPS = [
 ];
 
 const RecurringItemsPage = () => {
-  const { authorisedRequest } = useAuth();
   const [tab, setTab] = useState<"active" | "paused" | "stopped">("active");
-  const [items, setItems] = useState<RecurringItem[]>(
-    () => getCached<RecurringItem[]>("recurringItems") ?? [],
+  const { items, loading, error } = useCachedList<RecurringItem>(
+    "recurringItems",
+    listRecurringItems,
   );
-  const [loading, setLoading] = useState(
-    () => getCached<RecurringItem[]>("recurringItems") === null,
-  );
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    const cached = getCached<RecurringItem[]>("recurringItems");
-    if (cached) {
-      setItems(cached);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
-    try {
-      const res = await listRecurringItems(authorisedRequest);
-      const list = (res as { items?: RecurringItem[] }).items ?? [];
-      setItems(list);
-      setCached("recurringItems", list);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load");
-    } finally {
-      setLoading(false);
-    }
-  }, [authorisedRequest]);
-  useEffect(() => {
-    load();
-  }, [load]);
 
   const filtered = items.filter((item) => item.status === tab);
   const grouped = FREQUENCY_GROUPS.map((freq) => ({

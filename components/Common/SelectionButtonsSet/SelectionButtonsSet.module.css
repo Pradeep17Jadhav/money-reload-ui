@@ -1,24 +1,27 @@
+/* One line that scrolls sideways, in place of two or three lines of chips. */
 .tinyButtonsContainer {
     display: flex;
-    flex-wrap: wrap;
     gap: 6px;
-    margin-top: var(--space-1);
+    /* Room for the focus ring, which the scrolling would cut off. */
+    margin: 0 -4px;
+    padding: 2px 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
 }
 
-/* One line that scrolls sideways, in place of two or three lines of chips. */
-@media (max-width: 600px) {
+.tinyButtonsContainer::-webkit-scrollbar {
+    display: none;
+}
+
+.tinyButtonsContainer > * {
+    flex: 0 0 auto;
+}
+
+/* A mouse has no way to scroll sideways that people find, so the chips wrap for one. */
+@media (min-width: 601px) and (pointer: fine) {
     .tinyButtonsContainer {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        overscroll-behavior-x: contain;
-    }
-
-    .tinyButtonsContainer::-webkit-scrollbar {
-        display: none;
-    }
-
-    .tinyButtonsContainer > * {
-        flex: 0 0 auto;
+        flex-wrap: wrap;
+        overflow-x: visible;
     }
 }

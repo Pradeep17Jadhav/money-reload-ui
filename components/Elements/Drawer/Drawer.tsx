@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import classnames from "classnames";
 import { Drawer as UirDrawer } from "uireload";
+import { useBackToClose } from "@/hooks/Common/useBackToClose";
 
 import styles from "./Drawer.module.css";
 
@@ -19,17 +20,21 @@ type Props = {
 };
 
 /** A panel that slides in over the page. It brings no header: the children draw their own. */
-const Drawer = ({ className, label, ...props }: Props) => (
-  <UirDrawer
-    {...props}
-    aria-label={label}
-    className={classnames(styles.root, className)}
-    classNames={{ backdrop: styles.backdrop, body: styles.body }}
-    initialFocus="container"
-    modal
-    showClose={false}
-    transition="slide"
-  />
-);
+const Drawer = ({ className, label, ...props }: Props) => {
+  useBackToClose(props.open, props.onClose);
+
+  return (
+    <UirDrawer
+      {...props}
+      aria-label={label}
+      className={classnames(styles.root, className)}
+      classNames={{ backdrop: styles.backdrop, body: styles.body }}
+      initialFocus="container"
+      modal
+      showClose={false}
+      transition="slide"
+    />
+  );
+};
 
 export default Drawer;

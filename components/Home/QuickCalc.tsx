@@ -1,5 +1,6 @@
 "use client";
 
+import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import ArrowRightIcon from "uireload/icons/ArrowRight";
@@ -134,20 +135,16 @@ const QuickCalc = () => {
 
   return (
     <div className={styles.card}>
-      <div className={styles.tabs} role="tablist" aria-label="Quick calculator">
-        {(Object.keys(MODES) as Mode[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={mode === key}
-            className={styles.tab}
-            onClick={() => setMode(key)}
-          >
-            {MODES[key].tab}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs
+        ariaLabel="Quick calculator"
+        fullWidth
+        onChange={(value) => setMode(value as Mode)}
+        options={(Object.keys(MODES) as Mode[]).map((key) => ({
+          value: key,
+          label: MODES[key].tab,
+        }))}
+        value={mode}
+      />
 
       <div className={styles.result} aria-live="polite">
         <span className={styles.resultLabel}>{result.headline}</span>

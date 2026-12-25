@@ -1,7 +1,9 @@
 "use client";
 
+import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ActionButton,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -392,16 +394,7 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
             <p className={styles.derivedTitle}>
               From the calculation, for AY {derived.assessmentYear}
             </p>
-            <dl className={styles.derivedGrid}>
-              <div>
-                <dt>Annual income</dt>
-                <dd>{formatPaise(derived.annualIncome)}</dd>
-              </div>
-              <div>
-                <dt>Tax for the year</dt>
-                <dd>{formatPaise(derived.tax)}</dd>
-              </div>
-            </dl>
+            <FactGrid facts={[{ label: "Annual income", value: formatPaise(derived.annualIncome) }, { label: "Tax for the year", value: formatPaise(derived.tax) }]} />
           </div>
         )}
 
@@ -500,27 +493,25 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
       </DialogContent>
 
       <DialogActions className={styles.actions}>
-        <button
-          type="button"
-          className={styles.secondaryButton}
+        <ActionButton
+          variant="outline"
           onClick={onClose}
           disabled={isSaving}
           data-testid="import-income-cancel"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          className={styles.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           onClick={() => {
             void handleSave();
           }}
           disabled={isSaving || (!isEditing && !selected)}
           data-testid="import-income-save"
+          loading={isSaving}
         >
-          {isSaving && <Spinner size={16} label="Saving" />}
           {isEditing ? "Save changes" : "Import income"}
-        </button>
+        </ActionButton>
       </DialogActions>
     </AppDialog>
   );

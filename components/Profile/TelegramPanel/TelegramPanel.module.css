@@ -26,36 +26,6 @@
   gap: 12px;
 }
 
-.button {
-  font-size: 0.9em;
-  cursor: pointer;
-  padding: 10px 24px;
-  border-radius: 48px;
-  border: 1px solid var(--border-color);
-  background: transparent;
-  color: var(--foreground-secondary);
-}
-
-.button:hover:enabled {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.danger {
-  border-color: var(--error, #d32f2f);
-  color: var(--error, #d32f2f);
-}
-
 .linkList {
   list-style: none;
   margin: 0;

@@ -171,16 +171,18 @@ describe("AppBar", () => {
       expect(screen.queryByText("Probe One")).not.toBeInTheDocument();
     });
 
-    it("shows the account and the sign-out action from the profile icon", async () => {
+    it("shows the account and the sign-out action from the account menu", async () => {
       const user = userEvent.setup();
       render(<AppBar />);
 
-      await user.click(screen.getByRole("button", { name: "Account" }));
+      await user.click(
+        screen.getByRole("button", { name: "Account: Probe One" }),
+      );
 
-      expect(screen.getByText("PO")).toBeInTheDocument();
+      expect(screen.getAllByText("PO")).not.toHaveLength(0);
       expect(screen.getByText("Probe One")).toBeInTheDocument();
-      expect(screen.getByText("@probe1")).toBeInTheDocument();
-      expect(screen.getByText("probe1@example.com")).toBeInTheDocument();
+      expect(screen.getByText(/@probe1/)).toBeInTheDocument();
+      expect(screen.getByText(/probe1@example\.com/)).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: /sign out/i }));
 

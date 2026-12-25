@@ -1,42 +1,54 @@
+/* The row sits in a narrow rail on a desktop and across the page on a tablet, so its own width
+   decides the layout, not the screen's. */
 .container {
-    display: grid;
-    grid-template-columns: minmax(120px, 0.9fr) minmax(130px, 1.1fr) minmax(150px, 1fr);
-    align-items: end;
-    gap: var(--space-2);
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-areas:
+    "amount amount action"
+    "interval date date";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3) var(--space-2);
 }
 
 .amountInput {
-    margin: 0 !important;
-    min-width: 0;
+  grid-area: amount;
+  min-width: 0;
+  margin: 0;
+}
+
+.action {
+  grid-area: action;
 }
 
 .intervalInput {
-    font-size: var(--text-sm) !important;
+  grid-area: interval;
+  min-width: 0;
 }
 
 .dateInput {
-    width: 100% !important;
-    min-width: 0;
+  grid-area: date;
+  min-width: 0;
 }
 
-.dateInput input {
-    font-size: var(--text-sm) !important;
+/* Side by side, neither the interval nor the month could be read. */
+@container (max-width: 309px) {
+  .fields {
+    grid-template-areas:
+      "amount action"
+      "interval interval"
+      "date date";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 
-@media (max-width: 640px) {
-    .container {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .amountInput {
-        grid-column: 1 / -1;
-        grid-row: 1;
-    }
-}
-
-/* Side by side, neither the interval nor the month can be read on a phone. */
-@media (max-width: 480px) {
-    .container {
-        grid-template-columns: minmax(0, 1fr);
-    }
+@container (min-width: 560px) {
+  .fields {
+    grid-template-areas: "amount interval date action";
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  }
 }

@@ -1,5 +1,8 @@
+"use client";
+
 import React from "react";
 import classnames from "classnames";
+import { PageHeader as UirPageHeader } from "uireload";
 
 import styles from "./Workspace.module.css";
 
@@ -20,13 +23,25 @@ export const PageHeader = ({
   subtitle,
   actions,
 }: Pick<Props, "title" | "subtitle" | "actions">) => (
-  <header className={styles.header}>
-    <div className={styles.headerText}>
-      <h1 className={styles.title}>{title}</h1>
-      {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
-    </div>
-    {actions ? <div className={styles.headerActions}>{actions}</div> : null}
-  </header>
+  <UirPageHeader
+    actions={
+      actions ? (
+        <div className={styles.headerActions} data-page-actions="">
+          {actions}
+        </div>
+      ) : undefined
+    }
+    className={styles.header}
+    classNames={{
+      actions: styles.headerEnd,
+      copy: styles.headerText,
+      description: styles.subtitle,
+      main: styles.headerMain,
+      title: styles.title,
+    }}
+    description={subtitle || undefined}
+    title={title}
+  />
 );
 
 /**

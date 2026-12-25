@@ -26,45 +26,15 @@
     .blocks {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-}
 
-.solvedHeadline {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-5);
-    padding: var(--space-6);
-    border-radius: var(--radius-xl);
-    background: var(--gradient-hero);
-    color: #ffffff;
-    box-shadow: var(--shadow-md);
-}
-
-.solvedLabel {
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-active);
-}
-
-.solvedValue {
-    font-family: var(--font-display);
-    font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.4rem);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-}
-
-.solvedCaption {
-    font-size: var(--text-xs);
-    opacity: 0.85;
-}
-
-@media (max-width: 600px) {
-    .solvedHeadline {
-        padding: var(--space-4);
-        border-radius: var(--radius-lg);
+    .changes {
+        grid-column: 1 / -1;
     }
+}
+
+.changes {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
 }

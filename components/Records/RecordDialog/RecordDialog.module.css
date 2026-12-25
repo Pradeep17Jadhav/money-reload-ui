@@ -22,11 +22,3 @@
 .actions {
     composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
 }
-
-.primaryButton {
-    composes: primaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.secondaryButton {
-    composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
-}

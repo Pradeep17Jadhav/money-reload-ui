@@ -19,18 +19,6 @@
   margin-top: 16px;
 }
 
-.rowButton {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  padding: 4px 6px;
-  color: var(--foreground-caption);
-}
-
-.rowButton:hover {
-  color: var(--primary-blue, #1565c0);
-}
-
 .total {
   display: flex;
   justify-content: space-between;

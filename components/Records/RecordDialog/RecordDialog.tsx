@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import {
+  ActionButton,
   DialogActions,
   DialogContent,
   DialogTitle,
-  Spinner,
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
@@ -41,7 +41,6 @@ const RecordDialog = ({
       onClose={onClose}
       testId="record-dialog"
       busy={isSubmitting}
-      fullScreen
     >
       <DialogTitle className={styles.dialogTitle}>{title}</DialogTitle>
 
@@ -51,26 +50,25 @@ const RecordDialog = ({
       </DialogContent>
 
     <DialogActions className={styles.actions}>
-      <button
-        type="button"
-        className={styles.secondaryButton}
+      <ActionButton
+        variant="outline"
         onClick={onClose}
         disabled={isSubmitting}
         data-testid="record-cancel"
       >
         Cancel
-      </button>
-      <button
+      </ActionButton>
+      <ActionButton
         type="submit"
         form="record-form"
-        className={styles.primaryButton}
+        variant="solid"
         onClick={onSubmit}
         disabled={isSubmitting}
         data-testid="record-submit"
+        loading={isSubmitting}
       >
-        {isSubmitting && <Spinner size={16} label="Saving" />}
         {submitLabel}
-      </button>
+      </ActionButton>
     </DialogActions>
   </AppDialog>
 );

@@ -17,7 +17,10 @@ type Props = {
   testId?: string;
   /** True while a request is in flight: the dialog can no longer be dismissed. */
   busy?: boolean;
-  /** Render as a full-screen dialog (mobile-friendly). */
+  /**
+   * Fills the screen on phones, which is the default. Turned off for a short question, such as
+   * a confirmation, that should leave the page behind it in view.
+   */
   fullScreen?: boolean;
 };
 
@@ -35,9 +38,9 @@ const AppDialog = ({
   size = "sm",
   testId,
   busy = false,
-  fullScreen = false,
+  fullScreen = true,
 }: Props) => {
-  const isSmallScreen = useMediaQuery("(max-width: 768px)");
+  const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const isFullScreen = fullScreen && isSmallScreen;
 
   return (

@@ -8,6 +8,12 @@
     composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
 }
 
-.cancel {
-    composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
+@media (max-width: 600px) {
+    .fields {
+        gap: var(--space-4);
+    }
+
+    .actions {
+        flex-wrap: nowrap;
+    }
 }

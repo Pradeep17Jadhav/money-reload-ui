@@ -45,4 +45,30 @@ describe("AppDialog", () => {
 
     expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
   });
+
+  describe("on a phone", () => {
+    const originalMatchMedia = window.matchMedia;
+
+    beforeEach(() => {
+      window.matchMedia = ((query: string) => ({
+        matches: query === "(max-width: 600px)",
+        media: query,
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+      })) as unknown as typeof window.matchMedia;
+    });
+
+    afterEach(() => {
+      window.matchMedia = originalMatchMedia;
+    });
+
+    it("fills the screen unless it is a short question", () => {
+      const { unmount } = renderDialog();
+      expect(screen.getByRole("dialog")).toHaveAttribute("data-full-screen");
+      unmount();
+
+      renderDialog({ fullScreen: false });
+      expect(screen.getByRole("dialog")).not.toHaveAttribute("data-full-screen");
+    });
+  });
 });

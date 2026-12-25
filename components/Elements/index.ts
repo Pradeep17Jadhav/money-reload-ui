@@ -12,7 +12,9 @@ export {
   default as Dialog,
 } from "./Dialog/Dialog";
 export { default as Drawer } from "./Drawer/Drawer";
+export { default as FilePicker } from "./FilePicker/FilePicker";
 export { default as IconButton } from "./IconButton/IconButton";
+export { default as LinkCard } from "./LinkCard/LinkCard";
 export { default as MonthField } from "./MonthField/MonthField";
 export { default as PasswordField } from "./PasswordField/PasswordField";
 export { default as Popover } from "./Popover/Popover";
@@ -32,4 +34,15 @@ export {
 } from "./Table/Table";
 export { default as TextField } from "./TextField/TextField";
 export { default as Toast } from "./Toast/Toast";
-export { Avatar, Collapse, Pagination } from "./primitives";
+export {
+  Avatar,
+  CallToAction,
+  CheckList,
+  Collapse,
+  Divider,
+  FeatureList,
+  Pagination,
+  SectionHeader,
+  StatGroup,
+  StepCards,
+} from "./primitives";

@@ -221,3 +221,10 @@
         display: none;
     }
 }
+
+/* On a phone it scrolls away with the page, which needs the room. */
+@media (max-width: 767px) {
+    .appbarContainer {
+        position: relative;
+    }
+}

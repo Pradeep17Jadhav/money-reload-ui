@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { CommandPalette as UirCommandPalette } from "uireload";
 import { useAuth } from "@/contexts/authContext";
+import { useBackToClose } from "@/hooks/Common/useBackToClose";
 import { useToolLinks } from "@/hooks/Navigation/useToolLinks";
 import { buildCommandItems } from "./commands";
 
@@ -18,6 +19,7 @@ type Props = {
  */
 const CommandPalette = ({ open, onClose }: Props) => {
   const router = useRouter();
+  useBackToClose(open, onClose);
   const { status } = useAuth();
   const tools = useToolLinks();
 

@@ -66,6 +66,7 @@ const IncomePage = ({ incomeTaxConfig }: { incomeTaxConfig: Config["incomeTax"] 
   });
 
   const { summary, isLoading, error } = useRecordSummary(
+    "income.summary",
     getIncomesSummary,
     collection.query,
     collection.reloadToken

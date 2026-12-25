@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
-import ChevronRightIcon from "uireload/icons/ChevronRight";
 import DonutChartIcon from "uireload/icons/DonutChart";
-import { useAuth } from "@/contexts/authContext";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
+import { LinkCard } from "@/components/Elements";
 import { SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import { formatPaise } from "@/helpers/money";
 import { getStockSummary } from "@/services/finance/stocks";
@@ -32,9 +31,7 @@ type Props = {
   icon: ReactNode;
   testId: string;
   emptyHint: string;
-  load: (
-    request: ReturnType<typeof useAuth>["authorisedRequest"],
-  ) => Promise<TileSummary>;
+  load: (request: AuthedRequest) => Promise<TileSummary>;
 };
 
 /**
@@ -42,30 +39,13 @@ type Props = {
  * totals above it: those come from `/investments`, these from live prices and NAVs.
  */
 const MarketTile = ({ href, title, icon, testId, emptyHint, load }: Props) => {
-  const { authorisedRequest } = useAuth();
-  const [summary, setSummary] = useState<TileSummary | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    load(authorisedRequest)
-      .then((result) => {
-        if (!cancelled) setSummary(result);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [authorisedRequest, load]);
+  const { data: summary, error } = useCachedRequest(`${testId}.summary`, load);
 
   return (
-    <Link href={href} className={styles.tile} data-testid={testId}>
-      <span className={styles.icon}>{icon}</span>
-      <span className={styles.body}>
-        <span className={styles.title}>{title}</span>
-        {summary && summary.holdingsCount > 0 ? (
+    <LinkCard
+      data-testid={testId}
+      description={
+        summary && summary.holdingsCount > 0 ? (
           <span className={styles.figures}>
             <span className={styles.value}>
               {formatPaise(summary.currentValue)}
@@ -81,18 +61,18 @@ const MarketTile = ({ href, title, icon, testId, emptyHint, load }: Props) => {
               {summary.holdingsCount === 1 ? "" : "s"}
             </span>
           </span>
+        ) : error && !summary ? (
+          `Open ${title.toLowerCase()}`
+        ) : summary ? (
+          emptyHint
         ) : (
-          <span className={styles.hint}>
-            {failed
-              ? `Open ${title.toLowerCase()}`
-              : summary
-                ? emptyHint
-                : "Loading live prices…"}
-          </span>
-        )}
-      </span>
-      <ChevronRightIcon size="1.5rem" className={styles.chevron} />
-    </Link>
+          "Loading live prices…"
+        )
+      }
+      href={href}
+      icon={icon}
+      title={title}
+    />
   );
 };
 
@@ -107,7 +87,7 @@ const StocksTile = () => (
   <MarketTile
     href={PATHS.STOCKS}
     title="Stocks"
-    icon={<CandlestickChartOutlinedIcon size="1.5rem" />}
+    icon={<CandlestickChartOutlinedIcon />}
     testId="stocks-tile"
     emptyHint="Track your shares at live market prices"
     load={loadStocks}
@@ -119,7 +99,7 @@ export const FundsTile = () => (
   <MarketTile
     href={PATHS.MUTUAL_FUNDS}
     title="Mutual Funds"
-    icon={<DonutChartIcon size="1.5rem" />}
+    icon={<DonutChartIcon />}
     testId="funds-tile"
     emptyHint="Track funds and SIPs at the latest NAV"
     load={loadFunds}

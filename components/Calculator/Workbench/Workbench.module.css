@@ -10,19 +10,30 @@
   min-width: 0;
 }
 
-/* The inputs follow the reader down long result pages. */
+/* The inputs follow the reader down long result pages. A form taller than the screen scrolls
+   by itself, and shows that it does. */
 @media (min-width: 1100px) {
   .inputs {
     position: sticky;
-    top: calc(var(--appbar-height) + var(--space-5));
+    top: calc(var(--appbar-height) + var(--space-4));
     max-height: calc(100vh - var(--appbar-height) - var(--space-6));
     overflow-y: auto;
     border-radius: var(--radius-xl);
-    scrollbar-width: none;
+    box-shadow: var(--ring), var(--shadow-sm);
+    background-color: var(--surface-raised);
+    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-width: thin;
   }
 
-  .inputs::-webkit-scrollbar {
-    display: none;
+  .inputs > section {
+    padding: var(--space-5);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .inputs > section > header {
+    margin-bottom: var(--space-3);
   }
 }
 

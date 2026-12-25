@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { ToggleButton } from "uireload";
 import {
   ActionButton,
   DialogActions,
@@ -67,15 +68,17 @@ const TagPicker = ({ open, onClose, value, onChange }: Props) => {
                     const selected =
                       value?.tagId === tag.id && value?.subtagId === subtag.id;
                     return (
-                      <button
+                      <ToggleButton
                         key={subtag.id}
-                        type="button"
-                        className={`${styles.subtag}${selected ? ` ${styles.selected}` : ""}`}
                         onClick={() => handleSelect(tag.id, subtag.id)}
+                        pressed={selected}
+                        shape="pill"
+                        size="sm"
+                        startIcon={SubIcon && <SubIcon />}
+                        variant="outline"
                       >
-                        {SubIcon && <SubIcon className={styles.subtagIcon} />}
-                        <span>{subtag.label}</span>
-                      </button>
+                        {subtag.label}
+                      </ToggleButton>
                     );
                   })}
                 </div>

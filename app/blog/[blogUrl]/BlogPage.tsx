@@ -11,6 +11,7 @@ import {
 import CalendarTodayFilledIcon from "uireload/icons/CalendarTodayFilled";
 import ClockFilledIcon from "uireload/icons/ClockFilled";
 import PersonFilledIcon from "uireload/icons/PersonFilled";
+import { Divider } from "@/components/Elements";
 import SidebarLists from "@/components/Blog/Sidebar/SidebarLists/SidebarLists";
 import SidebarCards from "@/components/Blog/Sidebar/SidebarCards/SidebarCards";
 
@@ -62,7 +63,7 @@ const BlogPage = async ({ metadata, content }: Props) => {
                   <div>{`${readTime} min read`}</div>
                 </div>
               </div>
-              <hr />
+              <Divider className={styles.rule} decorative />
 
               {!!image && (
                 <div className={styles.imageContainer}>

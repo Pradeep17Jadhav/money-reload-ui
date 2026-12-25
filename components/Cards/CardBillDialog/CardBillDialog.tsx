@@ -1,14 +1,15 @@
 "use client";
 
+import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ActionButton,
   DateField,
   DialogActions,
   DialogContent,
   DialogTitle,
   MonthField,
   SelectField,
-  Spinner,
   TextField,
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
@@ -246,20 +247,7 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
               "Bill dates"
             )}
           </p>
-          <dl className={styles.derivedGrid}>
-            <div>
-              <dt>Statement</dt>
-              <dd>{formatMonthOnly(month)}</dd>
-            </div>
-            <div>
-              <dt>Generated</dt>
-              <dd>{derived ? formatDateOnly(derived.generationDate) : "-"}</dd>
-            </div>
-            <div>
-              <dt>Due</dt>
-              <dd>{derived ? formatDateOnly(derived.dueDate) : "-"}</dd>
-            </div>
-          </dl>
+          <FactGrid facts={[{ label: "Statement", value: formatMonthOnly(month) }, { label: "Generated", value: derived ? formatDateOnly(derived.generationDate) : "-" }, { label: "Due", value: derived ? formatDateOnly(derived.dueDate) : "-" }]} />
         </div>
 
           <div className={styles.grid}>
@@ -342,27 +330,25 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
       </DialogContent>
 
       <DialogActions className={styles.actions}>
-        <button
-          type="button"
-          className={styles.secondaryButton}
+        <ActionButton
+          variant="outline"
           onClick={onClose}
           disabled={isSaving}
           data-testid="card-bill-cancel"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          className={styles.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           onClick={() => {
             void handleSave();
           }}
           disabled={isSaving}
           data-testid="card-bill-save"
+          loading={isSaving}
         >
-          {isSaving && <Spinner size={16} label="Saving" />}
           {isEditing ? "Save changes" : "Add bill"}
-        </button>
+        </ActionButton>
       </DialogActions>
     </AppDialog>
   );

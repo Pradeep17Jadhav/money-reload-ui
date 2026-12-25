@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { DialogContent, DialogTitle, TextField } from "@/components/Elements";
+import {
+  ActionButton,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { FormStack } from "@/components/Workspace";
@@ -171,22 +176,16 @@ const TransactionDialog = ({
         </FormStack>
       </DialogContent>
       <div className={shared.actions}>
-        <button
-          type="button"
-          className={shared.secondaryButton}
-          onClick={onClose}
-          disabled={busy}
-        >
+        <ActionButton variant="outline" onClick={onClose} disabled={busy}>
           Cancel
-        </button>
-        <button
-          type="button"
-          className={shared.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           disabled={busy}
           onClick={() => void submit()}
         >
           {busy ? "Saving…" : submitLabel}
-        </button>
+        </ActionButton>
       </div>
     </AppDialog>
   );

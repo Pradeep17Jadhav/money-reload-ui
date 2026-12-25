@@ -6,7 +6,12 @@ import classnames from "classnames";
 import { DataTable, useStoredState } from "uireload";
 import type { DataTableColumn, DataTableSort } from "uireload";
 import ViewColumnOutlinedIcon from "uireload/icons/ViewColumnOutlined";
-import { Checkbox, Popover, SelectField } from "@/components/Elements";
+import {
+  ActionButton,
+  Checkbox,
+  Popover,
+  SelectField,
+} from "@/components/Elements";
 import PhoneCell from "@/components/Records/CompactRows/PhoneCell";
 import compact from "@/components/Records/CompactRows/CompactRows.module.css";
 import {
@@ -300,17 +305,18 @@ const HoldingsTable = ({ holdings }: Props) => {
             }}
             options={SORT_OPTIONS}
           />
-          <button
-            type="button"
-            className={classnames(shared.secondaryButton, styles.columnsButton)}
+          <ActionButton
+            className={styles.columnsButton}
+            size="sm"
+            variant="outline"
             aria-haspopup="dialog"
             aria-expanded={chooserAnchor !== null}
             onClick={(event) => setChooserAnchor(event.currentTarget)}
             data-testid="holdings-columns-button"
+            startIcon={<ViewColumnOutlinedIcon />}
           >
-            <ViewColumnOutlinedIcon size="1.25rem" />
             Columns
-          </button>
+          </ActionButton>
           <Popover
             open={chooserAnchor !== null}
             anchorEl={chooserAnchor}
@@ -324,20 +330,20 @@ const HoldingsTable = ({ holdings }: Props) => {
               data-testid="holdings-columns"
             >
               <div className={styles.chooserPresets}>
-                <button
-                  type="button"
-                  className={styles.chooserPreset}
+                <ActionButton
+                  size="sm"
+                  variant="outline"
                   onClick={() => chooseColumns(DEFAULT_COLUMNS)}
                 >
                   Compact
-                </button>
-                <button
-                  type="button"
-                  className={styles.chooserPreset}
+                </ActionButton>
+                <ActionButton
+                  size="sm"
+                  variant="outline"
                   onClick={() => chooseColumns(ALL_COLUMNS)}
                 >
                   All columns
-                </button>
+                </ActionButton>
               </div>
               {COLUMNS.filter((column) => column.key !== "symbol").map(
                 (column) => (

@@ -1,5 +1,7 @@
 "use client";
 
+import PanelHead from "@/components/Common/PanelHead/PanelHead";
+import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import Link from "next/link";
 import classnames from "classnames";
 import {
@@ -57,10 +59,7 @@ const MoverList = ({
   testId: string;
 }) => (
   <section className={shared.panel} data-testid={testId}>
-    <div className={shared.panelHead}>
-      <h3 className={shared.panelTitle}>{title}</h3>
-      <p className={shared.panelHint}>Today</p>
-    </div>
+    <PanelHead as="h3" title={<>{title}</>} hint="Today" />
     {items.length === 0 ? (
       <p className={shared.muted}>{empty}</p>
     ) : (
@@ -117,39 +116,49 @@ const MarketInsights = ({ summary, holdings }: Props) => {
     <div className={shared.stack}>
       <div className={shared.grid2}>
         <section className={shared.panel} data-testid="money-flow">
-          <div className={shared.panelHead}>
-            <h3 className={shared.panelTitle}>Money flow today</h3>
-          </div>
-          <dl className={styles.flow}>
-            <div>
-              <dt>Gains from rising stocks</dt>
-              <dd className={shared.profit}>
-                +{formatPaise(summary.gainsToday)}
-              </dd>
-            </div>
-            <div>
-              <dt>Losses from falling stocks</dt>
-              <dd className={shared.loss}>
-                -{formatPaise(summary.lossesToday)}
-              </dd>
-            </div>
-            <div>
-              <dt>Net</dt>
-              <dd>
-                <SignedMoney paise={summary.dayChange} />{" "}
-                <SignedPercent value={summary.dayChangePercent} />
-              </dd>
-            </div>
-          </dl>
+          <PanelHead as="h3" title="Money flow today" />
+          <FactGrid
+            size="lg"
+            facts={[
+              {
+                label: "Gains from rising stocks",
+                value: (
+                  <span className={shared.profit}>
+                    +{formatPaise(summary.gainsToday)}
+                  </span>
+                ),
+              },
+              {
+                label: "Losses from falling stocks",
+                value: (
+                  <span className={shared.loss}>
+                    -{formatPaise(summary.lossesToday)}
+                  </span>
+                ),
+              },
+              {
+                label: "Net",
+                value: (
+                  <>
+                    <SignedMoney paise={summary.dayChange} />{" "}
+                    <SignedPercent value={summary.dayChangePercent} />
+                  </>
+                ),
+              },
+            ]}
+          />
         </section>
 
         <section className={shared.panel} data-testid="advance-decline">
-          <div className={shared.panelHead}>
-            <h3 className={shared.panelTitle}>Advance / decline</h3>
-            <p className={shared.panelHint}>
-              {moved} of {summary.holdingsCount} priced today
-            </p>
-          </div>
+          <PanelHead
+            as="h3"
+            title="Advance / decline"
+            hint={
+              <>
+                {moved} of {summary.holdingsCount} priced today
+              </>
+            }
+          />
           <div
             className={styles.adBar}
             role="img"
@@ -189,12 +198,11 @@ const MarketInsights = ({ summary, holdings }: Props) => {
 
       {pnlRows.length > 0 ? (
         <section className={shared.panel} data-testid="pnl-chart">
-          <div className={shared.panelHead}>
-            <h3 className={shared.panelTitle}>
-              Biggest winners and losers overall
-            </h3>
-            <p className={shared.panelHint}>Invested vs current value</p>
-          </div>
+          <PanelHead
+            as="h3"
+            title="Biggest winners and losers overall"
+            hint="Invested vs current value"
+          />
           <figure className={styles.chart}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -252,10 +260,11 @@ const MarketInsights = ({ summary, holdings }: Props) => {
 
       {heat.length > 0 ? (
         <section className={shared.panel} data-testid="day-heatmap">
-          <div className={shared.panelHead}>
-            <h3 className={shared.panelTitle}>Today&apos;s heatmap</h3>
-            <p className={shared.panelHint}>Tile size follows current value</p>
-          </div>
+          <PanelHead
+            as="h3"
+            title={<>Today&apos;s heatmap</>}
+            hint="Tile size follows current value"
+          />
           <ul className={styles.heatmap}>
             {heat.map((holding) => {
               const percent = holding.figures.dayChangePercent;

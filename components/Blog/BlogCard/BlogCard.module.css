@@ -13,8 +13,7 @@
     max-width: 100%;
 }
 
-.container hr {
-    border: 1px dashed var(--border-color) !important;
+.rule {
     margin: 8px 4px;
 }
 
@@ -148,7 +147,7 @@
         margin-bottom: 0;
     }
 
-    .container:not(.mini) hr {
+    .container:not(.mini) .rule {
         display: none;
     }
 

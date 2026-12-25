@@ -17,23 +17,14 @@ jest.mock("next/link", () => ({
   ),
 }));
 
-jest.mock("next/image", () => ({
-  __esModule: true,
-  default: ({ src, alt }: { src: string; alt: string }) => (
-    <img src={src} alt={alt} />
-  ),
-}));
-
 const tiles = [
   {
     label: "SIP Calculator",
-    imgSrc: "/images/sip.png",
     path: "/sip-calculator",
     description: "Plan monthly investments",
   },
   {
     label: "FD Calculator",
-    imgSrc: "/images/fd.png",
     path: "/fd-calculator",
   },
 ];

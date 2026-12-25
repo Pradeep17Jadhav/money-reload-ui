@@ -1,11 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import PanelHead from "@/components/Common/PanelHead/PanelHead";
+import { useState } from "react";
+import { ActionButton, IconButton } from "@/components/Elements";
 import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import SymbolPicker from "@/components/Stocks/PurchaseForm/SymbolPicker";
 import { Money, SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import { EmptyState, ErrorBanner, LoadingState } from "@/components/Workspace";
 import { useAuth } from "@/contexts/authContext";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import {
   addToWatchlist,
@@ -17,11 +21,20 @@ import type { StockExchange, WatchlistItem } from "@/types/StockTypes";
 import shared from "../Stocks.module.css";
 import styles from "./Watchlist.module.css";
 
+const loadWatchlist = async (request: AuthedRequest) =>
+  (await getWatchlist(request)).items;
+
 /** Shares the user follows without owning them, at live prices. */
 const Watchlist = () => {
   const { authorisedRequest } = useAuth();
-  const [items, setItems] = useState<WatchlistItem[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: items,
+    setData: setItems,
+    error,
+    setError,
+    isLoading,
+    refetch,
+  } = useCachedRequest<WatchlistItem[]>("stocks.watchlist", loadWatchlist);
   const [symbol, setSymbol] = useState("");
   const [choice, setChoice] = useState<{
     symbol: string;
@@ -29,21 +42,6 @@ const Watchlist = () => {
     name: string | null;
   } | null>(null);
   const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const result = await getWatchlist(authorisedRequest);
-      setItems(result.items);
-      setError(null);
-    } catch (thrown) {
-      setError(getAuthErrorCopy(thrown).banner);
-      setItems((current) => current ?? []);
-    }
-  }, [authorisedRequest]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const add = async () => {
     const target = choice ?? {
@@ -67,23 +65,18 @@ const Watchlist = () => {
   };
 
   const remove = async (item: WatchlistItem) => {
-    setItems(
-      (current) => current?.filter((entry) => entry.id !== item.id) ?? null,
-    );
+    setItems((items ?? []).filter((entry) => entry.id !== item.id));
     try {
       await removeFromWatchlist(authorisedRequest, item.id);
     } catch (thrown) {
       setError(getAuthErrorCopy(thrown).banner);
-      void load();
+      refetch();
     }
   };
 
   return (
     <section className={shared.panel} data-testid="stocks-watchlist">
-      <div className={shared.panelHead}>
-        <h2 className={shared.panelTitle}>Watchlist</h2>
-        <p className={shared.panelHint}>Shares you follow but do not hold</p>
-      </div>
+      <PanelHead title="Watchlist" hint="Shares you follow but do not hold" />
       <div className={styles.addRow}>
         <div className={styles.picker}>
           <SymbolPicker
@@ -103,19 +96,18 @@ const Watchlist = () => {
             }}
           />
         </div>
-        <button
-          type="button"
-          className={shared.primaryButton}
+        <ActionButton
+          variant="solid"
           disabled={busy || symbol.trim() === ""}
           onClick={() => void add()}
         >
           {busy ? "Adding…" : "Watch"}
-        </button>
+        </ActionButton>
       </div>
       {error ? <ErrorBanner>{error}</ErrorBanner> : null}
-      {items === null ? (
+      {isLoading ? (
         <LoadingState label="Loading watchlist" />
-      ) : items.length === 0 ? (
+      ) : !items || items.length === 0 ? (
         <EmptyState
           title="Nothing on your watchlist."
           message="Search for a share above to follow its price."
@@ -157,14 +149,13 @@ const Watchlist = () => {
               ) : (
                 <span className={shared.muted}>No price</span>
               )}
-              <button
-                type="button"
-                className={styles.remove}
+              <IconButton
+                size="sm"
                 aria-label={`Remove ${item.symbol} from the watchlist`}
                 onClick={() => void remove(item)}
               >
                 <DeleteOutlinedIcon size="1.25rem" />
-              </button>
+              </IconButton>
             </li>
           ))}
         </ul>

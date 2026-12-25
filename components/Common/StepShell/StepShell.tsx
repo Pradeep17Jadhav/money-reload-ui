@@ -1,36 +1,42 @@
+"use client";
+
 import React from "react";
-import classnames from "classnames";
+import { PageHeader, Stepper } from "uireload";
 
 import styles from "./StepShell.module.css";
 
 type Props = {
   title: string;
+  /** What each step is about, in order. */
+  steps: string[];
+  /** The step on screen, from 1. */
   step: number;
-  totalSteps: number;
+  /** Goes back to a step that is done. */
+  onStepChange: (step: number) => void;
   children: React.ReactNode;
   footer?: React.ReactNode;
 };
 
-const StepShell = ({ title, step, totalSteps, children, footer }: Props) => (
+/** A focused, centred card for a form that is filled in step by step. */
+const StepShell = ({
+  title,
+  steps,
+  step,
+  onStepChange,
+  children,
+  footer,
+}: Props) => (
   <div className={styles.root}>
-    <div className={styles.header}>
-      <h1 className={styles.title}>{title}</h1>
-      <div className={styles.steps}>
-        <span className={styles.track} aria-hidden="true">
-          {Array.from({ length: totalSteps }).map((_, i) => (
-            <span
-              key={i}
-              className={classnames(styles.stepDot, {
-                [styles.active]: i + 1 <= step,
-              })}
-            />
-          ))}
-        </span>
-        <span>
-          Step {step} of {totalSteps}
-        </span>
-      </div>
-    </div>
+    <PageHeader className={styles.header} title={title}>
+      <Stepper
+        active={step - 1}
+        label={title}
+        onStepChange={(index) => onStepChange(index + 1)}
+        size="sm"
+        steps={steps.map((label) => ({ label }))}
+        variant="bar"
+      />
+    </PageHeader>
     <div className={styles.body}>{children}</div>
     {footer && <div className={styles.footer}>{footer}</div>}
   </div>

@@ -1,6 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import PanelHead from "@/components/Common/PanelHead/PanelHead";
+import FactGrid from "@/components/Common/FactGrid/FactGrid";
+import { useCallback, useState } from "react";
+import {
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@/components/Elements";
 import { useParams, useRouter } from "next/navigation";
 import { useInterval } from "uireload";
 import BanknotesOutlinedIcon from "uireload/icons/BanknotesOutlined";
@@ -27,6 +37,9 @@ import EditHoldingDialog from "@/components/Stocks/EditHoldingDialog/EditHolding
 import SplitDialog from "@/components/Stocks/SplitDialog/SplitDialog";
 import TransactionDialog from "@/components/Stocks/TransactionDialog/TransactionDialog";
 import { useAuth } from "@/contexts/authContext";
+import { forgetCached } from "@/helpers/localCache";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatDateOnly, formatTimestamp } from "@/helpers/dates";
 import { formatPercent } from "@/helpers/money";
@@ -49,14 +62,7 @@ import styles from "./StockDetailRoutePage.module.css";
 type Stat = { label: string; value: React.ReactNode };
 
 const StatList = ({ stats, testId }: { stats: Stat[]; testId?: string }) => (
-  <dl className={styles.stats} data-testid={testId}>
-    {stats.map((stat) => (
-      <div key={stat.label} className={styles.stat}>
-        <dt>{stat.label}</dt>
-        <dd>{stat.value}</dd>
-      </div>
-    ))}
-  </dl>
+  <FactGrid facts={stats} testId={testId} />
 );
 
 /** `/stocks/[id]`: one holding, its live quote, every purchase and the edit/split/delete actions. */
@@ -65,9 +71,19 @@ const StockDetailRoutePage = () => {
   const params = useParams();
   const router = useRouter();
   const id = String(params?.id ?? "");
-  const [holding, setHolding] = useState<StockHolding | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(
+    async (request: AuthedRequest) =>
+      (await getStockHolding(request, id)).holding,
+    [id],
+  );
+  const {
+    data: holding,
+    setData: setHolding,
+    isLoading: loading,
+    error,
+    setError,
+    refetch,
+  } = useCachedRequest<StockHolding>(`stocks.holding::${id}`, load);
   const [dialog, setDialog] = useState<
     "edit" | "split" | "delete" | "sell" | "dividend" | null
   >(null);
@@ -78,30 +94,15 @@ const StockDetailRoutePage = () => {
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      const result = await getStockHolding(authorisedRequest, id);
-      setHolding(result.holding);
-      setError(null);
-    } catch (thrown) {
-      setError(getAuthErrorCopy(thrown).banner);
-    } finally {
-      setLoading(false);
-    }
-  }, [authorisedRequest, id]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
   useInterval(() => {
-    if (document.visibilityState === "visible") void load();
+    if (document.visibilityState === "visible") refetch();
   }, STOCK_REFRESH_MS);
 
   const remove = async () => {
     setDeleting(true);
     try {
       await deleteStockHolding(authorisedRequest, id);
+      forgetCached("stocks.portfolio");
       router.push(PATHS.STOCKS);
     } catch (thrown) {
       setError(getAuthErrorCopy(thrown).banner);
@@ -194,12 +195,10 @@ const StockDetailRoutePage = () => {
           <div className={shared.stack}>
             <div className={shared.grid2}>
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Position</h2>
-                  <p className={shared.panelHint}>
-                    Held {formatHoldingPeriod(figures.daysHeld)}
-                  </p>
-                </div>
+                <PanelHead
+                  title="Position"
+                  hint={<>Held {formatHoldingPeriod(figures.daysHeld)}</>}
+                />
                 <StatList
                   testId="stock-position"
                   stats={[
@@ -237,14 +236,14 @@ const StockDetailRoutePage = () => {
               </section>
 
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Today</h2>
-                  <p className={shared.panelHint}>
-                    {quote
+                <PanelHead
+                  title="Today"
+                  hint={
+                    quote
                       ? `Updated ${formatTimestamp(quote.fetchedAt)}${quote.stale ? " · could not refresh" : ""}`
-                      : "No market price available"}
-                  </p>
-                </div>
+                      : "No market price available"
+                  }
+                />
                 <StatList
                   testId="stock-quote"
                   stats={[
@@ -307,12 +306,10 @@ const StockDetailRoutePage = () => {
             </div>
 
             <section className={shared.panel}>
-              <div className={shared.panelHead}>
-                <h2 className={shared.panelTitle}>Returns</h2>
-                <p className={shared.panelHint}>
-                  Sales are matched to the oldest purchases first
-                </p>
-              </div>
+              <PanelHead
+                title="Returns"
+                hint="Sales are matched to the oldest purchases first"
+              />
               <StatList
                 testId="stock-returns"
                 stats={[
@@ -350,51 +347,56 @@ const StockDetailRoutePage = () => {
             </section>
 
             <section className={shared.panel}>
-              <div className={shared.panelHead}>
-                <h2 className={shared.panelTitle}>Purchases</h2>
-                <p className={shared.panelHint}>
-                  {holding.lots.length} purchase
-                  {holding.lots.length === 1 ? "" : "s"}
-                </p>
-              </div>
+              <PanelHead
+                title="Purchases"
+                hint={
+                  <>
+                    {holding.lots.length} purchase
+                    {holding.lots.length === 1 ? "" : "s"}
+                  </>
+                }
+              />
               <div className={styles.tableWrap}>
-                <table
+                <Table
+                  plain
                   className={`${styles.table} ${compact.stacked}`}
                   data-testid="stock-lots"
                 >
-                  <thead>
-                    <tr>
-                      <th scope="col">Date</th>
-                      <th scope="col" className={styles.numeric}>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell as="th" scope="col">
+                        Date
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Shares
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Still held
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Price
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Invested
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Current
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         P&amp;L
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Held
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         CAGR
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                      </TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
                     {holding.lots.map((lot) => (
-                      <tr key={lot.id}>
-                        <td data-label="Date">
+                      <TableRow key={lot.id}>
+                        <TableCell data-label="Date">
                           {formatDateOnly(lot.date)}
                           {lot.isIPO ? (
                             <span className={shared.exchangeTag}>IPO</span>
@@ -402,38 +404,56 @@ const StockDetailRoutePage = () => {
                           {lot.isGift ? (
                             <span className={shared.exchangeTag}>Gift</span>
                           ) : null}
-                        </td>
-                        <td data-label="Shares" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Shares"
+                          className={styles.numeric}
+                        >
                           {formatShares(lot.quantity)}
-                        </td>
-                        <td data-label="Still held" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Still held"
+                          className={styles.numeric}
+                        >
                           {formatShares(lot.openQuantity)}
-                        </td>
-                        <td data-label="Price" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Price"
+                          className={styles.numeric}
+                        >
                           <Money paise={lot.price} />
-                        </td>
-                        <td data-label="Invested" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Invested"
+                          className={styles.numeric}
+                        >
                           <Money paise={lot.figures.invested} />
-                        </td>
-                        <td data-label="Current" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Current"
+                          className={styles.numeric}
+                        >
                           <Money paise={lot.figures.currentValue} />
-                        </td>
-                        <td data-label="P&amp;L" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="P&amp;L"
+                          className={styles.numeric}
+                        >
                           <SignedMoney paise={lot.figures.pnl} />{" "}
                           <SignedPercent value={lot.figures.pnlPercent} />
-                        </td>
-                        <td data-label="Held" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell data-label="Held" className={styles.numeric}>
                           {formatHoldingPeriod(lot.figures.daysHeld)}
-                        </td>
-                        <td data-label="CAGR" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell data-label="CAGR" className={styles.numeric}>
                           {lot.figures.cagrPercent === null
                             ? "-"
                             : formatPercent(lot.figures.cagrPercent)}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               {holding.notes ? (
                 <p className={styles.notes}>{holding.notes}</p>
@@ -442,73 +462,124 @@ const StockDetailRoutePage = () => {
 
             {holding.sales.length > 0 ? (
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Sales</h2>
-                  <p className={shared.panelHint}>
-                    Long term = held over 12 months
-                  </p>
-                </div>
+                <PanelHead
+                  title="Sales"
+                  hint="Long term = held over 12 months"
+                />
                 <div className={styles.tableWrap}>
-                  <table
+                  <Table
+                    plain
                     className={`${styles.table} ${compact.stacked}`}
                     data-testid="stock-sales"
                   >
-                    <thead>
-                      <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col" className={styles.numeric}>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell as="th" scope="col">
+                          Date
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Shares
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Price
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Charges
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Proceeds
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Cost
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Realised
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Long term
-                        </th>
-                        <th scope="col" aria-label="Actions" />
-                      </tr>
-                    </thead>
-                    <tbody>
+                        </TableCell>
+                        <TableCell as="th" scope="col" aria-label="Actions" />
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
                       {holding.sales.map((sale) => (
-                        <tr key={sale.id}>
-                          <td data-label="Date">{formatDateOnly(sale.date)}</td>
-                          <td data-label="Shares" className={styles.numeric}>
+                        <TableRow key={sale.id}>
+                          <TableCell data-label="Date">
+                            {formatDateOnly(sale.date)}
+                          </TableCell>
+                          <TableCell
+                            data-label="Shares"
+                            className={styles.numeric}
+                          >
                             {formatShares(sale.quantity)}
-                          </td>
-                          <td data-label="Price" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Price"
+                            className={styles.numeric}
+                          >
                             <Money paise={sale.price} />
-                          </td>
-                          <td data-label="Charges" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Charges"
+                            className={styles.numeric}
+                          >
                             <Money paise={sale.charges} />
-                          </td>
-                          <td data-label="Proceeds" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Proceeds"
+                            className={styles.numeric}
+                          >
                             <Money paise={sale.amount} />
-                          </td>
-                          <td data-label="Cost" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Cost"
+                            className={styles.numeric}
+                          >
                             <Money paise={sale.cost} />
-                          </td>
-                          <td data-label="Realised" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Realised"
+                            className={styles.numeric}
+                          >
                             <SignedMoney paise={sale.realisedPnl} />
-                          </td>
-                          <td data-label="Long term" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Long term"
+                            className={styles.numeric}
+                          >
                             {formatShares(sale.longTermQuantity)}
-                          </td>
-                          <td data-actions className={styles.numeric}>
-                            <button
-                              type="button"
-                              className={`${styles.action} ${styles.danger}`}
+                          </TableCell>
+                          <TableCell data-actions className={styles.numeric}>
+                            <IconButton
+                              size="sm"
                               aria-label={`Delete sale on ${formatDateOnly(sale.date)}`}
                               onClick={() =>
                                 setRemovingEntry({
@@ -519,51 +590,62 @@ const StockDetailRoutePage = () => {
                               }
                             >
                               <DeleteOutlinedIcon size="1.25rem" />
-                            </button>
-                          </td>
-                        </tr>
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </section>
             ) : null}
 
             {holding.dividends.length > 0 ? (
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Dividends</h2>
-                  <p className={shared.panelHint}>
-                    <Money paise={figures.dividends} /> received
-                  </p>
-                </div>
+                <PanelHead
+                  title="Dividends"
+                  hint={
+                    <>
+                      <Money paise={figures.dividends} /> received
+                    </>
+                  }
+                />
                 <div className={styles.tableWrap}>
-                  <table
+                  <Table
+                    plain
                     className={`${styles.table} ${compact.stacked}`}
                     data-testid="stock-dividends"
                   >
-                    <thead>
-                      <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col" className={styles.numeric}>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell as="th" scope="col">
+                          Date
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Amount
-                        </th>
-                        <th scope="col" aria-label="Actions" />
-                      </tr>
-                    </thead>
-                    <tbody>
+                        </TableCell>
+                        <TableCell as="th" scope="col" aria-label="Actions" />
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
                       {holding.dividends.map((dividend) => (
-                        <tr key={dividend.id}>
-                          <td data-label="Date">
+                        <TableRow key={dividend.id}>
+                          <TableCell data-label="Date">
                             {formatDateOnly(dividend.date)}
-                          </td>
-                          <td data-label="Amount" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Amount"
+                            className={styles.numeric}
+                          >
                             <Money paise={dividend.amount} />
-                          </td>
-                          <td data-actions className={styles.numeric}>
-                            <button
-                              type="button"
-                              className={`${styles.action} ${styles.danger}`}
+                          </TableCell>
+                          <TableCell data-actions className={styles.numeric}>
+                            <IconButton
+                              size="sm"
                               aria-label={`Delete dividend on ${formatDateOnly(dividend.date)}`}
                               onClick={() =>
                                 setRemovingEntry({
@@ -574,12 +656,12 @@ const StockDetailRoutePage = () => {
                               }
                             >
                               <DeleteOutlinedIcon size="1.25rem" />
-                            </button>
-                          </td>
-                        </tr>
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </section>
             ) : null}

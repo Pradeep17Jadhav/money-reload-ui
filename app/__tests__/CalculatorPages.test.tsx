@@ -76,7 +76,6 @@ const mockGetConfig = getConfig as jest.Mock;
 
 const tile = {
   label: "SIP Calculator",
-  imgSrc: "/images/sip.png",
   path: "/sip-calculator",
   description: "Plan monthly investments",
 };

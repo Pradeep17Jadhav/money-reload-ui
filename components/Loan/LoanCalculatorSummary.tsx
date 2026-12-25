@@ -1,10 +1,11 @@
 "use client";
 
 import { ReactNode, Ref, useMemo } from "react";
+import { Alert } from "uireload";
 import { amountInWords } from "@/helpers/words";
 import Section from "@/components/Section/Section";
-import SummaryBlock from "@/components/Summary/SummaryBlock/SummaryBlock";
-import SummaryItem from "@/components/Summary/SummaryItem/SummaryItem";
+import SummaryList from "@/components/Summary/SummaryList/SummaryList";
+import type { SummaryEntry } from "@/components/Summary/SummaryList/SummaryList";
 import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
 import { getPrintableMonthYear } from "../Common/LoanCalculator/helpers/loan";
 import { AmortisationTableFrequency } from "@/types/Loan/LoanTypes";
@@ -14,6 +15,7 @@ import { useCurrency } from "@/contexts/currency";
 
 import { formatTenure } from "@/sdk/finance/loan";
 import type { LoanSolveFor } from "@/sdk/finance/loan";
+import type { LoanChanges } from "@/sdk/finance/loanChanges";
 
 import styles from "./LoanCalculatorSummary.module.css";
 
@@ -23,6 +25,8 @@ export type LoanCalculatorProps = {
   hasPrepayments: boolean;
   /** True once a month of the schedule has been edited by hand. */
   hasManualChanges?: boolean;
+  /** How many months were edited. */
+  editedMonths?: number;
   loanAmount: number;
   roi: string;
   totalPaid: number;
@@ -38,16 +42,22 @@ export type LoanCalculatorProps = {
   solveFor?: LoanSolveFor;
   /** Months the schedule actually runs, prepayments included. */
   tenureMonths?: number;
+  /** How the schedule differs from the same loan left alone. */
+  changes?: LoanChanges;
   /** A second results panel (the loan chart), laid out beside the summary card. */
   extraPanel?: ReactNode;
   ref?: Ref<HTMLDivElement>;
 };
+
+const monthYear = (month: number): string =>
+  getPrintableMonthYear(AmortisationTableFrequency.Monthly, month, true);
 
 const LoanCalculatorSummary = ({
   resultsReady,
   isValidForm,
   hasPrepayments,
   hasManualChanges = false,
+  editedMonths = 0,
   loanAmount,
   roi,
   totalPaid,
@@ -61,6 +71,7 @@ const LoanCalculatorSummary = ({
   ends,
   solveFor = "emi",
   tenureMonths = 0,
+  changes,
   extraPanel,
   ref,
 }: LoanCalculatorProps) => {
@@ -91,34 +102,55 @@ const LoanCalculatorSummary = ({
     [interestPaid, principalPaid, prepayments],
   );
 
+  const emiChange = changes?.emi;
+  const isEmiChanged = !!emiChange && emiChange.since !== null;
+  const currentEmi = isEmiChanged ? emiChange.current : emi;
+  const emiSince = isEmiChanged ? monthYear(emiChange.since!) : "";
+  const isRateChanged = changes?.rate.since != null;
+  const neverCloses = !!changes?.unpaidBalance;
+  const hasChanges = hasPrepayments || hasManualChanges;
+
+  const loanEnds =
+    showResults && ends && !neverCloses
+      ? [{ label: "Last EMI", value: monthYear(ends) }]
+      : [];
+
   const headline =
     solveFor === "rate" ? (
-      <div className={styles.solvedHeadline} ref={ref} aria-live="polite">
-        <span className={styles.solvedLabel}>Interest rate</span>
-        <span className={styles.solvedValue}>
-          {showResults ? `${roi}%` : "—"}
-        </span>
-        <span className={styles.solvedCaption}>
-          per year, for an EMI of {formatAmount(emi)}
-        </span>
-      </div>
+      <AmountBanner
+        ref={ref}
+        prefix="Interest rate"
+        display={showResults ? `${roi}%` : "—"}
+        caption={`per year, for an EMI of ${formatAmount(emi)}`}
+        stats={loanEnds}
+      />
     ) : solveFor === "tenure" ? (
-      <div className={styles.solvedHeadline} ref={ref} aria-live="polite">
-        <span className={styles.solvedLabel}>Loan tenure</span>
-        <span className={styles.solvedValue}>
-          {showResults && tenureMonths ? formatTenure(tenureMonths) : "—"}
-        </span>
-        <span className={styles.solvedCaption}>
-          {showResults
-            ? `${tenureMonths} monthly EMIs of up to ${formatAmount(emi)}`
-            : ""}
-        </span>
-      </div>
+      <AmountBanner
+        ref={ref}
+        prefix="Loan tenure"
+        display={showResults && tenureMonths ? formatTenure(tenureMonths) : "—"}
+        caption={
+          !showResults
+            ? undefined
+            : isEmiChanged
+              ? `${tenureMonths} monthly EMIs, ${formatAmount(currentEmi)} from ${emiSince}`
+              : `${tenureMonths} monthly EMIs of up to ${formatAmount(emi)}`
+        }
+        stats={loanEnds}
+      />
     ) : (
       <AmountBanner
         ref={ref}
-        amount={emi}
-        prefix="Monthly EMI"
+        amount={currentEmi}
+        prefix={
+          showResults && isEmiChanged
+            ? `Monthly EMI from ${emiSince}`
+            : "Monthly EMI"
+        }
+        previousAmount={
+          showResults && isEmiChanged ? emiChange.original : undefined
+        }
+        previousLabel="Original EMI"
         stats={
           showResults
             ? [
@@ -127,15 +159,136 @@ const LoanCalculatorSummary = ({
                   value: formatAmount(interestPaid, 0),
                 },
                 { label: "Total repayment", value: formatAmount(totalPaid, 0) },
+                ...loanEnds,
               ]
             : undefined
         }
       />
     );
 
+  const loanDetails: SummaryEntry[] = showResults
+    ? [
+        { label: "Loan Amount", value: formatAmount(loanAmount) },
+        { label: "Rate of Interest", value: `${roi}%` },
+        ...(solveFor !== "emi" || isEmiChanged
+          ? [
+              {
+                label: isEmiChanged ? "Original EMI" : "Monthly EMI",
+                value: formatAmount(emi),
+              },
+            ]
+          : []),
+        {
+          label: "Tenure",
+          value: formatTenure(changes?.originalMonths ?? tenureMonths),
+        },
+        { label: "Start Date", value: monthYear(starts) },
+        {
+          label: "End Date",
+          value: monthYear(changes?.originalEnd ?? ends),
+        },
+      ]
+    : [];
+
+  const repaymentDetails: SummaryEntry[] = [
+    {
+      label: "Total Prepayments",
+      value: formatAmount(prepayments),
+      tooltip: amountInWords(prepayments, currency),
+    },
+    {
+      label: "Principal Payable",
+      value: formatAmount(resultsReady ? principalPaid : 0),
+      tooltip: amountInWords(principalPaid, currency),
+    },
+    {
+      label: "Interest Payable",
+      value: formatAmount(interestPaid),
+      tone: interestPaid ? "danger" : undefined,
+      tooltip: amountInWords(interestPaid, currency),
+    },
+    {
+      label: "Total Repayment",
+      value: formatAmount(totalPaid),
+      tooltip: amountInWords(totalPaid, currency),
+    },
+    { label: "Loan Amount Multiplied By", value: `${timesMultiplied} times` },
+  ];
+
+  /** What the prepayments and the edited months did to the loan, against leaving it alone. */
+  const changeDetails: SummaryEntry[] = [];
+  if (showResults && hasChanges && changes) {
+    if (isEmiChanged) {
+      changeDetails.push({
+        label: "Latest EMI",
+        description: `From ${emiSince}`,
+        value: formatAmount(currentEmi),
+      });
+    }
+    if (isRateChanged) {
+      changeDetails.push({
+        label: "Latest Interest Rate",
+        description: `From ${monthYear(changes.rate.since!)}`,
+        value: `${changes.rate.current}%`,
+      });
+    }
+    if (changes.prepaymentCount > 0) {
+      changeDetails.push({
+        label: "Months with a Prepayment",
+        value: String(changes.prepaymentCount),
+      });
+    }
+    if (changes.disbursed > 0) {
+      changeDetails.push({
+        label: "Additional Disbursements",
+        value: formatAmount(changes.disbursed),
+      });
+    }
+    if (hasManualChanges) {
+      changeDetails.push({
+        label: "Months Edited by Hand",
+        value: String(editedMonths),
+      });
+    }
+    // Neither means anything for a loan that is still owed when the schedule stops.
+    if (!neverCloses) {
+      const monthsSaved = changes.originalMonths - changes.actualMonths;
+      changeDetails.push(
+        {
+          label: "New Tenure",
+          value: formatTenure(changes.actualMonths),
+          description:
+            monthsSaved === 0
+              ? "Same as planned"
+              : `${formatTenure(Math.abs(monthsSaved))} ${monthsSaved > 0 ? "shorter" : "longer"}`,
+        },
+        { label: "New End Date", value: monthYear(ends) },
+      );
+      const saved =
+        hasPrepayments && !changes.disbursed
+          ? prepaymentSavings
+          : changes.interestSaved;
+      if (Math.round(saved) !== 0) {
+        changeDetails.push({
+          label: saved > 0 ? "Interest Saved" : "Extra Interest",
+          value: formatAmount(Math.abs(saved)),
+          tone: saved > 0 ? "success" : "danger",
+          tooltip: amountInWords(toDecimal(Math.abs(saved), 0), currency),
+        });
+      }
+    }
+  }
+
   return (
     <div className={styles.container}>
       {headline}
+      {showResults && neverCloses && (
+        <Alert tone="warning" title="This loan is not paid off">
+          {`The latest EMI does not cover the monthly interest, so ${formatAmount(
+            changes.unpaidBalance,
+          )} is still owed when the schedule ends.`}
+        </Alert>
+      )}
       <div className={styles.panels}>
         <Section
           title="Summary of Loan"
@@ -149,79 +302,21 @@ const LoanCalculatorSummary = ({
             centerLabel="Total paid"
           />
           <div className={styles.blocks}>
-            {showResults && (
-              <SummaryBlock title="Loan Details">
-                <SummaryItem
-                  left="Loan Amount"
-                  right={formatAmount(resultsReady ? loanAmount : 0)}
+            {changeDetails.length > 0 && (
+              <div className={styles.changes} data-testid="loan-changes">
+                <SummaryList
+                  title="After your changes"
+                  entries={changeDetails}
                 />
-                <SummaryItem left="Rate of Interest" right={`${roi}%`} />
-                {solveFor !== "emi" && (
-                  <SummaryItem left="Monthly EMI" right={formatAmount(emi)} />
-                )}
-                <SummaryItem
-                  left="Start Date"
-                  right={getPrintableMonthYear(
-                    AmortisationTableFrequency.Monthly,
-                    starts,
-                    true,
-                  )}
-                />
-                <SummaryItem
-                  left="End Date"
-                  right={getPrintableMonthYear(
-                    AmortisationTableFrequency.Monthly,
-                    ends,
-                    true,
-                  )}
-                />
-              </SummaryBlock>
+              </div>
             )}
-            <SummaryBlock title="Repayment Details">
-              <SummaryItem
-                left="Total Prepayments"
-                right={formatAmount(prepayments)}
-                tooltip={amountInWords(prepayments, currency)}
+            {loanDetails.length > 0 && (
+              <SummaryList
+                title={hasChanges ? "Original loan" : "Loan Details"}
+                entries={loanDetails}
               />
-              <SummaryItem
-                left="Principal Payable"
-                right={formatAmount(resultsReady ? principalPaid : 0)}
-                tooltip={amountInWords(principalPaid, currency)}
-              />
-              <SummaryItem
-                left="Interest Payable"
-                right={formatAmount(interestPaid)}
-                loss={!!interestPaid}
-                tooltip={amountInWords(interestPaid, currency)}
-              />
-              <SummaryItem
-                left="Total Repayment"
-                right={formatAmount(totalPaid)}
-                tooltip={amountInWords(totalPaid, currency)}
-              />
-              <SummaryItem
-                left="Loan Amount Multiplied By"
-                right={`${timesMultiplied} times`}
-              />
-              {hasPrepayments && (
-                <SummaryItem
-                  left="Savings with Prepayments"
-                  right={formatAmount(prepaymentSavings)}
-                  profit
-                  tooltip={amountInWords(
-                    toDecimal(prepaymentSavings, 0),
-                    currency,
-                  )}
-                />
-              )}
-              {hasManualChanges && (
-                <SummaryItem
-                  left="Schedule changed by hand"
-                  right="Included above"
-                  tooltip="Totals include the months you edited."
-                />
-              )}
-            </SummaryBlock>
+            )}
+            <SummaryList title="Repayment Details" entries={repaymentDetails} />
           </div>
         </Section>
         {extraPanel}

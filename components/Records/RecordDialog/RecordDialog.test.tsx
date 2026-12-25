@@ -53,7 +53,10 @@ describe("RecordDialog", () => {
 
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
     expect(screen.getByRole("button", { name: /Save expense/ })).toBeDisabled();
-    expect(screen.getByRole("progressbar", { name: "Saving" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Save expense/ })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
     expect(screen.getByRole("alert")).toHaveTextContent("Could not save");
   });
 });

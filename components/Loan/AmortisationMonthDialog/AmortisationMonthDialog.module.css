@@ -50,15 +50,9 @@
     color: var(--foreground-secondary);
 }
 
-.resetButton {
-    composes: secondaryButton;
-    border-color: var(--loss);
-    color: var(--loss);
-}
-
 @media (max-width: 600px) {
     .readOnlyGrid {
-        grid-template-columns: 1fr;
+        gap: var(--space-2) var(--space-4);
     }
 }
 
@@ -66,10 +60,7 @@
     composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
 }
 
-.primaryButton {
-    composes: primaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.secondaryButton {
-    composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
+/* Apart from the two buttons that close the dialog. */
+.resetButton {
+    margin-right: auto;
 }

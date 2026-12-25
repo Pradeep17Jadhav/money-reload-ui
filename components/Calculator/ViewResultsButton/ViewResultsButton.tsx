@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/Elements";
 import ArrowDownIcon from "uireload/icons/ArrowDown";
 
 import styles from "./ViewResultsButton.module.css";
@@ -21,16 +22,17 @@ const ViewResultsButton = ({
   disabled = false,
   headline,
 }: Props) => (
-  <button
-    type="button"
+  <ActionButton
+    size="lg"
+    variant="solid"
+    endIcon={<ArrowDownIcon />}
     className={styles.button}
     onClick={onClick}
     disabled={disabled}
   >
     {headline && <span className={styles.headline}>{headline}</span>}
     View results
-    <ArrowDownIcon size="1.25rem" aria-hidden="true" />
-  </button>
+  </ActionButton>
 );
 
 export default ViewResultsButton;

@@ -35,7 +35,7 @@ const item = { id: "a", amount: 100 };
  */
 const useScreen = () => {
   const collection = useRecordCollection<TestItem>({ list: listFn, remove: removeRecord });
-  const summary = useRecordSummary(summaryFn, collection.query, collection.reloadToken);
+  const summary = useRecordSummary("test.summary", summaryFn, collection.query, collection.reloadToken);
 
   return { collection, summary };
 };

@@ -11,33 +11,6 @@
   box-shadow: var(--ring), var(--shadow-lg);
 }
 
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-muted);
-}
-
-.tab {
-  height: 38px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--foreground-secondary);
-  font-weight: 650;
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: background-color var(--motion-fast), color var(--motion-fast);
-}
-
-.tab[aria-selected="true"] {
-  background: var(--surface-raised);
-  color: var(--foreground-strongest);
-  box-shadow: var(--shadow-sm);
-}
-
 .result {
   display: flex;
   flex-direction: column;

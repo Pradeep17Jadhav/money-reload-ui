@@ -2,8 +2,10 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MobileTabBar from "./MobileTabBar";
 
+let mockPathname = "/bankAccounts";
+
 jest.mock("next/navigation", () => ({
-  usePathname: () => "/bankAccounts",
+  usePathname: () => mockPathname,
 }));
 
 jest.mock("next/link", () => ({
@@ -23,6 +25,23 @@ jest.mock("next/link", () => ({
 }));
 
 describe("MobileTabBar", () => {
+  it("goes to the top of the page when its own tab is pressed", async () => {
+    const scrollTo = jest
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => undefined);
+    mockPathname = "/expenses";
+    const user = userEvent.setup();
+    render(<MobileTabBar />);
+
+    await user.click(screen.getByRole("link", { name: "Loans" }));
+    expect(scrollTo).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("link", { name: "Expenses" }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+
+    scrollTo.mockRestore();
+    mockPathname = "/bankAccounts";
+  });
+
   it("offers four tabs and a More button", () => {
     render(<MobileTabBar />);
     const bar = screen.getByRole("navigation", { name: "Mobile navigation" });

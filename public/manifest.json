@@ -1,20 +1,43 @@
 {
-    "short_name": "MoneyReload",
-    "name": "MoneyReload",
-    "icons": [
-        {
-            "src": "/favicon-v2.ico",
-            "sizes": "64x64 48x48 32x32 24x24 16x16",
-            "type": "image/x-icon"
-        },
-        {
-            "src": "/logo192.png",
-            "type": "image/png",
-            "sizes": "192x192"
-        }
-    ],
-    "start_url": "/",
-    "display": "standalone",
-    "theme_color": "#000000",
-    "background_color": "#000000"
+  "id": "/",
+  "name": "MoneyReload",
+  "short_name": "MoneyReload",
+  "description": "Your loans, income, expenses, goals and investments in one place.",
+  "icons": [
+    {
+      "src": "/logo192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/profile",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a1511",
+  "background_color": "#0a1511",
+  "shortcuts": [
+    {
+      "name": "Expenses",
+      "url": "/expenses"
+    },
+    {
+      "name": "Loans",
+      "url": "/loans"
+    },
+    {
+      "name": "Investments",
+      "url": "/investments"
+    }
+  ]
 }

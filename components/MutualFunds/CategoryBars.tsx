@@ -1,3 +1,6 @@
+"use client";
+
+import { BarList } from "uireload";
 import { formatPaise, formatPercent } from "@/helpers/money";
 
 import styles from "./MutualFunds.module.css";
@@ -9,36 +12,42 @@ export type Slice = {
   weightPercent: number;
 };
 
+type Props = {
+  slices: Slice[];
+  /** What the bars compare, for screen readers. */
+  label: string;
+  testId?: string;
+};
+
 /**
  * A ranked list with proportional bars: easier to read than a pie for a handful of slices and
- * fine in both themes. Values are paise.
+ * fine in both themes. Values are paise. A full bar is 100%, not the largest slice.
  */
-const CategoryBars = ({
-  slices,
-  testId,
-}: {
-  slices: Slice[];
-  testId?: string;
-}) => (
-  <ul className={styles.bars} data-testid={testId}>
-    {slices.map((slice) => (
-      <li key={slice.key} className={styles.barRow}>
-        <span className={styles.barLabel}>{slice.label}</span>
-        <span className={styles.barTrack} aria-hidden="true">
-          <span
-            className={styles.barFill}
-            style={{
-              width: `${Math.max(1, Math.min(100, slice.weightPercent))}%`,
-            }}
-          />
+const CategoryBars = ({ slices, label, testId }: Props) => (
+  <BarList
+    data-testid={testId}
+    formatValue={formatPaise}
+    items={slices.map((slice) => ({
+      id: slice.key,
+      label: slice.label,
+      value: slice.value,
+      detail: (
+        <span className={styles.barShare}>
+          {formatPercent(slice.weightPercent)}
         </span>
-        <span className={styles.barValue}>
-          {formatPaise(slice.value)}{" "}
-          <small>{formatPercent(slice.weightPercent)}</small>
-        </span>
-      </li>
-    ))}
-  </ul>
+      ),
+    }))}
+    label={label}
+    max={slices.reduce(
+      (whole, { value, weightPercent }) =>
+        weightPercent > 0
+          ? Math.max(whole, (value * 100) / weightPercent)
+          : whole,
+      0,
+    )}
+    order="none"
+    variant="below"
+  />
 );
 
 export default CategoryBars;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { SettingRow } from "uireload";
 import { Switch } from "@/components/Elements";
 
 import styles from "./ToggleRow.module.css";
@@ -13,20 +13,16 @@ type Props = {
 };
 
 /** A labelled on/off switch, for optional parts of a form such as a step-up. */
-const ToggleRow = ({ label, description, checked, onChange }: Props) => {
-  const id = useId();
-
-  return (
-    <div className={styles.row}>
-      <label htmlFor={id} className={styles.text}>
-        <span className={styles.label}>{label}</span>
-        {description && (
-          <span className={styles.description}>{description}</span>
-        )}
-      </label>
-      <Switch id={id} checked={checked} onChange={onChange} />
-    </div>
-  );
-};
+const ToggleRow = ({ label, description, checked, onChange }: Props) => (
+  <SettingRow
+    className={styles.row}
+    description={description}
+    divider={false}
+    label={label}
+    size="sm"
+  >
+    <Switch checked={checked} onChange={onChange} />
+  </SettingRow>
+);
 
 export default ToggleRow;

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { TextField } from "@/components/Elements";
+import { ActionButton, TextField } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
@@ -209,23 +209,21 @@ const NewFundRoutePage = () => {
               </p>
             ) : null}
             <div className={shared.actions}>
-              <button
-                type="button"
-                className={shared.secondaryButton}
+              <ActionButton
+                variant="outline"
                 onClick={() => router.push(PATHS.MUTUAL_FUNDS)}
                 disabled={busy}
               >
                 Cancel
-              </button>
-              <button
-                type="button"
-                className={shared.primaryButton}
+              </ActionButton>
+              <ActionButton
+                variant="solid"
                 onClick={() => void submit()}
                 disabled={busy}
                 data-testid="fund-submit"
               >
                 {busy ? "Saving…" : mode === "sip" ? "Add SIP" : "Add fund"}
-              </button>
+              </ActionButton>
             </div>
           </FormStack>
         </section>

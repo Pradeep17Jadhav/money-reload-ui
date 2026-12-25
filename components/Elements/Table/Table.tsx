@@ -34,11 +34,16 @@ export const TableContainer = ({
   </UirTableContainer>
 );
 
+type Props = Omit<TableProps, "size"> & {
+  /** Leaves the look to `className`, for a table that turns into cards on a phone. */
+  plain?: boolean;
+};
+
 /** The dense table every schedule and breakdown uses. */
-export const Table = ({ className, ...props }: Omit<TableProps, "size">) => (
+export const Table = ({ className, plain = false, ...props }: Props) => (
   <UirTable
     {...props}
-    className={classnames(styles.table, className)}
+    className={classnames({ [styles.table]: !plain }, className)}
     size="sm"
   />
 );

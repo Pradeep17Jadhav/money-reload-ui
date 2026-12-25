@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import LogoutIcon from "uireload/icons/Logout";
-import { Avatar } from "@/components/Elements";
+import { ActionButton, Avatar } from "@/components/Elements";
 import ProfileMenu from "@/components/ProfileMenu/ProfileMenu";
 import { useAuth } from "@/contexts/authContext";
 import { PATHS } from "@/constants/path";
@@ -41,13 +41,15 @@ const AuthMenu = ({ variant, onNavigate }: Props) => {
     if (!isSignedIn || !user) {
       // Registration lives behind the sign-in page, so one action is enough here.
       return (
-        <Link
-          className={styles.sheetSignIn}
+        <ActionButton
+          as={Link}
+          fullWidth
           href={PATHS.LOGIN}
           onClick={onNavigate}
+          variant="solid"
         >
           Sign in
-        </Link>
+        </ActionButton>
       );
     }
 
@@ -68,14 +70,15 @@ const AuthMenu = ({ variant, onNavigate }: Props) => {
             <span className={styles.sheetUsername}>@{user.username}</span>
           </span>
         </Link>
-        <button
-          type="button"
+        <ActionButton
           className={styles.sheetSignOut}
+          fullWidth
           onClick={handleSignOut}
+          startIcon={<LogoutIcon />}
+          variant="outline"
         >
-          <LogoutIcon size="1.25rem" />
           Sign out
-        </button>
+        </ActionButton>
       </div>
     );
   }
@@ -83,9 +86,14 @@ const AuthMenu = ({ variant, onNavigate }: Props) => {
   if (!isSignedIn || !user) {
     return (
       <div className={styles.authControls}>
-        <Link className={styles.barButton} href={PATHS.LOGIN}>
+        <ActionButton
+          as={Link}
+          className={styles.barButton}
+          href={PATHS.LOGIN}
+          variant="solid"
+        >
           Sign in
-        </Link>
+        </ActionButton>
       </div>
     );
   }

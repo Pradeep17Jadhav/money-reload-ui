@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AddIcon from "uireload/icons/Add";
 import {
+  ActionButton,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -264,24 +265,22 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
         </DialogContent>
 
         <DialogActions className={styles.actions}>
-          <button
-            type="button"
-            className={styles.secondaryButton}
+          <ActionButton
+            variant="outline"
             onClick={onClose}
             data-testid="card-bills-close"
           >
             Close
-          </button>
-          <button
-            type="button"
-            className={styles.primaryButton}
+          </ActionButton>
+          <ActionButton
+            variant="solid"
             onClick={() => setBillForm({ open: true, bill: null })}
             disabled={!canHaveBills(card)}
             data-testid="card-bills-add"
+            startIcon={<AddIcon />}
           >
-            <AddIcon size="1.25rem" />
             Add bill
-          </button>
+          </ActionButton>
         </DialogActions>
       </AppDialog>
 
@@ -297,6 +296,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
         open={pendingDelete !== null}
         onClose={isDeleting ? undefined : () => setPendingDelete(null)}
         size="xs"
+        fullScreen={false}
         busy={isDeleting}
       >
         <DialogTitle>Delete bill</DialogTitle>
@@ -310,27 +310,25 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
           )}
         </DialogContent>
         <DialogActions className={styles.actions}>
-          <button
-            type="button"
-            className={styles.secondaryButton}
+          <ActionButton
+            variant="outline"
             onClick={() => setPendingDelete(null)}
             disabled={isDeleting}
             data-testid="card-bill-delete-cancel"
           >
             Cancel
-          </button>
-          <button
-            type="button"
-            className={styles.primaryButton}
+          </ActionButton>
+          <ActionButton
+            variant="solid"
             onClick={() => {
               void confirmDelete();
             }}
             disabled={isDeleting}
             data-testid="card-bill-delete-confirm"
+            loading={isDeleting}
           >
-            {isDeleting && <Spinner size={16} label="Deleting" />}
             Delete
-          </button>
+          </ActionButton>
         </DialogActions>
       </AppDialog>
     </>

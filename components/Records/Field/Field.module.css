@@ -58,7 +58,11 @@
 @media (max-width: 600px) {
     .row {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: var(--space-4);
+    }
+
+    .formGrid {
+        gap: var(--space-4);
     }
 
     .row3 {

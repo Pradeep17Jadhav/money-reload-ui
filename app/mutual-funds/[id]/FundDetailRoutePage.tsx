@@ -1,13 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import PanelHead from "@/components/Common/PanelHead/PanelHead";
+import FactGrid from "@/components/Common/FactGrid/FactGrid";
+import { useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import BanknotesOutlinedIcon from "uireload/icons/BanknotesOutlined";
 import CartAddOutlinedIcon from "uireload/icons/CartAddOutlined";
 import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import SyncIcon from "uireload/icons/Sync";
 import TagOutlinedIcon from "uireload/icons/TagOutlined";
-import { SelectField } from "@/components/Elements";
+import {
+  IconButton,
+  SelectField,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import {
   ConfirmDialog,
@@ -25,6 +35,9 @@ import {
 import TransactionDialog from "@/components/Stocks/TransactionDialog/TransactionDialog";
 import type { TransactionValues } from "@/components/Stocks/TransactionDialog/TransactionDialog";
 import { useAuth } from "@/contexts/authContext";
+import { forgetCached } from "@/helpers/localCache";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatDateOnly, formatTimestamp } from "@/helpers/dates";
 import { formatPercent } from "@/helpers/money";
@@ -50,14 +63,7 @@ import styles from "@/app/stocks/[id]/StockDetailRoutePage.module.css";
 type Stat = { label: string; value: React.ReactNode };
 
 const StatList = ({ stats, testId }: { stats: Stat[]; testId?: string }) => (
-  <dl className={styles.stats} data-testid={testId}>
-    {stats.map((stat) => (
-      <div key={stat.label} className={styles.stat}>
-        <dt>{stat.label}</dt>
-        <dd>{stat.value}</dd>
-      </div>
-    ))}
-  </dl>
+  <FactGrid facts={stats} testId={testId} />
 );
 
 type DialogKind = "buy" | "sip" | "redeem" | "dividend" | "delete" | null;
@@ -73,27 +79,21 @@ const FundDetailRoutePage = () => {
   const params = useParams();
   const router = useRouter();
   const id = String(params?.id ?? "");
-  const [fund, setFund] = useState<FundHolding | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(
+    async (request: AuthedRequest) =>
+      (await getFundHolding(request, id)).holding,
+    [id],
+  );
+  const {
+    data: fund,
+    setData: setFund,
+    isLoading: loading,
+    error,
+    setError,
+  } = useCachedRequest<FundHolding>(`funds.holding::${id}`, load);
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setFund((await getFundHolding(authorisedRequest, id)).holding);
-      setError(null);
-    } catch (thrown) {
-      setError(getAuthErrorCopy(thrown).banner);
-    } finally {
-      setLoading(false);
-    }
-  }, [authorisedRequest, id]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const done = (next: FundHolding) => {
     setFund(next);
@@ -105,6 +105,7 @@ const FundDetailRoutePage = () => {
     setBusy(true);
     try {
       await deleteFundHolding(authorisedRequest, id);
+      forgetCached("funds.portfolio");
       router.push(PATHS.MUTUAL_FUNDS);
     } catch (thrown) {
       setError(getAuthErrorCopy(thrown).banner);
@@ -224,12 +225,10 @@ const FundDetailRoutePage = () => {
           <div className={shared.stack}>
             <div className={shared.grid2}>
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Position</h2>
-                  <p className={shared.panelHint}>
-                    Held {formatHoldingPeriod(figures.daysHeld)}
-                  </p>
-                </div>
+                <PanelHead
+                  title="Position"
+                  hint={<>Held {formatHoldingPeriod(figures.daysHeld)}</>}
+                />
                 <StatList
                   testId="fund-position"
                   stats={[
@@ -275,14 +274,14 @@ const FundDetailRoutePage = () => {
                 />
               </section>
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>NAV and returns</h2>
-                  <p className={shared.panelHint}>
-                    {fund.nav
+                <PanelHead
+                  title="NAV and returns"
+                  hint={
+                    fund.nav
                       ? `NAV of ${formatDateOnly(fund.nav.navDate)} · checked ${formatTimestamp(fund.nav.fetchedAt)}${fund.nav.stale ? " · could not refresh" : ""}`
-                      : "No NAV available"}
-                  </p>
-                </div>
+                      : "No NAV available"
+                  }
+                />
                 <StatList
                   testId="fund-returns"
                   stats={[
@@ -337,77 +336,96 @@ const FundDetailRoutePage = () => {
             </div>
 
             <section className={shared.panel}>
-              <div className={shared.panelHead}>
-                <h2 className={shared.panelTitle}>Purchases</h2>
-                <p className={shared.panelHint}>
-                  {fund.purchases.length} purchase
-                  {fund.purchases.length === 1 ? "" : "s"}
-                  {fund.purchases.some((purchase) => purchase.isSip)
-                    ? ` · ${fund.purchases.filter((purchase) => purchase.isSip).length} SIP instalments`
-                    : ""}
-                </p>
-              </div>
+              <PanelHead
+                title="Purchases"
+                hint={
+                  <>
+                    {fund.purchases.length} purchase
+                    {fund.purchases.length === 1 ? "" : "s"}
+                    {fund.purchases.some((purchase) => purchase.isSip)
+                      ? ` · ${fund.purchases.filter((purchase) => purchase.isSip).length} SIP instalments`
+                      : ""}
+                  </>
+                }
+              />
               <div className={styles.tableWrap}>
-                <table
+                <Table
+                  plain
                   className={`${styles.table} ${compact.stacked}`}
                   data-testid="fund-purchases"
                 >
-                  <thead>
-                    <tr>
-                      <th scope="col">Date</th>
-                      <th scope="col" className={styles.numeric}>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell as="th" scope="col">
+                        Date
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Amount
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         NAV
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Units
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Still held
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         Current
-                      </th>
-                      <th scope="col" className={styles.numeric}>
+                      </TableCell>
+                      <TableCell as="th" scope="col" className={styles.numeric}>
                         P&amp;L
-                      </th>
-                      <th scope="col" aria-label="Actions" />
-                    </tr>
-                  </thead>
-                  <tbody>
+                      </TableCell>
+                      <TableCell as="th" scope="col" aria-label="Actions" />
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
                     {[...fund.purchases].reverse().map((purchase) => (
-                      <tr key={purchase.id}>
-                        <td data-label="Date">
+                      <TableRow key={purchase.id}>
+                        <TableCell data-label="Date">
                           {formatDateOnly(purchase.date)}
                           {purchase.isSip ? (
                             <span className={shared.exchangeTag}>SIP</span>
                           ) : null}
-                        </td>
-                        <td data-label="Amount" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Amount"
+                          className={styles.numeric}
+                        >
                           <Money paise={purchase.amount} />
-                        </td>
-                        <td data-label="NAV" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell data-label="NAV" className={styles.numeric}>
                           {formatNav(purchase.nav)}
-                        </td>
-                        <td data-label="Units" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Units"
+                          className={styles.numeric}
+                        >
                           {formatUnits(purchase.units)}
-                        </td>
-                        <td data-label="Still held" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Still held"
+                          className={styles.numeric}
+                        >
                           {formatUnits(purchase.openUnits)}
-                        </td>
-                        <td data-label="Current" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="Current"
+                          className={styles.numeric}
+                        >
                           <Money paise={purchase.currentValue} />
-                        </td>
-                        <td data-label="P&amp;L" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          data-label="P&amp;L"
+                          className={styles.numeric}
+                        >
                           <SignedMoney paise={purchase.pnl} />
-                        </td>
-                        <td data-actions className={styles.numeric}>
+                        </TableCell>
+                        <TableCell data-actions className={styles.numeric}>
                           {fund.purchases.length > 1 ? (
-                            <button
-                              type="button"
-                              className={`${styles.action} ${styles.danger}`}
+                            <IconButton
+                              size="sm"
                               aria-label={`Delete purchase on ${formatDateOnly(purchase.date)}`}
                               onClick={() =>
                                 setRemoving({
@@ -418,84 +436,123 @@ const FundDetailRoutePage = () => {
                               }
                             >
                               <DeleteOutlinedIcon size="1.25rem" />
-                            </button>
+                            </IconButton>
                           ) : null}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </section>
 
             {fund.redemptions.length > 0 ? (
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Redemptions</h2>
-                  <p className={shared.panelHint}>
-                    Oldest units are redeemed first
-                  </p>
-                </div>
+                <PanelHead
+                  title="Redemptions"
+                  hint="Oldest units are redeemed first"
+                />
                 <div className={styles.tableWrap}>
-                  <table
+                  <Table
+                    plain
                     className={`${styles.table} ${compact.stacked}`}
                     data-testid="fund-redemptions"
                   >
-                    <thead>
-                      <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col" className={styles.numeric}>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell as="th" scope="col">
+                          Date
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Units
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           NAV
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Proceeds
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Cost
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Realised
-                        </th>
-                        <th scope="col" className={styles.numeric}>
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Long-term units
-                        </th>
-                        <th scope="col" aria-label="Actions" />
-                      </tr>
-                    </thead>
-                    <tbody>
+                        </TableCell>
+                        <TableCell as="th" scope="col" aria-label="Actions" />
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
                       {fund.redemptions.map((redemption) => (
-                        <tr key={redemption.id}>
-                          <td data-label="Date">
+                        <TableRow key={redemption.id}>
+                          <TableCell data-label="Date">
                             {formatDateOnly(redemption.date)}
-                          </td>
-                          <td data-label="Units" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Units"
+                            className={styles.numeric}
+                          >
                             {formatUnits(redemption.units)}
-                          </td>
-                          <td data-label="NAV" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="NAV"
+                            className={styles.numeric}
+                          >
                             {formatNav(redemption.nav)}
-                          </td>
-                          <td data-label="Proceeds" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Proceeds"
+                            className={styles.numeric}
+                          >
                             <Money paise={redemption.amount} />
-                          </td>
-                          <td data-label="Cost" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Cost"
+                            className={styles.numeric}
+                          >
                             <Money paise={redemption.cost} />
-                          </td>
-                          <td data-label="Realised" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Realised"
+                            className={styles.numeric}
+                          >
                             <SignedMoney paise={redemption.realisedPnl} />
-                          </td>
-                          <td
+                          </TableCell>
+                          <TableCell
                             data-label="Long-term units"
                             className={styles.numeric}
                           >
                             {formatUnits(redemption.longTermUnits)}
-                          </td>
-                          <td data-actions className={styles.numeric}>
-                            <button
-                              type="button"
-                              className={`${styles.action} ${styles.danger}`}
+                          </TableCell>
+                          <TableCell data-actions className={styles.numeric}>
+                            <IconButton
+                              size="sm"
                               aria-label={`Delete redemption on ${formatDateOnly(redemption.date)}`}
                               onClick={() =>
                                 setRemoving({
@@ -506,49 +563,55 @@ const FundDetailRoutePage = () => {
                               }
                             >
                               <DeleteOutlinedIcon size="1.25rem" />
-                            </button>
-                          </td>
-                        </tr>
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </section>
             ) : null}
 
             {fund.dividends.length > 0 ? (
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Payouts</h2>
-                  <p className={shared.panelHint}>IDCW credited to your bank</p>
-                </div>
+                <PanelHead title="Payouts" hint="IDCW credited to your bank" />
                 <div className={styles.tableWrap}>
-                  <table
+                  <Table
+                    plain
                     className={`${styles.table} ${compact.stacked}`}
                     data-testid="fund-dividends"
                   >
-                    <thead>
-                      <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col" className={styles.numeric}>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell as="th" scope="col">
+                          Date
+                        </TableCell>
+                        <TableCell
+                          as="th"
+                          scope="col"
+                          className={styles.numeric}
+                        >
                           Amount
-                        </th>
-                        <th scope="col" aria-label="Actions" />
-                      </tr>
-                    </thead>
-                    <tbody>
+                        </TableCell>
+                        <TableCell as="th" scope="col" aria-label="Actions" />
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
                       {fund.dividends.map((dividend) => (
-                        <tr key={dividend.id}>
-                          <td data-label="Date">
+                        <TableRow key={dividend.id}>
+                          <TableCell data-label="Date">
                             {formatDateOnly(dividend.date)}
-                          </td>
-                          <td data-label="Amount" className={styles.numeric}>
+                          </TableCell>
+                          <TableCell
+                            data-label="Amount"
+                            className={styles.numeric}
+                          >
                             <Money paise={dividend.amount} />
-                          </td>
-                          <td data-actions className={styles.numeric}>
-                            <button
-                              type="button"
-                              className={`${styles.action} ${styles.danger}`}
+                          </TableCell>
+                          <TableCell data-actions className={styles.numeric}>
+                            <IconButton
+                              size="sm"
                               aria-label={`Delete payout on ${formatDateOnly(dividend.date)}`}
                               onClick={() =>
                                 setRemoving({
@@ -559,12 +622,12 @@ const FundDetailRoutePage = () => {
                               }
                             >
                               <DeleteOutlinedIcon size="1.25rem" />
-                            </button>
-                          </td>
-                        </tr>
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </section>
             ) : null}

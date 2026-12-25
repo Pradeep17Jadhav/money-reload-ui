@@ -141,7 +141,7 @@ beforeEach(() => {
     refreshUser: jest.fn(),
   });
 
-  mockUseRecordSummary.mockImplementation((fetcher: unknown) => ({
+  mockUseRecordSummary.mockImplementation((_key: string, fetcher: unknown) => ({
     summary: summariesByFetcher.get(fetcher) ?? null,
     isLoading: false,
     error: null,
@@ -187,12 +187,12 @@ describe("the profile financial overview", () => {
     const calls = mockUseRecordSummary.mock.calls;
 
     expect(calls).toHaveLength(5);
-    expect(calls[0][0]).toBe(getIncomesSummary);
-    expect(calls[0][1]).toEqual(monthQuery);
-    expect(calls[1][0]).toBe(getExpensesSummary);
-    expect(calls[1][1]).toEqual(monthQuery);
-    expect(calls[0][1]).not.toBe(NO_FILTERS);
-    expect(calls[1][1]).not.toBe(NO_FILTERS);
+    expect(calls[0][1]).toBe(getIncomesSummary);
+    expect(calls[0][2]).toEqual(monthQuery);
+    expect(calls[1][1]).toBe(getExpensesSummary);
+    expect(calls[1][2]).toEqual(monthQuery);
+    expect(calls[0][2]).not.toBe(NO_FILTERS);
+    expect(calls[1][2]).not.toBe(NO_FILTERS);
 
     expect(mockUseLoanTotals).toHaveBeenCalledTimes(1);
     expect(mockUseInvestmentOverview).toHaveBeenCalledTimes(1);
@@ -224,12 +224,12 @@ describe("the profile financial overview", () => {
 
     const month = todayAsMonth();
     const calls = mockUseRecordSummary.mock.calls;
-    expect(calls[3][0]).toBe(getCardBillsSummary);
-    expect(calls[3][1]).toEqual({ month });
-    expect(calls[2][0]).toBe(getGoalsSummary);
-    expect(calls[2][1]).toBe(NO_FILTERS);
-    expect(calls[4][0]).toBe(getCardsSummary);
-    expect(calls[4][1]).toBe(NO_FILTERS);
+    expect(calls[3][1]).toBe(getCardBillsSummary);
+    expect(calls[3][2]).toEqual({ month });
+    expect(calls[2][1]).toBe(getGoalsSummary);
+    expect(calls[2][2]).toBe(NO_FILTERS);
+    expect(calls[4][1]).toBe(getCardsSummary);
+    expect(calls[4][2]).toBe(NO_FILTERS);
 
     expect(tile("credit-card-bills")).toHaveTextContent(formatPaise(CARDS_PAID));
     expect(tile("pending-dues")).toHaveTextContent(formatPaise(CARDS_OUTSTANDING));

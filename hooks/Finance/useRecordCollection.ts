@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
-import { getCached, setCached } from "@/helpers/localCache";
+import { getCached, getCacheOwner, setCached } from "@/helpers/localCache";
 import type { AuthedRequest } from "@/services/finance/records";
 import type { ListMeta, ListQuery, ListResponse } from "@/types/FinanceTypes";
 
@@ -83,6 +83,7 @@ export const useRecordCollection = <TItem,>(config: {
 
   useEffect(() => {
     let cancelled = false;
+    const owner = getCacheOwner();
     const fullKey = cacheKey ? `${cacheKey}::${JSON.stringify(query)}` : null;
     const cached = fullKey ? getCached<{ items: TItem[]; meta: ListMeta | null }>(fullKey) : null;
 
@@ -105,7 +106,7 @@ export const useRecordCollection = <TItem,>(config: {
         setItems(result.items);
         setMeta(result.meta);
         if (fullKey) {
-          setCached(fullKey, { items: result.items, meta: result.meta });
+          setCached(fullKey, { items: result.items, meta: result.meta }, owner);
         }
       } catch (thrown) {
         if (cancelled) {

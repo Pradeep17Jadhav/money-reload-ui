@@ -3,7 +3,12 @@
 import { Tooltip } from "uireload";
 import AddIcon from "uireload/icons/Add";
 import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
-import { Checkbox, IconButton, TextField } from "@/components/Elements";
+import {
+  ActionButton,
+  Checkbox,
+  IconButton,
+  TextField,
+} from "@/components/Elements";
 import { todayAsDateOnly } from "@/helpers/dates";
 import { emptyLotDraft } from "./lotDrafts";
 import type { LotDraft, LotDraftErrors } from "./lotDrafts";
@@ -103,14 +108,16 @@ const LotRowsEditor = ({
           </fieldset>
         );
       })}
-      <button
-        type="button"
-        className={styles.addLot}
+      <ActionButton
+        size="sm"
+        variant="soft"
         disabled={disabled}
         onClick={() => onChange([...drafts, emptyLotDraft()])}
+        startIcon={<AddIcon />}
       >
-        <AddIcon size="1.25rem" /> Add another purchase
-      </button>
+        {" "}
+        Add another purchase
+      </ActionButton>
     </div>
   );
 };

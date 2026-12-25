@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
+import { useCallback, useMemo } from "react";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import { getCalculationsByIds } from "@/services/loan/calculations";
 import { projectLoanCalculation } from "@/components/Loans/helpers/loanProjection";
 import type { LoanProjection } from "@/components/Loans/helpers/loanProjection";
@@ -60,14 +61,7 @@ export const useImportedLoanFigures = (
     loans: Loan[],
     reloadToken: number
 ): ImportedLoanFigures => {
-    const { authorisedRequest } = useAuth();
-    const [projections, setProjections] = useState<
-        Record<string, LoanProjection>
-    >({});
-    const [missing, setMissing] = useState<string[]>([]);
-    const [isResolving, setIsResolving] = useState(false);
-
-    // Distinct, stable key so the effect below does not re-run on every render of a new
+    // Distinct, stable key so the request below does not repeat on every render of a new
     // array instance holding the same loans.
     const imported = useMemo(
         () =>
@@ -84,70 +78,46 @@ export const useImportedLoanFigures = (
         [imported]
     );
 
-    useEffect(() => {
-        if (importedKey.length === 0) {
-            setProjections({});
-            setMissing([]);
-            return;
+    const load = useCallback(
+        (request: AuthedRequest) =>
+            getCalculationsByIds(request, importedKey.split(",")),
+        [importedKey]
+    );
+    const { data: calculations, error, isLoading: isResolving } = useCachedRequest(
+        importedKey.length === 0 ? null : `loanCalculations::${importedKey}`,
+        load,
+        reloadToken
+    );
+
+    const { projections, unresolved } = useMemo(() => {
+        const resolved: Record<string, LoanProjection> = {};
+
+        // A failed read must not blank out the loans that carry their own figures; only the
+        // imported ones lose them.
+        if (calculations === null) {
+            return {
+                projections: resolved,
+                unresolved: error === null ? 0 : imported.length,
+            };
         }
 
-        let cancelled = false;
+        let missing = 0;
 
-        const run = async () => {
-            setIsResolving(true);
+        for (const loan of imported) {
+            const calculation = calculations[loan.loanCalculationId as string];
+            const projection = calculation
+                ? projectLoanCalculation(calculation)
+                : null;
 
-            try {
-                const calculations = await getCalculationsByIds(
-                    authorisedRequest,
-                    importedKey.split(",")
-                );
-
-                if (cancelled) {
-                    return;
-                }
-
-                const resolved: Record<string, LoanProjection> = {};
-                const unresolvedIds: string[] = [];
-
-                for (const loan of imported) {
-                    const calculation =
-                        calculations[loan.loanCalculationId as string];
-                    const projection = calculation
-                        ? projectLoanCalculation(calculation)
-                        : null;
-
-                    if (projection) {
-                        resolved[loan.id] = projection;
-                    } else {
-                        unresolvedIds.push(loan.id);
-                    }
-                }
-
-                setProjections(resolved);
-                setMissing(unresolvedIds);
-            } catch {
-                if (!cancelled) {
-                    // A failed read must not blank out the loans that carry their own
-                    // figures; only the imported ones lose them.
-                    setProjections({});
-                    setMissing(imported.map((loan) => loan.id));
-                }
-            } finally {
-                if (!cancelled) {
-                    setIsResolving(false);
-                }
+            if (projection) {
+                resolved[loan.id] = projection;
+            } else {
+                missing += 1;
             }
-        };
+        }
 
-        void run();
-
-        return () => {
-            cancelled = true;
-        };
-        // `importedKey` stands in for `imported`: it is the same set of ids, in a form that
-        // compares by value rather than by array identity.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [authorisedRequest, importedKey, reloadToken]);
+        return { projections: resolved, unresolved: missing };
+    }, [calculations, error, imported]);
 
     const figuresFor = useCallback(
         (loan: Loan): ResolvedLoan => {
@@ -185,7 +155,7 @@ export const useImportedLoanFigures = (
     return {
         figuresFor,
         isResolving,
-        unresolved: missing.length,
+        unresolved,
     };
 };
 

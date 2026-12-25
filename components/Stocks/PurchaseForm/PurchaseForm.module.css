@@ -45,31 +45,6 @@
   flex-wrap: wrap;
 }
 
-.addLot {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--primary);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.addLot:hover:not(:disabled) {
-  background: var(--accent-soft);
-}
-
-.addLot:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 @media (max-width: 700px) {
   .symbolRow,
   .lotRow {

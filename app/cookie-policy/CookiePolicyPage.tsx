@@ -27,8 +27,8 @@ const CookiePolicyPage = async () => (
           which columns the stocks table shows.
         </li>
         <li>
-          <strong>Short-lived copies</strong> of some lists, so that pages open
-          faster.
+          <strong>Short-lived copies</strong> of your lists and totals, so that
+          pages open faster. They are removed when you sign out.
         </li>
       </ul>
     </LegalSection>

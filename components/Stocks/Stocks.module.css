@@ -12,7 +12,9 @@
   color: var(--foreground-secondary);
 }
 
+/* Positioned, so that its hidden words scroll with it and cannot widen the page. */
 .figure {
+  position: relative;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -122,18 +124,6 @@
 /* Form actions for the stock dialogs and the purchase form, from the shared dialog styles. */
 .actions {
   composes: actions from "../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.primaryButton {
-  composes: primaryButton from "../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.secondaryButton {
-  composes: secondaryButton from "../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.dangerButton {
-  composes: dangerButton from "../Common/DialogStyles/DialogStyles.module.css";
 }
 
 @media (max-width: 600px) {

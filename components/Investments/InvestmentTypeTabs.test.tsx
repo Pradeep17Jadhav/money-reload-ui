@@ -97,6 +97,8 @@ describe("which kinds of holding the user has", () => {
   });
 });
 
+const tab = (name: string) => screen.queryByRole("tab", { name });
+
 describe("the tab bar", () => {
   it("offers a tab per kind, and nothing for a kind nobody holds", () => {
     render(
@@ -107,11 +109,11 @@ describe("the tab bar", () => {
       />
     );
 
-    expect(screen.getByTestId("investment-tab-fd")).toBeInTheDocument();
-    expect(screen.getByTestId("investment-tab-stocks")).toBeInTheDocument();
+    expect(tab("Fixed deposit")).toBeInTheDocument();
+    expect(tab("Stocks")).toBeInTheDocument();
     // A seventeen-way menu of which two are used would put the vocabulary on screen as though
     // it were a summary of what the user owns.
-    expect(screen.queryByTestId("investment-tab-ppf")).toBeNull();
+    expect(tab("PPF")).toBeNull();
   });
 
   it("offers Everything only once there is more than one kind", () => {
@@ -124,7 +126,7 @@ describe("the tab bar", () => {
     );
 
     // With a single kind, "Everything" would be that kind's table under a vaguer name.
-    expect(screen.queryByTestId("investment-tab-all")).toBeNull();
+    expect(tab("Everything")).toBeNull();
 
     rerender(
       <InvestmentTypeTabs
@@ -134,7 +136,7 @@ describe("the tab bar", () => {
       />
     );
 
-    expect(screen.getByTestId("investment-tab-all")).toBeInTheDocument();
+    expect(tab("Everything")).toBeInTheDocument();
   });
 
   it("marks the table on screen as selected", () => {
@@ -146,11 +148,11 @@ describe("the tab bar", () => {
       />
     );
 
-    expect(screen.getByTestId("investment-tab-stocks")).toHaveAttribute(
+    expect(tab("Stocks")).toHaveAttribute(
       "aria-selected",
       "true"
     );
-    expect(screen.getByTestId("investment-tab-fd")).toHaveAttribute(
+    expect(tab("Fixed deposit")).toHaveAttribute(
       "aria-selected",
       "false"
     );
@@ -175,7 +177,7 @@ describe("the tab bar", () => {
       />
     );
 
-    screen.getByTestId("investment-tab-fd").click();
+    tab("Fixed deposit")?.click();
 
     expect(onSelect).toHaveBeenCalledWith(InvestmentType.FD);
   });

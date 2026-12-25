@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  ActionButton,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -139,22 +140,20 @@ const AdditionalIncomeDialog = ({ open, entry, onClose, onSave }: Props) => {
       </DialogContent>
 
       <DialogActions className={styles.actions}>
-        <button
-          type="button"
-          className={styles.secondaryButton}
+        <ActionButton
+          variant="outline"
           onClick={onClose}
           data-testid="additional-income-cancel"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          className={styles.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           onClick={handleSave}
           data-testid="additional-income-save"
         >
           {isEditing ? "Save changes" : "Save"}
-        </button>
+        </ActionButton>
       </DialogActions>
     </AppDialog>
   );

@@ -1,6 +1,6 @@
 const footerDataDesktop = [
   {
-    title: "Savings Calculators",
+    title: "Savings & Retirement",
     columnItems: [
       {
         columnItemLabel: "Fixed Deposit Calculator",
@@ -10,10 +10,18 @@ const footerDataDesktop = [
         columnItemLabel: "Recurring Deposit Calculator",
         href: "./rd-calculator",
       },
+      {
+        columnItemLabel: "PPF Calculator",
+        href: "./ppf-calculator",
+      },
+      {
+        columnItemLabel: "Retirement Planner",
+        href: "./retirement-calculator",
+      },
     ],
   },
   {
-    title: "Investment Calculators",
+    title: "Investing",
     columnItems: [
       {
         columnItemLabel: "SIP Calculator",
@@ -23,10 +31,18 @@ const footerDataDesktop = [
         columnItemLabel: "Lumpsum Calculator",
         href: "./lumpsum-calculator",
       },
+      {
+        columnItemLabel: "Goal Planner",
+        href: "./goal-sip-calculator",
+      },
+      {
+        columnItemLabel: "SWP Calculator",
+        href: "./swp-calculator",
+      },
     ],
   },
   {
-    title: "Other Calculators",
+    title: "Loans & Tax",
     columnItems: [
       {
         columnItemLabel: "Income Tax Calculator",
@@ -43,6 +59,14 @@ const footerDataDesktop = [
       {
         columnItemLabel: "Personal Loan Calculator",
         href: "./personal-loan-calculator",
+      },
+      {
+        columnItemLabel: "Rent vs Buy Calculator",
+        href: "./rent-vs-buy-calculator",
+      },
+      {
+        columnItemLabel: "All Calculators",
+        href: "./calculators",
       },
     ],
   },

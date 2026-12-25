@@ -1,14 +1,23 @@
-import React from "react";
+"use client";
+
+import type { ReactNode } from "react";
 import Link from "next/link";
 import classnames from "classnames";
+import { ActionButton } from "@/components/Elements";
 
 import styles from "./Button.module.css";
 
 export type ButtonSize = "large" | "small" | "tiny";
 
+const LOOKS = {
+  large: { size: "lg", variant: "solid" },
+  small: { size: "md", variant: "outline" },
+  tiny: { size: "sm", variant: "outline" },
+} as const;
+
 type Props = {
   size: ButtonSize;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   href?: string;
   target?: string;
@@ -41,33 +50,38 @@ const Button = ({
   const wrapperClassName = classnames(className, {
     [styles.centered]: centered,
   });
-  const visualClassName = classnames(styles.button, styles[size], {
-    [styles.disabled]: disabled,
-    [styles.active]: active,
-    [styles.roundBorder]: roundBorder,
-  });
+  const { size: buttonSize, variant } = LOOKS[size];
+  const look = {
+    className: classnames(styles[size], {
+      [styles.square]: size !== "tiny" && !roundBorder,
+    }),
+    size: buttonSize,
+    variant: active ? ("solid" as const) : variant,
+  };
 
   return (
     <div className={wrapperClassName}>
       {href ? (
-        <Link
+        <ActionButton
+          {...look}
+          as={Link}
           href={href}
           onClick={onClick}
           target={target || "_self"}
           rel={target === "_blank" ? "noopener noreferrer" : undefined}
-          aria-disabled={disabled || undefined}
-          className={classnames(visualClassName, styles.link)}
+          disabled={disabled}
         >
           {children}
-        </Link>
+        </ActionButton>
       ) : (
-        <button
+        <ActionButton
+          {...look}
           onClick={onClick}
           disabled={disabled}
-          className={visualClassName}
+          aria-pressed={size === "tiny" ? active : undefined}
         >
           {children}
-        </button>
+        </ActionButton>
       )}
     </div>
   );

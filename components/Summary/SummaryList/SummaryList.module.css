@@ -1,0 +1,12 @@
+.title {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.list {
+  --uir-key-value-list-divider: var(--border-color);
+  --uir-key-value-list-label: var(--foreground-secondary);
+  --uir-key-value-list-pad: 9px;
+
+  font-variant-numeric: tabular-nums;
+}

@@ -131,7 +131,6 @@ const ContactsPage = () => {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         size="sm"
-        fullScreen
       >
         <DialogTitle>{editing ? "Edit contact" : "Add contact"}</DialogTitle>
         <DialogContent>

@@ -14,42 +14,7 @@
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.title {
-  margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--foreground-secondary);
-}
-
-.track {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: var(--space-2);
-}
-
-.stepDot {
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--border-color);
-  transition: background-color var(--motion-base);
-}
-
-.stepDot.active {
-  background: var(--primary);
+  padding: 0;
 }
 
 .body {

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
+import { useCallback, useMemo } from "react";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import { getIncomeTaxCalculationsByIds } from "@/services/incomeTax/calculations";
 import { projectIncomeTaxScenario } from "@/components/IncomeTax/helpers/incomeTaxScenario";
 import type { IncomeTaxScenarioProjection } from "@/components/IncomeTax/helpers/incomeTaxScenario";
@@ -54,17 +55,12 @@ export const useImportedIncomeFigures = (
   budgets: Budget[],
   reloadToken = 0
 ): ImportedIncomeFigures => {
-  const { authorisedRequest } = useAuth();
-  const [resolved, setResolved] = useState<Record<string, ResolvedIncome>>({});
-  const [unresolved, setUnresolved] = useState(0);
-  const [isResolving, setIsResolving] = useState(false);
-
   const importedOnes = useMemo(() => incomes.filter(isImportedIncome), [incomes]);
 
   /**
    * The scenario ids on this page, as a comma-joined string.
    *
-   * A string rather than the array itself, so the effect re-runs when the *set* changes and not
+   * A string rather than the array itself, so the request repeats when the *set* changes and not
    * every time a caller hands over a new array holding the same ones.
    */
   const scenarioKey = useMemo(
@@ -75,86 +71,52 @@ export const useImportedIncomeFigures = (
     [importedOnes]
   );
 
-  // The budgets are config, and a re-read of the same scenarios against different budgets is a
-  // different answer, so they are part of the effect's inputs rather than read from a closure.
-  const budgetKey = budgets.map((budget) => `${budget.assessmentYear}:${budget.regime}`).join(",");
+  const load = useCallback(
+    (request: AuthedRequest) =>
+      getIncomeTaxCalculationsByIds(request, scenarioKey.split(",")),
+    [scenarioKey]
+  );
+  const { data: scenarios, error, isLoading: isResolving } = useCachedRequest(
+    scenarioKey.length === 0 ? null : `incomeTaxCalculations::${scenarioKey}`,
+    load,
+    reloadToken
+  );
 
-  useEffect(() => {
-    if (scenarioKey.length === 0) {
-      setResolved({});
-      setUnresolved(0);
-      return;
+  const { resolved, unresolved } = useMemo(() => {
+    const resolved: Record<string, ResolvedIncome> = {};
+
+    // A failed read must not blank out the incomes that carry their own figures; only the
+    // imported ones lose theirs.
+    if (scenarios === null) {
+      return { resolved, unresolved: error === null ? 0 : importedOnes.length };
     }
 
-    let cancelled = false;
-    const ids = scenarioKey.split(",");
+    let missing = 0;
 
-    const run = async () => {
-      setIsResolving(true);
+    for (const income of importedOnes) {
+      const scenario = scenarios[income.incomeTaxCalculationId as string];
+      const projection: IncomeTaxScenarioProjection | null = scenario
+        ? projectIncomeTaxScenario(scenario, budgets)
+        : null;
 
-      try {
-        const scenarios = await getIncomeTaxCalculationsByIds(authorisedRequest, ids);
-
-        if (cancelled) {
-          return;
-        }
-
-        const next: Record<string, ResolvedIncome> = {};
-        let missing = 0;
-
-        for (const income of importedOnes) {
-          const scenario = scenarios[income.incomeTaxCalculationId as string];
-
-          // A scenario that is gone, or one whose budget is no longer in the config, cannot be
-          // valued. Counted rather than silently dropped, so a screen can say so instead of
-          // showing a dash and letting the user guess.
-          if (!scenario) {
-            missing += 1;
-            continue;
-          }
-
-          const projection: IncomeTaxScenarioProjection | null = projectIncomeTaxScenario(
-            scenario,
-            budgets
-          );
-
-          if (!projection) {
-            missing += 1;
-            continue;
-          }
-
-          next[income.id] = {
-            amount: projection.annualIncome,
-            taxPaid: projection.tax,
-            scenarioLabel: `AY ${projection.assessmentYear}`,
-            isImported: true,
-          };
-        }
-
-        setResolved(next);
-        setUnresolved(missing);
-      } catch {
-        if (!cancelled) {
-          // A failed read must not blank out the incomes that carry their own figures; only the
-          // imported ones lose theirs.
-          setResolved({});
-          setUnresolved(importedOnes.length);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsResolving(false);
-        }
+      // A scenario that is gone, or one whose budget is no longer in the config, cannot be
+      // valued. Counted rather than silently dropped, so a screen can say so instead of
+      // showing a dash and letting the user guess.
+      if (!projection) {
+        missing += 1;
+        continue;
       }
-    };
 
-    void run();
+      resolved[income.id] = {
+        amount: projection.annualIncome,
+        taxPaid: projection.tax,
+        scenarioLabel: `AY ${projection.assessmentYear}`,
+        isImported: true,
+      };
+    }
 
-    return () => {
-      cancelled = true;
-    };
-    // `scenarioKey` stands in for `importedOnes`: the same set, compared by value.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authorisedRequest, budgetKey, budgets, reloadToken, scenarioKey]);
+    return { resolved, unresolved: missing };
+  }, [budgets, error, importedOnes, scenarios]);
 
   const figuresFor = useCallback(
     (income: Income): ResolvedIncome => {

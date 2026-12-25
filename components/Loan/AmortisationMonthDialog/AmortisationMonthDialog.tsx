@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import classnames from "classnames";
 import {
+  ActionButton,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -245,6 +246,8 @@ const AmortisationMonthDialog = ({
     return entries;
   }, [formatAmount, month, openingBalance]);
 
+  const hasStoredChange = Object.keys(change).length > 0;
+
   const monthLabel = month
     ? `${getPrintableMonthYear(AmortisationTableFrequency.Monthly, month.year, true)} (month ${
         month.monthIndex + 1
@@ -309,31 +312,30 @@ const AmortisationMonthDialog = ({
       </DialogContent>
 
       <DialogActions className={styles.actions}>
-        <button
-          type="button"
+        <ActionButton
           className={styles.resetButton}
+          tone="danger"
           onClick={handleReset}
+          disabled={!isDirty && !hasStoredChange}
           data-testid="amortisation-reset"
         >
           Reset
-        </button>
-        <button
-          type="button"
-          className={styles.secondaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="outline"
           onClick={onClose}
           data-testid="amortisation-cancel"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          className={styles.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           onClick={handleApply}
           disabled={!isDirty}
           data-testid="amortisation-apply"
         >
           Apply
-        </button>
+        </ActionButton>
       </DialogActions>
     </AppDialog>
   );

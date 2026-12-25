@@ -1,6 +1,8 @@
 "use client";
 
+import PanelHead from "@/components/Common/PanelHead/PanelHead";
 import { useState } from "react";
+import { ActionButton } from "@/components/Elements";
 import Link from "next/link";
 import DonutChartIcon from "uireload/icons/DonutChart";
 import FileUploadOutlinedIcon from "uireload/icons/FileUploadOutlined";
@@ -41,14 +43,14 @@ const MutualFundsPage = () => {
         subtitle="Your funds and SIPs at the latest NAV: what you put in, what it is worth and how each is compounding."
         actions={
           <>
-            <button
-              type="button"
-              className={styles.ghostButton}
+            <ActionButton
+              size="sm"
+              variant="outline"
               onClick={() => setImportOpen(true)}
+              startIcon={<FileUploadOutlinedIcon />}
             >
-              <FileUploadOutlinedIcon size="1.25rem" />
               <span>Import</span>
-            </button>
+            </ActionButton>
             <AddButton href={PATHS.MUTUAL_FUNDS_NEW}>Add fund</AddButton>
           </>
         }
@@ -78,33 +80,35 @@ const MutualFundsPage = () => {
                 asOfLabel="NAVs"
               />
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Funds</h2>
-                  <p className={shared.panelHint}>
-                    {held.length} held
-                    {redeemed > 0 ? ` · ${redeemed} fully redeemed` : ""}
-                  </p>
-                </div>
+                <PanelHead
+                  title="Funds"
+                  hint={
+                    <>
+                      {held.length} held
+                      {redeemed > 0 ? ` · ${redeemed} fully redeemed` : ""}
+                    </>
+                  }
+                />
                 <FundsTable funds={showRedeemed ? all : held} />
                 {redeemed > 0 ? (
-                  <button
-                    type="button"
-                    className={styles.linkButton}
+                  <ActionButton
+                    size="sm"
                     onClick={() => setShowRedeemed((current) => !current)}
                   >
                     {showRedeemed
                       ? "Hide redeemed funds"
                       : `Show ${redeemed} redeemed fund${redeemed === 1 ? "" : "s"}`}
-                  </button>
+                  </ActionButton>
                 ) : null}
               </section>
               {portfolio.summary.byCategory.length > 0 ? (
                 <section className={shared.panel}>
-                  <div className={shared.panelHead}>
-                    <h2 className={shared.panelTitle}>By category</h2>
-                    <p className={shared.panelHint}>Share of current value</p>
-                  </div>
+                  <PanelHead
+                    title="By category"
+                    hint="Share of current value"
+                  />
                   <CategoryBars
+                    label="Current value by category"
                     testId="funds-by-category"
                     slices={portfolio.summary.byCategory.map((slice) => ({
                       key: slice.category,
@@ -137,7 +141,7 @@ const MutualFundsPage = () => {
                 : ""
             }`,
           );
-          void refetch();
+          refetch();
         }}
       />
     </RequireAuth>

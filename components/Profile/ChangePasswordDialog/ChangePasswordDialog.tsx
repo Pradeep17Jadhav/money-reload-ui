@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import {
+  ActionButton,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -163,15 +164,14 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
         </DialogContent>
 
         <DialogActions className={styles.actions}>
-          <button
-            type="button"
-            className={styles.cancel}
+          <ActionButton
+            variant="outline"
             onClick={onClose}
             disabled={isSaving}
             data-testid="change-password-cancel"
           >
             Cancel
-          </button>
+          </ActionButton>
           <AuthSubmitButton
             label="change password"
             isSubmitting={isSaving}

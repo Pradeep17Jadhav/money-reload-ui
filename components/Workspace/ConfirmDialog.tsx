@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ConfirmDialog as UirConfirmDialog } from "uireload";
+import { useBackToClose } from "@/hooks/Common/useBackToClose";
 
 type Props = {
   open: boolean;
@@ -33,21 +34,25 @@ const ConfirmDialog = ({
   busy = false,
   destructive = true,
   testId = "delete-record-dialog",
-}: Props) => (
-  <UirConfirmDialog
-    cancelLabel={cancelLabel}
-    closeOnBackdropPress
-    confirmLabel={confirmLabel}
-    data-testid={testId}
-    description={message}
-    loading={busy}
-    onCancel={onCancel}
-    onConfirm={onConfirm}
-    open={open}
-    size="sm"
-    title={title}
-    tone={destructive ? "danger" : "primary"}
-  />
-);
+}: Props) => {
+  useBackToClose(open, busy ? undefined : onCancel);
+
+  return (
+    <UirConfirmDialog
+      cancelLabel={cancelLabel}
+      closeOnBackdropPress
+      confirmLabel={confirmLabel}
+      data-testid={testId}
+      description={message}
+      loading={busy}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+      open={open}
+      size="sm"
+      title={title}
+      tone={destructive ? "danger" : "primary"}
+    />
+  );
+};
 
 export default ConfirmDialog;

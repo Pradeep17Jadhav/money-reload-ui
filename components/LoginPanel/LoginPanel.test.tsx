@@ -145,7 +145,7 @@ describe("LoginPanel", () => {
 
     await waitFor(() => expect(submitButton()).toBeDisabled());
     expect(submitButton()).toHaveTextContent("sign in");
-    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(submitButton()).toHaveAttribute("aria-busy", "true");
 
     deferred.resolve(createAuthResult());
 

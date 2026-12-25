@@ -136,6 +136,6 @@ describe("SaveCalculationDialog", () => {
     expect(nameInput()).toBeDisabled();
     expect(descriptionInput()).toBeDisabled();
     expect(submitButton()).toBeDisabled();
-    expect(screen.getByLabelText("Saving")).toBeInTheDocument();
+    expect(submitButton()).toHaveAttribute("aria-busy", "true");
   });
 });

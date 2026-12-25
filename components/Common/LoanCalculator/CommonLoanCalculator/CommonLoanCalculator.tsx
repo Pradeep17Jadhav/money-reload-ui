@@ -40,6 +40,7 @@ import {
 } from "@/services/loan/calculations";
 import { useSavedCalculationsProvider } from "@/contexts/loan/savedCalculationsContext";
 import { useAuth } from "@/contexts/authContext";
+import { useCurrency } from "@/contexts/currency";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import type { SavedLoanCalculation } from "@/types/Loan/CalculationTypes";
 import type {
@@ -49,6 +50,7 @@ import type {
 
 import { buildAmortisation } from "@/sdk/finance/amortisation";
 import { calculateEmi, joinMonths } from "@/sdk/finance/loan";
+import { describeLoanChanges } from "@/sdk/finance/loanChanges";
 import type { Tenure } from "@/types/ConfigTypes";
 
 import styles from "./CommonLoanCalculator.module.css";
@@ -80,7 +82,6 @@ export const withSolvedEmi = (
   }
   return { ...overrides, 0: { ...overrides[0], emi: fixedEmi } };
 };
-import { useCurrency } from "@/contexts/currency";
 
 type Props = {
   loanCalculatorType: LoanCalculatorType;
@@ -148,6 +149,7 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
   });
 
   const {
+    schedule,
     yearlyRowData: yearlyAmortisationData,
     monthlyRowData: monthlyAmortisationData,
     downloadAmortisation,
@@ -171,32 +173,32 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
     fixedEmi,
   );
 
+  /** The same loan left alone: no prepayments and no edited months. */
+  const untouchedSchedule = useMemo(
+    () =>
+      buildAmortisation({
+        loanAmount,
+        rateOfInterest: parseFloat(effectiveRoi) || 0,
+        tenureMonths: joinMonths(effectiveTenure),
+        baseDate: startMonth,
+        prepaymentsByMonth: {},
+        overrides: {},
+        emi: fixedEmi,
+      }),
+    [effectiveRoi, effectiveTenure, fixedEmi, loanAmount, startMonth],
+  );
+  const changes = useMemo(
+    () => describeLoanChanges(schedule, untouchedSchedule),
+    [schedule, untouchedSchedule],
+  );
+
   /**
    * What the loan costs with no prepayments, for the savings line. The closed form is
    * exact when the tenure is an input; a solved tenure ends on a smaller final EMI, so
-   * its baseline is read off a plain schedule instead.
+   * its baseline is read off the plain schedule instead.
    */
-  const baselineTotalPaid = useMemo(() => {
-    if (fixedEmi === undefined) {
-      return totalPaid;
-    }
-    return buildAmortisation({
-      loanAmount,
-      rateOfInterest: parseFloat(effectiveRoi) || 0,
-      tenureMonths: joinMonths(effectiveTenure),
-      baseDate: startMonth,
-      prepaymentsByMonth: {},
-      overrides: {},
-      emi: fixedEmi,
-    }).totals.totalPayment;
-  }, [
-    effectiveRoi,
-    effectiveTenure,
-    fixedEmi,
-    loanAmount,
-    startMonth,
-    totalPaid,
-  ]);
+  const baselineTotalPaid =
+    fixedEmi === undefined ? totalPaid : untouchedSchedule.totals.totalPayment;
 
   /**
    * Loads a saved scenario over the current one, replacing every input it covers.
@@ -319,7 +321,11 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
       applyMonthChange(monthIndex, change);
 
       if (activeCalculation) {
-        void persistMonthChanges({ ...overrides, [monthIndex]: change });
+        // Merged, as on screen: a change to one field keeps the others of that month.
+        void persistMonthChanges({
+          ...overrides,
+          [monthIndex]: { ...overrides[monthIndex], ...change },
+        });
       }
     },
     [activeCalculation, applyMonthChange, overrides, persistMonthChanges],
@@ -492,6 +498,8 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
   const summaryLoanProps = {
     hasPrepayments,
     hasManualChanges,
+    editedMonths: Object.keys(overrides).length,
+    changes,
     principalPaid: useScheduleTotals ? principalPaidActual : loanAmount,
     timesMultiplied: useScheduleTotals ? timesPaidActual : timesPaid,
     totalPaid: useScheduleTotals ? totalPaidActual : totalPaid,

@@ -126,7 +126,6 @@ const MerchantsPage = () => {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         size="sm"
-        fullScreen
       >
         <DialogTitle>{editing ? "Edit merchant" : "Add merchant"}</DialogTitle>
         <DialogContent>

@@ -1,10 +1,12 @@
 "use client";
 
+import { MetricPanel, Meter } from "uireload";
+import HeroPanel from "@/components/Common/HeroPanel/HeroPanel";
+import { LinkCard, SectionHeader } from "@/components/Elements";
 import { formatPaise } from "@/helpers/money";
 import { labelForEnumValue } from "@/constants/investments";
 import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
 import Link from "next/link";
-import ChevronRightIcon from "uireload/icons/ChevronRight";
 import LineChartIcon from "uireload/icons/LineChart";
 import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
 import SyncIcon from "uireload/icons/Sync";
@@ -30,6 +32,8 @@ const InvestmentsPage = () => {
     ...Array.from(byType.values()).map((t) => t.totalInvested),
   );
 
+  const shown = (value: string | number) => (isLoading ? "—" : value);
+
   return (
     <RequireAuth>
       <WorkspacePage
@@ -37,50 +41,19 @@ const InvestmentsPage = () => {
         subtitle="A summary of everything you have put away."
       >
         <div className={styles.page}>
-          <section className={styles.hero}>
-            <div className={styles.heroMain}>
-              <div className={styles.heroLabel}>Total worth now</div>
-              <div className={styles.heroValue}>
-                {isLoading ? "—" : formatPaise(totals.totalCurrentValue)}
-              </div>
-            </div>
-
-            <div className={styles.heroGrid}>
-              <div className={styles.stat}>
-                <div className={styles.statLabel}>Invested</div>
-                <div className={styles.statValue}>
-                  {isLoading ? "—" : formatPaise(totals.totalInvested)}
-                </div>
-              </div>
-              <div className={styles.stat}>
-                <div className={styles.statLabel}>Profit / Loss</div>
-                <div
-                  className={`${styles.statValue} ${
-                    totals.totalProfit >= 0
-                      ? styles.profitPositive
-                      : styles.profitNegative
-                  }`}
-                >
-                  {isLoading ? "—" : formatPaise(totals.totalProfit)}
-                </div>
-              </div>
-              <div className={styles.stat}>
-                <div className={styles.statLabel}>Holdings</div>
-                <div className={styles.statValue}>
-                  {isLoading ? "—" : totals.recordCount}
-                </div>
-              </div>
-              <div className={styles.stat}>
-                <div className={styles.statLabel}>Monthly contribution</div>
-                <div className={styles.statValue}>
-                  {isLoading ? "—" : formatPaise(monthlyContribution)}
-                </div>
-              </div>
-            </div>
-          </section>
+          <HeroPanel
+            items={[
+              { label: "Invested", value: shown(formatPaise(totals.totalInvested)) },
+              { label: "Profit / Loss", value: shown(formatPaise(totals.totalProfit)) },
+              { label: "Holdings", value: shown(totals.recordCount) },
+              { label: "Monthly contribution", value: shown(formatPaise(monthlyContribution)) },
+            ]}
+            label="Total worth now"
+            value={shown(formatPaise(totals.totalCurrentValue))}
+          />
 
           <section>
-            <h2 className={styles.sectionTitle}>Market investments</h2>
+            <SectionHeader className={styles.sectionTitle} size="sm" title="Market investments" />
             <div className={styles.tiles}>
               <StocksTile />
               <FundsTile />
@@ -94,7 +67,7 @@ const InvestmentsPage = () => {
           </section>
 
           <section>
-            <h2 className={styles.sectionTitle}>By type</h2>
+            <SectionHeader className={styles.sectionTitle} size="sm" title="By type" />
             {isLoading ? (
               <LoadingState label="Loading investments" />
             ) : typesPresent.length === 0 ? (
@@ -114,65 +87,41 @@ const InvestmentsPage = () => {
                       : 0;
                   const profit = bucket.totalProfit;
                   return (
-                    <div
+                    <MetricPanel
                       key={type}
+                      caption={`${bucket.recordCount} holding${bucket.recordCount === 1 ? "" : "s"}${bucket.unresolved > 0 ? ` · ${bucket.unresolved} unresolved` : ""}`}
                       className={styles.typeCard}
                       data-testid="investment-type-card"
+                      items={[
+                        { label: "Invested", value: formatPaise(bucket.totalInvested) },
+                        { label: "Worth now", value: formatPaise(bucket.totalCurrentValue) },
+                        {
+                          label: "Profit / Loss",
+                          value: (
+                            <span
+                              className={
+                                profit >= 0
+                                  ? styles.profitPositive
+                                  : styles.profitNegative
+                              }
+                            >
+                              {formatPaise(profit)}
+                            </span>
+                          ),
+                        },
+                      ]}
+                      label={labelForEnumValue(type)}
+                      size="sm"
+                      value={formatPaise(bucket.totalCurrentValue)}
                     >
-                      <div className={styles.typeHead}>
-                        <div>
-                          <div className={styles.typeName}>
-                            {labelForEnumValue(type)}
-                          </div>
-                          <div className={styles.typeCount}>
-                            {bucket.recordCount} holding
-                            {bucket.recordCount === 1 ? "" : "s"}
-                            {bucket.unresolved > 0
-                              ? ` · ${bucket.unresolved} unresolved`
-                              : ""}
-                          </div>
-                        </div>
-                        <div className={styles.typeWorth}>
-                          {formatPaise(bucket.totalCurrentValue)}
-                        </div>
-                      </div>
-
-                      <div className={styles.barTrack} aria-hidden="true">
-                        <div
-                          className={styles.barFill}
-                          style={{ width: `${width}%` }}
-                        />
-                      </div>
-
-                      <div className={styles.typeStats}>
-                        <div>
-                          <div className={styles.typeStatLabel}>Invested</div>
-                          <div className={styles.typeStatValue}>
-                            {formatPaise(bucket.totalInvested)}
-                          </div>
-                        </div>
-                        <div>
-                          <div className={styles.typeStatLabel}>Worth now</div>
-                          <div className={styles.typeStatValue}>
-                            {formatPaise(bucket.totalCurrentValue)}
-                          </div>
-                        </div>
-                        <div>
-                          <div className={styles.typeStatLabel}>
-                            Profit / Loss
-                          </div>
-                          <div
-                            className={`${styles.typeStatValue} ${
-                              profit >= 0
-                                ? styles.profitPositive
-                                : styles.profitNegative
-                            }`}
-                          >
-                            {formatPaise(profit)}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                      <Meter
+                        aria-hidden="true"
+                        label="Invested, next to the largest type"
+                        showLabel={false}
+                        showValue={false}
+                        value={width}
+                      />
+                    </MetricPanel>
                   );
                 })}
               </div>
@@ -180,30 +129,18 @@ const InvestmentsPage = () => {
           </section>
 
           <nav className={styles.shortcuts} aria-label="Investment pages">
-            <Link href={PATHS.FD} className={styles.shortcut}>
-              <span className={styles.shortcutIcon}>
-                <PiggyBankOutlinedIcon size="1.25rem" />
-              </span>
-              <span className={styles.shortcutText}>
-                <span className={styles.shortcutTitle}>Fixed deposits</span>
-                <span className={styles.shortcutHint}>
-                  Value today and at maturity
-                </span>
-              </span>
-              <ChevronRightIcon size="1.5rem" className={styles.shortcutChevron} />
-            </Link>
-            <Link href={PATHS.RD} className={styles.shortcut}>
-              <span className={styles.shortcutIcon}>
-                <SyncIcon size="1.25rem" />
-              </span>
-              <span className={styles.shortcutText}>
-                <span className={styles.shortcutTitle}>Recurring deposits</span>
-                <span className={styles.shortcutHint}>
-                  Monthly deposits and returns
-                </span>
-              </span>
-              <ChevronRightIcon size="1.5rem" className={styles.shortcutChevron} />
-            </Link>
+            <LinkCard
+              description="Value today and at maturity"
+              href={PATHS.FD}
+              icon={<PiggyBankOutlinedIcon />}
+              title="Fixed deposits"
+            />
+            <LinkCard
+              description="Monthly deposits and returns"
+              href={PATHS.RD}
+              icon={<SyncIcon />}
+              title="Recurring deposits"
+            />
           </nav>
         </div>
       </WorkspacePage>

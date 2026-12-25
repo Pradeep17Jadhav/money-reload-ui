@@ -1,5 +1,5 @@
 .app {
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
 }
 
@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   transition: margin-left var(--motion-base);
   /* Room for the fixed mobile tab bar. */
   padding-bottom: calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom));
@@ -34,5 +34,35 @@
 @media (max-width: 1023px) {
   .app {
     --bottom-inset: calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 1023px) {
+  .footer {
+    display: none;
+  }
+}
+
+/* A page fades in when it opens, so that a change of tab does not flash. */
+@media (max-width: 1023px) {
+  .content > * {
+    animation: pageIn var(--motion-base);
+  }
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The keyboard needs the room of the tab bar and of the floating button while someone types. */
+@media (max-width: 1023px) and (pointer: coarse) {
+  .app:has(
+      input:not([type="checkbox"], [type="radio"], [type="range"]):focus,
+      textarea:focus
+    )
+    :is(nav[data-tab-bar], [data-page-actions] [data-add-button], [data-floating-add]) {
+    display: none;
   }
 }

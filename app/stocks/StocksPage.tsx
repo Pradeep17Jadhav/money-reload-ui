@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ActionButton } from "@/components/Elements";
 import Link from "next/link";
 import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
 import DownloadIcon from "uireload/icons/Download";
@@ -62,39 +63,39 @@ const StocksPage = () => {
         subtitle="Your shares at live market prices: what you put in, what it is worth and how today went."
         actions={
           <>
-            <button
-              type="button"
-              className={styles.ghostButton}
-              onClick={() => void refetch()}
+            <ActionButton
+              size="sm"
+              variant="outline"
+              onClick={() => refetch()}
               disabled={isRefreshing}
               aria-label="Refresh prices"
+              startIcon={<RefreshIcon />}
             >
-              <RefreshIcon size="1.25rem" />
               <span>{isRefreshing ? "Refreshing…" : "Refresh"}</span>
-            </button>
+            </ActionButton>
             {allHoldings.length > 0 ? (
-              <button
-                type="button"
-                className={styles.ghostButton}
+              <ActionButton
+                size="sm"
+                variant="outline"
                 onClick={() =>
                   downloadText(
                     `stocks-${todayAsDateOnly()}.csv`,
                     holdingsToCsv(allHoldings),
                   )
                 }
+                startIcon={<DownloadIcon />}
               >
-                <DownloadIcon size="1.25rem" />
                 <span>Export</span>
-              </button>
+              </ActionButton>
             ) : null}
-            <button
-              type="button"
-              className={styles.ghostButton}
+            <ActionButton
+              size="sm"
+              variant="outline"
               onClick={() => setImportOpen(true)}
+              startIcon={<FileUploadOutlinedIcon />}
             >
-              <FileUploadOutlinedIcon size="1.25rem" />
               <span>Import</span>
-            </button>
+            </ActionButton>
             <AddButton href={PATHS.STOCKS_NEW}>Add stock</AddButton>
           </>
         }
@@ -135,15 +136,14 @@ const StocksPage = () => {
                     holdings={showSoldOut ? allHoldings : holdings}
                   />
                   {soldOut > 0 ? (
-                    <button
-                      type="button"
-                      className={styles.linkButton}
+                    <ActionButton
+                      size="sm"
                       onClick={() => setShowSoldOut((current) => !current)}
                     >
                       {showSoldOut
                         ? "Hide sold-out holdings"
                         : `Show ${soldOut} sold-out holding${soldOut === 1 ? "" : "s"}`}
-                    </button>
+                    </ActionButton>
                   ) : null}
                 </>
               ) : null}
@@ -177,7 +177,7 @@ const StocksPage = () => {
           setNotice(
             `Imported ${result.rows} row${result.rows === 1 ? "" : "s"}: ${result.created} new holding${result.created === 1 ? "" : "s"}, ${result.updated} updated.`,
           );
-          void refetch();
+          refetch();
         }}
       />
     </RequireAuth>

@@ -169,7 +169,6 @@ const BankAccountsPage = () => {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         size="sm"
-        fullScreen
       >
         <DialogTitle>
           {editing ? "Edit bank account" : "Add bank account"}

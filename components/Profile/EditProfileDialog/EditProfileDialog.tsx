@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ActionButton,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -234,15 +235,14 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
         </DialogContent>
 
         <DialogActions className={styles.actions}>
-          <button
-            type="button"
-            className={styles.cancel}
+          <ActionButton
+            variant="outline"
             onClick={onClose}
             disabled={isSaving}
             data-testid="edit-profile-cancel"
           >
             Cancel
-          </button>
+          </ActionButton>
           <AuthSubmitButton
             label="save profile"
             isSubmitting={isSaving}

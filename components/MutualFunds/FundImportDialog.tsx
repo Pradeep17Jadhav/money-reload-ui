@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { DialogContent, DialogTitle, RadioGroup } from "@/components/Elements";
+import {
+  ActionButton,
+  DialogContent,
+  DialogTitle,
+  FilePicker,
+  RadioGroup,
+} from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { useAuth } from "@/contexts/authContext";
@@ -134,19 +140,15 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
               XIRR and tax.
             </li>
           </ol>
-          <label className={styles.fileLabel}>
-            <input
-              type="file"
-              accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              className={styles.fileInput}
-              disabled={busy}
-              onChange={(event) => void readFile(event.target.files?.[0])}
-              data-testid="fund-import-file"
-            />
-            <span className={shared.secondaryButton}>
-              {fileName ? `Change file (${fileName})` : "Choose holdings file"}
-            </span>
-          </label>
+          <FilePicker
+            accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            disabled={busy}
+            fileName={fileName}
+            hint="Excel (.xlsx) or CSV"
+            onPick={(file) => void readFile(file)}
+            prompt="Choose holdings file"
+            testId="fund-import-file"
+          />
           <DialogBanner message={banner} />
           {rows.length > 0 ? (
             <>
@@ -188,24 +190,18 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
         </div>
       </DialogContent>
       <div className={shared.actions}>
-        <button
-          type="button"
-          className={shared.secondaryButton}
-          onClick={close}
-          disabled={busy}
-        >
+        <ActionButton variant="outline" onClick={close} disabled={busy}>
           Cancel
-        </button>
-        <button
-          type="button"
-          className={shared.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           disabled={busy || rows.length === 0}
           onClick={() => void submit()}
         >
           {busy
             ? "Importing…"
             : `Import ${rows.length || ""} fund${rows.length === 1 ? "" : "s"}`}
-        </button>
+        </ActionButton>
       </div>
     </AppDialog>
   );

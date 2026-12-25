@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
+import { useCallback, useMemo, useState } from "react";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import MonthYearPicker from "@/components/Common/MonthYearPicker/MonthYearPicker";
@@ -17,55 +18,36 @@ import styles from "@/components/Recurring/RecurringPages.module.css";
 import RecurringItemCard from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
 import { listRecurringDues } from "@/services/finance/recurring";
 import type { RecurringItem } from "@/types/FinanceTypes";
-import { getCached, setCached } from "@/helpers/localCache";
 
 const RecurringDuesPage = () => {
-  const { authorisedRequest } = useAuth();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [tab, setTab] = useState<"upcoming" | "overdue" | "paid">("upcoming");
-  const [items, setItems] = useState<RecurringItem[]>([]);
-  const [cleared, setCleared] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
   const monthStr = useMemo(
     () => `${year}-${String(month).padStart(2, "0")}`,
     [year, month],
   );
 
-  const load = useCallback(async () => {
-    const key = `recurringDues::${monthStr}::${tab}`;
-    const cached = getCached<{ items: RecurringItem[]; cleared: number }>(key);
-    if (cached) {
-      setItems(cached.items);
-      setCleared(cached.cleared);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
-    try {
-      const res = await listRecurringDues(authorisedRequest, {
+  const load = useCallback(
+    async (request: AuthedRequest) => {
+      const result = await listRecurringDues(request, {
         month: monthStr,
         status: tab,
       });
-      setItems(res.items ?? []);
-      setCleared(res.cleared ?? 0);
-      setCached(key, { items: res.items ?? [], cleared: res.cleared ?? 0 });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load dues");
-    } finally {
-      setLoading(false);
-    }
-  }, [authorisedRequest, monthStr, tab]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const filtered = items;
+      return { items: result.items ?? [], cleared: result.cleared ?? 0 };
+    },
+    [monthStr, tab],
+  );
+  const {
+    data,
+    isLoading: loading,
+    error,
+  } = useCachedRequest<{ items: RecurringItem[]; cleared: number }>(
+    `recurringDues::${monthStr}::${tab}`,
+    load,
+  );
+  const items = data?.items ?? [];
 
   return (
     <WorkspacePage
@@ -86,7 +68,7 @@ const RecurringDuesPage = () => {
         options={[
           { value: "upcoming", label: "Upcoming" },
           { value: "overdue", label: "Overdue" },
-          { value: "paid", label: "Paid", count: cleared },
+          { value: "paid", label: "Paid", count: data?.cleared ?? 0 },
         ]}
         value={tab}
         onChange={(v) => setTab(v as typeof tab)}
@@ -96,7 +78,7 @@ const RecurringDuesPage = () => {
         {error && <ErrorBanner>{error}</ErrorBanner>}
         {loading ? (
           <LoadingState label="Loading dues" />
-        ) : filtered.length === 0 ? (
+        ) : items.length === 0 ? (
           <EmptyState
             icon={<EventRepeatOutlinedIcon size="1.5rem" />}
             title="No dues"
@@ -104,7 +86,7 @@ const RecurringDuesPage = () => {
           />
         ) : (
           <div className={styles.list}>
-            {filtered.map((item) => (
+            {items.map((item) => (
               <RecurringItemCard key={item.id} item={item} />
             ))}
           </div>

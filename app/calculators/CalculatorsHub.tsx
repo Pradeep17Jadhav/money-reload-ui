@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import SearchIcon from "uireload/icons/Search";
+import { FilterBar } from "uireload";
 import CalculatorBannerItem from "@/components/CalculatorBannerItem/CalculatorBannerItem";
 import { buildHubTiles, HUB_CATEGORY_ORDER, type ConfigTile } from "./hubTiles";
 
@@ -10,7 +10,7 @@ import styles from "./CalculatorsPage.module.css";
 const ALL = "All";
 
 type Props = {
-  /** The illustrated tiles from the remote config. */
+  /** The tiles from the remote config, for their label and copy. */
   configTiles: ConfigTile[];
   /** Fallback copy for configured tiles that have none. */
   hints?: Record<string, string>;
@@ -58,31 +58,25 @@ const CalculatorsHub = ({ configTiles, hints }: Props) => {
   return (
     <>
       {tiles.length > 0 && (
-        <div className={styles.controls}>
-          <label className={styles.search}>
-            <SearchIcon size="1.25rem" aria-hidden="true" />
-            <input
-              type="search"
-              placeholder="Find a calculator"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Find a calculator"
-            />
-          </label>
-          <div className={styles.chips} role="group" aria-label="Category">
-            {[ALL, ...categories].map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={category === name}
-                className={styles.chip}
-                onClick={() => setCategory(name)}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        </div>
+        <FilterBar
+          className={styles.controls}
+          classNames={{
+            option: styles.chip,
+            options: styles.chips,
+            search: styles.search,
+          }}
+          onSearchChange={setQuery}
+          onValueChange={setCategory}
+          options={[ALL, ...categories].map((name) => ({
+            value: name,
+            label: name,
+          }))}
+          optionsLabel="Category"
+          searchLabel="Find a calculator"
+          searchPlaceholder="Find a calculator"
+          searchValue={query}
+          value={category}
+        />
       )}
 
       <div className={styles.shelves}>
@@ -94,10 +88,9 @@ const CalculatorsHub = ({ configTiles, hints }: Props) => {
                 <CalculatorBannerItem
                   key={tile.path}
                   className={styles.calculatorBannerItem}
-                  img={tile.imgSrc}
                   icon={tile.icon}
                   label={tile.label}
-                  desciption={tile.description}
+                  description={tile.description}
                   path={tile.path}
                 />
               ))}

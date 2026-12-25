@@ -1,5 +1,13 @@
 "use client";
 
+import PanelHead from "@/components/Common/PanelHead/PanelHead";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@/components/Elements";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
@@ -57,10 +65,7 @@ const PurchaseGroups = ({ holdings }: Props) => {
           className={shared.panel}
           data-testid="purchase-group"
         >
-          <div className={shared.panelHead}>
-            <h3 className={shared.panelTitle}>
-              {groupLabel(group.key, period)}
-            </h3>
+          <PanelHead as="h3" title={<>{groupLabel(group.key, period)}</>}>
             <p className={styles.totals}>
               <span>
                 Invested <Money paise={group.invested} />
@@ -73,37 +78,43 @@ const PurchaseGroups = ({ holdings }: Props) => {
                 <SignedPercent value={group.pnlPercent} />
               </span>
             </p>
-          </div>
+          </PanelHead>
           <div className={styles.wrapper}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Stock</th>
-                  {period !== "day" ? <th scope="col">Date</th> : null}
-                  <th scope="col" className={styles.numeric}>
+            <Table plain className={styles.table}>
+              <TableHead>
+                <TableRow>
+                  <TableCell as="th" scope="col">
+                    Stock
+                  </TableCell>
+                  {period !== "day" ? (
+                    <TableCell as="th" scope="col">
+                      Date
+                    </TableCell>
+                  ) : null}
+                  <TableCell as="th" scope="col" className={styles.numeric}>
                     Qty
-                  </th>
-                  <th scope="col" className={styles.numeric}>
+                  </TableCell>
+                  <TableCell as="th" scope="col" className={styles.numeric}>
                     Price
-                  </th>
-                  <th scope="col" className={styles.numeric}>
+                  </TableCell>
+                  <TableCell as="th" scope="col" className={styles.numeric}>
                     Invested
-                  </th>
-                  <th scope="col" className={styles.numeric}>
+                  </TableCell>
+                  <TableCell as="th" scope="col" className={styles.numeric}>
                     Current
-                  </th>
-                  <th scope="col" className={styles.numeric}>
+                  </TableCell>
+                  <TableCell as="th" scope="col" className={styles.numeric}>
                     P&amp;L
-                  </th>
-                  <th scope="col" className={styles.numeric}>
+                  </TableCell>
+                  <TableCell as="th" scope="col" className={styles.numeric}>
                     P&amp;L %
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {group.rows.map(({ holdingId, symbol, lot }) => (
-                  <tr key={lot.id}>
-                    <td>
+                  <TableRow key={lot.id}>
+                    <TableCell>
                       <Link
                         href={`/stocks/${holdingId}`}
                         className={shared.symbolLink}
@@ -116,32 +127,32 @@ const PurchaseGroups = ({ holdings }: Props) => {
                       {lot.isGift ? (
                         <span className={shared.exchangeTag}>Gift</span>
                       ) : null}
-                    </td>
+                    </TableCell>
                     {period !== "day" ? (
-                      <td>{formatDateOnly(lot.date)}</td>
+                      <TableCell>{formatDateOnly(lot.date)}</TableCell>
                     ) : null}
-                    <td className={styles.numeric}>
+                    <TableCell className={styles.numeric}>
                       {formatShares(lot.quantity)}
-                    </td>
-                    <td className={styles.numeric}>
+                    </TableCell>
+                    <TableCell className={styles.numeric}>
                       <Money paise={lot.price} />
-                    </td>
-                    <td className={styles.numeric}>
+                    </TableCell>
+                    <TableCell className={styles.numeric}>
                       <Money paise={lot.figures.invested} />
-                    </td>
-                    <td className={styles.numeric}>
+                    </TableCell>
+                    <TableCell className={styles.numeric}>
                       <Money paise={lot.figures.currentValue} />
-                    </td>
-                    <td className={styles.numeric}>
+                    </TableCell>
+                    <TableCell className={styles.numeric}>
                       <SignedMoney paise={lot.figures.pnl} />
-                    </td>
-                    <td className={styles.numeric}>
+                    </TableCell>
+                    <TableCell className={styles.numeric}>
                       <SignedPercent value={lot.figures.pnlPercent} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </section>
       ))}

@@ -1,7 +1,7 @@
 // The layer order has to reach the browser before any other style does.
 import "./layers.css";
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import SiteFrame from "@/components/Navigation/SiteFrame/SiteFrame";
 import { CommandPaletteProvider } from "@/components/CommandPalette/CommandPaletteProvider";
@@ -11,8 +11,12 @@ import { AuthProvider } from "@/contexts/authContext";
 import CanonicalTag from "@/components/System/CanonicalTag/CanonicalTag";
 import { inter, manrope } from "./fonts";
 
-export const viewport = {
+export const viewport: Viewport = {
   themeColor: "#0a1511",
+  // Draw to the edges of a phone with a notch; the layout keeps clear of them with safe-area insets.
+  viewportFit: "cover",
+  // The keyboard shortens the page, so that the buttons of a full-screen dialog stay above it.
+  interactiveWidget: "resizes-content",
 };
 
 export const metadata: Metadata = {
@@ -25,7 +29,10 @@ export const metadata: Metadata = {
   authors: [{ name: "Pradeep Jadhav" }],
   icons: {
     icon: "/favicon.ico",
+    apple: "/icons/apple-touch-icon.png",
   },
+  // How it opens from the home screen of an iPhone: on its own, without Safari's bars.
+  appleWebApp: { capable: true, title: "MoneyReload", statusBarStyle: "black" },
   openGraph: {
     type: "website",
     title: "MoneyReload",
@@ -53,7 +60,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.className} ${manrope.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${inter.className} ${manrope.variable}`}
+    >
       <head>
         {/* Google Analytics */}
         <Script

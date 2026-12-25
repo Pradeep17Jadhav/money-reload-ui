@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import dayjs from "dayjs";
-import { useAuth } from "@/contexts/authContext";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { listInvestments } from "@/services/finance/records";
+import type { AuthedRequest } from "@/services/finance/records";
 import { todayAsMonth } from "@/helpers/dates";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { projectInvestment } from "@/components/Investments/helpers/investmentProjection";
@@ -31,6 +32,11 @@ const EMPTY_TOTALS: InvestmentTotals = {
   isLoading: false,
 };
 
+const NO_HOLDINGS: Investment[] = [];
+
+const loadHoldings = async (request: AuthedRequest) =>
+  (await listInvestments(request, { limit: MAX_PAGE_LIMIT })).items;
+
 /**
  * Every holding, totalled once.
  *
@@ -51,41 +57,12 @@ const EMPTY_TOTALS: InvestmentTotals = {
 export const useInvestmentOverview = (
   reloadToken = 0
 ): InvestmentOverview => {
-  const { authorisedRequest } = useAuth();
-  const [holdings, setHoldings] = useState<Investment[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const run = async () => {
-      setIsLoading(true);
-
-      try {
-        const { items } = await listInvestments(authorisedRequest, {
-          limit: MAX_PAGE_LIMIT,
-        });
-
-        if (!cancelled) {
-          setHoldings(items);
-        }
-      } catch {
-        if (!cancelled) {
-          setHoldings([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    };
-
-    void run();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authorisedRequest, reloadToken]);
+  const { data, isLoading } = useCachedRequest(
+    "investments.all",
+    loadHoldings,
+    reloadToken
+  );
+  const holdings = data ?? NO_HOLDINGS;
 
   return useMemo(() => {
     const typesPresent: InvestmentType[] = [];

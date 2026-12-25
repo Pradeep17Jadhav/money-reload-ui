@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+"use client";
 
-import CalculatorBreadcrumb from "./CalculatorBreadcrumb";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { PageHeader } from "uireload";
+
 import styles from "./CalculatorPageHeader.module.css";
 
 type Props = {
@@ -8,7 +11,7 @@ type Props = {
   subtitle?: ReactNode;
   /** A glyph shown in the tile beside the title. */
   icon?: ReactNode;
-  /** Small highlights under the subtitle, e.g. "Prepayments" or "Step-up". */
+  /** Small highlights at the end of the band, e.g. "Prepayments" or "Step-up". */
   highlights?: string[];
 };
 
@@ -17,29 +20,33 @@ type Props = {
  * the page's single `h1`, a one-line description and a few feature highlights.
  */
 const CalculatorPageHeader = ({ title, subtitle, icon, highlights }: Props) => (
-  <header className={styles.header}>
-    <div className={styles.identity}>
-      <CalculatorBreadcrumb title={title} />
-      <div className={styles.titleRow}>
-        {icon && (
-          <span className={styles.icon} aria-hidden="true">
-            {icon}
-          </span>
-        )}
-        <div className={styles.titles}>
-          <h1 className={styles.title}>{title}</h1>
-          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-        </div>
-      </div>
-    </div>
-    {!!highlights?.length && (
-      <ul className={styles.highlights}>
-        {highlights.map((highlight) => (
-          <li key={highlight}>{highlight}</li>
-        ))}
-      </ul>
-    )}
-  </header>
+  <PageHeader
+    actions={
+      highlights?.length ? (
+        <ul className={styles.highlights}>
+          {highlights.map((highlight) => (
+            <li key={highlight}>{highlight}</li>
+          ))}
+        </ul>
+      ) : undefined
+    }
+    breadcrumbs={[
+      { id: "calculators", label: "Calculators", href: "/calculators" },
+      { id: "current", label: title },
+    ]}
+    className={styles.header}
+    classNames={{
+      description: styles.subtitle,
+      heading: styles.heading,
+      main: styles.main,
+      media: styles.icon,
+      title: styles.title,
+    }}
+    description={subtitle}
+    linkComponent={Link}
+    media={icon}
+    title={title}
+  />
 );
 
 export default CalculatorPageHeader;

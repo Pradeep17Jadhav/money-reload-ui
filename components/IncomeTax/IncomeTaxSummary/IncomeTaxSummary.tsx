@@ -1,6 +1,7 @@
 "use client";
 
 import { Ref, useMemo } from "react";
+import { Text } from "uireload";
 import Section from "@/components/Section/Section";
 import { formatPrice } from "@/helpers/price";
 import { PAISE_PER_RUPEE } from "@/helpers/money";
@@ -13,6 +14,9 @@ import {
   TableRow,
 } from "@/components/Elements";
 import { Budget, CalculatedTaxSlab, ITOtherTax } from "@/types/ConfigTypes";
+import SummaryList, {
+  type SummaryEntry,
+} from "@/components/Summary/SummaryList/SummaryList";
 import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
 import ProgressChart, { BarData } from "@/components/Charts/ProgressChart";
 
@@ -94,54 +98,134 @@ const IncomeTaxSummary = ({
     [income, totalIncomeTax]
   );
 
+  const rupees = (amount: number) => `₹${formatPrice(amount)}`;
+  const taken = (amount: number) => `- ₹${formatPrice(amount)}`;
+
+  /*
+   * The additional income is listed apart from the salary, because it is taxed differently: the
+   * salary takes the lower slabs first and the additional income only reaches what is left.
+   */
+  const incomeDetails: SummaryEntry[] = [
+    { label: "Annual Income", value: rupees(income) },
+  ];
+  if (income) {
+    incomeDetails.push(
+      {
+        label: "Standard Deduction",
+        value: taken(standardDeduction),
+        tone: "success",
+      },
+      {
+        label: "Income After Deductions",
+        value: rupees(incomeAfterDeductions),
+      },
+    );
+  }
+  if (additionalIncomeTotal) {
+    incomeDetails.push({
+      label: "Additional Income",
+      value: rupees(additionalIncomeTotal / PAISE_PER_RUPEE),
+      testId: "summary-additional-income",
+    });
+  }
+
+  const taxDetails: SummaryEntry[] = [
+    { label: "Taxable Income", value: rupees(incomeAfterDeductions) },
+    ...(additionalIncome
+      ? [
+          {
+            label: "Taxable Additional Income",
+            value: rupees(additionalIncome),
+            testId: "summary-taxable-additional",
+          },
+        ]
+      : []),
+    {
+      label: "Tax on Income",
+      value: taken(taxOnIncome),
+      tone: "danger",
+      testId: "summary-tax-on-income",
+    },
+    {
+      label: "Tax on Additional Income",
+      value: taken(taxOnAdditionalIncome),
+      tone: "danger",
+      testId: "summary-tax-on-additional",
+    },
+    {
+      label: "Total Applicable Income Tax",
+      value: taken(applicableIncomeTax),
+      tone: "danger",
+      testId: "summary-applicable-income-tax",
+    },
+  ];
+  if (rebate) {
+    taxDetails.push({
+      label: `Rebate upto ₹${budget.rebate.amount}`,
+      value: taken(rebate),
+      tone: "success",
+    });
+  }
+  if (marginalRelief) {
+    taxDetails.push({
+      label: "Marginal Relief",
+      value: taken(marginalRelief),
+      tone: "success",
+    });
+  }
+  otherTaxes.forEach(({ name, taxPercent, applicableTax }) =>
+    taxDetails.push({
+      label: `${name} (${taxPercent}%)`,
+      value: taken(applicableTax),
+      tone: "danger",
+    }),
+  );
+
+  const afterTax: SummaryEntry[] = [
+    { label: "Yearly Income", value: rupees(income - totalIncomeTax) },
+    // The additional income after its own share of the slabs, which has its own rate.
+    ...(additionalIncome
+      ? [
+          {
+            label: "Yearly Additional Income",
+            value: rupees(additionalIncome - taxOnAdditionalIncome),
+            testId: "summary-yearly-additional",
+          },
+        ]
+      : []),
+    { label: "Monthly Income Tax", value: rupees(totalIncomeTax / 12) },
+    {
+      label: "Monthly After Tax Income",
+      value: rupees((income - totalIncomeTax) / 12),
+    },
+    {
+      label: "Tax In percent w.r.t. Income",
+      value: `${((totalIncomeTax / income) * 100).toFixed(2)} %`,
+    },
+  ];
+
   return (
     <div className={styles.container}>
-      <Section title="Tax Liability" ref={taxLiabilityRef} autoHeight>
-        <AmountBanner amount={totalIncomeTax} />
-      </Section>
+      <AmountBanner
+        amount={totalIncomeTax}
+        prefix="Tax Liability"
+        ref={taxLiabilityRef}
+      />
       <Section title="Summary of Tax">
-        <h6 className={styles.summaryTitle}>Income Details</h6>
-        <span className={styles.summaryDistribution}>
-          <span>Annual Income</span>
-          <span>₹{formatPrice(income)}</span>
-        </span>
-        {!!income && (
-          <>
-            <span className={styles.summaryDistribution}>
-              <span>Standard Deducation</span>
-              <span className={styles.profit}>
-                {`- ₹${formatPrice(standardDeduction)}`}
-              </span>
-            </span>
-            <span className={styles.summaryDistribution}>
-              <span>Income After Deductions</span>
-              <span>₹{formatPrice(incomeAfterDeductions)}</span>
-            </span>
-          </>
-        )}
-
-        {/*
-          * Shown separately from the salary rather than folded into it, because it is taxed
-          * differently: the salary takes the lower slabs first and this only reaches what is left.
-          * One combined "taxable income" line would hide the very thing the section below the
-          * calculator is for.
-         */}
-        {!!additionalIncomeTotal && (
-          <span className={styles.summaryDistribution}>
-            <span>Additional Income</span>
-            <span data-testid="summary-additional-income">
-              ₹
-              {formatPrice(
-                additionalIncomeTotal / PAISE_PER_RUPEE
-              )}
-            </span>
-          </span>
-        )}
+        <SummaryList title="Income Details" entries={incomeDetails} />
         {resultsReady && !!applicableTaxSlabs.length && (
-          <>
-            <h6 className={styles.summaryTitle}>Tax Slabs Calculation</h6>
+          <div>
+            <Text
+              as="h4"
+              className={styles.tableTitle}
+              overline
+              tone="subtle"
+              weight="semibold"
+            >
+              Tax Slabs Calculation
+            </Text>
             <TableContainer raised>
-              <Table aria-label="simple table">
+              <Table aria-label="Tax slabs">
                 <TableHead>
                   <TableRow>
                     <TableCell>Tax Slab</TableCell>
@@ -168,104 +252,12 @@ const IncomeTaxSummary = ({
                 </TableBody>
               </Table>
             </TableContainer>
-          </>
+          </div>
         )}
         {resultsReady && !!income && (
           <>
-            <h6 className={styles.summaryTitle}>Income Tax Calculation</h6>
-            {/*
-              * Taxable income split rather than one combined line. The two halves are taxed at
-              * different rates — the salary clears the lower bands before the side income reaches
-              * them — so a single total hides exactly the thing that determines the bill.
-             */}
-            <span className={styles.summaryDistribution}>
-              <span>Taxable Income</span>
-              <span>₹{formatPrice(incomeAfterDeductions)}</span>
-            </span>
-            {!!additionalIncome && (
-              <span className={styles.summaryDistribution}>
-                <span>Taxable Additional Income</span>
-                <span data-testid="summary-taxable-additional">
-                  ₹{formatPrice(additionalIncome)}
-                </span>
-              </span>
-            )}
-            <span className={styles.summaryDistribution}>
-              <span>Tax on Income</span>
-              <span className={styles.loss} data-testid="summary-tax-on-income">
-                {`- ₹${formatPrice(taxOnIncome)}`}
-              </span>
-            </span>
-            <span className={styles.summaryDistribution}>
-              <span>Tax on Additional Income</span>
-              <span className={styles.loss} data-testid="summary-tax-on-additional">
-                {`- ₹${formatPrice(taxOnAdditionalIncome)}`}
-              </span>
-            </span>
-            <span className={styles.summaryDistribution}>
-              <span>Total Applicable Income Tax</span>
-              <span className={styles.loss} data-testid="summary-applicable-income-tax">
-                {`- ₹${formatPrice(applicableIncomeTax)}`}
-              </span>
-            </span>
-            {!!rebate && (
-              <span className={styles.summaryDistribution}>
-                <span>{`Rebate upto ₹${budget.rebate.amount}`}</span>
-                <span className={styles.profit}>-₹{formatPrice(rebate)}</span>
-              </span>
-            )}
-            {!!marginalRelief && (
-              <span className={styles.summaryDistribution}>
-                <span>Marginal Relief</span>
-                <span className={styles.profit}>
-                  {`- ₹${formatPrice(marginalRelief)}`}
-                </span>
-              </span>
-            )}
-            {otherTaxes.map(({ name, taxPercent, applicableTax }) => (
-              <span key={name} className={styles.summaryDistribution}>
-                <span>{`${name} (${taxPercent}%)`}</span>
-                <span className={styles.loss}>{`- ₹${formatPrice(
-                  applicableTax
-                )}`}</span>
-              </span>
-            ))}
-          </>
-        )}
-
-        {resultsReady && !!income && (
-          <>
-            <h6 className={styles.summaryTitle}>After Tax Facts</h6>
-            <span className={styles.summaryDistribution}>
-              <span>Yearly Income</span>
-              <span>₹{formatPrice(income - totalIncomeTax)}</span>
-            </span>
-            {/* The side income after its own share of the slabs, which is the tax the slabs
-                attributed to it. Shown apart from the salary for the same reason the two taxes
-                are: they are not the same rate. */}
-            {!!additionalIncome && (
-              <span className={styles.summaryDistribution}>
-                <span>Yearly Additional Income</span>
-                <span data-testid="summary-yearly-additional">
-                  ₹
-                  {formatPrice(
-                    additionalIncome - taxOnAdditionalIncome
-                  )}
-                </span>
-              </span>
-            )}
-            <span className={styles.summaryDistribution}>
-              <span>Monthly Income Tax</span>
-              <span>{`₹${formatPrice(totalIncomeTax / 12)}`}</span>
-            </span>
-            <span className={styles.summaryDistribution}>
-              <span>Monthly After Tax Income</span>
-              <span>₹{formatPrice((income - totalIncomeTax) / 12)}</span>
-            </span>
-            <span className={styles.summaryDistribution}>
-              <span>Tax In percent w.r.t. Income</span>
-              <span>{`${((totalIncomeTax / income) * 100).toFixed(2)} %`}</span>
-            </span>
+            <SummaryList title="Income Tax Calculation" entries={taxDetails} />
+            <SummaryList title="After Tax Facts" entries={afterTax} />
           </>
         )}
 

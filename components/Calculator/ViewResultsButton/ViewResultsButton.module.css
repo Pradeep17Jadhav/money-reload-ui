@@ -9,41 +9,27 @@
         bottom: calc(var(--bottom-inset, 0px) + var(--space-3));
         z-index: 4;
         display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: var(--space-2);
         width: 100%;
         min-height: 48px;
-        margin-top: var(--space-5);
-        border: 0;
+        margin-top: var(--space-4);
         border-radius: var(--radius-md);
-        background: var(--primary);
-        color: var(--on-primary);
-        font-size: var(--text-base);
-        font-weight: 650;
-        box-shadow: var(--shadow-brand);
-        cursor: pointer;
         white-space: nowrap;
     }
 
+    /* A see-through button must not lie over the fields. */
     .button:disabled {
-        background: var(--surface-muted);
-        color: var(--foreground-caption);
-        box-shadow: none;
-        cursor: not-allowed;
+        position: static;
+    }
+}
+
+@media (max-width: 360px) {
+    .button {
+        --uir-button-font-size: var(--text-sm);
+        --uir-button-padding-inline: var(--space-2);
     }
 }
 
 .headline {
-    min-width: 0;
-    margin-right: auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-right: var(--space-3);
     font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 900px) {
-    .button:has(.headline) {
-        padding: 0 var(--space-4);
-    }
 }

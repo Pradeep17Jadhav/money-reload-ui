@@ -1,51 +1,35 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
-import { getCached, setCached } from "@/helpers/localCache";
-import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { useCallback, useEffect, useRef } from "react";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import type { AuthedRequest } from "@/services/finance/records";
 
+const NONE: never[] = [];
+
+/** {@link useCachedRequest} for a list, where `fetcher` may be written inline. */
 export const useCachedList = <T,>(
   cacheKey: string,
-  fetcher: (request: AuthedRequest) => Promise<{ items?: T[] } | T[]>
+  fetcher: (request: AuthedRequest) => Promise<{ items?: T[] } | T[]>,
 ) => {
-  const { authorisedRequest } = useAuth();
   const fetcherRef = useRef(fetcher);
-  fetcherRef.current = fetcher;
-  const cachedInitial = getCached<T[]>(cacheKey);
-  const [items, setItems] = useState<T[]>(cachedInitial ?? []);
-  const [loading, setLoading] = useState(cachedInitial === null);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    const cached = getCached<T[]>(cacheKey);
-    if (cached) {
-      setItems(cached);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
-
-    try {
-      const res = await fetcherRef.current(authorisedRequest);
-      const list = Array.isArray(res) ? res : res.items ?? [];
-      setItems(list);
-      setCached(cacheKey, list);
-    } catch (thrown) {
-      setError(getAuthErrorCopy(thrown).banner);
-      if (!cached) {
-        setItems([]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [authorisedRequest, cacheKey]);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    fetcherRef.current = fetcher;
+  });
 
-  return { items, loading, error, reload: load, setItems };
+  const load = useCallback(async (request: AuthedRequest) => {
+    const result = await fetcherRef.current(request);
+    return Array.isArray(result) ? result : (result.items ?? []);
+  }, []);
+
+  const { data, isLoading, error, refetch, setData, setError } =
+    useCachedRequest<T[]>(cacheKey, load);
+
+  return {
+    items: data ?? (NONE as T[]),
+    loading: isLoading,
+    error,
+    reload: refetch,
+    setItems: setData,
+    setError,
+  };
 };

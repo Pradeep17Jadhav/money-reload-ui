@@ -26,24 +26,6 @@
     color: var(--foreground-caption);
 }
 
-.derivedGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2) var(--space-4);
-    margin: 0;
-}
-
-.derivedGrid dt {
-    font-size: var(--text-xs);
-    color: var(--foreground-caption);
-}
-
-.derivedGrid dd {
-    margin: 0;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
 .helper {
     margin: var(--space-1) var(--space-1) 0;
     font-size: var(--text-sm);
@@ -57,8 +39,7 @@
 }
 
 @media (max-width: 600px) {
-    .grid,
-    .derivedGrid {
+    .grid {
         grid-template-columns: 1fr;
     }
 }
@@ -66,15 +47,6 @@
 .actions {
     composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
 }
-
-.primaryButton {
-    composes: primaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.secondaryButton {
-    composes: secondaryButton from "../../Common/DialogStyles/DialogStyles.module.css";
-}
-
 
 .spaced {
     margin-top: 16px;

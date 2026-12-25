@@ -124,9 +124,16 @@ const InputElement = ({
   return (
     <div className={styles.inputContainer}>
       <div className={styles.inputWithLabel}>
-        <label className={styles.label} htmlFor={id}>
-          {label}
-        </label>
+        <div className={styles.heading}>
+          <label className={styles.label} htmlFor={id}>
+            {label}
+          </label>
+          {words && (
+            <span className={classnames(styles.caption, styles.words)}>
+              {words}
+            </span>
+          )}
+        </div>
         <TextField
           id={id}
           className={styles.input}
@@ -152,13 +159,7 @@ const InputElement = ({
         />
       )}
 
-      {(words || hint) && (
-        <div
-          className={classnames(styles.caption, { [styles.words]: !!words })}
-        >
-          {words ?? hint}
-        </div>
-      )}
+      {!words && hint && <div className={styles.caption}>{hint}</div>}
 
       {showChips && (
         <SelectionButtonsSet

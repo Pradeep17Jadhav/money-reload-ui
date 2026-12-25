@@ -1252,7 +1252,7 @@ export const TAG_SUBTAGS = {
 /** The one icon used by every category's "Other" entry. */
 export const OTHER_SUBTAG_ID = "other";
 
-/** All icon keys used by the catalog. The UI maps these to MUI icons in one place. */
+/** All icon keys used by the catalog. The UI maps these to uireload icons in one place. */
 export const ICON_KEYS = [
   "Restaurant",
   "DeliveryDining",

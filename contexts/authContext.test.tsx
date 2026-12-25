@@ -13,6 +13,7 @@ import {
   createAuthUser,
   createDeferred,
 } from "@/tests/factories/authFactories";
+import { getCached, setCached } from "@/helpers/localCache";
 import { AuthErrorCode } from "@/types/AuthTypes";
 import type { AuthResult } from "@/types/AuthTypes";
 
@@ -81,6 +82,30 @@ describe("auth state machine", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it("drops cached account data on sign-out and when someone else signs in", async () => {
+    mockFetchCurrentUser.mockResolvedValueOnce(createAuthUser({ id: "user-a" }));
+    seedSession();
+    const { result } = renderAuth();
+    await flush();
+    expect(result.current.status).toBe("authenticated");
+    setCached("loans", ["a"]);
+    expect(getCached("loans")).toEqual(["a"]);
+
+    // Another tab signs in as someone else.
+    mockFetchCurrentUser.mockResolvedValueOnce(createAuthUser({ id: "user-b" }));
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: AUTH_STORAGE_KEY }));
+    });
+    await flush();
+    expect(result.current.user?.id).toBe("user-b");
+    expect(getCached("loans")).toBeNull();
+
+    setCached("loans", ["b"]);
+    await act(async () => result.current.signOut());
+    expect(getCached("loans")).toBeNull();
+    expect(Object.keys(localStorage).filter((key) => key.includes(".cache."))).toEqual([]);
   });
 
   it("syncs cross-tab sign-out and a new session only on the auth storage key", async () => {

@@ -144,6 +144,7 @@ const PaymentCardTile = ({
 /** Summary tiles for credit cards: limits, outstanding and this month's bills. */
 const CreditSummary = ({ reloadToken }: { reloadToken: number }) => {
   const cardsSummary = useRecordSummary(
+    "cards.summary",
     getCardsSummary,
     NO_FILTERS,
     reloadToken,
@@ -151,6 +152,7 @@ const CreditSummary = ({ reloadToken }: { reloadToken: number }) => {
   const currentMonth = useMemo(() => todayAsMonth(), []);
   const billsQuery = useMemo(() => ({ month: currentMonth }), [currentMonth]);
   const billsSummary = useRecordSummary(
+    "cardBills.summary",
     getCardBillsSummary,
     billsQuery,
     reloadToken,

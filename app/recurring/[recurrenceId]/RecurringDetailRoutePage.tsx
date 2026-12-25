@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
+import { ActionButton } from "@/components/Elements";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/authContext";
+import { forgetCached } from "@/helpers/localCache";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import {
   getRecurringItem,
@@ -32,24 +36,17 @@ const RecurringDetailPage = () => {
   const params = useParams();
   const router = useRouter();
   const id = String(params?.recurrenceId ?? "");
-  const [item, setItem] = useState<RecurringItem | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await getRecurringItem(authorisedRequest, id);
-        setItem(res);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load");
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [authorisedRequest, id]);
+  const load = useCallback(
+    (request: AuthedRequest) => getRecurringItem(request, id),
+    [id],
+  );
+  const {
+    data: item,
+    setData: setItem,
+    isLoading: loading,
+    error,
+    setError,
+  } = useCachedRequest<RecurringItem>(`recurringItem::${id}`, load);
 
   const markPaid = async () => {
     if (!item) return;
@@ -68,6 +65,7 @@ const RecurringDetailPage = () => {
   const deletion = usePendingDelete<string>(async (itemId) => {
     try {
       await removeRecurringItem(authorisedRequest, itemId);
+      forgetCached("recurringItems");
       router.push(PATHS.RECURRING_ITEMS);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Delete failed");
@@ -85,20 +83,15 @@ const RecurringDetailPage = () => {
       actions={
         item ? (
           <>
-            <button
-              type="button"
-              className={styles.secondaryButton}
+            <ActionButton
+              variant="outline"
               onClick={() => deletion.ask(item.id)}
             >
               Delete
-            </button>
-            <button
-              type="button"
-              className={styles.primaryButton}
-              onClick={() => void markPaid()}
-            >
+            </ActionButton>
+            <ActionButton variant="solid" onClick={() => void markPaid()}>
               Mark paid
-            </button>
+            </ActionButton>
           </>
         ) : undefined
       }

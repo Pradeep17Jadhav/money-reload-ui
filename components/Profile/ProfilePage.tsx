@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import Link from "next/link";
 import classnames from "classnames";
-import { Avatar, Spinner } from "@/components/Elements";
+import {
+  LinkCard,
+  SectionHeader, ActionButton, Avatar, Spinner } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SessionPending from "@/components/SessionPending/SessionPending";
 import { useAuth } from "@/contexts/authContext";
@@ -33,7 +34,8 @@ import {
 } from "@/services/finance/records";
 import { APP_NAV_PAGES, PATHS } from "@/constants/path";
 import { WorkspacePage } from "@/components/Workspace";
-import ChevronRightIcon from "uireload/icons/ChevronRight";
+import { MetricPanel } from "uireload";
+import HeroPanel from "@/components/Common/HeroPanel/HeroPanel";
 import type {
   CardBillsSummary,
   CardsSummary,
@@ -222,12 +224,12 @@ const ProfilePage = () => {
   );
 
   const loans = useLoanTotals();
-  const incomes = useRecordSummary(getIncomesSummary, monthQuery);
-  const expenses = useRecordSummary(getExpensesSummary, monthQuery);
-  const goals = useRecordSummary(getGoalsSummary, NO_FILTERS);
+  const incomes = useRecordSummary("income.summary", getIncomesSummary, monthQuery);
+  const expenses = useRecordSummary("expenses.summary", getExpensesSummary, monthQuery);
+  const goals = useRecordSummary("goals.summary", getGoalsSummary, NO_FILTERS);
   const investments = useInvestmentOverview();
-  const cardBills = useRecordSummary(getCardBillsSummary, billQuery);
-  const cards = useRecordSummary(getCardsSummary, NO_FILTERS);
+  const cardBills = useRecordSummary("cardBills.summary", getCardBillsSummary, billQuery);
+  const cards = useRecordSummary("cards.summary", getCardsSummary, NO_FILTERS);
 
   const isLoading =
     loans.isLoading ||
@@ -306,57 +308,47 @@ const ProfilePage = () => {
               </div>
             ) : (
               <div data-testid="profile-overview" className={styles.overview}>
-                <div
+                <HeroPanel
+                  caption={balanceTile.sub}
                   className={styles.hero}
-                  data-testid={tileTestId(balanceTile)}
-                >
-                  <span className={styles.heroLabel}>{balanceTile.label}</span>
-                  <span className={styles.heroValue}>{balanceTile.value}</span>
-                  {balanceTile.sub ? (
-                    <span className={styles.heroSub}>{balanceTile.sub}</span>
-                  ) : null}
-                  <div className={styles.heroStats}>
-                    {[incomeTile, expenseTile].map((tile) => (
-                      <div
-                        key={tile.label}
-                        className={styles.heroStat}
-                        data-testid={tileTestId(tile)}
-                      >
-                        <span className={styles.heroStatLabel}>
-                          {tile.label}
-                        </span>
-                        <span className={styles.heroStatValue}>
-                          {tile.value}
-                        </span>
+                  items={[incomeTile, expenseTile].map((tile) => ({
+                    label: tile.label,
+                    value: (
+                      <span data-testid={tileTestId(tile)}>
+                        {tile.value}
                         {tile.sub ? (
-                          <span className={styles.heroStatSub}>{tile.sub}</span>
+                          <small className={styles.heroStatSub}>
+                            {tile.sub}
+                          </small>
                         ) : null}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                      </span>
+                    ),
+                  }))}
+                  label={balanceTile.label}
+                  testId={tileTestId(balanceTile)}
+                  value={balanceTile.value}
+                />
 
                 <div className={styles.grid}>
                   {restTiles.map((tile) => (
-                    <div
-                      className={styles.tile}
-                      key={tile.label}
-                      data-testid={tileTestId(tile)}
-                    >
-                      <span className={styles.tileLabel}>{tile.label}</span>
-                      <span
-                        className={classnames(styles.tileValue, {
+                    <MetricPanel
+                      caption={tile.sub}
+                      classNames={{
+                        caption: styles.tileSub,
+                        label: styles.tileLabel,
+                        value: classnames(styles.tileValue, {
                           [styles.positive]:
                             tile.tone === "positive" && tile.value !== "-",
                           [styles.negative]: tile.tone === "negative",
-                        })}
-                      >
-                        {tile.value}
-                      </span>
-                      {tile.sub ? (
-                        <span className={styles.tileSub}>{tile.sub}</span>
-                      ) : null}
-                    </div>
+                        }),
+                      }}
+                      data-testid={tileTestId(tile)}
+                      key={tile.label}
+                      label={tile.label}
+                      labelAs="span"
+                      size="sm"
+                      value={tile.value}
+                    />
                   ))}
                 </div>
               </div>
@@ -369,34 +361,33 @@ const ProfilePage = () => {
           </section>
 
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Jump to</h2>
+            <SectionHeader size="sm" title="Jump to" />
             <div className={styles.links}>
               {sections.map((section) => {
                 const Icon = section.icon;
                 return (
-                  <Link
+                  <LinkCard
                     className={styles.link}
-                    key={section.to}
+                    classNames={{
+                      arrow: styles.linkArrow,
+                      body: styles.linkBody,
+                      copy: styles.linkText,
+                      description: styles.linkHint,
+                      title: styles.linkLabel,
+                    }}
+                    description={section.tooltip}
                     href={section.to}
-                  >
-                    <span className={styles.linkIcon}>
-                      <Icon size="1.25rem" />
-                    </span>
-                    <span className={styles.linkText}>
-                      <span className={styles.linkLabel}>{section.label}</span>
-                      <span className={styles.linkHint}>{section.tooltip}</span>
-                    </span>
-                    <ChevronRightIcon
-                      className={styles.linkChevron} size="1.25rem"
-                    />
-                  </Link>
+                    icon={<Icon />}
+                    key={section.to}
+                    title={section.label}
+                  />
                 );
               })}
             </div>
           </section>
 
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Account</h2>
+            <SectionHeader size="sm" title="Account" />
             <div className={styles.identity} data-testid="profile-identity">
               <div className={styles.identityMain}>
                 <Avatar
@@ -424,22 +415,20 @@ const ProfilePage = () => {
               </div>
 
               <div className={styles.identityActions}>
-                <button
-                  type="button"
-                  className={styles.identityButton}
+                <ActionButton
+                  variant="outline"
                   onClick={openEdit}
                   data-testid="profile-edit"
                 >
                   Edit profile
-                </button>
-                <button
-                  type="button"
-                  className={styles.identityButton}
+                </ActionButton>
+                <ActionButton
+                  variant="outline"
                   onClick={openPassword}
                   data-testid="profile-change-password"
                 >
                   Change password
-                </button>
+                </ActionButton>
               </div>
             </div>
           </section>

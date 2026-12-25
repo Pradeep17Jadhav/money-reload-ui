@@ -4,71 +4,8 @@
   gap: var(--space-6);
 }
 
-/* Hero: the one number that matters, on the brand gradient. */
-.hero {
-  display: grid;
-  gap: var(--space-5);
-  padding: var(--space-6);
-  border-radius: var(--radius-xl);
-  background: var(--gradient-hero);
-  color: #fff;
-  box-shadow: var(--shadow-brand);
-}
-
-.heroMain {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.heroLabel {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  opacity: 0.85;
-}
-
-.heroValue {
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.heroGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--space-3);
-}
-
-.stat {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(6px);
-}
-
-.statLabel {
-  font-size: 0.75rem;
-  opacity: 0.85;
-  margin-bottom: 2px;
-}
-
-.statValue {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero .profitPositive,
-.hero .profitNegative {
-  color: #fff;
-}
-
 .sectionTitle {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-lg);
-  font-weight: 600;
+  margin-bottom: var(--space-3);
 }
 
 .breakdown {
@@ -78,66 +15,7 @@
 }
 
 .typeCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  background: var(--background-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
-}
-
-.typeHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.typeName {
-  font-weight: 600;
-}
-
-.typeCount {
-  font-size: var(--text-sm);
-  color: var(--foreground-caption);
-}
-
-.typeWorth {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.barTrack {
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-muted);
-  overflow: hidden;
-}
-
-.barFill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--primary), var(--primary-strong));
-  transition: width var(--motion-slow);
-}
-
-.typeStats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.typeStatLabel {
-  font-size: 0.72rem;
-  color: var(--foreground-caption);
-}
-
-.typeStatValue {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  --uir-metric-panel-item-min: 120px;
 }
 
 .profitPositive {
@@ -152,54 +30,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--space-3);
-}
-
-.shortcut {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--background-secondary);
-  color: inherit;
-  text-decoration: none;
-  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
-}
-
-.shortcut:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.shortcutIcon {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
-  background: var(--accent-soft);
-  color: var(--primary);
-}
-
-.shortcutText {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.shortcutTitle {
-  font-weight: 600;
-}
-
-.shortcutHint {
-  font-size: var(--text-sm);
-  color: var(--foreground-caption);
-}
-
-.shortcutChevron {
-  color: var(--foreground-caption);
 }
 
 .tiles {
@@ -219,33 +49,10 @@
     gap: var(--space-5);
   }
 
-  .hero {
-    gap: var(--space-4);
-    padding: var(--space-4);
-  }
-
-  .heroGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-
-  .stat {
-    padding: var(--space-2) var(--space-3);
-  }
-
-  .statValue {
-    font-size: var(--text-base);
-    overflow-wrap: anywhere;
-  }
-
   .tiles,
   .breakdown,
   .shortcuts {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
-  }
-
-  .typeCard {
-    padding: var(--space-3) var(--space-4);
   }
 }

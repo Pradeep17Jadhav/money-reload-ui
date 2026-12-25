@@ -26,7 +26,9 @@ jest.mock("@/components/AppBar/AppBar", () => ({
 
 jest.mock("@/components/Footer/Footer", () => ({
   __esModule: true,
-  default: () => <div data-testid="footer" />,
+  default: ({ variant }: { variant: string }) => (
+    <div data-testid="footer">{variant}</div>
+  ),
 }));
 
 const mockUseAuth = useAuth as unknown as jest.Mock;
@@ -66,13 +68,32 @@ describe("SiteFrame", () => {
     },
   );
 
+  it.each([
+    ["/", "full"],
+    ["/calculators", "full"],
+    ["/blog", "full"],
+    ["/about-us", "full"],
+    ["/blog/some-article", "compact"],
+    ["/sip-calculator", "compact"],
+    ["/privacy-policy", "compact"],
+    ["/no-such-page", "compact"],
+  ])("gives a visitor on %s the %s footer", (path, variant) => {
+    renderAt(path, "unauthenticated");
+    expect(screen.getByTestId("footer")).toHaveTextContent(variant);
+  });
+
+  it.each(["/login", "/register"])("leaves the footer out on %s", (path) => {
+    renderAt(path, "unauthenticated");
+    expect(screen.queryByTestId("footer")).not.toBeInTheDocument();
+  });
+
   it.each(["unauthenticated", "initialising"])(
-    "shows the public navbar and footer while %s",
+    "shows the public navbar and no footer on a workspace route while %s",
     (status) => {
       renderAt("/expenses", status);
       expect(screen.queryByTestId("app-shell")).not.toBeInTheDocument();
       expect(screen.getByTestId("public-navbar")).toBeInTheDocument();
-      expect(screen.getByTestId("footer")).toBeInTheDocument();
+      expect(screen.queryByTestId("footer")).not.toBeInTheDocument();
       expect(screen.getByText("page")).toBeInTheDocument();
     },
   );

@@ -223,6 +223,7 @@ export const useLoanAmortisation = (
   ]);
 
   return {
+    schedule,
     yearlyRowData: schedule.yearlyRows,
     monthlyRowData: schedule.monthlyRows,
     downloadAmortisation,

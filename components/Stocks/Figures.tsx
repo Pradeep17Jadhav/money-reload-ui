@@ -1,4 +1,7 @@
+"use client";
+
 import classnames from "classnames";
+import { TrendValue } from "uireload";
 import { formatPaise, formatPercent } from "@/helpers/money";
 
 import styles from "./Stocks.module.css";
@@ -11,37 +14,40 @@ export const toneOf = (value: number | null | undefined) =>
       ? "profit"
       : "loss";
 
-const sign = (value: number) => (value > 0 ? "+" : "");
+type SignedProps = {
+  value: number | null | undefined;
+  format: (value: number) => string;
+  className?: string;
+};
 
-/** Signed money in paise, coloured by direction. `-` when unknown. */
+/** A change, green or red by direction, which a screen reader hears as "up" or "down". */
+const Signed = ({ value, format, className }: SignedProps) => (
+  <TrendValue
+    className={classnames(styles.figure, className)}
+    formatValue={format}
+    sign="symbol"
+    size="inherit"
+    value={value ?? null}
+  />
+);
+
+/** Signed money in paise, coloured by direction. A dash when unknown. */
 export const SignedMoney = ({
   paise,
   className,
 }: {
   paise: number | null | undefined;
   className?: string;
-}) => (
-  <span className={classnames(styles.figure, styles[toneOf(paise)], className)}>
-    {paise === null || paise === undefined
-      ? "-"
-      : `${sign(paise)}${formatPaise(paise)}`}
-  </span>
-);
+}) => <Signed className={className} format={formatPaise} value={paise} />;
 
-/** A signed percentage, coloured by direction. `-` when unknown. */
+/** A signed percentage, coloured by direction. A dash when unknown. */
 export const SignedPercent = ({
   value,
   className,
 }: {
   value: number | null | undefined;
   className?: string;
-}) => (
-  <span className={classnames(styles.figure, styles[toneOf(value)], className)}>
-    {value === null || value === undefined
-      ? "-"
-      : `${sign(value)}${formatPercent(value)}`}
-  </span>
-);
+}) => <Signed className={className} format={formatPercent} value={value} />;
 
 /** Plain money in paise with tabular figures. */
 export const Money = ({ paise }: { paise: number | null | undefined }) => (

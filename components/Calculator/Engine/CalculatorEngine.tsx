@@ -1,13 +1,15 @@
 "use client";
 
 import { ChangeEvent, useMemo, useRef } from "react";
-import classnames from "classnames";
+import { Alert } from "uireload";
 import Section from "@/components/Section/Section";
 import Workbench from "@/components/Calculator/Workbench/Workbench";
 import ViewResultsButton from "@/components/Calculator/ViewResultsButton/ViewResultsButton";
 import InputElement from "@/components/Common/InputElement/InputElement";
 import ToggleRow from "@/components/Common/ToggleRow/ToggleRow";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
+import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
+import SummaryList from "@/components/Summary/SummaryList/SummaryList";
 import ProgressChart, { BarData } from "@/components/Charts/ProgressChart";
 import { amountInWords } from "@/helpers/words";
 import { useCurrency } from "@/contexts/currency";
@@ -21,10 +23,8 @@ import type {
   FieldDef,
   FieldValues,
   NumberField,
-  ResultValue,
 } from "./types";
 
-import bannerStyles from "@/components/Summary/AmountBanner/AmountBanner.module.css";
 import styles from "./CalculatorEngine.module.css";
 
 const PART_COLOURS = [
@@ -76,58 +76,34 @@ const NumberInput = ({
   />
 );
 
-const Figure = ({ item }: { item: ResultValue }) => {
-  const { formatAmount } = useCurrency();
-  return (
-    <span
-      className={classnames({
-        [styles.gain]: item.tone === "gain",
-        [styles.loss]: item.tone === "loss",
-      })}
-    >
-      {formatValue(item.value, item.format, formatAmount)}
-    </span>
-  );
-};
+const TONES = { gain: "success", loss: "danger" } as const;
 
 const ResultBanner = ({ result }: { result: CalcResult }) => {
   const { formatAmount, currency } = useCurrency();
   const { headline, stats } = result;
-  const words =
-    headline.format === "money" &&
-    typeof headline.value === "number" &&
-    headline.value > 0
-      ? amountInWords(Math.round(headline.value), currency)
-      : null;
 
   return (
-    <div
-      className={bannerStyles.banner}
-      aria-live="polite"
-      data-testid="result-banner"
-    >
-      <span className={bannerStyles.prefix}>{headline.label}</span>
-      <div className={bannerStyles.amount}>
-        <span>
-          {formatValue(headline.value, headline.format, formatAmount)}
-        </span>
-      </div>
-      {words && <div className={bannerStyles.caption}>{words}</div>}
-      {!!stats?.length && (
-        <dl className={bannerStyles.stats}>
-          {stats.map((stat) => (
-            <div key={stat.label} className={bannerStyles.stat}>
-              <dt>{stat.label}</dt>
-              <dd>{formatValue(stat.value, stat.format, formatAmount)}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </div>
+    <AmountBanner
+      testId="result-banner"
+      prefix={headline.label}
+      display={formatValue(headline.value, headline.format, formatAmount)}
+      caption={
+        headline.format === "money" &&
+        typeof headline.value === "number" &&
+        headline.value > 0
+          ? amountInWords(Math.round(headline.value), currency)
+          : undefined
+      }
+      stats={stats?.map((stat) => ({
+        label: stat.label,
+        value: formatValue(stat.value, stat.format, formatAmount),
+      }))}
+    />
   );
 };
 
 const Results = ({ result }: { result: CalcResult }) => {
+  const { formatAmount } = useCurrency();
   const barsData: BarData[] = useMemo(
     () =>
       (result.breakdown?.parts ?? []).map((part, index) => ({
@@ -144,14 +120,12 @@ const Results = ({ result }: { result: CalcResult }) => {
       <ResultBanner result={result} />
 
       {result.notice && (
-        <p
-          className={classnames(styles.notice, {
-            [styles.warning]: result.notice.tone === "warning",
-          })}
-          role={result.notice.tone === "warning" ? "alert" : "note"}
+        <Alert
+          urgency={result.notice.tone === "warning" ? "assertive" : "polite"}
+          tone={result.notice.tone === "warning" ? "warning" : "info"}
         >
           {result.notice.text}
-        </p>
+        </Alert>
       )}
 
       {(hasSummary || result.chart) && (
@@ -172,19 +146,15 @@ const Results = ({ result }: { result: CalcResult }) => {
               {!!result.details?.length && (
                 <div className={styles.blocks}>
                   {result.details.map((group) => (
-                    <div key={group.title} className={styles.block}>
-                      <h3 className={styles.blockTitle}>{group.title}</h3>
-                      <dl className={styles.rows}>
-                        {group.rows.map((row) => (
-                          <div key={row.label} className={styles.row}>
-                            <dt>{row.label}</dt>
-                            <dd>
-                              <Figure item={row} />
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </div>
+                    <SummaryList
+                      key={group.title}
+                      title={group.title}
+                      entries={group.rows.map((row) => ({
+                        label: row.label,
+                        value: formatValue(row.value, row.format, formatAmount),
+                        tone: row.tone && TONES[row.tone],
+                      }))}
+                    />
                   ))}
                 </div>
               )}
@@ -296,9 +266,9 @@ const CalculatorEngine = ({ definition }: Props) => {
   const results =
     "error" in outcome ? (
       <div className={styles.results}>
-        <p className={classnames(styles.notice, styles.warning)} role="alert">
+        <Alert tone="warning" urgency="assertive">
           {outcome.error}
-        </p>
+        </Alert>
       </div>
     ) : (
       <Results result={outcome} />

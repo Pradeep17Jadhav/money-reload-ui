@@ -3,7 +3,14 @@
 import { ReactNode, useState } from "react";
 import classnames from "classnames";
 
-import { ActionButton } from "@/components/Elements";
+import {
+  ActionButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@/components/Elements";
 import styles from "./Growth.module.css";
 
 export type ScheduleColumn<Row> = {
@@ -48,23 +55,27 @@ const ScheduleTable = <Row,>({
 
   return (
     <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">{periodLabel}</th>
+      <Table plain className={styles.table}>
+        <TableHead>
+          <TableRow>
+            <TableCell as="th" scope="col">
+              {periodLabel}
+            </TableCell>
             {columns.map((column) => (
-              <th key={column.key} scope="col">
+              <TableCell as="th" key={column.key} scope="col">
                 {column.label}
-              </th>
+              </TableCell>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {visible.map((row, index) => (
-            <tr key={rowKey(row, index)}>
-              <th scope="row">{period(row)}</th>
+            <TableRow key={rowKey(row, index)}>
+              <TableCell as="th" scope="row">
+                {period(row)}
+              </TableCell>
               {columns.map((column) => (
-                <td
+                <TableCell
                   key={column.key}
                   className={classnames({
                     [styles.gain]: column.tone === "gain",
@@ -73,12 +84,12 @@ const ScheduleTable = <Row,>({
                   })}
                 >
                   {column.render(row)}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {rows.length > previewRows && (
         <ActionButton
           variant="outline"

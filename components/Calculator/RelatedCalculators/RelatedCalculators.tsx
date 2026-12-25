@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ArrowUpRightIcon from "uireload/icons/ArrowUpRight";
+import PanelHead from "@/components/Common/PanelHead/PanelHead";
+import { LinkCard } from "@/components/Elements";
 import { useToolLinks } from "@/hooks/Navigation/useToolLinks";
 import { rememberCalculator } from "@/helpers/recentCalculators";
 import type { ToolLink } from "@/constants/tools";
@@ -45,31 +46,23 @@ const RelatedCalculators = () => {
 
   return (
     <section className={styles.related} aria-labelledby="related-heading">
-      <div className={styles.head}>
-        <h2 id="related-heading" className={styles.title}>
-          Try another calculator
-        </h2>
+      <PanelHead title="Try another calculator" titleId="related-heading">
         <Link href="/calculators" className={styles.all}>
           See all
         </Link>
-      </div>
+      </PanelHead>
       <ul className={styles.row}>
         {tools.map((tool) => {
           const Icon = tool.icon;
           return (
             <li key={tool.to}>
-              <Link href={tool.to} className={styles.card}>
-                <span className={styles.icon}>
-                  <Icon size="1.25rem" />
-                </span>
-                <span className={styles.text}>
-                  <span className={styles.label}>{tool.label}</span>
-                  <span className={styles.hint}>{tool.description}</span>
-                </span>
-                <ArrowUpRightIcon
-                  className={styles.arrow} size="1.25rem"
-                />
-              </Link>
+              <LinkCard
+                classNames={{ description: styles.hint, title: styles.label }}
+                description={tool.description}
+                href={tool.to}
+                icon={<Icon />}
+                title={tool.label}
+              />
             </li>
           );
         })}

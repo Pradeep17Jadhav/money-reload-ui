@@ -2,34 +2,7 @@
     composes: summaryStack from "../../Common/PageStyles/PageStyles.module.css";
 }
 
-.summaryTitle:not(:first-of-type) {
-    margin-top: var(--space-6);
-}
-
-.summaryTitle {
+.tableTitle {
     margin-bottom: var(--space-2);
-    font-size: var(--text-xl);
-    font-weight: 600;
-}
-
-.summaryDistribution {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-2) 0;
-    border-bottom: 1px solid var(--border-color);
-    font-size: var(--text-base);
-    line-height: var(--leading-normal);
-}
-
-.summaryDistribution:last-child {
-    border-bottom: 0;
-}
-
-.profit {
-    color: var(--profit);
-}
-
-.loss {
-    color: var(--loss);
+    font-size: var(--text-xs);
 }

@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import classnames from "classnames";
 import { BottomNav } from "uireload";
 import AppsFilledIcon from "uireload/icons/AppsFilled";
 import CloseIcon from "uireload/icons/Close";
@@ -10,6 +11,7 @@ import { Drawer, IconButton } from "@/components/Elements";
 import CalculateIcon from "uireload/icons/CalculatorOutlined";
 import {
   APP_NAV_PAGES,
+  NAVIGATION_PAGES,
   PATHS,
   groupNavPages,
   isActivePath,
@@ -31,7 +33,8 @@ const TAB_LABELS: Record<string, string> = {
 };
 
 /**
- * Every page, by group, and the way to the calculators, which have no group of their own. The
+ * Every page, by group, the way to the calculators, which have no group of their own, and the links of
+ * the footer, which is not shown at this width. The
  * overview is alone in its group and has a tab already.
  */
 const SHEET_GROUPS = [
@@ -44,6 +47,12 @@ const SHEET_GROUPS = [
   {
     group: "Tools",
     pages: [{ to: "/calculators", label: "Calculators", icon: CalculateIcon }],
+  },
+  {
+    group: "About",
+    pages: NAVIGATION_PAGES.filter((page) => page.group === "General").map(
+      ({ to, label, icon }) => ({ to, label, icon }),
+    ),
   },
 ];
 
@@ -58,6 +67,14 @@ const MobileTabBar = () => {
   const openMore = useCallback(() => setIsMoreOpen(true), []);
   const closeMore = useCallback(() => setIsMoreOpen(false), []);
 
+  /** Pressing the tab of the page that is open goes back to its top. */
+  const scrollUpIfHere = useCallback(
+    (to: string) => {
+      if (to === pathname) window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [pathname],
+  );
+
   const currentTab = MOBILE_TABS.find((page) =>
     isActivePath(pathname, page.to),
   );
@@ -65,7 +82,9 @@ const MobileTabBar = () => {
   return (
     <>
       <BottomNav
-        className={styles.bar}
+        className={classnames(styles.bar, { [styles.elsewhere]: !currentTab })}
+        data-tab-bar=""
+        onNavigate={scrollUpIfHere}
         label="Mobile navigation"
         linkComponent={Link}
         current={currentTab?.to ?? ""}

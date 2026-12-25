@@ -1,5 +1,7 @@
 import { ReactNode, Ref } from "react";
 import classnames from "classnames";
+import { SectionHeader } from "@/components/Elements";
+
 import styles from "./Section.module.css";
 
 type Props = {
@@ -38,13 +40,21 @@ const Section = ({
     ref={ref}
   >
     {(!!title?.length || actions) && (
-      <header className={styles.header}>
-        <div className={styles.heading}>
-          {!!title?.length && <h3 className={styles.title}>{title}</h3>}
-          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-        </div>
-        {actions && <div className={styles.actions}>{actions}</div>}
-      </header>
+      <SectionHeader
+        actions={actions}
+        className={styles.header}
+        classNames={{
+          actions: styles.actions,
+          copy: styles.heading,
+          description: styles.subtitle,
+          title: styles.title,
+        }}
+        description={subtitle || undefined}
+        layout="split"
+        size="sm"
+        title={title}
+        titleAs="h3"
+      />
     )}
     {children}
   </section>

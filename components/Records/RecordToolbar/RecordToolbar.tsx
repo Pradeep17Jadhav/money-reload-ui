@@ -1,7 +1,13 @@
 import { useCallback, useId, useState } from "react";
 import AddIcon from "uireload/icons/Add";
 import FilterListIcon from "uireload/icons/FilterList";
-import { Popover, SelectField, TextField } from "@/components/Elements";
+import {
+  ActionButton,
+  IconButton,
+  Popover,
+  SelectField,
+  TextField,
+} from "@/components/Elements";
 import type { SelectOption } from "@/constants/records";
 import { SEARCH_MAX_LENGTH } from "@/constants/records";
 import type { ListQuery } from "@/types/FinanceTypes";
@@ -151,9 +157,8 @@ const RecordToolbar = ({
        * Hidden entirely on a resource with no controls at all, rather than opening an empty
        * panel — a search box alone still counts as something to put behind it.
        */}
-      <button
+      <IconButton
         ref={setFilterButton}
-        type="button"
         className={
           activeFilterCount > 0 ? styles.filterButtonActive : styles.filterButton
         }
@@ -165,13 +170,13 @@ const RecordToolbar = ({
         }
         data-testid="records-filter-toggle"
       >
-        <FilterListIcon size="1.25rem" />
+        <FilterListIcon />
         {activeFilterCount > 0 && (
           <span className={styles.filterCount} data-testid="records-filter-count">
             {activeFilterCount}
           </span>
         )}
-      </button>
+      </IconButton>
 
       {monthYearFilter && (
         <div className={styles.monthYearGroup}>
@@ -303,15 +308,14 @@ const RecordToolbar = ({
          * a poor advertisement for a control that is usually not needed.
          */}
         <div className={styles.popoverFooter}>
-          <button
-            type="button"
-            className={styles.popoverClear}
+          <ActionButton
+            size="sm"
             onClick={onReset}
             disabled={!hasActiveFilters}
             data-testid="records-clear-filters"
           >
             Clear filters
-          </button>
+          </ActionButton>
         </div>
       </Popover>
 
@@ -319,26 +323,23 @@ const RecordToolbar = ({
 
       <div className={styles.actions}>
         {secondaryAction && (
-          <button
-            type="button"
-            className={styles.secondaryButton}
+          <ActionButton
+            variant="outline"
             onClick={secondaryAction.onClick}
             data-testid="records-secondary-action"
           >
             {secondaryAction.label}
-          </button>
+          </ActionButton>
         )}
-        <button
-          type="button"
-          className={styles.primaryButton}
+        <ActionButton
+          variant="solid"
           onClick={onAdd}
           data-testid="records-add"
+          data-floating-add=""
+          startIcon={<AddIcon />}
         >
-          <AddIcon size="1.25rem" />
-          <span className={monthYearFilter ? styles.addLabelTight : undefined}>
-            {addLabel}
-          </span>
-        </button>
+          <span>{addLabel}</span>
+        </ActionButton>
       </div>
     </div>
   );

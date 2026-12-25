@@ -1,6 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import PanelHead from "@/components/Common/PanelHead/PanelHead";
+import FactGrid, { type Fact } from "@/components/Common/FactGrid/FactGrid";
+import { useCallback, useState } from "react";
+import {
+  ActionButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@/components/Elements";
 import Link from "next/link";
 import DownloadIcon from "uireload/icons/Download";
 import InsightsOutlinedIcon from "uireload/icons/InsightsOutlined";
@@ -15,8 +25,8 @@ import {
 import { Money, SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import CategoryBars from "@/components/MutualFunds/CategoryBars";
 import ValueHistoryChart from "@/components/Portfolio/ValueHistoryChart";
-import { useAuth } from "@/contexts/authContext";
-import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import { formatDateOnly } from "@/helpers/dates";
 import { downloadText } from "@/helpers/download";
 import { formatPaise } from "@/helpers/money";
@@ -42,6 +52,14 @@ import stocksPage from "@/app/stocks/StocksPage.module.css";
 import tables from "@/app/stocks/[id]/StockDetailRoutePage.module.css";
 import styles from "@/components/Portfolio/Portfolio.module.css";
 
+const loadPortfolio = async (request: AuthedRequest) => {
+  const [overview, gains] = await Promise.all([
+    getPortfolioOverview(request),
+    getCapitalGains(request),
+  ]);
+  return { overview, gains };
+};
+
 const RANGES = [
   { value: "6mo", label: "6M" },
   { value: "1y", label: "1Y" },
@@ -49,38 +67,17 @@ const RANGES = [
   { value: "5y", label: "5Y" },
 ];
 
-const Term = ({
+const term = (label: string, totals: TermTotals, hint?: string): Fact => ({
   label,
-  totals,
-  hint,
-}: {
-  label: string;
-  totals: TermTotals;
-  hint?: string;
-}) => (
-  <div className={styles.term}>
-    <dt>{label}</dt>
-    <dd>
-      <SignedMoney paise={totals.gain} />
-      <small>
-        {formatPaise(totals.proceeds)} sold · cost {formatPaise(totals.cost)}
-        {hint ? ` · ${hint}` : ""}
-      </small>
-    </dd>
-  </div>
-);
+  value: <SignedMoney paise={totals.gain} />,
+  note: `${formatPaise(totals.proceeds)} sold · cost ${formatPaise(totals.cost)}${hint ? ` · ${hint}` : ""}`,
+});
 
-const Unrealised = ({ label, gain }: { label: string; gain: TermGain }) => (
-  <div className={styles.term}>
-    <dt>{label}</dt>
-    <dd>
-      <SignedMoney paise={gain.gain} />
-      <small>
-        {formatPaise(gain.currentValue)} now · cost {formatPaise(gain.invested)}
-      </small>
-    </dd>
-  </div>
-);
+const unrealised = (label: string, gain: TermGain): Fact => ({
+  label,
+  value: <SignedMoney paise={gain.gain} />,
+  note: `${formatPaise(gain.currentValue)} now · cost ${formatPaise(gain.invested)}`,
+});
 
 const hasAny = (...totals: TermTotals[]) =>
   totals.some((term) => term.proceeds !== 0 || term.gain !== 0);
@@ -89,91 +86,94 @@ const GainsYear = ({ year }: { year: CapitalGainsYear }) => (
   <div className={styles.yearCard} data-testid={`gains-${year.fy}`}>
     <div className={styles.yearHead}>
       <h3 className={styles.yearTitle}>{year.label}</h3>
-      <button
-        type="button"
-        className={stocksPage.ghostButton}
+      <ActionButton
+        size="sm"
+        variant="outline"
         onClick={() =>
           downloadText(
             `capital-gains-${year.label.replace(/\s+/g, "-")}.csv`,
             gainsYearToCsv(year),
           )
         }
+        startIcon={<DownloadIcon />}
       >
-        <DownloadIcon size="1.25rem" />
         <span>CSV</span>
-      </button>
+      </ActionButton>
     </div>
     {hasAny(year.equity.shortTerm, year.equity.longTerm) ? (
-      <dl className={styles.termGrid}>
-        <Term
-          label={`Equity short term (${year.equity.tax.shortTermRatePercent}%)`}
-          totals={year.equity.shortTerm}
-        />
-        <Term
-          label={`Equity long term (${year.equity.tax.longTermRatePercent}% above ${formatPaise(year.equity.tax.exemption)})`}
-          totals={year.equity.longTerm}
-        />
-        <div className={styles.term}>
-          <dt>Estimated equity tax</dt>
-          <dd data-testid={`gains-tax-${year.fy}`}>
-            {formatPaise(year.equity.tax.estimatedTax)}
-            <small>
-              Taxable: ST {formatPaise(year.equity.tax.taxableShortTerm)} · LT{" "}
-              {formatPaise(year.equity.tax.taxableLongTerm)}
-              {year.equity.tax.setOff > 0
-                ? ` · ${formatPaise(year.equity.tax.setOff)} loss set off`
-                : ""}
-            </small>
-          </dd>
-        </div>
-      </dl>
+      <FactGrid
+        className={styles.terms}
+        facts={[
+          term(
+            `Equity short term (${year.equity.tax.shortTermRatePercent}%)`,
+            year.equity.shortTerm,
+          ),
+          term(
+            `Equity long term (${year.equity.tax.longTermRatePercent}% above ${formatPaise(year.equity.tax.exemption)})`,
+            year.equity.longTerm,
+          ),
+          {
+            label: "Estimated equity tax",
+            value: formatPaise(year.equity.tax.estimatedTax),
+            testId: `gains-tax-${year.fy}`,
+            note: `Taxable: ST ${formatPaise(year.equity.tax.taxableShortTerm)} · LT ${formatPaise(year.equity.tax.taxableLongTerm)}${year.equity.tax.setOff > 0 ? ` · ${formatPaise(year.equity.tax.setOff)} loss set off` : ""}`,
+          },
+        ]}
+      />
     ) : null}
     {hasAny(year.other.shortTerm, year.other.longTerm) ? (
-      <dl className={styles.termGrid}>
-        <Term
-          label="Debt/other funds, short term"
-          totals={year.other.shortTerm}
-          hint="slab rate"
-        />
-        <Term
-          label="Debt/other funds, long term"
-          totals={year.other.longTerm}
-          hint="slab rate"
-        />
-      </dl>
+      <FactGrid
+        className={styles.terms}
+        facts={[
+          term(
+            "Debt/other funds, short term",
+            year.other.shortTerm,
+            "slab rate",
+          ),
+          term("Debt/other funds, long term", year.other.longTerm, "slab rate"),
+        ]}
+      />
     ) : null}
     <details className={styles.details}>
       <summary>
         {year.entries.length} matched sale{year.entries.length === 1 ? "" : "s"}
       </summary>
       <div className={tables.tableWrap}>
-        <table className={tables.table}>
-          <thead>
-            <tr>
-              <th scope="col">Holding</th>
-              <th scope="col">Bought</th>
-              <th scope="col">Sold</th>
-              <th scope="col" className={tables.numeric}>
+        <Table plain className={tables.table}>
+          <TableHead>
+            <TableRow>
+              <TableCell as="th" scope="col">
+                Holding
+              </TableCell>
+              <TableCell as="th" scope="col">
+                Bought
+              </TableCell>
+              <TableCell as="th" scope="col">
+                Sold
+              </TableCell>
+              <TableCell as="th" scope="col" className={tables.numeric}>
                 Qty
-              </th>
-              <th scope="col" className={tables.numeric}>
+              </TableCell>
+              <TableCell as="th" scope="col" className={tables.numeric}>
                 Cost
-              </th>
-              <th scope="col" className={tables.numeric}>
+              </TableCell>
+              <TableCell as="th" scope="col" className={tables.numeric}>
                 Proceeds
-              </th>
-              <th scope="col" className={tables.numeric}>
+              </TableCell>
+              <TableCell as="th" scope="col" className={tables.numeric}>
                 Gain
-              </th>
-              <th scope="col">Term</th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableCell>
+              <TableCell as="th" scope="col">
+                Term
+              </TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
             {year.entries.map((entry, index) => (
-              <tr
+              <TableRow
                 key={`${entry.holdingId}-${entry.buyDate}-${entry.sellDate}-${index}`}
               >
-                <td>
+                <TableCell>
                   <Link
                     href={`${entry.kind === "stock" ? PATHS.STOCKS : PATHS.MUTUAL_FUNDS}/${entry.holdingId}`}
                     className={shared.symbolLink}
@@ -182,24 +182,26 @@ const GainsYear = ({ year }: { year: CapitalGainsYear }) => (
                       ? entry.code
                       : (entry.name ?? entry.code)}
                   </Link>
-                </td>
-                <td>{formatDateOnly(entry.buyDate)}</td>
-                <td>{formatDateOnly(entry.sellDate)}</td>
-                <td className={tables.numeric}>{entry.quantity}</td>
-                <td className={tables.numeric}>
+                </TableCell>
+                <TableCell>{formatDateOnly(entry.buyDate)}</TableCell>
+                <TableCell>{formatDateOnly(entry.sellDate)}</TableCell>
+                <TableCell className={tables.numeric}>
+                  {entry.quantity}
+                </TableCell>
+                <TableCell className={tables.numeric}>
                   <Money paise={entry.cost} />
-                </td>
-                <td className={tables.numeric}>
+                </TableCell>
+                <TableCell className={tables.numeric}>
                   <Money paise={entry.proceeds} />
-                </td>
-                <td className={tables.numeric}>
+                </TableCell>
+                <TableCell className={tables.numeric}>
                   <SignedMoney paise={entry.gain} />
-                </td>
-                <td>{entry.longTerm ? "Long" : "Short"}</td>
-              </tr>
+                </TableCell>
+                <TableCell>{entry.longTerm ? "Long" : "Short"}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </details>
   </div>
@@ -210,50 +212,23 @@ const GainsYear = ({ year }: { year: CapitalGainsYear }) => (
  * capital gains by financial year with an estimated tax.
  */
 const PortfolioPage = () => {
-  const { authorisedRequest } = useAuth();
-  const [overview, setOverview] = useState<PortfolioOverview | null>(null);
-  const [gains, setGains] = useState<CapitalGainsReport | null>(null);
-  const [history, setHistory] = useState<PortfolioHistory | null>(null);
   const [range, setRange] = useState<HistoryRange>("1y");
-  const [historyLoading, setHistoryLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data, error } = useCachedRequest<{
+    overview: PortfolioOverview;
+    gains: CapitalGainsReport;
+  }>("portfolio.overview", loadPortfolio);
+  const overview = data?.overview ?? null;
+  const gains = data?.gains ?? null;
 
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      getPortfolioOverview(authorisedRequest),
-      getCapitalGains(authorisedRequest),
-    ])
-      .then(([nextOverview, nextGains]) => {
-        if (cancelled) return;
-        setOverview(nextOverview);
-        setGains(nextGains);
-      })
-      .catch((thrown: unknown) => {
-        if (!cancelled) setError(getAuthErrorCopy(thrown).banner);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [authorisedRequest]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setHistoryLoading(true);
-    getPortfolioHistory(authorisedRequest, range)
-      .then((next) => {
-        if (!cancelled) setHistory(next);
-      })
-      .catch(() => {
-        if (!cancelled) setHistory(null);
-      })
-      .finally(() => {
-        if (!cancelled) setHistoryLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [authorisedRequest, range]);
+  const loadHistory = useCallback(
+    (request: AuthedRequest) => getPortfolioHistory(request, range),
+    [range],
+  );
+  const { data: history, isLoading: historyLoading } =
+    useCachedRequest<PortfolioHistory>(
+      `portfolio.history::${range}`,
+      loadHistory,
+    );
 
   const comparison = history ? compareWithBenchmark(history.points) : null;
   const empty =
@@ -293,54 +268,56 @@ const PortfolioPage = () => {
                 className={shared.panel}
                 data-testid="portfolio-overview"
               >
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Overview</h2>
-                  <p className={shared.panelHint}>
-                    {overview.unpricedHoldings > 0
+                <PanelHead
+                  title="Overview"
+                  hint={
+                    overview.unpricedHoldings > 0
                       ? `${overview.unpricedHoldings} holding${overview.unpricedHoldings === 1 ? "" : "s"} without a price left out`
-                      : "At live prices and the latest NAVs"}
-                  </p>
-                </div>
-                <dl className={styles.compare}>
-                  <div>
-                    <dt>Current value</dt>
-                    <dd data-testid="portfolio-value">
-                      {formatPaise(overview.currentValue)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Invested</dt>
-                    <dd>{formatPaise(overview.invested)}</dd>
-                  </div>
-                  <div>
-                    <dt>Unrealised P&amp;L</dt>
-                    <dd>
-                      <SignedMoney paise={overview.pnl} />{" "}
-                      <SignedPercent value={overview.pnlPercent} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>XIRR</dt>
-                    <dd>
-                      {overview.xirrPercent === null ? (
-                        "-"
-                      ) : (
-                        <SignedPercent value={overview.xirrPercent} />
-                      )}
-                    </dd>
-                  </div>
-                </dl>
+                      : "At live prices and the latest NAVs"
+                  }
+                />
+                <FactGrid
+                  size="lg"
+                  facts={[
+                    {
+                      label: "Current value",
+                      value: formatPaise(overview.currentValue),
+                      testId: "portfolio-value",
+                    },
+                    {
+                      label: "Invested",
+                      value: formatPaise(overview.invested),
+                    },
+                    {
+                      label: "Unrealised P&L",
+                      value: (
+                        <>
+                          <SignedMoney paise={overview.pnl} />{" "}
+                          <SignedPercent value={overview.pnlPercent} />
+                        </>
+                      ),
+                    },
+                    {
+                      label: "XIRR",
+                      value:
+                        overview.xirrPercent === null ? (
+                          "-"
+                        ) : (
+                          <SignedPercent value={overview.xirrPercent} />
+                        ),
+                    },
+                  ]}
+                />
               </section>
 
               <div className={shared.grid2}>
                 <section className={shared.panel}>
-                  <div className={shared.panelHead}>
-                    <h2 className={shared.panelTitle}>Allocation</h2>
-                    <p className={shared.panelHint}>
-                      By asset, share of current value
-                    </p>
-                  </div>
+                  <PanelHead
+                    title="Allocation"
+                    hint="By asset, share of current value"
+                  />
                   <CategoryBars
+                    label="Current value by asset"
                     testId="allocation-by-asset"
                     slices={overview.byAsset.map((slice) => ({
                       key: slice.key,
@@ -351,13 +328,12 @@ const PortfolioPage = () => {
                   />
                 </section>
                 <section className={shared.panel}>
-                  <div className={shared.panelHead}>
-                    <h2 className={shared.panelTitle}>Largest holdings</h2>
-                    <p className={shared.panelHint}>
-                      Top {overview.byHolding.length}
-                    </p>
-                  </div>
+                  <PanelHead
+                    title="Largest holdings"
+                    hint={<>Top {overview.byHolding.length}</>}
+                  />
                   <CategoryBars
+                    label="Largest holdings"
                     testId="allocation-by-holding"
                     slices={overview.byHolding.map((slice) => ({
                       key: slice.key,
@@ -370,8 +346,7 @@ const PortfolioPage = () => {
               </div>
 
               <section className={shared.panel}>
-                <div className={shared.panelHead}>
-                  <h2 className={shared.panelTitle}>Growth vs NIFTY 50</h2>
+                <PanelHead title="Growth vs NIFTY 50">
                   <SegmentedTabs
                     options={RANGES}
                     value={range}
@@ -379,30 +354,27 @@ const PortfolioPage = () => {
                     align="start"
                     ariaLabel="History range"
                   />
-                </div>
+                </PanelHead>
                 {historyLoading ? (
                   <LoadingState label="Loading history" />
                 ) : history && history.points.length > 1 ? (
                   <>
                     <ValueHistoryChart points={history.points} />
                     {comparison ? (
-                      <dl
-                        className={styles.compare}
-                        data-testid="benchmark-compare"
-                      >
-                        <div>
-                          <dt>Your gain on what is held</dt>
-                          <dd>
-                            <SignedMoney paise={comparison.portfolio} />
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Same money in NIFTY 50</dt>
-                          <dd>
-                            <SignedMoney paise={comparison.benchmark} />
-                          </dd>
-                        </div>
-                      </dl>
+                      <FactGrid
+                        size="lg"
+                        testId="benchmark-compare"
+                        facts={[
+                          {
+                            label: "Your gain on what is held",
+                            value: <SignedMoney paise={comparison.portfolio} />,
+                          },
+                          {
+                            label: "Same money in NIFTY 50",
+                            value: <SignedMoney paise={comparison.benchmark} />,
+                          },
+                        ]}
+                      />
                     ) : null}
                     <p className={styles.disclaimer}>
                       The benchmark buys NIFTY 50 with the portfolio&apos;s
@@ -424,33 +396,38 @@ const PortfolioPage = () => {
 
           {gains && !empty ? (
             <section className={shared.panel} data-testid="capital-gains">
-              <div className={shared.panelHead}>
-                <h2 className={shared.panelTitle}>Capital gains</h2>
-                <p className={shared.panelHint}>
-                  {gains.currentYear.label}:{" "}
-                  {formatPaise(gains.currentYear.exemptionLeft)} of the equity
-                  LTCG exemption left
-                </p>
-              </div>
+              <PanelHead
+                title="Capital gains"
+                hint={
+                  <>
+                    {gains.currentYear.label}:{" "}
+                    {formatPaise(gains.currentYear.exemptionLeft)} of the equity
+                    LTCG exemption left
+                  </>
+                }
+              />
               <h3 className={styles.yearTitle}>If you sold everything today</h3>
-              <dl className={styles.termGrid}>
-                <Unrealised
-                  label="Equity, short term"
-                  gain={gains.unrealised.equity.shortTerm}
-                />
-                <Unrealised
-                  label="Equity, long term"
-                  gain={gains.unrealised.equity.longTerm}
-                />
-                <Unrealised
-                  label="Debt/other, short term"
-                  gain={gains.unrealised.other.shortTerm}
-                />
-                <Unrealised
-                  label="Debt/other, long term"
-                  gain={gains.unrealised.other.longTerm}
-                />
-              </dl>
+              <FactGrid
+                className={styles.terms}
+                facts={[
+                  unrealised(
+                    "Equity, short term",
+                    gains.unrealised.equity.shortTerm,
+                  ),
+                  unrealised(
+                    "Equity, long term",
+                    gains.unrealised.equity.longTerm,
+                  ),
+                  unrealised(
+                    "Debt/other, short term",
+                    gains.unrealised.other.shortTerm,
+                  ),
+                  unrealised(
+                    "Debt/other, long term",
+                    gains.unrealised.other.longTerm,
+                  ),
+                ]}
+              />
               {gains.years.length === 0 ? (
                 <p className={shared.muted}>
                   No sales or redemptions recorded yet.

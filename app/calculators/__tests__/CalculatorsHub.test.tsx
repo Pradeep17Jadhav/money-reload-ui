@@ -3,21 +3,13 @@ import CalculatorsHub from "../CalculatorsHub";
 import { buildHubTiles, MORE_TOOLS } from "../hubTiles";
 import { CALCULATOR_CATALOG } from "@/constants/calculatorCatalog";
 
-jest.mock("next/image", () => ({
-  __esModule: true,
-  default: ({ src, alt }: { src: string; alt: string }) => (
-    <img src={src} alt={alt} />
-  ),
-}));
-
 const configTiles = [
   {
     path: "/sip-calculator",
     label: "SIP Calculator",
-    imgSrc: "/sip.png",
     description: "Monthly investing",
   },
-  { path: "/new-tool", label: "New Tool", imgSrc: "/new.png" },
+  { path: "/new-tool", label: "New Tool" },
 ];
 
 const shelfNames = () =>
@@ -26,7 +18,7 @@ const shelfNames = () =>
     .map((heading) => heading.textContent);
 
 describe("buildHubTiles", () => {
-  it("lists every catalog calculator, using the config's label, image and copy when present", () => {
+  it("lists every catalog calculator, using the config's label and copy when present", () => {
     const tiles = buildHubTiles(configTiles);
     const sip = tiles.find((tile) => tile.path === "/sip-calculator");
     const ppf = tiles.find((tile) => tile.path === "/ppf-calculator");
@@ -34,7 +26,6 @@ describe("buildHubTiles", () => {
     expect(tiles).toHaveLength(CALCULATOR_CATALOG.length + 1);
     expect(sip).toMatchObject({
       label: "SIP Calculator",
-      imgSrc: "/sip.png",
       description: "Monthly investing",
       category: "Investing",
     });
@@ -43,8 +34,8 @@ describe("buildHubTiles", () => {
       category: "Saving",
       indiaOnly: true,
     });
-    expect(ppf?.imgSrc).toBeUndefined();
-    expect(ppf?.icon).toBeDefined();
+    // Every tile has an icon, also one the catalog does not know.
+    expect(tiles.every((tile) => tile.icon)).toBe(true);
   });
 
   it("keeps configured tiles the catalog does not know, under More tools", () => {
@@ -79,10 +70,10 @@ describe("CalculatorsHub", () => {
   it("filters to one category when its chip is pressed", () => {
     render(<CalculatorsHub configTiles={configTiles} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Retirement" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Retirement" }));
 
-    expect(screen.getByRole("button", { name: "Retirement" })).toHaveAttribute(
-      "aria-pressed",
+    expect(screen.getByRole("radio", { name: "Retirement" })).toHaveAttribute(
+      "aria-checked",
       "true",
     );
     expect(shelfNames()).toEqual(["Retirement"]);

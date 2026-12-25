@@ -1,4 +1,4 @@
-import { Spinner } from "@/components/Elements";
+import { ActionButton } from "@/components/Elements";
 import styles from "./AuthPanel.module.css";
 
 type Props = {
@@ -17,22 +17,17 @@ type Props = {
  * write, and shows the same spinner in the same place on every screen.
  */
 const AuthSubmitButton = ({ label, isSubmitting, disabled = false, form }: Props) => (
-  <button
+  <ActionButton
     type="submit"
     form={form}
     className={styles.submitButton}
-    disabled={disabled || isSubmitting}
-    aria-busy={isSubmitting}
+    disabled={disabled}
+    loading={isSubmitting}
+    size="lg"
+    variant="solid"
   >
-    {isSubmitting ? (
-      <>
-        <Spinner className={styles.spinner} size={18} label={label} />
-        <span>{label}</span>
-      </>
-    ) : (
-      <span>{label}</span>
-    )}
-  </button>
+    {label}
+  </ActionButton>
 );
 
 export default AuthSubmitButton;

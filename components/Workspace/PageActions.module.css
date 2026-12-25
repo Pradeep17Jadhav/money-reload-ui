@@ -6,43 +6,18 @@
 }
 
 .action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  box-shadow: var(--ring), var(--shadow-xs);
-  color: var(--foreground-secondary);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
+  --uir-button-height: 38px;
+  --uir-button-padding-inline: var(--space-4);
 }
 
-.action:hover {
-  color: var(--primary);
-}
-
-.action:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.action:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.danger:hover {
+.danger:hover:not([data-disabled]) {
+  border-color: var(--loss);
   color: var(--loss);
 }
 
 @media (max-width: 600px) {
   .actions {
+    width: 100%;
     flex-wrap: nowrap;
     min-width: 0;
   }
@@ -61,7 +36,7 @@
   }
 
   /* Words over pictures, where both do not fit. */
-  .action:not(:first-child):not(.more) svg {
+  .action:not(:first-child):not(.more) :global(.uir-button__icon) {
     display: none;
   }
 
@@ -72,8 +47,20 @@
 }
 
 @media (max-width: 360px) {
+  .actions {
+    gap: var(--space-1);
+  }
+
+  .action:first-child,
+  .more {
+    flex-basis: 40px;
+    min-width: 0;
+  }
+
   .action {
+    --uir-button-font-size: 0.75rem;
+
     padding: var(--space-1);
-    font-size: var(--text-xs);
+    letter-spacing: -0.02em;
   }
 }

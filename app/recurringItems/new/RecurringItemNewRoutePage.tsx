@@ -119,7 +119,8 @@ const RecurringItemNewPage = () => {
       <StepShell
         title="New recurring expense"
         step={step}
-        totalSteps={3}
+        steps={["Schedule", "Amount and payee", "Reminders"]}
+        onStepChange={setStep}
         footer={
           <>
             {step > 1 && (

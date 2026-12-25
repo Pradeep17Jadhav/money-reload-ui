@@ -1,8 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
-import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { getFundPortfolio } from "@/services/finance/mutualFunds";
 import type { FundPortfolio } from "@/types/MutualFundTypes";
 
@@ -11,27 +9,10 @@ import type { FundPortfolio } from "@/types/MutualFundTypes";
  * unlike stocks this does not poll; `refetch` reloads after a change.
  */
 export const useFundPortfolio = () => {
-  const { authorisedRequest } = useAuth();
-  const [portfolio, setPortfolio] = useState<FundPortfolio | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const requestRef = useRef(authorisedRequest);
-  requestRef.current = authorisedRequest;
+  const { data, isLoading, error, refetch } = useCachedRequest<FundPortfolio>(
+    "funds.portfolio",
+    getFundPortfolio,
+  );
 
-  const load = useCallback(async () => {
-    try {
-      setPortfolio(await getFundPortfolio(requestRef.current));
-      setError(null);
-    } catch (thrown) {
-      setError(getAuthErrorCopy(thrown).banner);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  return { portfolio, isLoading, error, refetch: load };
+  return { portfolio: data, isLoading, error, refetch };
 };

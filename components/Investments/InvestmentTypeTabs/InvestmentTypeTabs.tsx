@@ -1,9 +1,12 @@
 "use client";
 
+import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import { labelForEnumValue } from "@/constants/investments";
 import type { InvestmentType } from "@/types/FinanceTypes";
 
 import styles from "./InvestmentTypeTabs.module.css";
+
+const EVERYTHING = "everything";
 
 type Props = {
   /** The types the user actually holds, so no empty tab is ever offered. */
@@ -29,37 +32,26 @@ const InvestmentTypeTabs = ({ typesPresent, selected, onSelect }: Props) => {
     return null;
   }
 
-  const showEverything = typesPresent.length > 1;
+  const options = typesPresent.map((type) => ({
+    value: type as string,
+    label: labelForEnumValue(type),
+  }));
 
   return (
-    <div className={styles.tabs} role="tablist" aria-label="Kind of holding">
-      {showEverything && (
-        <button
-          type="button"
-          role="tab"
-          aria-selected={selected === null}
-          className={selected === null ? styles.tabActive : styles.tab}
-          onClick={() => onSelect(null)}
-          data-testid="investment-tab-all"
-        >
-          Everything
-        </button>
-      )}
-
-      {typesPresent.map((type) => (
-        <button
-          key={type}
-          type="button"
-          role="tab"
-          aria-selected={selected === type}
-          className={selected === type ? styles.tabActive : styles.tab}
-          onClick={() => onSelect(type)}
-          data-testid={`investment-tab-${type}`}
-        >
-          {labelForEnumValue(type)}
-        </button>
-      ))}
-    </div>
+    <SegmentedTabs
+      align="start"
+      ariaLabel="Kind of holding"
+      className={styles.tabs}
+      onChange={(value) =>
+        onSelect(value === EVERYTHING ? null : (value as InvestmentType))
+      }
+      options={
+        options.length > 1
+          ? [{ value: EVERYTHING, label: "Everything" }, ...options]
+          : options
+      }
+      value={selected ?? EVERYTHING}
+    />
   );
 };
 

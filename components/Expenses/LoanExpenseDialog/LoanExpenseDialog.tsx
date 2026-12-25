@@ -1,13 +1,14 @@
 "use client";
 
+import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ActionButton,
   Checkbox,
   DialogActions,
   DialogContent,
   DialogTitle,
   SelectField,
-  Spinner,
   TextField,
 } from "@/components/Elements";
 import dayjs from "dayjs";
@@ -375,25 +376,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
         {derived && (
           <div className={styles.derived} data-testid="expense-derived">
             <p className={styles.derivedTitle}>From {selectedLoan?.title}</p>
-            <dl className={styles.derivedGrid}>
-              <div>
-                <dt>Instalment</dt>
-                <dd>{formatPaise(derived.amount)}</dd>
-              </div>
-              <div>
-                <dt>Filed as</dt>
-                {/*
-                  * From the same humaniser the table uses, rather than a literal. Hardcoding
-                  * "Instalment" here had the dialog disagreeing with the column it writes
-                  * into — one L short, and a second spelling of the same word.
-                 */}
-                <dd>{labelForEnumValue(ExpenseCategory.INSTALLMENT)}</dd>
-              </div>
-              <div>
-                <dt>Month</dt>
-                <dd>{derived.month}</dd>
-              </div>
-            </dl>
+            <FactGrid facts={[{ label: "Instalment", value: formatPaise(derived.amount) }, { label: "Filed as", value: labelForEnumValue(ExpenseCategory.INSTALLMENT) }, { label: "Month", value: derived.month }]} />
           </div>
         )}
 
@@ -453,27 +436,25 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       </DialogContent>
 
       <DialogActions className={styles.actions}>
-        <button
-          type="button"
-          className={styles.secondaryButton}
+        <ActionButton
+          variant="outline"
           onClick={onClose}
           disabled={isSaving}
           data-testid="expense-cancel"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          className={styles.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           onClick={() => {
             void handleSave();
           }}
           disabled={isSaving}
           data-testid="expense-save"
+          loading={isSaving}
         >
-          {isSaving && <Spinner size={16} label="Saving" />}
           Save changes
-        </button>
+        </ActionButton>
       </DialogActions>
     </AppDialog>
   );

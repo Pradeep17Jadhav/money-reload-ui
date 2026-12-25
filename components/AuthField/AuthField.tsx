@@ -69,7 +69,10 @@ const AuthField = ({
     // Always filled, so the slot reserves its height when there is no message to show.
     // `error` gives the input `aria-invalid` and points `aria-describedby` at this element.
     helperText: (
-      <span className={messageClassName}>
+      <span
+        className={messageClassName}
+        data-empty-message={!(error || helperText) || undefined}
+      >
         {error || helperText || "\u00a0"}
       </span>
     ),

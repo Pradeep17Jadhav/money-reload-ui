@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@/components/Elements";
 import Link from "next/link";
 import { Money, SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import { formatNav, formatUnits } from "@/sdk/finance/mutualFunds";
@@ -19,43 +26,46 @@ const FundsTable = ({ funds }: { funds: FundHolding[] }) => {
   );
   return (
     <div className={styles.tableWrap}>
-      <table
+      <Table
+        plain
         className={`${styles.table} ${compact.stacked}`}
         data-testid="funds-table"
       >
-        <thead>
-          <tr>
-            <th scope="col">Fund</th>
-            <th scope="col" className={styles.numeric}>
+        <TableHead>
+          <TableRow>
+            <TableCell as="th" scope="col">
+              Fund
+            </TableCell>
+            <TableCell as="th" scope="col" className={styles.numeric}>
               Units
-            </th>
-            <th scope="col" className={styles.numeric}>
+            </TableCell>
+            <TableCell as="th" scope="col" className={styles.numeric}>
               Avg NAV
-            </th>
-            <th scope="col" className={styles.numeric}>
+            </TableCell>
+            <TableCell as="th" scope="col" className={styles.numeric}>
               NAV
-            </th>
-            <th scope="col" className={styles.numeric}>
+            </TableCell>
+            <TableCell as="th" scope="col" className={styles.numeric}>
               Invested
-            </th>
-            <th scope="col" className={styles.numeric}>
+            </TableCell>
+            <TableCell as="th" scope="col" className={styles.numeric}>
               Current
-            </th>
-            <th scope="col" className={styles.numeric}>
+            </TableCell>
+            <TableCell as="th" scope="col" className={styles.numeric}>
               P&amp;L
-            </th>
-            <th scope="col" className={styles.numeric}>
+            </TableCell>
+            <TableCell as="th" scope="col" className={styles.numeric}>
               Day
-            </th>
-            <th scope="col" className={styles.numeric}>
+            </TableCell>
+            <TableCell as="th" scope="col" className={styles.numeric}>
               XIRR
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {sorted.map((fund) => (
-            <tr key={fund.id}>
-              <td data-label="Fund">
+            <TableRow key={fund.id}>
+              <TableCell data-label="Fund">
                 <Link
                   href={`${PATHS.MUTUAL_FUNDS}/${fund.id}`}
                   className={shared.symbolLink}
@@ -66,14 +76,14 @@ const FundsTable = ({ funds }: { funds: FundHolding[] }) => {
                       `Scheme ${fund.schemeCode}`}
                   </span>
                 </Link>
-              </td>
-              <td data-label="Units" className={styles.numeric}>
+              </TableCell>
+              <TableCell data-label="Units" className={styles.numeric}>
                 {formatUnits(fund.figures.units)}
-              </td>
-              <td data-label="Avg NAV" className={styles.numeric}>
+              </TableCell>
+              <TableCell data-label="Avg NAV" className={styles.numeric}>
                 {formatNav(fund.figures.averageNav)}
-              </td>
-              <td data-label="NAV" className={styles.numeric}>
+              </TableCell>
+              <TableCell data-label="NAV" className={styles.numeric}>
                 {fund.nav ? (
                   <span title={`NAV of ${fund.nav.navDate}`}>
                     {formatNav(fund.nav.nav)}
@@ -81,31 +91,31 @@ const FundsTable = ({ funds }: { funds: FundHolding[] }) => {
                 ) : (
                   <span className={shared.muted}>No NAV</span>
                 )}
-              </td>
-              <td data-label="Invested" className={styles.numeric}>
+              </TableCell>
+              <TableCell data-label="Invested" className={styles.numeric}>
                 <Money paise={fund.figures.invested} />
-              </td>
-              <td data-label="Current" className={styles.numeric}>
+              </TableCell>
+              <TableCell data-label="Current" className={styles.numeric}>
                 <Money paise={fund.figures.currentValue} />
-              </td>
-              <td data-label="P&L" className={styles.numeric}>
+              </TableCell>
+              <TableCell data-label="P&L" className={styles.numeric}>
                 <SignedMoney paise={fund.figures.pnl} />{" "}
                 <SignedPercent value={fund.figures.pnlPercent} />
-              </td>
-              <td data-label="Day" className={styles.numeric}>
+              </TableCell>
+              <TableCell data-label="Day" className={styles.numeric}>
                 <SignedMoney paise={fund.figures.totalDayChange} />
-              </td>
-              <td data-label="XIRR" className={styles.numeric}>
+              </TableCell>
+              <TableCell data-label="XIRR" className={styles.numeric}>
                 {fund.figures.xirrPercent === null ? (
                   <span className={shared.muted}>-</span>
                 ) : (
                   <SignedPercent value={fund.figures.xirrPercent} />
                 )}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 };

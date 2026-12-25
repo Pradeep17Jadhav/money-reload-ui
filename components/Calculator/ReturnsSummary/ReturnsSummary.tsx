@@ -2,8 +2,7 @@
 
 import { Ref, useMemo } from "react";
 import Section from "@/components/Section/Section";
-import SummaryBlock from "@/components/Summary/SummaryBlock/SummaryBlock";
-import SummaryItem from "@/components/Summary/SummaryItem/SummaryItem";
+import SummaryList from "@/components/Summary/SummaryList/SummaryList";
 import AmountBanner from "@/components/Summary/AmountBanner/AmountBanner";
 import ProgressChart, { BarData } from "@/components/Charts/ProgressChart";
 import GrowthChart from "@/components/Calculator/Growth/GrowthChart";
@@ -103,27 +102,22 @@ const ReturnsSummary = ({
             centerLabel="Maturity"
           />
           <div className={styles.blocks}>
-            <SummaryBlock title="Investment Details">
-              {investmentLines.map((line) => (
-                <SummaryItem
-                  key={line.label}
-                  left={line.label}
-                  right={line.value}
-                />
-              ))}
-            </SummaryBlock>
+            <SummaryList title="Investment Details" entries={investmentLines} />
             {showResults && (
-              <SummaryBlock title="Profit Details">
-                <SummaryItem
-                  left={`Total ${returnsLabel}`}
-                  right={formatAmount(returns)}
-                  profit={returns > 0}
-                />
-                <SummaryItem
-                  left="Investment Multiplied"
-                  right={`${timesMultiplied} times`}
-                />
-              </SummaryBlock>
+              <SummaryList
+                title="Profit Details"
+                entries={[
+                  {
+                    label: `Total ${returnsLabel}`,
+                    value: formatAmount(returns),
+                    tone: returns > 0 ? "success" : undefined,
+                  },
+                  {
+                    label: "Investment Multiplied",
+                    value: `${timesMultiplied} times`,
+                  },
+                ]}
+              />
             )}
           </div>
         </Section>

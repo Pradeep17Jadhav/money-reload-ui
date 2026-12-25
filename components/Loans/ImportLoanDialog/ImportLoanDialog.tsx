@@ -1,7 +1,9 @@
 "use client";
 
+import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ActionButton,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -471,36 +473,8 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
             <p className={styles.derivedTitle}>
               From the calculation, at {projection.activeMonth.format("MMMM YYYY")}
             </p>
-            <dl className={styles.derivedGrid}>
-              <div>
-                <dt>Amount disbursed</dt>
-                <dd>{(projection.principal / 100).toLocaleString("en-IN")}</dd>
-              </div>
-              <div>
-                <dt>Rate of interest</dt>
-                {/*
-                 * Through `formatPercent`, not interpolated raw. The raw form read `8%` or
-                 * `8.5%`, so this panel and the loan's own Rate column quoted the same figure at
-                 * two different precisions.
-                 */}
-                <dd>{formatPercent(projection.interestRate)}</dd>
-              </div>
-              <div>
-                <dt>EMI</dt>
-                <dd>{Math.round(projection.emi / 100).toLocaleString("en-IN")}</dd>
-              </div>
-              <div>
-                <dt>Ends</dt>
-                <dd>{projection.endMonth.format("MMM YYYY")}</dd>
-              </div>
-              <div>
-                <dt>Tenure</dt>
-                <dd>
-                  {Math.floor(projection.tenureMonths / 12)}y{" "}
-                  {projection.tenureMonths % 12}m
-                </dd>
-              </div>
-            </dl>
+            <FactGrid facts={[{ label: "Amount disbursed", value: (projection.principal / 100).toLocaleString("en-IN") }, { label: "Rate of interest", value: formatPercent(projection.interestRate) }, { label: "EMI", value: Math.round(projection.emi / 100).toLocaleString("en-IN") }, { label: "Ends", value: projection.endMonth.format("MMM YYYY") }, { label: "Tenure", value: <>{Math.floor(projection.tenureMonths / 12)}y{" "}
+                  {projection.tenureMonths % 12}m</> }]} />
           </div>
         )}
 
@@ -628,18 +602,16 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
       </DialogContent>
 
       <DialogActions className={styles.actions}>
-        <button
-          type="button"
-          className={styles.secondaryButton}
+        <ActionButton
+          variant="outline"
           onClick={onClose}
           disabled={isSaving}
           data-testid="import-cancel"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          className={styles.primaryButton}
+        </ActionButton>
+        <ActionButton
+          variant="solid"
           onClick={() => {
             void handleSave();
           }}
@@ -650,10 +622,10 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
            */
           disabled={isSaving || (!isEditing && !selected)}
           data-testid="import-save"
+          loading={isSaving}
         >
-          {isSaving && <Spinner size={16} label="Saving" />}
           {isEditing ? "Save changes" : "Import loan"}
-        </button>
+        </ActionButton>
       </DialogActions>
     </AppDialog>
   );

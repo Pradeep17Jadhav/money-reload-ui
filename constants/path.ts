@@ -341,6 +341,29 @@ export const isAppRoute = (pathname: string | null | undefined) =>
 /** Routes that never get the signed-in frame, even with a session: the auth screens. */
 const FRAMELESS_ROUTES = [LOGIN_PATH, REGISTER_PATH];
 
+/** Public pages people browse from, where the footer doubles as a site map. */
+const FULL_FOOTER_ROUTES: string[] = [
+  PATHS.HOME_PAGE,
+  "/calculators",
+  PATHS.BLOG,
+  PATHS.ABOUT_US,
+];
+
+export type FooterVariant = "full" | "compact";
+
+/**
+ * The footer a signed-out visitor gets: the site map on the pages above, one line on every page
+ * with a job of its own (a calculator, an article, a policy). None on the sign-in screens, whose
+ * card has the legal links already, and none on a workspace route, which only shows a progress
+ * message until the session is known.
+ */
+export const getFooterVariant = (
+  pathname: string | null | undefined,
+): FooterVariant | null => {
+  if (isAppRoute(pathname) || !showsAppFrame(pathname)) return null;
+  return FULL_FOOTER_ROUTES.includes(pathname ?? "") ? "full" : "compact";
+};
+
 /**
  * Whether a signed-in visitor sees the app frame (sidebar, top bar, tab bar) on a route.
  *

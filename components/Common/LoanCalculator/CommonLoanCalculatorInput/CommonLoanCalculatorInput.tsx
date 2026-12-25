@@ -1,9 +1,12 @@
 "use client";
 
 import { ChangeEvent } from "react";
+import { Alert, Label } from "uireload";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
-import { MonthField } from "@/components/Elements";
+import BookmarkAddOutlinedIcon from "uireload/icons/BookmarkAddOutlined";
+import { ActionButton, MonthField } from "@/components/Elements";
+import { useAuth } from "@/contexts/authContext";
 import Section from "@/components/Section/Section";
 import { useAmountSelection } from "@/hooks/Loan/useLoanSelection";
 import { LoanCalculatorType, Tenure } from "@/types/ConfigTypes";
@@ -128,6 +131,7 @@ const CommonLoanCalculatorInput = ({
   minimumEmi = 0,
 }: Props) => {
   const { formatAmount } = useCurrency();
+  const { isSignedIn } = useAuth();
 
   const {
     isActiveLoanAmountButton,
@@ -165,13 +169,22 @@ const CommonLoanCalculatorInput = ({
   return (
     <Section
       title={labels[loanCalculatorType].title}
-      subtitle="Pick what to work out, then fill in the rest."
+      actions={
+        // Saving needs a session, so the option only exists for a signed-in user.
+        isSignedIn && (
+          <ActionButton
+            size="sm"
+            variant="outline"
+            startIcon={<BookmarkAddOutlinedIcon />}
+            onClick={onSaveCalculations}
+          >
+            Save
+          </ActionButton>
+        )
+      }
     >
       {onSolveForChange && (
         <div className={styles.solveFor}>
-          <span className={styles.solveForLabel} id="loan-solve-for-label">
-            Calculate
-          </span>
           <SegmentedTabs
             options={SOLVE_OPTIONS}
             value={solveFor}
@@ -270,18 +283,30 @@ const CommonLoanCalculatorInput = ({
       )}
 
       {errorCopy && (
-        <p className={styles.solveError} role="alert">
+        <Alert
+          className={styles.solveError}
+          urgency="assertive"
+          size="sm"
+          tone="danger"
+        >
           {errorCopy}
-        </p>
+        </Alert>
       )}
 
       {/* A month, not a day: the schedule is built in whole months, so offering a day would
           imply a precision the calculation does not have. */}
       <div className={styles.startMonthField} data-testid="loan-start-month">
+        <Label
+          className={styles.startMonthLabel}
+          htmlFor="loan-start-month-field"
+        >
+          Start month
+        </Label>
         <MonthField
+          id="loan-start-month-field"
+          className={styles.startMonthInput}
           clearable={false}
           fullWidth
-          label="Start month"
           max={dayjs().format("YYYY-MM")}
           onValueChange={(month) =>
             handleStartMonthChange(month ? dayjs(`${month}-01`) : null)
@@ -290,7 +315,7 @@ const CommonLoanCalculatorInput = ({
         />
       </div>
 
-      <PrepaymentInputElement onSaveCalculations={onSaveCalculations} />
+      <PrepaymentInputElement />
 
       <ViewResultsButton onClick={calculate} disabled={!isValidForm} />
     </Section>

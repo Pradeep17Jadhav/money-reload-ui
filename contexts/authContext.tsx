@@ -40,6 +40,7 @@ import {
 import { ApiError, authRequest } from "@/services/apiClient";
 import { AUTH_STORAGE_KEY } from "@/services/auth/tokenStorage";
 import { getSessionRestoreMessage } from "@/helpers/apiErrors";
+import { setCacheOwner } from "@/helpers/localCache";
 import { PATHS } from "@/constants/path";
 
 /** Renew a little before the access token actually lapses. */
@@ -147,6 +148,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     clearRefreshTimer();
     retryCountRef.current = 0;
     clearSession();
+    setCacheOwner(null);
     setState({ ...INITIAL_STATE, status: "unauthenticated", sessionRestoreMessage: message });
     const current = pathnameRef.current;
     if (current !== PATHS.LOGIN && current !== PATHS.REGISTER) {
@@ -155,6 +157,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [clearRefreshTimer, router]);
 
   const adoptSession = useCallback((user: AuthUser) => {
+    // Before the state change, so the pages it mounts read this user's data and no one else's.
+    setCacheOwner(user.id);
     retryCountRef.current = 0;
     setState({
       status: "authenticated",
@@ -191,6 +195,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // nothing stored, so an anonymous visitor makes no request at all.
   useEffect(() => {
     if (!getStoredTokens()) {
+      setCacheOwner(null);
       setState({ ...INITIAL_STATE, status: "unauthenticated" });
       return;
     }

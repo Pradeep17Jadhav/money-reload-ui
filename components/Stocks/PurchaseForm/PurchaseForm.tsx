@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SelectField } from "@/components/Elements";
+import { ActionButton, SelectField } from "@/components/Elements";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { FormStack } from "@/components/Workspace";
 import { useAuth } from "@/contexts/authContext";
@@ -110,21 +110,13 @@ const PurchaseForm = ({ onSaved, onCancel }: Props) => {
       </FormStack>
       <div className={dialogStyles.actions}>
         {onCancel ? (
-          <button
-            type="button"
-            className={dialogStyles.secondaryButton}
-            onClick={onCancel}
-          >
+          <ActionButton variant="outline" onClick={onCancel}>
             Cancel
-          </button>
+          </ActionButton>
         ) : null}
-        <button
-          type="submit"
-          className={dialogStyles.primaryButton}
-          disabled={saving}
-        >
+        <ActionButton type="submit" variant="solid" disabled={saving}>
           {saving ? "Saving…" : "Save purchase"}
-        </button>
+        </ActionButton>
       </div>
     </form>
   );

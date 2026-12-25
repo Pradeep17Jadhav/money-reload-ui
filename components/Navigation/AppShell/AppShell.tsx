@@ -15,8 +15,9 @@ type Props = {
 };
 
 /**
- * The signed-in frame: a fixed ink sidebar, a sticky top bar with search, the page, a
- * compact footer, and the tab bar on phones. Content is fluid, so wide monitors use their
+ * The signed-in frame: a fixed ink sidebar, a top bar with search, the page, and a compact
+ * footer. Below the desktop width the tab bar replaces the sidebar and the footer; its "More"
+ * sheet has the footer's links. Content is fluid, so wide monitors use their
  * width instead of a centred column.
  */
 const AppShell = ({ children }: Props) => {
@@ -32,7 +33,9 @@ const AppShell = ({ children }: Props) => {
           <div className={styles.content} id="content">
             {children}
           </div>
-          <Footer variant="compact" />
+          <div className={styles.footer}>
+            <Footer variant="compact" />
+          </div>
         </div>
         <MobileTabBar />
       </div>

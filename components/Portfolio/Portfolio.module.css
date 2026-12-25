@@ -31,25 +31,6 @@
   border-radius: 2px;
 }
 
-.compare {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm, 14px);
-}
-
-.compare dt {
-  color: var(--foreground-secondary);
-  font-size: var(--text-xs, 12px);
-}
-
-.compare dd {
-  margin: 0;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 .yearCard {
   border-top: 1px solid var(--border-color);
   padding-top: var(--space-3);
@@ -69,35 +50,16 @@
   font-size: var(--text-md, 16px);
 }
 
-.termGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+.terms {
   gap: var(--space-3);
   margin: var(--space-2) 0;
 }
 
-.term {
+.terms > * {
   padding: var(--space-2) var(--space-3);
-  border-radius: 10px;
-  background: var(--surface-muted, transparent);
   border: 1px solid var(--border-color);
-}
-
-.term dt {
-  font-size: var(--text-xs, 12px);
-  color: var(--foreground-secondary);
-}
-
-.term dd {
-  margin: 2px 0 0;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.term small {
-  display: block;
-  font-weight: 400;
-  color: var(--foreground-secondary);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
 }
 
 .disclaimer {
@@ -116,12 +78,5 @@
 @media (max-width: 600px) {
   .chartArea {
     height: 220px;
-  }
-
-  .compare,
-  .termGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
   }
 }

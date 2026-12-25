@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useAuth } from "@/contexts/authContext";
+import { useMemo } from "react";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { listLoans } from "@/services/finance/records";
+import type { AuthedRequest } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
 import { isImportedLoan } from "@/components/Loans/useImportedLoanFigures";
@@ -37,6 +38,11 @@ const EMPTY: LoanTotals = {
   error: null,
 };
 
+const NO_LOANS: Loan[] = [];
+
+const loadLoans = async (request: AuthedRequest) =>
+  (await listLoans(request, { limit: MAX_PAGE_LIMIT })).items;
+
 /**
  * Totals computed in the browser, across every loan the user holds.
  *
@@ -50,48 +56,12 @@ const EMPTY: LoanTotals = {
  * loans there are, so a shortfall is visible rather than inferred.
  */
 export const useLoanTotals = (reloadToken = 0): LoanTotals => {
-    const { authorisedRequest } = useAuth();
-    const [loans, setLoans] = useState<Loan[]>([]);
-    const [isLoadingList, setIsLoadingList] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        let cancelled = false;
-
-        const run = async () => {
-            setIsLoadingList(true);
-            setError(null);
-
-            try {
-                const { items } = await listLoans(authorisedRequest, {
-                    limit: MAX_PAGE_LIMIT,
-                });
-
-                if (!cancelled) {
-                    setLoans(items);
-                }
-            } catch (thrown) {
-                if (!cancelled) {
-                    setLoans([]);
-                    setError(
-                        thrown instanceof Error
-                            ? thrown.message
-                            : "We could not read your loans."
-                    );
-                }
-            } finally {
-                if (!cancelled) {
-                    setIsLoadingList(false);
-                }
-            }
-        };
-
-        void run();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [authorisedRequest, reloadToken]);
+    const { data, isLoading: isLoadingList, error } = useCachedRequest(
+        "loans.all",
+        loadLoans,
+        reloadToken
+    );
+    const loans = data ?? NO_LOANS;
 
     const { figuresFor, isResolving, unresolved } = useImportedLoanFigures(
         loans,

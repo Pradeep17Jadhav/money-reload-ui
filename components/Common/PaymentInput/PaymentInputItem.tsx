@@ -1,4 +1,4 @@
-import { ChangeEvent, useCallback } from "react";
+import { ChangeEvent, ReactNode, useCallback } from "react";
 import { MonthField, SelectField, TextField } from "@/components/Elements";
 import dayjs, { Dayjs } from "dayjs";
 import classnames from "classnames";
@@ -18,6 +18,8 @@ type Props = {
   intervalLabel: string;
   interval: PrepaymentInterval;
   size?: "small" | "medium";
+  /** A control for the whole row, such as a remove button. */
+  action?: ReactNode;
   onDateChange: (value: Dayjs) => void;
   onAmountChange: (amount: number) => void;
   onIntervalChange: (interval: PrepaymentInterval) => void;
@@ -32,6 +34,7 @@ const PaymentInputItem = ({
   intervalLabel,
   interval,
   size = "small",
+  action,
   onAmountChange,
   onDateChange,
   onIntervalChange,
@@ -73,33 +76,37 @@ const PaymentInputItem = ({
 
   return (
     <div className={classnames(styles.container, className)}>
-      <SelectField
-        label={intervalLabel}
-        fullWidth
-        value={interval}
-        onValueChange={handleIntervalChange}
-        className={styles.intervalInput}
-        options={Object.values(PrepaymentInterval).map((option) => ({
-          value: option,
-          label: option,
-        }))}
-      />
-      <TextField
-        className={styles.amountInput}
-        placeholder={amountLabel}
-        value={elementValue}
-        onChange={handleAmountChange}
-        size={size}
-        aria-label={amountLabel}
-        inputMode="decimal"
-      />
-      <MonthField
-        className={styles.dateInput}
-        clearable={false}
-        label={dateLabel}
-        onValueChange={handleDateChange}
-        value={dateValue.format("YYYY-MM")}
-      />
+      <div className={styles.fields}>
+        <TextField
+          className={styles.amountInput}
+          label={amountLabel}
+          fullWidth
+          value={elementValue}
+          onChange={handleAmountChange}
+          size={size}
+          inputMode="decimal"
+        />
+        {action && <div className={styles.action}>{action}</div>}
+        <SelectField
+          label={intervalLabel}
+          fullWidth
+          value={interval}
+          onValueChange={handleIntervalChange}
+          className={styles.intervalInput}
+          options={Object.values(PrepaymentInterval).map((option) => ({
+            value: option,
+            label: option,
+          }))}
+        />
+        <MonthField
+          className={styles.dateInput}
+          clearable={false}
+          fullWidth
+          label={dateLabel}
+          onValueChange={handleDateChange}
+          value={dateValue.format("YYYY-MM")}
+        />
+      </div>
     </div>
   );
 };

@@ -119,8 +119,7 @@ const digits = (input: HTMLElement): string =>
  * Returns an array rather than throwing, because a scenario with no prepaying
  * legitimately leaves none — and "zero rows" is an assertion several tests need to make.
  */
-const prepaymentAmounts = () =>
-  screen.queryAllByPlaceholderText("Prepayment Amount");
+const prepaymentAmounts = () => screen.queryAllByLabelText("Prepayment Amount");
 
 /*
  * A working currency context, rather than the real provider: the real one geolocates
@@ -265,7 +264,7 @@ describe("applying a saved calculation to the calculator", () => {
     // held, so this is the direct evidence the scenario's change survived the loan change
     // that installed it — which is exactly what the clear-on-loan-change rule would drop.
     await waitFor(() =>
-      expect(screen.getByText("Schedule changed by hand")).toBeInTheDocument(),
+      expect(screen.getByText("Months Edited by Hand")).toBeInTheDocument(),
     );
   });
 
@@ -276,7 +275,7 @@ describe("applying a saved calculation to the calculator", () => {
     await pickSavedCalculation(user);
 
     await waitFor(() =>
-      expect(screen.getByText("Savings with Prepayments")).toBeInTheDocument(),
+      expect(screen.getByText("Interest Saved")).toBeInTheDocument(),
     );
   });
 
@@ -308,12 +307,8 @@ describe("applying a saved calculation to the calculator", () => {
      * be the calculator's default leaking through as if the user had saved it.
      */
     expect(prepaymentAmounts()).toHaveLength(0);
-    expect(
-      screen.queryByText("Schedule changed by hand"),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("Savings with Prepayments"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Months Edited by Hand")).not.toBeInTheDocument();
+    expect(screen.queryByText("Interest Saved")).not.toBeInTheDocument();
   });
 
   it("switches the app currency to the one the scenario was saved in", async () => {

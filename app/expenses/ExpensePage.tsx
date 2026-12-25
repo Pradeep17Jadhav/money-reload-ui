@@ -64,6 +64,7 @@ const ExpensePage = () => {
     list: listExpenses,
     remove: deleteExpense,
     baseQuery,
+    cacheKey: "expenses",
   });
 
   const screen = useRecordsScreen<Expense>({

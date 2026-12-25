@@ -7,17 +7,17 @@
 }
 
 .header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-4);
   margin-bottom: var(--space-5);
+  padding: 0;
+}
+
+.headerMain {
+  align-items: flex-end;
+  gap: var(--space-4);
 }
 
 .headerText {
-  min-width: 0;
-  flex: 1 1 320px;
+  flex-basis: 320px;
 }
 
 .title {
@@ -49,6 +49,7 @@
     padding: var(--space-4) var(--space-4) var(--space-6);
   }
 
+  .headerEnd,
   .headerActions {
     width: 100%;
   }
@@ -222,8 +223,11 @@
 /* On a phone: a smaller heading, and cards whose buttons sit in the corner, not in a band. */
 @media (max-width: 600px) {
   .header {
-    gap: var(--space-3);
     margin-bottom: var(--space-4);
+  }
+
+  .headerMain {
+    gap: var(--space-3);
   }
 
   .headerText {
@@ -274,5 +278,13 @@
 
   .card:not(:has(:global(.uir-record-card__status))):has(.cardActions) :global(.uir-record-card__header) {
     padding-inline-end: 80px;
+  }
+}
+
+/* The add button floats on a phone (see globals.css), so a header with nothing else has no row for it. */
+@media (max-width: 600px) {
+  :global([data-app-shell]) .headerEnd:not(:has(.headerActions > :not([data-add-button]))),
+  :global([data-app-shell]) .headerActions:not(:has(> :not([data-add-button]))) {
+    display: contents;
   }
 }

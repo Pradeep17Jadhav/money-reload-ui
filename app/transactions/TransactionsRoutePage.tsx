@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import classnames from "classnames";
 import ArrowDownLeftIcon from "uireload/icons/ArrowDownLeft";
 import ArrowUpRightIcon from "uireload/icons/ArrowUpRight";
 import SwapHorizIcon from "uireload/icons/SwapHoriz";
-import { useAuth } from "@/contexts/authContext";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import type { AuthedRequest } from "@/services/finance/records";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import {
@@ -23,50 +25,22 @@ import {
   getTransactionsSummary,
 } from "@/services/finance/transactions";
 import type { Transaction, TransactionsSummary } from "@/types/FinanceTypes";
-import { getCached, setCached } from "@/helpers/localCache";
 import { formatPaise } from "@/helpers/money";
 
+const loadTotals = async (request: AuthedRequest) =>
+  (await getTransactionsSummary(request, {})).totals;
+
 const TransactionsPage = () => {
-  const { authorisedRequest } = useAuth();
   const [tab, setTab] = useState<"all" | "expense" | "income">("all");
-  const [items, setItems] = useState<Transaction[]>(
-    () => getCached<Transaction[]>("transactions") ?? [],
+  const { items, loading, error } = useCachedList<Transaction>(
+    `transactions::${tab}`,
+    (request) =>
+      listTransactions(request, { type: tab === "all" ? undefined : tab }),
   );
-  const [loading, setLoading] = useState(
-    () => getCached<Transaction[]>("transactions") === null,
+  const { data: summary } = useCachedRequest<TransactionsSummary["totals"]>(
+    "transactions.totals",
+    loadTotals,
   );
-  const [error, setError] = useState<string | null>(null);
-  const [summary, setSummary] = useState<TransactionsSummary["totals"] | null>(
-    null,
-  );
-
-  const load = useCallback(async () => {
-    const cached = getCached<Transaction[]>("transactions");
-    if (cached) {
-      setItems(cached);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
-    try {
-      const type = tab === "all" ? undefined : tab;
-      const res = await listTransactions(authorisedRequest, { type });
-      const list = (res as { items?: Transaction[] }).items ?? [];
-      setItems(list);
-      setCached("transactions", list);
-      const s = await getTransactionsSummary(authorisedRequest, {});
-      setSummary(s.totals);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load");
-    } finally {
-      setLoading(false);
-    }
-  }, [authorisedRequest, tab]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   /** Transactions grouped by day, newest day first, keeping the API's order within a day. */
   const days = useMemo(() => {
