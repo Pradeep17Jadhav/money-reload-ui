@@ -40,12 +40,25 @@
   z-index: -1;
 }
 
+/*
+ * `--card-accent` is the bank's colour from `constants/popularBanks.ts`. It is darkened so that the
+ * white text stays readable on the light oranges and blues.
+ */
 .credit {
   background: linear-gradient(135deg, #1d2939 0%, #101828 60%, #0b3d2c 100%);
 }
 
 .debit {
   background: linear-gradient(135deg, var(--primary) 0%, #04834f 70%, #035c38 100%);
+}
+
+.face[style*="--card-accent"] {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--card-accent) 82%, #000) 0%,
+    color-mix(in srgb, var(--card-accent) 68%, #000) 60%,
+    color-mix(in srgb, var(--card-accent) 45%, #000) 100%
+  );
 }
 
 .faceTop,
@@ -68,6 +81,15 @@
   min-width: 0;
 }
 
+/* The logo has the colour of the card, so it needs a light ground to be seen. */
+.logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  padding: 2px;
+  border-radius: 50%;
+  background: #fff;
+}
+
 .bankName {
   font-weight: 600;
   font-size: var(--text-sm);
@@ -81,7 +103,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.75;
+  opacity: 0.9;
 }
 
 .number {
@@ -143,6 +165,7 @@
 
 .actions {
   display: flex;
+  align-items: center;
   gap: 2px;
   flex: 0 0 auto;
 }

@@ -264,7 +264,11 @@ export const cardSummaryTiles = (
     {
       label: "Pending",
       value: formatPaise(bills.totalPending),
-      subValue: `${bills.pendingCount} pending`,
+      // A minimum payment leaves an amount but no pending bill.
+      subValue:
+        bills.pendingCount === 0 && bills.totalPending > 0
+          ? "left after minimum payments"
+          : `${bills.pendingCount} pending`,
     },
   ];
 

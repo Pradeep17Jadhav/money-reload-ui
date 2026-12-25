@@ -205,19 +205,7 @@ const BankAccountsPage = () => {
                       gap: 8,
                     }}
                   >
-                    {bank && (
-                      <img
-                        src={bank.logoUrl}
-                        alt=""
-                        width={18}
-                        height={18}
-                        style={{ objectFit: "contain" }}
-                        onError={(e) =>
-                          ((e.currentTarget as HTMLImageElement).style.display =
-                            "none")
-                        }
-                      />
-                    )}
+                    {bank && <BankLogo bankName={bank.name} size={18} />}
                     {val || "Select a bank"}
                   </span>
                 );
@@ -234,17 +222,7 @@ const BankAccountsPage = () => {
                         gap: 8,
                       }}
                     >
-                      <img
-                        src={bank.logoUrl}
-                        alt=""
-                        width={18}
-                        height={18}
-                        style={{ objectFit: "contain" }}
-                        onError={(e) =>
-                          ((e.currentTarget as HTMLImageElement).style.display =
-                            "none")
-                        }
-                      />
+                      <BankLogo bankName={bank.name} size={18} />
                       {bank.name}
                     </span>
                   ),

@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogTitle,
   MonthField,
+  RadioGroup,
   SelectField,
   TextField,
 } from "@/components/Elements";
@@ -17,12 +18,18 @@ import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
-import { formatDateOnly, formatMonthOnly, todayAsMonth } from "@/helpers/dates";
-import { validateMoneyInput } from "@/helpers/money";
+import {
+  formatDateOnly,
+  formatMonthOnly,
+  todayAsDateOnly,
+  todayAsMonth,
+} from "@/helpers/dates";
+import { formatPaise, validateMoneyInput } from "@/helpers/money";
 import { CARD_PAYMENT_SOURCE_OPTIONS } from "@/constants/records";
 import { createCardBill, updateCardBill } from "@/services/finance/records";
 import { deriveBillDates } from "@/components/Cards/cardBillDates";
 import BankLogo from "@/components/Cards/BankLogo";
+import { CardBillPaymentType } from "@/types/FinanceTypes";
 import type { Card, CardBill } from "@/types/FinanceTypes";
 
 import styles from "./CardBillDialog.module.css";
@@ -40,6 +47,9 @@ type Props = {
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
+/** The choice that is not a payment. */
+const NOT_PAID = "";
+
 /** Paise back to the rupees the user types, without a trailing `.00` they did not enter. */
 const paiseToInput = (paise: number): string => {
   const rupees = paise / 100;
@@ -51,22 +61,28 @@ const paiseToInput = (paise: number): string => {
  * Add or edit one monthly bill.
  *
  * A hand-built form rather than the generic record dialog, because a bill is not a flat record:
- * its generation and due dates are derived from the card's cycle and are shown live, and its
- * paid state is a pair of fields that must agree. The dates themselves are never sent — the API
- * owns them.
+ * its generation and due dates are derived from the card's cycle and are shown live, and the
+ * payment is one of the three a card accepts, each with its own amount. The dates themselves are
+ * never sent — the API owns them.
  */
 const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
   const { authorisedRequest } = useAuth();
   const isEditing = bill !== null;
+  // Paid by a later bill's total outstanding payment, so there is no payment to edit here.
+  const isSettled = Boolean(bill?.settledByBillId);
 
   const [month, setMonth] = useState("");
   const [amount, setAmount] = useState("");
+  const [minimumDue, setMinimumDue] = useState("");
+  const [paymentType, setPaymentType] = useState<string>(NOT_PAID);
+  const [totalOutstanding, setTotalOutstanding] = useState("");
   const [paymentDate, setPaymentDate] = useState("");
   const [paymentSource, setPaymentSource] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const isPaid = paymentType !== NOT_PAID;
 
   // Reopened, or opened on a different bill, so it must not carry the last one's answers.
   useEffect(() => {
@@ -76,6 +92,11 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
 
     setMonth(bill?.month ?? todayAsMonth());
     setAmount(bill ? paiseToInput(bill.amount) : "");
+    setMinimumDue(bill?.minimumDue ? paiseToInput(bill.minimumDue) : "");
+    setPaymentType(bill?.paymentType ?? NOT_PAID);
+    setTotalOutstanding(
+      bill?.totalOutstanding ? paiseToInput(bill.totalOutstanding) : ""
+    );
     setPaymentDate(bill?.paymentDate ?? "");
     setPaymentSource(bill?.paymentSource ?? "");
     setNotes(bill?.notes ?? "");
@@ -108,36 +129,15 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
     [clearError]
   );
 
-  const handlePaymentDate = useCallback(
-    (value: string) => {
-      setPaymentDate(value);
+  const handlePaymentType = useCallback((value: string) => {
+    setPaymentType(value);
+    setErrors({});
 
-      // Clearing the date makes the bill pending, and a source without a date describes a
-      // payment that cannot be reconciled — so the pair is cleared together.
-      if (!value) {
-        setPaymentSource("");
-      }
-
-      clearError("paymentDate");
-      clearError("paymentSource");
-    },
-    [clearError]
-  );
-
-  const handlePaymentSource = useCallback(
-    (value: string) => {
-      setPaymentSource(value);
-
-      // Choosing "not paid yet" is the same statement as clearing the date.
-      if (!value) {
-        setPaymentDate("");
-      }
-
-      clearError("paymentSource");
-      clearError("paymentDate");
-    },
-    [clearError]
-  );
+    // Most payments are recorded on the day they are made.
+    if (value !== NOT_PAID) {
+      setPaymentDate((current) => current || todayAsDateOnly());
+    }
+  }, []);
 
   const handleSave = useCallback(async () => {
     if (!card) {
@@ -156,19 +156,35 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
       nextErrors.amount = error;
     }
 
-    const hasDate = paymentDate.length > 0;
-    const hasSource = paymentSource.length > 0;
+    const minimum = minimumDue.trim() ? validateMoneyInput(minimumDue) : null;
 
-    if (hasDate && !hasSource) {
-      nextErrors.paymentSource = "Choose how the bill was paid.";
+    if (minimum?.error) {
+      nextErrors.minimumDue = minimum.error;
+    } else if (minimum?.paise && paise && minimum.paise > paise) {
+      nextErrors.minimumDue = "This cannot be more than the bill amount.";
+    } else if (!minimum && paymentType === CardBillPaymentType.MINIMUM_DUE) {
+      nextErrors.minimumDue = "Enter the minimum amount due you paid.";
     }
 
-    if (hasDate && !DATE_PATTERN.test(paymentDate)) {
-      nextErrors.paymentDate = "Enter the date as DD/MM/YYYY.";
+    const outstanding =
+      paymentType === CardBillPaymentType.TOTAL_OUTSTANDING
+        ? validateMoneyInput(totalOutstanding)
+        : null;
+
+    if (outstanding?.error) {
+      nextErrors.totalOutstanding = outstanding.error;
+    } else if (outstanding?.paise && paise && outstanding.paise < paise) {
+      nextErrors.totalOutstanding = "This cannot be less than the bill amount.";
     }
 
-    if (!hasDate && hasSource) {
-      nextErrors.paymentDate = "Choose the date it was paid.";
+    if (isPaid && !isSettled) {
+      if (!DATE_PATTERN.test(paymentDate)) {
+        nextErrors.paymentDate = "Choose the date it was paid.";
+      }
+
+      if (!paymentSource) {
+        nextErrors.paymentSource = "Choose how the bill was paid.";
+      }
     }
 
     if (Object.keys(nextErrors).length > 0 || paise === undefined) {
@@ -183,14 +199,21 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
 
     /*
      * `generationDate`, `dueDate` and `expenseId` are absent on purpose: the first two are
-     * derived from the card by the API, and the third is server-owned for the future
-     * `/expenses` mirror. Sending any of them would be rejected.
+     * derived from the card by the API, and the third is server-owned. Sending any of them would
+     * be rejected. A settled bill sends no payment either, or it would become its own payment.
      */
     const payload: Record<string, unknown> = {
       month,
       amount: paise,
-      paymentDate: hasDate ? paymentDate : null,
-      paymentSource: hasSource ? paymentSource : null,
+      minimumDue: minimum?.paise ?? null,
+      ...(isSettled
+        ? {}
+        : {
+            paymentType: isPaid ? paymentType : null,
+            totalOutstanding: outstanding?.paise ?? null,
+            paymentDate: isPaid ? paymentDate : null,
+            paymentSource: isPaid ? paymentSource : null,
+          }),
       notes: notes.trim() ? notes.trim() : null,
     };
 
@@ -216,13 +239,45 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
     bill,
     card,
     isEditing,
+    isPaid,
+    isSettled,
+    minimumDue,
     month,
     notes,
     onClose,
     onSaved,
     paymentDate,
     paymentSource,
+    paymentType,
+    totalOutstanding,
   ]);
+
+  const paymentOptions = useMemo(() => {
+    const amountHint = (input: string): string | undefined => {
+      const { paise } = validateMoneyInput(input);
+
+      return paise ? formatPaise(paise) : undefined;
+    };
+
+    return [
+      { value: NOT_PAID, label: "Not paid yet" },
+      {
+        value: CardBillPaymentType.MINIMUM_DUE,
+        label: "Minimum amount",
+        description: amountHint(minimumDue),
+      },
+      {
+        value: CardBillPaymentType.FULL_BILL,
+        label: "Full bill amount",
+        description: amountHint(amount),
+      },
+      {
+        value: CardBillPaymentType.TOTAL_OUTSTANDING,
+        label: "Total outstanding",
+        description: amountHint(totalOutstanding),
+      },
+    ];
+  }, [amount, minimumDue, totalOutstanding]);
 
   return (
     <AppDialog
@@ -237,7 +292,7 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
         <DialogBanner message={banner} testId="card-bill-banner" />
 
         <div className={styles.derived} data-testid="card-bill-derived">
-          <p className={styles.derivedTitle}>
+          <div className={styles.derivedTitle}>
             {card ? (
               <span>
                 <BankLogo bankName={card.bankName} size={18} />
@@ -246,7 +301,7 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
             ) : (
               "Bill dates"
             )}
-          </p>
+          </div>
           <FactGrid facts={[{ label: "Statement", value: formatMonthOnly(month) }, { label: "Generated", value: derived ? formatDateOnly(derived.generationDate) : "-" }, { label: "Due", value: derived ? formatDateOnly(derived.dueDate) : "-" }]} />
         </div>
 
@@ -280,31 +335,101 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
               data-testid="card-bill-amount"
             />
 
-            <DateField
+            <TextField
               fullWidth
-              label="Payment date"
-              value={paymentDate}
-              onValueChange={handlePaymentDate}
-              disabled={isSaving}
-              error={!!errors.paymentDate}
-              helperText={errors.paymentDate ?? " "}
-            />
-
-            <SelectField
-              fullWidth
-              label="Payment source"
-              value={paymentSource}
-              onValueChange={(value) => handlePaymentSource(value)}
-              error={!!errors.paymentSource}
-              helperText={errors.paymentSource}
+              type="number"
+              label="Minimum due (optional)"
+              value={minimumDue}
+              onChange={(event) => {
+                setMinimumDue(event.target.value);
+                clearError("minimumDue");
+              }}
+              error={!!errors.minimumDue}
+              helperText={errors.minimumDue}
               reserveHelperSpace
               disabled={isSaving}
-              data-testid="card-bill-payment-source"
-              options={[
-                { value: "", label: "Not paid yet" },
-                ...CARD_PAYMENT_SOURCE_OPTIONS,
-              ]}
+              startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
+              step="0.01"
+              min={0}
+              data-testid="card-bill-minimum"
             />
+
+            {isSettled ? (
+              <p className={styles.fullWidth} data-testid="card-bill-settled">
+                Paid together with a later bill, on {formatDateOnly(bill?.paymentDate)}. Edit
+                that bill to change the payment.
+              </p>
+            ) : (
+              <div className={styles.fullWidth}>
+                <RadioGroup
+                  label="Payment"
+                  variant="card"
+                  columns={2}
+                  value={paymentType}
+                  onValueChange={handlePaymentType}
+                  disabled={isSaving}
+                  options={paymentOptions}
+                />
+              </div>
+            )}
+
+            {isPaid && !isSettled ? (
+              <>
+                {paymentType === CardBillPaymentType.TOTAL_OUTSTANDING ? (
+                  <div className={styles.fullWidth}>
+                    <TextField
+                      fullWidth
+                      type="number"
+                      label="Total outstanding paid"
+                      value={totalOutstanding}
+                      onChange={(event) => {
+                        setTotalOutstanding(event.target.value);
+                        clearError("totalOutstanding");
+                      }}
+                      error={!!errors.totalOutstanding}
+                      helperText={
+                        errors.totalOutstanding ??
+                        "Your bank app shows it. It includes purchases made after the bill."
+                      }
+                      disabled={isSaving}
+                      startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
+                      step="0.01"
+                      min={0}
+                      data-testid="card-bill-outstanding"
+                    />
+                  </div>
+                ) : null}
+
+                <DateField
+                  fullWidth
+                  label="Payment date"
+                  value={paymentDate}
+                  onValueChange={(value) => {
+                    setPaymentDate(value);
+                    clearError("paymentDate");
+                  }}
+                  disabled={isSaving}
+                  error={!!errors.paymentDate}
+                  helperText={errors.paymentDate ?? " "}
+                />
+
+                <SelectField
+                  fullWidth
+                  label="Payment source"
+                  value={paymentSource}
+                  onValueChange={(value) => {
+                    setPaymentSource(value);
+                    clearError("paymentSource");
+                  }}
+                  error={!!errors.paymentSource}
+                  helperText={errors.paymentSource}
+                  reserveHelperSpace
+                  disabled={isSaving}
+                  data-testid="card-bill-payment-source"
+                  options={CARD_PAYMENT_SOURCE_OPTIONS}
+                />
+              </>
+            ) : null}
 
             <div className={styles.fullWidth}>
               <TextField
@@ -324,8 +449,7 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
           </div>
 
         <p className={styles.helper}>
-          Leave the payment date and source blank while the bill is unpaid. A paid bill can be
-          mirrored into that month&apos;s expenses later.
+          The dates come from the card. What you pay is added to your expenses on the payment date.
         </p>
       </DialogContent>
 

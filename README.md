@@ -123,7 +123,7 @@ An expense cannot be attached to a goal, so goal progress comes from each goal's
 outstanding loan balance or payoff figure is displayed — only what the record stores.
 
 A **paid** credit-card bill is mirrored into `/expenses` by the API as
-an expense dated at the bill's `paymentDate`. The bill carries the `expenseId` back-link, so the
+an expense of what was paid (the minimum due, the full bill or the total outstanding), dated at the bill's `paymentDate`. The bill carries the `expenseId` back-link, so the
 payment shows up in whichever month it was actually paid, not the statement month it belongs to.
 
 Loan instalments are no longer added by hand. Selecting a month on `/expenses` that has no stored

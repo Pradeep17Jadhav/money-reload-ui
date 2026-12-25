@@ -6,6 +6,9 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ### Added
 
+- Credit cards: a "Bills" button opens the card's bills. Add each month's amount and record a minimum, full bill or total
+  outstanding payment; what was paid appears in the expenses.
+- Card faces use the accent colour of the bank's logo, from `constants/popularBanks.ts`.
 - Logins last 30 days from the last visit, through page refreshes and browser restarts.
 - Signed-in visitors go to their dashboard instead of the home page, and unknown addresses get a 404 page.
 - Pages show what they last loaded while fresh data arrives. This saved data belongs to one user and is emptied on sign-out.

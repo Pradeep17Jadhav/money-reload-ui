@@ -91,6 +91,13 @@ export const CardStatus = {
 } as const;
 export type CardStatus = (typeof CardStatus)[keyof typeof CardStatus];
 
+export const CardBillPaymentType = {
+  MINIMUM_DUE: "minimum_due",
+  FULL_BILL: "full_bill",
+  TOTAL_OUTSTANDING: "total_outstanding"
+} as const;
+export type CardBillPaymentType = (typeof CardBillPaymentType)[keyof typeof CardBillPaymentType];
+
 export const RecurrenceFrequency = {
   DAILY: "daily",
   WEEKLY: "weekly",
@@ -370,6 +377,12 @@ export const CARD_STATUSES = [
   "blocked",
   "expired",
   "closed"
+] as const;
+
+export const CARD_BILL_PAYMENT_TYPES = [
+  "minimum_due",
+  "full_bill",
+  "total_outstanding"
 ] as const;
 
 export const RECURRENCE_FREQUENCIES = [

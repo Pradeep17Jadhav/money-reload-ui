@@ -1,18 +1,23 @@
 "use client";
 
 import { Tooltip } from "uireload";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import CreditCardOutlinedIcon from "uireload/icons/CreditCardOutlined";
 import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import EditOutlinedIcon from "uireload/icons/EditOutlined";
+import ReceiptLongFilledIcon from "uireload/icons/ReceiptLongFilled";
 import classnames from "classnames";
-import { IconButton } from "@/components/Elements";
+import { ActionButton, IconButton } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import { FieldGroup } from "@/components/Records/Field/Field";
 import SummaryTiles from "@/components/Records/SummaryTiles/SummaryTiles";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import BankLogo from "@/components/Cards/BankLogo";
+import BillHistoryDialog from "@/components/Cards/BillHistoryDialog/BillHistoryDialog";
+import { canHaveBills } from "@/components/Cards/cardBillDates";
+import { findPopularBank } from "@/constants/popularBanks";
 import {
   CardGrid,
   ConfirmDialog,
@@ -68,25 +73,40 @@ const CONFIG: Record<
   },
 };
 
+/** The bank's colour for the card face. A bank we do not know keeps the plain face. */
+const bankAccent = (bankName: string): CSSProperties | undefined => {
+  const bank = findPopularBank(bankName);
+
+  return bank ? ({ "--card-accent": bank.color } as CSSProperties) : undefined;
+};
+
 /** One card drawn as a card: bank, number, expiry and, for credit, the limit. */
 const PaymentCardTile = ({
   card,
   kind,
   noun,
+  onViewBills,
   onEdit,
   onDelete,
 }: {
   card: Card;
   kind: CardKind;
   noun: string;
+  onViewBills: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) => (
   <article className={styles.tile} data-testid="entity-card">
-    <div className={classnames(styles.face, styles[kind])}>
+    <div
+      className={classnames(styles.face, styles[kind])}
+      style={bankAccent(card.bankName)}
+      data-testid="card-face"
+    >
       <div className={styles.faceTop}>
         <span className={styles.bank}>
-          <BankLogo bankName={card.bankName} size={26} />
+          <span className={styles.logo}>
+            <BankLogo bankName={card.bankName} size={24} />
+          </span>
           <span className={styles.bankName}>{card.bankName}</span>
         </span>
         <span className={styles.kindLabel}>
@@ -121,6 +141,17 @@ const PaymentCardTile = ({
         ) : null}
       </div>
       <div className={styles.actions}>
+        {canHaveBills(card) ? (
+          <ActionButton
+            size="sm"
+            variant="outline"
+            startIcon={<ReceiptLongFilledIcon size="1.25rem" />}
+            onClick={onViewBills}
+            aria-label={`Bills for ${card.title}`}
+          >
+            Bills
+          </ActionButton>
+        ) : null}
         <Tooltip label="Edit">
           <IconButton size="sm" onClick={onEdit} aria-label={`Edit ${noun}`}>
             <EditOutlinedIcon size="1.25rem" />
@@ -163,6 +194,36 @@ const CreditSummary = ({ reloadToken }: { reloadToken: number }) => {
       tiles={cardSummaryTiles(billsSummary.summary, cardsSummary.summary)}
       isLoading={billsSummary.isLoading || cardsSummary.isLoading}
       error={billsSummary.error ?? cardsSummary.error}
+    />
+  );
+};
+
+/** The bills of the card whose "Bills" button was pressed, with that card's unpaid position. */
+const CardBills = ({
+  card,
+  reloadToken,
+  onClose,
+  onChanged,
+}: {
+  card: Card | null;
+  reloadToken: number;
+  onClose: () => void;
+  onChanged: () => void;
+}) => {
+  const { summary } = useRecordSummary(
+    "cards.summary",
+    getCardsSummary,
+    NO_FILTERS,
+    reloadToken,
+  );
+
+  return (
+    <BillHistoryDialog
+      open={card !== null}
+      card={card}
+      pending={summary?.byCard.find((entry) => entry.cardId === card?.id) ?? null}
+      onClose={onClose}
+      onChanged={onChanged}
     />
   );
 };
@@ -229,6 +290,8 @@ const CardsPage = ({ kind }: { kind: CardKind }) => {
   } = screen;
   const addLabel = `Add ${config.noun}`;
 
+  const [billsCard, setBillsCard] = useState<Card | null>(null);
+
   return (
     <RequireAuth>
       <WorkspacePage
@@ -261,6 +324,7 @@ const CardsPage = ({ kind }: { kind: CardKind }) => {
                 card={card}
                 kind={kind}
                 noun={config.noun}
+                onViewBills={() => setBillsCard(card)}
                 onEdit={() => screen.openEdit(card)}
                 onDelete={() => screen.askDelete(card)}
               />
@@ -296,6 +360,15 @@ const CardsPage = ({ kind }: { kind: CardKind }) => {
           />
         </form>
       </RecordDialog>
+
+      {kind === "credit" ? (
+        <CardBills
+          card={billsCard}
+          reloadToken={collection.reloadToken}
+          onClose={() => setBillsCard(null)}
+          onChanged={collection.refetch}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={isDeleteOpen}

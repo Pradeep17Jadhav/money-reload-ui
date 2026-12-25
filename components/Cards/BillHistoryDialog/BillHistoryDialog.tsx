@@ -22,6 +22,7 @@ import { deleteCardBill, listCardBills } from "@/services/finance/records";
 import { canHaveBills } from "@/components/Cards/cardBillDates";
 import BankLogo from "@/components/Cards/BankLogo";
 import CardBillDialog from "@/components/Cards/CardBillDialog/CardBillDialog";
+import { CardBillPaymentType } from "@/types/FinanceTypes";
 import type { Card, CardBill, CardSummaryEntry } from "@/types/FinanceTypes";
 
 import styles from "./BillHistoryDialog.module.css";
@@ -56,13 +57,24 @@ const BILL_COLUMNS: TableColumn<CardBill>[] = [
     key: "amount",
     header: "Amount",
     numeric: true,
-    render: (bill) => formatPaise(bill.amount),
+    render: (bill) => (
+      <CellStack
+        primary={formatPaise(bill.amount)}
+        secondary={
+          bill.minimumDue !== null
+            ? `Minimum ${formatPaise(bill.minimumDue)}`
+            : undefined
+        }
+      />
+    ),
   },
   {
     key: "status",
     header: "Status",
     render: (bill) =>
-      bill.isPaid ? (
+      bill.carriedAmount > 0 ? (
+        <Badge tone="warning">Minimum paid</Badge>
+      ) : bill.isPaid ? (
         <Badge tone="success">Paid</Badge>
       ) : bill.isOverdue ? (
         <Badge tone="danger">Overdue</Badge>
@@ -76,10 +88,21 @@ const BILL_COLUMNS: TableColumn<CardBill>[] = [
     render: (bill) =>
       bill.isPaid ? (
         <CellStack
-          primary={formatDateOnly(bill.paymentDate)}
-          secondary={
-            bill.paymentSource ? labelForEnumValue(bill.paymentSource) : undefined
+          primary={
+            bill.settledByBillId
+              ? "With a later bill"
+              : `${formatPaise(bill.paidAmount)}${
+                  bill.paymentType === CardBillPaymentType.TOTAL_OUTSTANDING
+                    ? " (total outstanding)"
+                    : ""
+                }`
           }
+          secondary={[
+            formatDateOnly(bill.paymentDate),
+            bill.paymentSource ? labelForEnumValue(bill.paymentSource) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         />
       ) : (
         "-"
@@ -210,7 +233,9 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
                   ? "Reading this card's unpaid bills…"
                   : pending.pendingBills > 0
                     ? `${pending.pendingBills} bill${pending.pendingBills === 1 ? "" : "s"} · next due ${formatDateOnly(pending.nextDueDate)}`
-                    : "No pending bills"}
+                    : pending.outstandingAmount > 0
+                      ? "Left after the minimum payment. It will be on your next bill."
+                      : "No pending bills"}
               </span>
             </div>
 
@@ -259,8 +284,8 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
           )}
 
           <p className={styles.helper}>
-            A paid bill is recorded as an expense on its payment date, so it appears in that
-            month&apos;s expenses.
+            What you pay is added to your expenses on the payment date. Edit a bill to mark it
+            paid.
           </p>
         </DialogContent>
 

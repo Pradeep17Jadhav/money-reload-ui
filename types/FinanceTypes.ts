@@ -2,6 +2,7 @@ import type { TagId, SubtagId } from "@/types/contracts/tagCatalog.generated";
 import {
   AccountType,
   AmountMode,
+  CardBillPaymentType,
   CardStatus,
   CardType,
   CounterpartyKind,
@@ -29,6 +30,7 @@ import {
 export {
   AccountType,
   AmountMode,
+  CardBillPaymentType,
   CardStatus,
   CardType,
   CompoundingFrequency,
@@ -287,15 +289,27 @@ export type CardBill = RecordTimestamps & {
   dueDate: string;
   /** Integer paise. */
   amount: number;
+  /** Integer paise, or `null` when the user did not enter it. */
+  minimumDue: number | null;
   /** `YYYY-MM-DD`, or `null` while the bill is pending. */
   paymentDate: string | null;
   /** `null` while the bill is pending. */
   paymentSource: CardPaymentSource | null;
+  /** `null` while the bill is pending. */
+  paymentType: CardBillPaymentType | null;
+  /** Integer paise paid when the whole outstanding balance was cleared, else `null`. */
+  totalOutstanding: number | null;
+  /** The later bill whose total outstanding payment also cleared this one. Server-owned. */
+  settledByBillId: string | null;
   notes: string | null;
-  /** The future `/expenses` record this bill was mirrored into. Server-owned. */
+  /** The `/expenses` record this bill's payment was mirrored into. Server-owned. */
   expenseId: string | null;
   /** Read-only. A bill with a `paymentDate` is paid. */
   isPaid: boolean;
+  /** Read-only. What was paid for this bill, integer paise. `0` when another bill settled it. */
+  paidAmount: number;
+  /** Read-only. What a minimum payment left unpaid; the bank adds it to the next statement. */
+  carriedAmount: number;
   /** Read-only. `amount` while pending, `0` once paid. */
   pendingAmount: number;
   /** Read-only. Only ever true for a pending bill past its due date. */
@@ -670,8 +684,13 @@ export type CreateCardBillPayload = {
   /** `YYYY-MM`. */
   month: string;
   amount: number;
+  minimumDue?: number;
   paymentDate?: string;
   paymentSource?: CardPaymentSource;
+  /** Left out, a paid bill counts as paid in full. */
+  paymentType?: CardBillPaymentType;
+  /** Required with `total_outstanding`, and refused otherwise. */
+  totalOutstanding?: number;
   notes?: string;
 };
 
