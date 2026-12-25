@@ -56,7 +56,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - Add what a visitor or another repository would notice to `CHANGELOG.md`, under the date it goes live.
 - Next **16.2.1** (App Router, `output: "standalone"`, Turbopack dev), React **19.2.4**,
   TypeScript **5.7** with `strict: true`, Jest 29 + jsdom, Testing Library,
-  uireload 0.9.0 for every control and icon, dayjs, recharts.
+  uireload 0.10.0 for every control, icon and chart, dayjs.
 - **2 spaces and double quotes** in production code; Prettier defaults apply (`.prettierrc` only
   overrides MDX `printWidth: 1000`). Legacy `app/**/__tests__/*.tsx` files use tabs; do not copy
   that style into new code.
@@ -202,6 +202,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `SummaryList` (titled label and value lines) and `components/Common/FactGrid` (a few facts side by side).
 - The loan summary leads with the latest EMI. `sdk/finance/loanChanges.ts` compares the edited schedule with the
   untouched one, for that figure and for the "After your changes" list.
+- Charts are uireload's `LineChart`, `BarChart` and `PieChart`. Pass `var(--chart-1…5)` as `color`, and a `formatValue`
+  that is short for `axis`. Do not add a chart library.
 - Calculator tiles show the icon of `constants/calculatorCatalog.ts`. There are no tile pictures.
 - A detail page with more than two header actions uses `PageActions` from `components/Workspace`: a phone
   shows the back arrow, the two main actions and a "More actions" menu.
@@ -216,7 +218,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   in a page header and the `RecordToolbar` one do so by themselves (rules at the end of `app/globals.css`). What opens
   over a page calls `useBackToClose`, so that the phone's back button closes it; `Dialog`, `Drawer`, `ConfirmDialog` and
   the command palette do already. `public/manifest.json` and `public/icons` are what the home screen uses.
-- Touch sizes go behind `@media (pointer: coarse)`, not behind a width: a laptop can have a touch screen.
+- uireload makes its controls larger and the text of its fields 16px on a touch screen by itself. Touch sizes of our own
+  go behind `@media (pointer: coarse)`, not behind a width: a laptop can have a touch screen.
 - Responsive rules are additive: keep the existing class names in JSX and add media queries in the
   component's own CSS module. Never introduce fixed widths that can overflow a 320px viewport;
   prefer `max-width: 100%`, wrapping/flex-wrap and the shared spacing tokens.
@@ -269,7 +272,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `expenseId`) are read-only: never send them in create/update payloads. `compactPayload()` drops
   `undefined` keys in PATCH requests.
 - `components/Profile/ProfilePage.tsx` assembles its overview from several `/summary` endpoints;
-  there is no combined dashboard endpoint.
+  there is no combined dashboard endpoint. Expenses and loans are the exception: use `useExpenseTotals` and
+  `useLoanTotals`, because the summaries leave out amounts that are read from a loan or a saved calculation.
 
 ## Environment
 

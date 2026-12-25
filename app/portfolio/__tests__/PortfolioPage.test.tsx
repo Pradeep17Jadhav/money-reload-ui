@@ -21,13 +21,6 @@ jest.mock("@/components/RequireAuth/RequireAuth", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => children,
 }));
-jest.mock("recharts", () => {
-  const Stub = ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
-  );
-  return new Proxy({}, { get: () => Stub });
-});
-
 const zero = { gain: 0, proceeds: 0, cost: 0 };
 const year: CapitalGainsYear = {
   fy: 2025,

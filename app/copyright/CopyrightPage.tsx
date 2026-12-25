@@ -28,7 +28,7 @@ const CopyrightPage = async () => (
     <LegalSection title="Open-source software">
       <p>
         MoneyReload is built with open-source software, including Next.js, React,
-        UIReload, Recharts and jsPDF, and uses the Inter, Manrope and Roboto fonts and
+        UIReload and jsPDF, and uses the Inter, Manrope and Roboto fonts and
         logos from Simple Icons. Each belongs to its authors and is used under its
         own licence.
       </p>

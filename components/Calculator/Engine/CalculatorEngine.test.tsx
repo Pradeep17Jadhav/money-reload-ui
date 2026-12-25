@@ -12,16 +12,6 @@ jest.mock("@/contexts/currency", () => ({
   }),
 }));
 
-// Recharts measures its container with ResizeObserver, which jsdom lacks.
-jest.mock("@/components/Charts/ProgressChart", () => ({
-  __esModule: true,
-  default: () => <div data-testid="progress-chart" />,
-}));
-jest.mock("./ScheduleChart", () => ({
-  __esModule: true,
-  default: () => <div data-testid="schedule-chart" />,
-}));
-
 const doubler: CalculatorDefinition = {
   id: "doubler",
   inputsTitle: "Inputs",

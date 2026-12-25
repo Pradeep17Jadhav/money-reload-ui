@@ -16,14 +16,6 @@ jest.mock("@/components/RequireAuth/RequireAuth", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }) => children,
 }));
-// Recharts needs layout the jsdom environment does not have; its own suite is not ours.
-jest.mock("recharts", () => {
-  const Stub = ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
-  );
-  return new Proxy({}, { get: () => Stub });
-});
-
 const mockUseAuth = useAuth as unknown as jest.Mock;
 const mockPortfolio = getStockPortfolio as jest.Mock;
 const mockIndices = getMarketIndices as jest.Mock;

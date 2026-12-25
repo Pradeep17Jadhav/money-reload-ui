@@ -23,12 +23,13 @@ import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/Chan
 import TelegramPanel from "@/components/Profile/TelegramPanel/TelegramPanel";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
 import type { LoanTotals } from "@/components/Loans/useLoanTotals";
+import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
+import { useExpenseTotals } from "@/components/Expenses/useExpenseTotals";
 import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
 import type { InvestmentTotals } from "@/components/Investments/InvestmentsConfig";
 import {
   getCardBillsSummary,
   getCardsSummary,
-  getExpensesSummary,
   getGoalsSummary,
   getIncomesSummary,
 } from "@/services/finance/records";
@@ -39,7 +40,6 @@ import HeroPanel from "@/components/Common/HeroPanel/HeroPanel";
 import type {
   CardBillsSummary,
   CardsSummary,
-  ExpensesSummary,
   GoalsSummary,
   IncomesSummary,
   ListQuery,
@@ -58,7 +58,11 @@ type OverviewState = {
   loans: LoanTotals | null;
   /** Income and expenses are scoped to the month in progress, not to all history. */
   incomes: IncomesSummary | null;
-  expenses: ExpensesSummary | null;
+  /**
+   * The same total as on the expenses page. The API's own summary leaves out the loan
+   * instalments, which store no amount, and so made the balance too high.
+   */
+  expenses: ExpenseTotals | null;
   goals: GoalsSummary | null;
   investments: InvestmentTotals | null;
   monthlyContribution: number;
@@ -107,7 +111,15 @@ const TILES: (overview: OverviewState) => {
       label: "Total expenses",
       value: formatPaise(overview.expenses ? totalExpense : null),
       sub: overview.expenses
-        ? `${month} · ${overview.expenses.recordCount} entries`
+        ? [
+            month,
+            `${overview.expenses.recordCount} entries`,
+            overview.expenses.unresolved > 0
+              ? `${overview.expenses.unresolved} could not be read`
+              : undefined,
+          ]
+            .filter(Boolean)
+            .join(" · ")
         : month,
     },
     {
@@ -199,8 +211,8 @@ const TILES: (overview: OverviewState) => {
  * The overview is assembled client-side from the summary endpoints,
  * because the API offers no combined dashboard route. Income, expenses, monthly contributions
  * and paid card bills describe the month in progress; borrowed and invested totals describe the
- * whole collection. Current balance is a plain subtraction of two paise integers the server
- * already returned, not a recomputation of anything.
+ * whole collection. Current balance is a plain subtraction of two paise integers: income as
+ * the server returned it, and expenses as the expenses page adds them up.
  *
  * There are no cross-resource links in this API: an expense cannot be attached
  * to a goal, so goal progress comes from each goal's own `currentAmount`.
@@ -209,7 +221,7 @@ const ProfilePage = () => {
   const { user, status, refreshUser } = useAuth();
 
   const currentMonth = useMemo(() => todayAsMonth(), []);
-  const monthQuery = useMemo<ListQuery>(() => {
+  const monthQuery = useMemo<{ from: string; to: string }>(() => {
     const [year, number] = currentMonth.split("-");
     const lastDay = new Date(Number(year), Number(number), 0).getDate();
 
@@ -225,7 +237,7 @@ const ProfilePage = () => {
 
   const loans = useLoanTotals();
   const incomes = useRecordSummary("income.summary", getIncomesSummary, monthQuery);
-  const expenses = useRecordSummary("expenses.summary", getExpensesSummary, monthQuery);
+  const expenses = useExpenseTotals(0, monthQuery.from, monthQuery.to);
   const goals = useRecordSummary("goals.summary", getGoalsSummary, NO_FILTERS);
   const investments = useInvestmentOverview();
   const cardBills = useRecordSummary("cardBills.summary", getCardBillsSummary, billQuery);
@@ -246,7 +258,9 @@ const ProfilePage = () => {
       // would then be corrected a moment later.
       loans: loans.isLoading && loans.totalLoans === 0 ? null : loans,
       incomes: incomes.summary,
-      expenses: expenses.summary,
+      // A failed read is a dash, unless there are earlier expenses still to show.
+      expenses:
+        expenses.error !== null && expenses.recordCount === 0 ? null : expenses,
       goals: goals.summary,
       investments: investments.isLoading ? null : investments.totals,
       monthlyContribution: investments.monthlyContribution,
@@ -256,7 +270,7 @@ const ProfilePage = () => {
     [
       cardBills.summary,
       cards.summary,
-      expenses.summary,
+      expenses,
       goals.summary,
       incomes.summary,
       investments.isLoading,

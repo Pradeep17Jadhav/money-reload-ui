@@ -17,10 +17,6 @@ jest.mock("@/services/incomeTax/calculations", () => ({
  * Stubbed rather than the chart itself, so the summary's real props still render and only the
  * measuring is skipped — the same trade `useLoanAmortisationRestore.test.tsx` makes.
  */
-jest.mock("@/components/Charts/ProgressChart", () => ({
-  __esModule: true,
-  default: () => <div data-testid="progress-chart" />,
-}));
 
 const mockUseAuth = useAuth as unknown as jest.Mock;
 const mockList = listIncomeTaxCalculations as jest.Mock;

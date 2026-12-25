@@ -12,6 +12,7 @@ type Props = {
 /** Stacked area: what was paid in, and the gain on top of it, at the end of every year. */
 const GrowthChart = ({ rows, investedLabel, gainLabel }: Props) => (
   <SeriesChart
+    label={`${investedLabel} and ${gainLabel} by year`}
     testId="growth-chart"
     rows={rows.map((row) => ({
       year: row.year,

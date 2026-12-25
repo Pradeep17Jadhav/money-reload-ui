@@ -1,6 +1,7 @@
 # uireload in MoneyReload
 
-The move from MUI to `uireload` 0.9.0 is finished (December 2026): MUI, emotion and framer-motion are gone. The
+The move from MUI to `uireload` is finished (December 2026, now on 0.10.0): MUI, emotion, framer-motion and
+Recharts are gone. The
 look, the theme and the behaviour stay MoneyReload's own. Where uireload has a fitting component it is used, also
 when it looks a little different. Which component to pick is in `node_modules/uireload/dist/docs/llms.txt`.
 
@@ -50,6 +51,8 @@ when it looks a little different. Which component to pick is in `node_modules/ui
 | Calculator tiles, search and category filter | `ActionCard`, `FilterBar` |
 | `InvestmentTypeTabs`, tabs of the home page calculator | `TabBar` through `SegmentedTabs` |
 | Schedules, purchase and sale tables | `Table` |
+| `ScheduleChart`, `SeriesChart`, `LoanBalanceChart`, `ValueHistoryChart`, winners and losers | `LineChart`, `BarChart` |
+| `ProgressChart` (how a total splits) | `PieChart` |
 | Notes in the calculators | `Alert` |
 
 ## Looked at and kept
@@ -63,7 +66,8 @@ when it looks a little different. Which component to pick is in `node_modules/ui
 | `IndexStrip` | up to six indices in one row that scrolls on a phone; `StatGroup` wraps to more rows |
 | Slider and field of the calculators | the slider moves on a curved scale, which uireload's `PresetSlider` does not have |
 | Advance / decline bar | the unchanged share is left empty on purpose |
-| `BankLogo`, charts | images and recharts |
+| `BankLogo` | bank pictures |
+| Heatmap of today's moves | its tiles are links, sized by value; `HeatmapChart` draws an even grid |
 | Theme | the app follows the system setting through its own tokens, so `ThemeSwitch` and `useColorScheme` have nothing to do |
 | Search delay in `SchemePicker` and `SymbolPicker` | it also cancels a request that is out of date, so `useDebouncedValue` would only replace half |
 | `localCache`, currency and sign-in storage | values expire, or are stored as plain text that `useStoredState` cannot read |

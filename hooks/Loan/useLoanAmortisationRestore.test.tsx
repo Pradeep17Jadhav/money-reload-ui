@@ -34,14 +34,6 @@ jest.mock("@/components/Common/LoanCalculator/helpers/pdfGenerator", () => ({
  * implement. Stubbed rather than the chart itself, so the summary's real props
  * still render and only the measuring is skipped.
  */
-jest.mock("@/components/Charts/ProgressChart", () => ({
-  __esModule: true,
-  default: () => <div data-testid="progress-chart" />,
-}));
-jest.mock("@/components/Calculator/Growth/LoanBalanceChart", () => ({
-  __esModule: true,
-  default: () => <div data-testid="loan-balance-chart" />,
-}));
 jest.mock("@/components/Summary/AmountBanner/AmountBanner", () => ({
   __esModule: true,
   default: () => <div data-testid="amount-banner" />,

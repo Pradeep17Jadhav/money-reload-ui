@@ -131,7 +131,7 @@
     background: transparent;
     color: var(--foreground-strongest);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: max(var(--text-sm), var(--uir-field-font-size-min, 0px));
 }
 
 .hubLink {

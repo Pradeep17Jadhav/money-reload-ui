@@ -88,6 +88,12 @@
   --uir-text-muted: var(--foreground-secondary);
   --uir-text-disabled: var(--foreground-caption);
 
+  --uir-chart-1: var(--chart-1);
+  --uir-chart-2: var(--chart-2);
+  --uir-chart-3: var(--chart-3);
+  --uir-chart-4: var(--chart-4);
+  --uir-chart-5: var(--chart-5);
+
   --uir-font-family: "Inter", Helvetica, sans-serif;
   --uir-focus-ring-color: var(--primary);
   --uir-focus-halo-width: 4px;

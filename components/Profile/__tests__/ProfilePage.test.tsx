@@ -3,6 +3,8 @@ import { useAuth } from "@/contexts/authContext";
 import { NO_FILTERS, useRecordSummary } from "@/hooks/Finance/useRecordSummary";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
 import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
+import { useExpenseTotals } from "@/components/Expenses/useExpenseTotals";
+import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
 import ProfilePage from "@/components/Profile/ProfilePage";
 import { createAuthUser } from "@/tests/factories/authFactories";
 import { formatPaise } from "@/helpers/money";
@@ -11,14 +13,12 @@ import { InvestmentType } from "@/types/FinanceTypes";
 import type {
   CardBillsSummary,
   CardsSummary,
-  ExpensesSummary,
   GoalsSummary,
   IncomesSummary,
 } from "@/types/FinanceTypes";
 import {
   getCardBillsSummary,
   getCardsSummary,
-  getExpensesSummary,
   getGoalsSummary,
   getIncomesSummary,
 } from "@/services/finance/records";
@@ -29,6 +29,7 @@ jest.mock("@/hooks/Finance/useRecordSummary", () => ({
   useRecordSummary: jest.fn(),
 }));
 jest.mock("@/components/Loans/useLoanTotals", () => ({ useLoanTotals: jest.fn() }));
+jest.mock("@/components/Expenses/useExpenseTotals", () => ({ useExpenseTotals: jest.fn() }));
 jest.mock("@/components/Investments/useInvestmentOverview", () => ({
   useInvestmentOverview: jest.fn(),
 }));
@@ -51,6 +52,7 @@ jest.mock("@/components/Profile/ChangePasswordDialog/ChangePasswordDialog", () =
 
 const mockUseAuth = useAuth as unknown as jest.Mock;
 const mockUseRecordSummary = useRecordSummary as unknown as jest.Mock;
+const mockUseExpenseTotals = useExpenseTotals as unknown as jest.Mock;
 const mockUseLoanTotals = useLoanTotals as unknown as jest.Mock;
 const mockUseInvestmentOverview = useInvestmentOverview as unknown as jest.Mock;
 
@@ -72,15 +74,17 @@ const incomes: IncomesSummary = {
   asOf: "2026-11-01",
 };
 
-const expenses: ExpensesSummary = {
+const expenses: ExpenseTotals = {
   totalExpense: EXPENSE,
-  recordCount: 7,
-  averageExpense: EXPENSE / 7,
   essentialTotal: EXPENSE,
   nonEssentialTotal: 0,
-  byCategory: [],
-  byPaymentMode: [],
-  asOf: "2026-11-01",
+  recordCount: 7,
+  linkedExpenses: 2,
+  cardBillCount: 0,
+  cardBillTotal: 0,
+  unresolved: 0,
+  isLoading: false,
+  error: null,
 };
 
 const goals: GoalsSummary = {
@@ -124,7 +128,6 @@ const cards: CardsSummary = {
 
 const summariesByFetcher = new Map<unknown, unknown>([
   [getIncomesSummary, incomes],
-  [getExpensesSummary, expenses],
   [getGoalsSummary, goals],
   [getCardBillsSummary, cardBills],
   [getCardsSummary, cards],
@@ -147,6 +150,8 @@ beforeEach(() => {
     error: null,
     refetch: jest.fn(),
   }));
+
+  mockUseExpenseTotals.mockReturnValue(expenses);
 
   mockUseLoanTotals.mockReturnValue({
     totalLoans: 5,
@@ -186,13 +191,11 @@ describe("the profile financial overview", () => {
     const monthQuery = { from: `${month}-01`, to: `${month}-${String(lastDay).padStart(2, "0")}` };
     const calls = mockUseRecordSummary.mock.calls;
 
-    expect(calls).toHaveLength(5);
+    expect(calls).toHaveLength(4);
     expect(calls[0][1]).toBe(getIncomesSummary);
     expect(calls[0][2]).toEqual(monthQuery);
-    expect(calls[1][1]).toBe(getExpensesSummary);
-    expect(calls[1][2]).toEqual(monthQuery);
+    expect(mockUseExpenseTotals).toHaveBeenCalledWith(0, monthQuery.from, monthQuery.to);
     expect(calls[0][2]).not.toBe(NO_FILTERS);
-    expect(calls[1][2]).not.toBe(NO_FILTERS);
 
     expect(mockUseLoanTotals).toHaveBeenCalledTimes(1);
     expect(mockUseInvestmentOverview).toHaveBeenCalledTimes(1);
@@ -201,6 +204,19 @@ describe("the profile financial overview", () => {
     expect(tile("total-income")).toHaveTextContent(formatPaise(INCOME));
     expect(tile("total-expenses")).toHaveTextContent(formatPaise(EXPENSE));
     expect(tile("current-balance")).toHaveTextContent(formatPaise(BALANCE));
+  });
+
+  it("shows a dash, not zero, when the expenses cannot be read", () => {
+    mockUseExpenseTotals.mockReturnValue({
+      ...expenses,
+      totalExpense: 0,
+      recordCount: 0,
+      error: "offline",
+    });
+    render(<ProfilePage />);
+
+    expect(tile("total-expenses")).toHaveTextContent(formatPaise(null));
+    expect(tile("current-balance")).toHaveTextContent(formatPaise(null));
   });
 
   it("surfaces unresolved imported loans in the borrowed tile", () => {
@@ -224,12 +240,12 @@ describe("the profile financial overview", () => {
 
     const month = todayAsMonth();
     const calls = mockUseRecordSummary.mock.calls;
-    expect(calls[3][1]).toBe(getCardBillsSummary);
-    expect(calls[3][2]).toEqual({ month });
-    expect(calls[2][1]).toBe(getGoalsSummary);
-    expect(calls[2][2]).toBe(NO_FILTERS);
-    expect(calls[4][1]).toBe(getCardsSummary);
-    expect(calls[4][2]).toBe(NO_FILTERS);
+    expect(calls[2][1]).toBe(getCardBillsSummary);
+    expect(calls[2][2]).toEqual({ month });
+    expect(calls[1][1]).toBe(getGoalsSummary);
+    expect(calls[1][2]).toBe(NO_FILTERS);
+    expect(calls[3][1]).toBe(getCardsSummary);
+    expect(calls[3][2]).toBe(NO_FILTERS);
 
     expect(tile("credit-card-bills")).toHaveTextContent(formatPaise(CARDS_PAID));
     expect(tile("pending-dues")).toHaveTextContent(formatPaise(CARDS_OUTSTANDING));

@@ -4,16 +4,7 @@ import PanelHead from "@/components/Common/PanelHead/PanelHead";
 import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import Link from "next/link";
 import classnames from "classnames";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { BarChart } from "uireload/components/bar-chart";
 import { SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import { formatPaise, formatPercent, paiseToRupees } from "@/helpers/money";
 import type {
@@ -204,56 +195,27 @@ const MarketInsights = ({ summary, holdings }: Props) => {
             hint="Invested vs current value"
           />
           <figure className={styles.chart}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={pnlRows}
-                margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 6"
-                  vertical={false}
-                  stroke="var(--border-color)"
-                />
-                <XAxis
-                  dataKey="symbol"
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fill: "var(--foreground-caption)", fontSize: 12 }}
-                />
-                <YAxis
-                  tickFormatter={compact}
-                  tickLine={false}
-                  axisLine={false}
-                  width={56}
-                  tick={{ fill: "var(--foreground-caption)", fontSize: 12 }}
-                />
-                <Tooltip
-                  formatter={(value: number, name: string) => [
-                    formatPaise(Math.round(value * 100)),
-                    name,
-                  ]}
-                  contentStyle={{
-                    borderRadius: 12,
-                    border: "1px solid var(--border-color)",
-                    background: "var(--surface-raised)",
-                    boxShadow: "var(--shadow-md)",
-                  }}
-                />
-                <Legend />
-                <Bar
-                  dataKey="invested"
-                  name="Invested"
-                  fill="var(--chart-2)"
-                  radius={[6, 6, 0, 0]}
-                />
-                <Bar
-                  dataKey="current"
-                  name="Current value"
-                  fill="var(--chart-1)"
-                  radius={[6, 6, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            <BarChart
+              formatValue={(value, place) =>
+                place === "axis"
+                  ? compact(value)
+                  : formatPaise(Math.round(value * 100))
+              }
+              label="Invested and current value of the biggest winners and losers"
+              labels={pnlRows.map((row) => row.symbol)}
+              series={[
+                {
+                  label: "Invested",
+                  color: "var(--chart-2)",
+                  values: pnlRows.map((row) => row.invested),
+                },
+                {
+                  label: "Current value",
+                  color: "var(--chart-1)",
+                  values: pnlRows.map((row) => row.current),
+                },
+              ]}
+            />
           </figure>
         </section>
       ) : null}

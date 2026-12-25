@@ -12,7 +12,7 @@ What changed is in [`CHANGELOG.md`](CHANGELOG.md).
 - **Framework**: Next.js 16.2.1 (App Router, Turbopack in dev), React 19, TypeScript (strict)
 - **UI**: uireload through `components/Elements`, CSS Modules
   ([how it is wired, and what stays in-house](docs/uireload-migration.md))
-- **Charts**: Recharts
+- **Charts**: uireload
 - **Content**: MDX blog posts in `content/blogs/*.mdx`
 - **SEO**: `next-sitemap` (`postbuild`), driven by `PROD_URL`
 

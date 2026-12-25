@@ -32,9 +32,7 @@ const EMPTY: ExpenseTotals = {
  * server would omit every linked expense, so these are summed from the expenses themselves with
  * each link resolved first.
  *
- * Capped at {@link MAX_PAGE_LIMIT} expenses, the same ceiling the API enforces. Above that the
- * tile covers the first hundred; the record count sits beside it, so a shortfall is visible
- * rather than inferred.
+ * The expenses page and the dashboard both show these, so that they cannot disagree.
  */
 export const useExpenseTotals = (
   reloadToken = 0,
@@ -59,10 +57,14 @@ export const useExpenseTotals = (
   );
   const expenses = data ?? NO_EXPENSES;
 
-  const { figuresFor, unresolved } = useLinkedExpenseFigures(expenses, reloadToken);
+  const { figuresFor, isResolving, unresolved } = useLinkedExpenseFigures(
+    expenses,
+    reloadToken
+  );
 
   const totals = useMemo<ExpenseTotals>(() => {
-    if (isLoadingList) {
+    // Without the loans the total would first be shown too low, and then jump.
+    if (isLoadingList || isResolving) {
       return EMPTY;
     }
 
@@ -110,9 +112,10 @@ export const useExpenseTotals = (
       cardBillTotal,
       unresolved,
       isLoading: false,
+      // A list that could not be read has no total. Callers must not show it as zero.
       error,
     };
-  }, [error, expenses, figuresFor, isLoadingList, unresolved]);
+  }, [error, expenses, figuresFor, isLoadingList, isResolving, unresolved]);
 
   return totals;
 };

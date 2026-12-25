@@ -17,6 +17,8 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ### Changed
 
+- Moved to uireload 0.10.0. Its charts replace Recharts in the calculators, the portfolio and the stocks page: a legend can
+  hide a series, and the arrow keys and screen readers can read the values. Controls are larger on touch screens.
 - Layouts for phones and tablets on every route. Dialogs fill the screen on a phone, with closer fields and their buttons
   at the bottom.
 - The footer comes in a full and a one-line version, and is left out where it does not help. Its links name more calculators.
@@ -29,6 +31,7 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ### Fixed
 
+- Dashboard: "Total expenses" includes loan instalments, as on the expenses page, and "Current balance" is no longer too high.
 - Loan calculator: the reset button when editing a month, and a "Loan Details" section that outgrew its container.
 - Long blog titles no longer run over the date and the description.
 - Sign-in page: the button's hidden loading layer covered the whole page, flickered, and blocked taps on a phone.

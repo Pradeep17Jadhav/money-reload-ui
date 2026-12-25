@@ -1,109 +1,39 @@
-/* Lets the chart lay itself out by its own width, not the viewport's. */
-.wrap {
-    container-type: inline-size;
-}
-
 .chart {
-    display: grid;
-    grid-template-columns: 168px minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-5);
-    margin-top: var(--space-2);
+  margin: var(--space-2) 0 0;
 }
 
-.ring {
-    position: relative;
-    width: 168px;
-    height: 168px;
-}
-
-.center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    text-align: center;
-}
-
-.centerLabel {
-    font-size: var(--text-xs);
-    color: var(--foreground-secondary);
-}
-
-.centerValue {
-    max-width: 104px;
-    font-size: var(--text-sm);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-    line-height: 1.2;
+/* The ring is centred where the legend goes under it. */
+.root {
+  justify-content: center;
 }
 
 .legend {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    list-style: none;
+  max-inline-size: 100%;
 }
 
-.legendItem {
-    display: grid;
-    grid-template-columns: 10px minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--text-sm);
-    line-height: 1.4;
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-.swatch {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
+.centerLabel {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--foreground-secondary);
 }
 
-.legendLabel {
-    color: var(--foreground-secondary);
-    overflow-wrap: break-word;
+.centerValue {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.2;
 }
 
-/* In a narrow card the legend goes under the ring, so its labels have room. */
-@container (max-width: 460px) {
-    .chart {
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: center;
-    }
-
-    .legend {
-        width: 100%;
-    }
-}
-
-.legendValue {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.legendShare {
-    min-width: 48px;
-    padding: 1px 6px;
-    border-radius: var(--radius-pill);
-    background: var(--surface-muted);
-    color: var(--foreground-secondary);
-    font-size: var(--text-xs);
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 480px) {
-    .chart {
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: center;
-    }
-
-    .legend {
-        width: 100%;
-    }
+/* A long amount still fits inside the ring. */
+.centerValue[data-long] {
+  font-size: 0.7rem;
+  letter-spacing: -0.03em;
 }
