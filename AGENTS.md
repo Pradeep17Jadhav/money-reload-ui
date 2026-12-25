@@ -13,6 +13,13 @@ comment disagrees with the code, follow the code and report the discrepancy.
 - **Do not edit generated output**: never modify `.next/**` or `tsconfig.tsbuildinfo`.
 - **No secrets in source or `.env` files.** Use `.env.example` for documentation. Never commit
   tokens.
+- **No ads, no comment widget, no advice.** AdSense and Disqus were removed on purpose. The site gives no
+  financial, investment or tax advice, free or paid: do not write copy that sounds like it.
+- **Never use or add MUI**: no `@mui/*` package (icons and MUI X included), no `@emotion/*`. `uireload` is the
+  only component and icon library. When it lacks something: check `node_modules/uireload/dist/docs/llms.txt`
+  first, then build it in `components/` with uireload's tokens (`--uir-*`), and report the gap so that it can be
+  added to uireload.
+- **Registration is closed** (see "Authentication"). Do not reopen it or link to it as if it were open.
 - Preserve the existing authentication implementation. All authenticated calls must go through the
   `authorisedRequest` function provided by `contexts/authContext.tsx`.
 - Do not rewrite the existing Telegram Profile panel without a concrete, justified bug.
@@ -40,15 +47,13 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 - `npm run lint` has no errors. It warns about `<img>` and about state set in an effect, which is new in
   this version of the rules; do not add more of either.
-- `npm test -- --runInBand` is green: **122 suites / 1,116 tests pass**, 0 failures. The legacy page
-  suites were consolidated into table-driven suites that mount the real providers; the
-  `ImportLoanDialog` assertion drift was corrected to include the user-owned `emiDay: null`. Keep
-  the suite green rather than reintroducing "renders without crashing" tests.
+- `npm test -- --runInBand` is green. Keep it green rather than reintroducing "renders without crashing" tests.
 - `npm run build` compiles and typechecks successfully; `postbuild` (`next-sitemap`) fails locally
   when `PROD_URL` is unset.
 
 ## Toolchain and conventions
 
+- Add what a visitor or another repository would notice to `CHANGELOG.md`, under the date it goes live.
 - Next **16.2.1** (App Router, `output: "standalone"`, Turbopack dev), React **19.2.4**,
   TypeScript **5.7** with `strict: true`, Jest 29 + jsdom, Testing Library,
   uireload 0.9.0 for every control and icon, dayjs, recharts.
@@ -79,18 +84,22 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - Shared CSS Modules are composed, not copied: `components/Common/PageStyles/PageStyles.module.css`
   (`pageContainer`, `pageTitle`, `pageSubtitle`, `contentContainer`, `contentSection`,
   `infoSection`, `summaryStack`) and `components/Common/DialogStyles/DialogStyles.module.css`
-  (`actions`, `primaryButton`, `secondaryButton`). Use `composes: <class> from "<relative path>"`;
+  (`actions`). Use `composes: <class> from "<relative path>"`;
   a wrong relative path only fails the production build, so run `npm run build` after adding one.
-- `components/Buttons/Button/Button.tsx` is the single button implementation. `LargeButton`,
+- Every button is `ActionButton` or `IconButton` from `components/Elements`; do not write a styled `<button>`.
+  `components/Buttons/Button/Button.tsx` is `ActionButton` in the three calculator sizes. `LargeButton`,
   `SmallButton` and `TinyButton` are thin size-specific wrappers kept for call-site compatibility.
 - Every dialog goes through `components/Common/AppDialog/AppDialog.tsx` for its surface, scrim,
   responsive sizing and close affordance; callers keep their own `DialogTitle`/`DialogContent`/
   `DialogActions` from `components/Elements`. Form-level messages use `DialogBanner` from the same folder. Do not add a
-  raw `Dialog` to a feature component.
+  raw `Dialog` to a feature component. On a phone it fills the screen, with the buttons pinned at the bottom;
+  pass `fullScreen={false}` only for a short question. The empty error line under a field is hidden there: use
+  `reserveHelperSpace`, or put `data-empty-message` on a message element of your own.
 - Controls come from `components/Elements`, thin layers over uireload; do not add a second
-  component or icon library. `tone`, `variant` and `size` are uireload's typed strings, never constants of
+  component or icon library. Icons come from
+  `uireload/icons/<Name>` and `Tooltip` from `uireload`, without a wrapper. `tone`, `variant` and `size` are uireload's typed strings, never constants of
   our own. A Server Component imports uireload only through a file with `"use client"`.
-  `docs/uireload-migration.md` says what replaced what, and what was kept.
+  [`docs/uireload-migration.md`](docs/uireload-migration.md) says how uireload is wired and which in-house parts stay, and why.
 
 ## Testing strategy
 
@@ -137,10 +146,12 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   helpers: `.mr-surface` (card) and `.mr-eyebrow` (small uppercase label).
 - Frame: `components/Navigation/SiteFrame` picks the frame. A signed-in user gets `AppShell` on
   **every** route except those in `FRAMELESS_ROUTES` (`showsAppFrame(pathname)` in
-  `constants/path.ts`: login and register); everyone else gets the floating `AppBar` + full
-  `Footer`. `AppShell` = fixed full-height ink `SideDrawer` (never sticky: it must not scroll with
-  the page) + sticky `AppTopbar` (search, `QuickLinks`, currency, account) + compact footer +
-  `MobileTabBar`. The sidebar (`SidebarNav`) lists `APP_NAV_PAGES` plus a "Tools" group built by
+  `constants/path.ts`: login and register); everyone else gets the floating `AppBar` + the
+  `Footer` that `getFooterVariant(pathname)` picks (`full` on the home, calculators, blog and about
+  pages, `compact` elsewhere, none on sign-in and workspace routes). `AppShell` = fixed full-height ink `SideDrawer` (never sticky: it must not scroll with
+  the page) + sticky `AppTopbar` (search, `QuickLinks`, currency, account) + compact footer
+  (from 1024px; below that its links are in the "More" sheet) + `MobileTabBar`. Neither top bar sticks
+  below 768px. The sidebar (`SidebarNav`) lists `APP_NAV_PAGES` plus a "Tools" group built by
   `toolNavPages()`. Route pages must not wrap themselves in a shell.
 - Command palette: `components/CommandPalette` (`CommandPaletteProvider` in the root layout, opened
   with Ctrl/Cmd+K, "/" or `SearchTrigger`). Items come from `buildCommandItems` (workspace pages
@@ -182,11 +193,29 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   Keep the caption, testids and actions intact.
 - `components/Records/CompactRows` lays those cards out. Each column says where it goes on a phone with
   `phone` (`lead`, `plain`, `labelled`, `fact`, `hidden`); a tablet keeps the table and drops the
-  `hidden` columns. Hand-written tables use its `.stacked` class with `data-label` on each cell.
+  `hidden` columns. Tables written by hand use `Table plain` from `components/Elements` with its `.stacked` class
+  and `data-label` on each cell.
+- The main figure of a page sits on `components/Common/HeroPanel`, the first line of a panel is
+  `components/Common/PanelHead`, a card that leads to another page is `LinkCard`, and a file is chosen with
+  `FilePicker` (both in `components/Elements`).
+- Results use the shared pieces: `AmountBanner` (headline, with `previousAmount` struck through beside it),
+  `SummaryList` (titled label and value lines) and `components/Common/FactGrid` (a few facts side by side).
+- The loan summary leads with the latest EMI. `sdk/finance/loanChanges.ts` compares the edited schedule with the
+  untouched one, for that figure and for the "After your changes" list.
+- Calculator tiles show the icon of `constants/calculatorCatalog.ts`. There are no tile pictures.
 - A detail page with more than two header actions uses `PageActions` from `components/Workspace`: a phone
   shows the back arrow, the two main actions and a "More actions" menu.
+- Pages show what they last loaded while a fresh request runs. Read account data with `useCachedRequest`,
+  `useCachedList`, `useRecordSummary` or `useRecordCollection` (with a `cacheKey`), never with a bare effect, and
+  show a loader only for their `isLoading`. The key must name everything the answer depends on. The cache
+  (`helpers/localCache`) belongs to one user: `authContext` calls `setCacheOwner`, which empties it on sign-out
+  and when someone else signs in. Call `forgetCached` for the list when a detail page deletes its record.
 - Anything that sticks to the bottom of the screen adds `var(--bottom-inset, 0px)`, which is the height of
   the mobile tab bar where there is one.
+- On a phone the site should feel like an installed app. The page's add button floats above the tab bar: `AddButton`
+  in a page header and the `RecordToolbar` one do so by themselves (rules at the end of `app/globals.css`). What opens
+  over a page calls `useBackToClose`, so that the phone's back button closes it; `Dialog`, `Drawer`, `ConfirmDialog` and
+  the command palette do already. `public/manifest.json` and `public/icons` are what the home screen uses.
 - Touch sizes go behind `@media (pointer: coarse)`, not behind a width: a laptop can have a touch screen.
 - Responsive rules are additive: keep the existing class names in JSX and add media queries in the
   component's own CSS module. Never introduce fixed widths that can overflow a 320px viewport;
@@ -194,8 +223,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - CSS changes must not change behaviour. Characterization tests for the shared pieces live beside
   them: `app/__tests__/themeTokens.test.ts` (palette + token contract),
   `components/Buttons/Buttons.test.tsx` (link/action/toggle behaviour),
-  `components/CalculatorBannerItem/CalculatorBannerItem.test.tsx` (tile link, copy, light/dark
-  image), `app/calculators/__tests__/CalculatorsPage.component.test.tsx` (config-driven grid) and
+  `components/CalculatorBannerItem/CalculatorBannerItem.test.tsx` (tile link, copy
+  and icon), `app/calculators/__tests__/CalculatorsPage.component.test.tsx` (config-driven grid) and
   `components/Common/AppDialog/` (dialog name, dismissal, busy state, banners) plus
   `components/Records/RecordDialog/RecordDialog.test.tsx`. Run these before and after touching the
   design system, buttons, calculator tiles or dialogs.
@@ -216,6 +245,9 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `contexts/authContext.tsx` (mounted in `app/layout.tsx`) owns the auth state machine, proactive
   refresh (60s early), reactive refresh on `token_expired`, cross-tab `storage` sync, and exposes
   **`authorisedRequest`**. Services receive that function as a parameter and never import React.
+- **Registration is closed.** `constants/registration.ts` reads `NEXT_PUBLIC_REGISTRATION_OPEN`; unless it is
+  exactly `true`, `/register` shows `components/RegistrationClosed` and the sign-up links are hidden. The API
+  decides for itself with its own `REGISTRATION_OPEN` (`403 registration_closed`), so reopening needs both.
 - `components/RequireAuth/RequireAuth.tsx` guards private pages client-side;
   `components/RequireAnonymous/RequireAnonymous.tsx` guards login/register. `middleware.ts` is
   **not** an auth guard — it only restricts `/addBlog` to localhost in development.
@@ -244,17 +276,17 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `NEXT_PUBLIC_API_URL` — backend base URL, read only in `services/apiClient.ts`, default
   `http://localhost:3600`. The backend CORS allow-list must include this origin.
 - `PROD_URL` — canonical URLs, metadata, Open Graph, sitemap (`postbuild`) and footer links. Set it
-  locally (e.g. `http://localhost:3500`) when running a build.
+  locally (e.g. `http://localhost:3500`) when running a build. The fallback address is in `constants/site.ts`:
+  never write the domain anywhere else.
+- `NEXT_PUBLIC_REGISTRATION_OPEN` — shows the sign-up form only when exactly `true`; unset in production.
 - `NODE_ENV` — framework and the dev-only `/addBlog` guard.
 
 ## Shared vocabularies
 
 - `types/contracts/*.generated.ts` are generated from `money-reload-server/contracts/moneyreload.contract.json`.
   Run `npm run contracts:generate` / `contracts:check`. Do not edit generated files.
-- New private routes: `/recurringDues`, `/recurringItems`, `/recurringItems/new`, `/recurring/[recurrenceId]`,
-  `/merchants`, `/contacts`, `/banks`, `/transactions`, `/fd`, `/rd`, `/creditCards`, `/debitCards`.
-- Desktop navigation uses `components/Navigation/SideDrawer`; mobile uses `MobileTabBar`; new routes use
-  `AppShell` for full-bleed layout. `constants/NAVIGATION_PAGES` drives both.
+- Routes and both navigation surfaces come from `constants/path.ts` (`PATHS`, `NAVIGATION_PAGES`): add a private
+  page there and wrap its content in `RequireAuth`. `SiteFrame` adds the shell.
 
 ## Definition of done
 

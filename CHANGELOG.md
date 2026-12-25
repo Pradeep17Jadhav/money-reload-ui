@@ -1,0 +1,59 @@
+# Changelog
+
+What changed on the MoneyReload website, newest first. Each push to `main` goes live, so entries are grouped by date.
+
+## 2026-12-25
+
+### Added
+
+- Logins last 30 days from the last visit, through page refreshes and browser restarts.
+- Signed-in visitors go to their dashboard instead of the home page, and unknown addresses get a 404 page.
+- Pages show what they last loaded while fresh data arrives. This saved data belongs to one user and is emptied on sign-out.
+- On a phone the site behaves more like an app: a floating add button, a back button that closes dialogs and menus, and
+  icons for the home screen.
+- Loan calculator: the summary leads with the latest EMI, shows the original one struck through beside it, and lists what
+  your changes did to the loan.
+- Holdings import accepts a dropped file.
+
+### Changed
+
+- Layouts for phones and tablets on every route. Dialogs fill the screen on a phone, with closer fields and their buttons
+  at the bottom.
+- The footer comes in a full and a one-line version, and is left out where it does not help. Its links name more calculators.
+- The top bars no longer stick on a phone.
+- Calculator tiles all use icons from the catalogue; the old pictures are gone.
+- More screens use uireload components: the account menu, page and section headers, footer, totals, step form, tag picker,
+  allocation bars and the home page. See `docs/uireload-migration.md`.
+- Home page: the calculator count comes from the catalogue, and the text matches what the app does today.
+- Sign-up is closed unless `NEXT_PUBLIC_REGISTRATION_OPEN` is `true`, and the legal pages are rewritten.
+
+### Fixed
+
+- Loan calculator: the reset button when editing a month, and a "Loan Details" section that outgrew its container.
+- Long blog titles no longer run over the date and the description.
+
+### Removed
+
+- AdSense and the Disqus comments.
+
+## 2026-12-24
+
+- Moved to uireload 0.9.0 and removed MUI. The app frame uses uireload's side and bottom navigation.
+- Fixed the lint command and the loading of payee lists.
+
+## 2026-12-19
+
+- Stocks: holdings with purchase lots, splits, sales, dividends, returns, a watchlist, import and CSV export.
+- Mutual funds: lump sums and SIPs, details and import.
+- Portfolio: allocation, growth against NIFTY 50 and capital gains.
+
+## 2026-12-16
+
+- New design for the whole site, with a command palette and a signed-in app frame.
+- 17 new calculators, a shared calculator engine and a menu by category.
+
+## 2026-12-15
+
+- Corrected sign-out and token refresh, calculator maths, and expense and loan totals.
+
+Older changes are in the git history.

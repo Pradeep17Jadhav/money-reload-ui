@@ -3,13 +3,15 @@
 - **Production app**: `https://moneyreload.pradeepjadhav.com`
 - **Production API**: `https://api.moneyreload.pradeepjadhav.com` (separate repo: `money-reload-server`)
 
-Next.js (App Router) site containing financial calculators (SIP, FD/RD, lumpsum, loans/mortgage, income tax) plus an MDX-powered blog.
+Next.js (App Router) site containing financial calculators (`/calculators` lists them all), an MDX blog and, for signed-in users, a workspace for loans, income, expenses, goals, cards, deposits, stocks and mutual funds. A personal, non-commercial project: no ads and no financial advice.
+
+What changed is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Tech stack
 
 - **Framework**: Next.js 16.2.1 (App Router, Turbopack in dev), React 19, TypeScript (strict)
 - **UI**: uireload through `components/Elements`, CSS Modules
-  ([notes](docs/uireload-migration.md))
+  ([how it is wired, and what stays in-house](docs/uireload-migration.md))
 - **Charts**: Recharts
 - **Content**: MDX blog posts in `content/blogs/*.mdx`
 - **SEO**: `next-sitemap` (`postbuild`), driven by `PROD_URL`
@@ -45,6 +47,7 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 | --------------------- | ----------------------------------------------- | ------------------------------------------------------- | ------- |
 | `NEXT_PUBLIC_API_URL` | optional; defaults to `http://localhost:3600`   | **required**: `https://api.moneyreload.pradeepjadhav.com` | API base URL, read only in `services/apiClient.ts`. Must be `NEXT_PUBLIC_` because the Bearer token lives in browser storage and there is no server session. Inlined at build time — redeploy after changing it. |
 | `PROD_URL`            | recommended: `http://localhost:3500`            | **required**: `https://moneyreload.pradeepjadhav.com`   | Canonical URLs, `metadataBase`, Open Graph/Twitter images, footer links and `next-sitemap` during `postbuild`. Also inlined at build time. |
+| `NEXT_PUBLIC_REGISTRATION_OPEN` | optional; `true` shows the sign-up form | leave unset: registration is closed | Only shows or hides the form. The API refuses new accounts with its own `REGISTRATION_OPEN`. Inlined at build time. |
 | `NODE_ENV`            | set by Next.js (`development`)                  | set by Vercel (`production`)                            | Do not set manually in the UI project. |
 
 `PROD_URL` is **not** sent to the backend. Backend CORS is configured independently in
@@ -68,13 +71,15 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 - **Sign in**: `/login` · **Register**: `/register` (closed: shows a short notice unless
   `NEXT_PUBLIC_REGISTRATION_OPEN=true`; the API refuses new accounts with its own `REGISTRATION_OPEN`)
 - **Private routes**, which require a session and redirect to `/login` without one:
-  `/profile`, `/loans`, `/income`, `/expenses`, `/goals`, `/cards`, `/investments`, plus
+  `/profile`, `/loans`, `/income`, `/expenses`, `/goals`, `/cards`, `/investments`, `/portfolio`,
+  `/stocks`, `/mutual-funds`, `/subscriptions`, plus
   `/recurringDues`, `/recurringItems`, `/recurringItems/new`, `/recurring/[recurrenceId]`,
   `/merchants`, `/contacts`, `/bankAccounts`, `/transactions`, `/fd`, `/rd`, `/creditCards`, `/debitCards`
 
 Tokens are stored in `localStorage` under `moneyreload.auth` and sent as `Authorization: Bearer`.
-They are renewed from `expiresIn` before the access token lapses, and only ever one refresh runs at
-a time, because concurrent refreshes are treated by the API as token reuse and revoke every session.
+They are renewed from `expiresIn` before the access token lapses, one refresh at a time, also across
+tabs: a refresh token is meant to be used once. The API forgives a repeat within 60 seconds and treats a
+later one as theft, which ends every session. A login lasts 30 days from the last visit.
 
 Because the session lives in the browser, private routes are guarded on the client
 (`components/RequireAuth`) rather than in `middleware.ts`.
@@ -88,11 +93,11 @@ stored in the browser and no MoneyReload token is sent to Telegram.
 
 ## Financial records
 
-`/loans`, `/income`, `/expenses`, `/goals` and `/cards` each render a summary, a filterable table and a
-create/edit dialog. `/profile` shows the account plus an overview assembled from all four
+`/loans`, `/income`, `/expenses`, `/goals`, `/cards` and `/investments` each render a summary, a filterable table and a
+create/edit dialog. `/profile` shows the account plus an overview assembled from several
 `/summary` endpoints, because the API has no combined dashboard route.
 
-All four are built from one generic screen, so a resource is a field/column config rather than a
+They are built from one generic screen, so a resource is a field/column config rather than a
 separate page:
 
 | Piece | Where |
@@ -101,7 +106,7 @@ separate page:
 | Transport per resource | `services/finance/records.ts` |
 | Field, form and payload rules | `types/RecordFormTypes.ts`, `helpers/recordForm.ts` |
 | Screen, table, toolbar, dialog | `components/Records/**` |
-| Per-resource config | `components/{Loans,Income,Expenses,Goals,Cards}/*Config.tsx` |
+| Per-resource config | `components/{Loans,Income,Expenses,Goals,Cards,Investments}/*Config.tsx` |
 
 Three contract rules are worth knowing before changing any of it:
 
@@ -114,11 +119,10 @@ Three contract rules are worth knowing before changing any of it:
   `PATCH` sends only the fields that changed. Goal `progressPercent`, `remainingAmount` and
   `daysRemaining` are server-computed and must never be sent.
 
-There are no cross-resource links in this API: an expense cannot be attached to a goal, so goal
-progress comes from each goal's own `currentAmount`. Likewise there is no repayment ledger, so no
+An expense cannot be attached to a goal, so goal progress comes from each goal's own `currentAmount`. Likewise there is no repayment ledger, so no
 outstanding loan balance or payoff figure is displayed — only what the record stores.
 
-`/cards` is the exception: a **paid** credit-card bill is mirrored into `/expenses` by the API as
+A **paid** credit-card bill is mirrored into `/expenses` by the API as
 an expense dated at the bill's `paymentDate`. The bill carries the `expenseId` back-link, so the
 payment shows up in whichever month it was actually paid, not the statement month it belongs to.
 
@@ -127,16 +131,22 @@ expenses seeds one linked expense per active loan with an instalment due that mo
 marked essential — through the same `POST /expenses` any other expense uses. They are ordinary
 stored records and can be edited or deleted like any other row.
 
+## Legal pages
 
+`/privacy-policy`, `/cookie-policy`, `/terms-and-conditions`, `/legal-and-regulatory` and `/copyright` share
+`components/Legal/LegalPage.tsx`. When the app starts or stops storing something, sets another cookie or uses
+another outside service, update their text and the date in `components/Legal/legalInfo.ts`, which also holds
+the contact address.
 
 ## Where things live
 
 - **Pages**: `app/**`
 - **Reusable UI**: `components/**`
-  - **Shared calculator shell**: `components/Common/CommonCalculator/*`
+  - **Controls**: `components/Elements/*`, thin layers over uireload
+  - **Calculators**: `components/Calculator/*` (page shell, `Workbench`), `components/Calculators/*` (declarative ones); the list is `constants/calculatorCatalog.ts`
   - **Loan calculators & amortization**: `components/Common/LoanCalculator/*`
-  - **Charts**: `components/Charts/*`
-  - **Landing page sections**: `components/LandingPage/*`
+  - **Home page**: `components/Home/*`
+  - **Signed-in frame and screens**: `components/Navigation/*`, `components/Workspace/*`, `components/Records/*`
   - **Blog UI**: `components/Blog/*`
   - **Auth**: `components/{AuthPanel,AuthField,LoginPanel,RegisterPanel,RequireAuth,RequireAnonymous,AuthMenu,ProfileMenu}/*`
   - **Navbar**: `components/{AppBar,ToolsMenu,CurrencySelector}/*` — signed in, the tools collapse behind one item and the account behind one icon
@@ -146,4 +156,4 @@ stored records and can be edited or deleted like any other row.
 
 ## Remote runtime config
 
-Calculator FAQs and some homepage content are fetched at runtime via `helpers/config.ts` from a JSON file hosted on GitHub.
+Some calculator content and the income page's options are fetched at runtime via `helpers/config.ts` from a JSON file hosted on GitHub.
