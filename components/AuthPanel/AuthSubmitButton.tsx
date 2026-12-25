@@ -21,6 +21,8 @@ const AuthSubmitButton = ({ label, isSubmitting, disabled = false, form }: Props
     type="submit"
     form={form}
     className={styles.submitButton}
+    // Only the label: a rule on every child span also shows uireload's hidden loading overlay.
+    classNames={{ label: styles.submitLabel }}
     disabled={disabled}
     loading={isSubmitting}
     size="lg"

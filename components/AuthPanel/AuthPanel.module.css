@@ -222,10 +222,6 @@
 }
 
 /* Labels are written in sentence case in the markup's lower case; capitalise the first letter. */
-.submitButton > span {
-    display: inline-block;
-}
-
-.submitButton > span::first-letter {
+.submitLabel::first-letter {
     text-transform: uppercase;
 }

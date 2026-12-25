@@ -31,6 +31,7 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 - Loan calculator: the reset button when editing a month, and a "Loan Details" section that outgrew its container.
 - Long blog titles no longer run over the date and the description.
+- Sign-in page: the button's hidden loading layer covered the whole page, flickered, and blocked taps on a phone.
 
 ### Removed
 
