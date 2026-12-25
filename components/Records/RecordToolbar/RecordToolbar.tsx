@@ -335,7 +335,9 @@ const RecordToolbar = ({
           data-testid="records-add"
         >
           <AddIcon size="1.25rem" />
-          {addLabel}
+          <span className={monthYearFilter ? styles.addLabelTight : undefined}>
+            {addLabel}
+          </span>
         </button>
       </div>
     </div>

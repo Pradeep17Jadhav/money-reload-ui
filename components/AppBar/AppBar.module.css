@@ -214,3 +214,10 @@
         margin-right: var(--space-2);
     }
 }
+
+/* The smallest phones have room for the icon only. */
+@media (max-width: 359px) {
+    .logoContainer [aria-hidden="true"]:not(svg) {
+        display: none;
+    }
+}

@@ -46,7 +46,7 @@
 
 @media (max-width: 600px) {
   .page {
-    padding: var(--space-5) var(--space-4) var(--space-6);
+    padding: var(--space-4) var(--space-4) var(--space-6);
   }
 
   .headerActions {
@@ -55,6 +55,7 @@
 
   .headerActions > * {
     flex: 1 1 auto;
+    width: auto;
   }
 }
 
@@ -205,9 +206,9 @@
   align-items: center;
 }
 
-.metaList > * + *::before {
+.metaList > *:not(:last-child)::after {
   content: "·";
-  margin-right: var(--space-2);
+  margin-left: var(--space-2);
   color: var(--foreground-caption);
 }
 
@@ -216,4 +217,62 @@
   font-size: var(--text-base);
   color: var(--primary);
   text-transform: uppercase;
+}
+
+/* On a phone: a smaller heading, and cards whose buttons sit in the corner, not in a band. */
+@media (max-width: 600px) {
+  .header {
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .headerText {
+    flex-basis: 100%;
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+  }
+
+  .subtitle {
+    font-size: var(--text-sm);
+  }
+
+  .card {
+    --uir-tile-pad: var(--space-4);
+    --uir-record-card-gap: var(--space-3);
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .cardLeading {
+    width: 38px;
+    height: 38px;
+  }
+
+  .statStrong {
+    font-size: var(--text-base);
+  }
+
+  .card .cardActions {
+    margin: 0 calc(var(--space-2) * -1) calc(var(--space-2) * -1);
+    padding: var(--space-1) 0 0;
+    background: none;
+  }
+
+  /* With nothing else in the corner, the buttons take it and the card loses a row. */
+  .card:not(:has(:global(.uir-record-card__status))) .cardActions {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .card:not(:has(:global(.uir-record-card__status))):has(.cardActions) :global(.uir-record-card__header) {
+    padding-inline-end: 80px;
+  }
 }

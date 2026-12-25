@@ -4,7 +4,7 @@ export const AUTH_STORAGE_KEY = "moneyreload.auth";
 
 const STORAGE_KEY = AUTH_STORAGE_KEY;
 
-type StoredSession = AuthTokens & {
+export type StoredSession = AuthTokens & {
   /** Epoch milliseconds at which the access token stops being accepted. */
   expiresAt: number;
 };

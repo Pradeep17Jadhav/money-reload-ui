@@ -22,7 +22,7 @@ import {
   listTransactions,
   getTransactionsSummary,
 } from "@/services/finance/transactions";
-import type { Transaction } from "@/types/FinanceTypes";
+import type { Transaction, TransactionsSummary } from "@/types/FinanceTypes";
 import { getCached, setCached } from "@/helpers/localCache";
 import { formatPaise } from "@/helpers/money";
 
@@ -36,11 +36,9 @@ const TransactionsPage = () => {
     () => getCached<Transaction[]>("transactions") === null,
   );
   const [error, setError] = useState<string | null>(null);
-  const [summary, setSummary] = useState<{
-    totalIncome: number;
-    totalExpense: number;
-    net: number;
-  } | null>(null);
+  const [summary, setSummary] = useState<TransactionsSummary["totals"] | null>(
+    null,
+  );
 
   const load = useCallback(async () => {
     const cached = getCached<Transaction[]>("transactions");
@@ -58,11 +56,7 @@ const TransactionsPage = () => {
       setItems(list);
       setCached("transactions", list);
       const s = await getTransactionsSummary(authorisedRequest, {});
-      setSummary({
-        totalIncome: s.totalIncome,
-        totalExpense: s.totalExpense,
-        net: s.net,
-      });
+      setSummary(s.totals);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load");
     } finally {
@@ -86,12 +80,13 @@ const TransactionsPage = () => {
 
   const tiles = summary
     ? [
-        { label: "Income", value: formatPaise(summary.totalIncome) },
-        { label: "Expenses", value: formatPaise(summary.totalExpense) },
+        { label: "Income", value: formatPaise(summary.incomeAmount) },
+        { label: "Expenses", value: formatPaise(summary.expenseAmount) },
         {
           label: "Net",
-          value: formatPaise(summary.net),
-          subValue: summary.net >= 0 ? "more in than out" : "more out than in",
+          value: formatPaise(summary.netAmount),
+          subValue:
+            summary.netAmount >= 0 ? "more in than out" : "more out than in",
         },
       ]
     : [];

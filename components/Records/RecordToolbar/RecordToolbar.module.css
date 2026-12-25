@@ -240,8 +240,25 @@
     }
 
     .actions {
-        width: 100%;
+        flex: 1 1 auto;
         justify-content: flex-end;
+    }
+
+    .spacer {
+        display: none;
+    }
+
+    .primaryButton,
+    .secondaryButton {
+        height: 44px;
+        padding: 0 var(--space-4);
+        white-space: nowrap;
+    }
+
+    .filterButton,
+    .filterButtonActive {
+        width: 44px;
+        height: 44px;
     }
 }
 
@@ -258,6 +275,58 @@
 
 .yearSelect {
     min-width: 80px;
+}
+
+/*
+ * Beside a month and a year there is only room for the plus. The label stays in the button for
+ * screen readers.
+ */
+@media (max-width: 480px) {
+    .toolbar {
+        gap: var(--space-2);
+    }
+
+    .monthYearGroup {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .monthYearGroup > * {
+        --uir-control-pad-inline-md: 8px;
+
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .monthYearGroup ~ .actions {
+        flex: 0 0 auto;
+    }
+
+    /* Two buttons get a line of their own, with their names. */
+    .monthYearGroup ~ .actions:has(.secondaryButton) {
+        flex: 1 0 100%;
+    }
+
+    .actions:has(.secondaryButton) > * {
+        flex: 1 1 auto;
+        padding-inline: var(--space-3);
+        justify-content: center;
+    }
+
+    .addLabelTight:not(.secondaryButton ~ * > *) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .primaryButton:first-child:has(.addLabelTight) {
+        position: relative;
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+    }
 }
 
 @media (max-width: 420px) {

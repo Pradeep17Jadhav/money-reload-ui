@@ -23,36 +23,36 @@ const MortgagePageInformation = async () => {
         <h2>Types of Mortgages</h2>
         <p>
           {`There are various types of mortgages available, including:`}
-          <ul>
-            <li>
-              <strong>{`Fixed-Rate Mortgage:`}</strong>{" "}
-              {`The interest rate remains
-              the same throughout the loan term, ensuring predictable monthly
-              payments.`}
-            </li>
-            <li>
-              <strong>{`Adjustable-Rate Mortgage (ARM):`}</strong>{" "}
-              {`The interest rate
-              changes periodically based on market conditions, leading to
-              fluctuating payments.`}
-            </li>
-            <li>
-              <strong>{`FHA Loans:`}</strong>{" "}
-              {`Government-backed loans designed for
-              low-to-moderate income borrowers who may have lower credit scores.`}
-            </li>
-            <li>
-              <strong>{`VA Loans:`}</strong>{" "}
-              {`Loans for veterans and their families,
-              often requiring no down payment and offering favorable terms.`}
-            </li>
-            <li>
-              <strong>{`Jumbo Loans:`}</strong>{" "}
-              {`Loans that exceed the conforming
-              loan limits set by the Federal Housing Finance Agency (FHFA).`}
-            </li>
-          </ul>
         </p>
+        <ul>
+          <li>
+            <strong>{`Fixed-Rate Mortgage:`}</strong>{" "}
+            {`The interest rate remains
+            the same throughout the loan term, ensuring predictable monthly
+            payments.`}
+          </li>
+          <li>
+            <strong>{`Adjustable-Rate Mortgage (ARM):`}</strong>{" "}
+            {`The interest rate
+            changes periodically based on market conditions, leading to
+            fluctuating payments.`}
+          </li>
+          <li>
+            <strong>{`FHA Loans:`}</strong>{" "}
+            {`Government-backed loans designed for
+            low-to-moderate income borrowers who may have lower credit scores.`}
+          </li>
+          <li>
+            <strong>{`VA Loans:`}</strong>{" "}
+            {`Loans for veterans and their families,
+            often requiring no down payment and offering favorable terms.`}
+          </li>
+          <li>
+            <strong>{`Jumbo Loans:`}</strong>{" "}
+            {`Loans that exceed the conforming
+            loan limits set by the Federal Housing Finance Agency (FHFA).`}
+          </li>
+        </ul>
       </div>
 
       <div className={styles.section}>

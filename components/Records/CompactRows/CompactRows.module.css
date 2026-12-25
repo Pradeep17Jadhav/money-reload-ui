@@ -1,0 +1,219 @@
+/*
+ * How a table reads on a phone. Two starting points, one result: the name and the figure that
+ * matters on the first line, and the other columns as small labelled facts, three to a line.
+ *
+ * `.table` goes on a uireload `DataTable` with `narrowColumns="cards"`, whose cells are wrapped
+ * in `PhoneCell`. `.stacked` goes on a plain `<table>` whose cells carry `data-label`.
+ */
+
+.cell {
+  display: contents;
+}
+
+@container (width < 600px) {
+  .table[data-narrow="cards"] :global(.uir-table__body) {
+    gap: 0;
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) > :global(.uir-table__row) {
+    align-items: flex-start;
+    gap: var(--space-2) 0;
+    padding-block: var(--space-3);
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: none;
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) > :global(.uir-table__row):first-child {
+    padding-block-start: 0;
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) > :global(.uir-table__row):last-child {
+    padding-block-end: 0;
+    border-bottom: 0;
+  }
+
+  /* Ends the first line, whatever is on it. */
+  .table[data-narrow="cards"] :global(.uir-table__body) > :global(.uir-table__row)::before {
+    content: "";
+    order: 2;
+    flex: 0 0 100%;
+    margin-top: calc(var(--space-2) * -1);
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) :global(.uir-table__cell):global(.uir-table__cell):global(.uir-table__cell) {
+    order: 3;
+    flex: 0 0 33.333%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 1px;
+    min-width: 0;
+    padding: 0 var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) th:global(.uir-table__cell):global(.uir-table__cell):global(.uir-table__cell) {
+    order: 0;
+    flex: 1 1 0;
+    font-size: var(--text-base);
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) :global(.uir-table__cell):global(.uir-table__cell):global(.uir-table__cell):has(> [data-phone="lead"]) {
+    order: 1;
+    flex: 0 0 auto;
+    inline-size: auto;
+    max-inline-size: 55%;
+    padding-inline-end: 0;
+    font-size: var(--text-base);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) :global(.uir-table__cell):global(.uir-table__cell):global(.uir-table__cell):has(> [data-phone="plain"]),
+  .table[data-narrow="cards"] :global(.uir-table__body) :global(.uir-table__cell):global(.uir-table__cell):global(.uir-table__cell):has(> [data-phone="labelled"]) {
+    flex: 0 1 auto;
+    flex-direction: row;
+    align-items: center;
+    align-self: center;
+    gap: var(--space-1);
+    inline-size: auto;
+    color: var(--foreground-secondary);
+    font-size: var(--text-xs);
+  }
+
+  .table[data-narrow="cards"] [data-phone="lead"] ~ :global(.uir-data-table__card-label),
+  .table[data-narrow="cards"] :global(.uir-table__cell):has(> [data-phone="lead"]) :global(.uir-data-table__card-label),
+  .table[data-narrow="cards"] :global(.uir-table__cell):has(> [data-phone="plain"]) :global(.uir-data-table__card-label),
+  .table[data-narrow="cards"] :global(.uir-table__cell):has(> [data-phone="actions"]) :global(.uir-data-table__card-label) {
+    display: none;
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) :global(.uir-table__cell):global(.uir-table__cell):global(.uir-table__cell):has(> [data-phone="hidden"]) {
+    display: none;
+  }
+
+  .table[data-narrow="cards"] :global(.uir-table__body) :global(.uir-table__cell):global(.uir-table__cell):global(.uir-table__cell):has(> [data-phone="actions"]) {
+    order: 4;
+    flex: 0 0 auto;
+    align-self: center;
+    inline-size: auto;
+    margin-inline-start: auto;
+    padding-inline-end: 0;
+  }
+}
+
+/*
+ * A tablet, or a laptop with the sidebar open: still a table, with tighter cells and without
+ * the columns a phone leaves out, so that it fits instead of scrolling sideways.
+ */
+@container (600px <= width < 960px) {
+  .table :global(.uir-table__cell):global(.uir-table__cell) {
+    padding-inline: 5px;
+    font-size: var(--text-sm);
+  }
+
+  .table :global(.uir-table__cell)[data-section="head"] {
+    letter-spacing: 0.02em;
+  }
+
+  .table :global(.uir-table__cell):global(.uir-table__cell):not(:first-child) {
+    white-space: nowrap;
+  }
+
+  .table :global(.uir-table__cell):has(> [data-phone="hidden"]:not([data-empty])),
+  .table :global(.uir-table__cell)[data-section="head"]:has([data-phone="hidden"]) {
+    display: none;
+  }
+}
+
+/* ---------- Plain tables ---------- */
+@media (max-width: 1439px) {
+  .stacked,
+  .stacked tbody {
+    display: block;
+  }
+
+  /* Out of sight, and still read out. */
+  .stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stacked tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .stacked tbody tr:first-child {
+    padding-top: 0;
+  }
+
+  .stacked tbody tr:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .stacked.stacked td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .stacked.stacked td > span {
+    white-space: normal;
+  }
+
+  .stacked.stacked td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  .stacked td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--foreground-caption);
+    font-size: var(--text-xs);
+    font-weight: 400;
+  }
+
+  /* The buttons of a row sit beside its name. */
+  .stacked.stacked tr:has(> td[data-actions]) td:first-child {
+    grid-column: 1 / -2;
+    align-self: center;
+  }
+
+  .stacked.stacked td[data-actions] {
+    grid-row: 1;
+    grid-column: -2 / -1;
+    text-align: right;
+  }
+}
+
+@media (max-width: 600px) {
+  .stacked tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Amounts in lakhs do not fit a third of the smallest phones. */
+@media (max-width: 360px) {
+  .stacked tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

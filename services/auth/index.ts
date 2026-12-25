@@ -3,6 +3,8 @@ export {
   register,
   login,
   refreshSession,
+  isRenewable,
+  isSessionOver,
   logout,
   fetchCurrentUser,
   updateCurrentUser,

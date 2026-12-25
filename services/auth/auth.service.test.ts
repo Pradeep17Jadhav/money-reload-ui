@@ -180,6 +180,47 @@ describe("auth service", () => {
       expect(readStoredSession()?.refreshToken).toBe("refresh-1");
     });
 
+    it.each([
+      [429, "too_many_requests"],
+      [500, "internal_error"],
+      [503, "database_unavailable"],
+    ])("keeps the session when the server answers %i", async (status, code) => {
+      storeSession("access-1", "refresh-1");
+      fetchMock.mockResolvedValue(createErrorResponse(status, code, "Not now."));
+
+      await expect(refreshSession()).rejects.toMatchObject({ code });
+      expect(readStoredSession()?.refreshToken).toBe("refresh-1");
+    });
+
+    it("uses the tokens another tab has stored instead of renewing again", async () => {
+      storeSession("access-2", "refresh-2");
+      const user = createAuthUser();
+      fetchMock.mockResolvedValue(createSuccessResponse({ user }));
+
+      const result = await refreshSession("access-1");
+
+      expect(result).toMatchObject({ user, accessToken: "access-2" });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toContain("/auth/me");
+    });
+
+    it("stays signed out when the sign-out overtakes a renewal", async () => {
+      storeSession("access-1", "refresh-1");
+      const deferred = createDeferred<ReturnType<typeof createSuccessResponse>>();
+      fetchMock.mockReturnValueOnce(deferred.promise).mockResolvedValue(createJsonResponse(204));
+
+      const renewal = refreshSession();
+      window.localStorage.clear();
+      deferred.resolve(createSuccessResponse(createAuthResult({ accessToken: "access-2" })));
+
+      await expect(renewal).rejects.toMatchObject({ code: AuthErrorCode.TOKEN_MISSING });
+      expect(readStoredSession()).toBeNull();
+      // The session behind the unwanted pair is ended on the server as well.
+      const [url, init] = fetchMock.mock.calls[1];
+      expect(url).toContain("/auth/logout");
+      expect(init.headers.Authorization).toBe("Bearer access-2");
+    });
+
     it("fails without a request when there is nothing stored", async () => {
       await expect(refreshSession()).rejects.toMatchObject({ code: AuthErrorCode.TOKEN_MISSING });
       expect(fetchMock).not.toHaveBeenCalled();
@@ -226,12 +267,13 @@ describe("auth service", () => {
       expect(readStoredSession()?.refreshToken).toBe("refresh-1");
     });
 
-    it("clears the session when it has been revoked", async () => {
+    it("leaves a revoked token in place, for the renewal to decide about", async () => {
       storeSession("access-1", "refresh-1");
       fetchMock.mockResolvedValue(createErrorResponse(401, "session_revoked", "Revoked."));
 
       await expect(fetchCurrentUser()).rejects.toMatchObject({ code: AuthErrorCode.SESSION_REVOKED });
-      expect(readStoredSession()).toBeNull();
+      // Another tab may have just renewed the session, which retires this access token.
+      expect(readStoredSession()?.refreshToken).toBe("refresh-1");
     });
 
     it("keeps the session when the server could not be reached", async () => {

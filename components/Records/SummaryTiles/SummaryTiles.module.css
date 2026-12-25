@@ -33,6 +33,31 @@
 @media (max-width: 600px) {
     .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+        margin-bottom: var(--space-4);
+    }
+
+    /* An odd tile out fills its row. */
+    .grid > .tile:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .tile {
+        --uir-metric-panel-value-size: var(--text-base);
+        --uir-tile-pad: var(--space-3);
+    }
+}
+
+@media (max-width: 360px) {
+    .tile {
+        --uir-metric-panel-value-size: var(--text-sm);
+    }
+}
+
+/* Four or five totals fit one row of a tablet. */
+@media (min-width: 601px) and (max-width: 1023px) {
+    .grid {
+        grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
         gap: var(--space-3);
     }
 

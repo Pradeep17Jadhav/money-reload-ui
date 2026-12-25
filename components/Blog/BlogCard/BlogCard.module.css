@@ -110,3 +110,50 @@
         transform: scale(1) rotate(0deg);
     }
 }
+
+/* On a phone: the picture beside the words, so three posts fit where one did. */
+@media (max-width: 600px) {
+    .container:not(.mini) {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        border-radius: var(--radius-lg);
+    }
+
+    .container:not(.mini):hover {
+        transform: none;
+    }
+
+    .container:not(.mini) .imageContainer {
+        height: 100%;
+    }
+
+    .container:not(.mini) .imageContainer a {
+        display: block;
+        height: 100%;
+    }
+
+    .container:not(.mini) .cardInfoContainer {
+        height: auto;
+        padding: var(--space-3);
+    }
+
+    .container:not(.mini) .title {
+        height: auto;
+        margin-bottom: var(--space-1);
+    }
+
+    .container:not(.mini) .description {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        margin-bottom: 0;
+    }
+
+    .container:not(.mini) hr {
+        display: none;
+    }
+
+    .container:not(.mini) .blogInfo {
+        justify-content: flex-start;
+        margin: var(--space-2) 0 0;
+    }
+}

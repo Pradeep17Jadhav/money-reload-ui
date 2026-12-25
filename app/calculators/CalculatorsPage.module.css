@@ -136,18 +136,68 @@
     color: var(--foreground-secondary);
 }
 
-@media (max-width: 600px) {
+/* No room for the search and every category on one line. */
+@media (max-width: 1100px) {
     .controls {
-        position: static;
         border-radius: var(--radius-xl);
     }
 
     .search {
+        flex: 1 0 100%;
+        max-width: none;
+    }
+
+    .chips {
+        width: 0;
+        min-width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+    }
+
+    .chips::-webkit-scrollbar {
+        display: none;
+    }
+
+    .chip {
+        flex: 0 0 auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        gap: var(--space-5);
+    }
+
+    .pageHeader {
+        gap: var(--space-2);
+        padding: var(--space-5) var(--space-4);
+        border-radius: var(--radius-xl);
+    }
+
+    .pageSubtitle {
+        font-size: var(--text-sm);
+    }
+
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-2);
+        border-radius: var(--radius-xl);
+    }
+
+    .shelves {
+        gap: var(--space-5);
+    }
+
+    .search {
+        flex: 0 0 auto;
         max-width: none;
     }
 
     .grid {
-        grid-template-columns: 1fr;
-        gap: var(--space-3);
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
     }
 }

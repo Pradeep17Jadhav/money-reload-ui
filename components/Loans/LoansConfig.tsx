@@ -111,6 +111,7 @@ export const loanColumns = (
   { key: "loanType", header: "Type", render: (loan) => labelForEnumValue(loan.loanType) },
   {
     key: "principal",
+    phone: "lead",
     header: "Principal",
     numeric: true,
     render: (loan) => {

@@ -4,6 +4,12 @@ This repository's canonical agent contract is **`AGENTS.md`** in this directory.
 making changes. This file highlights the commands and rules that most often affect Claude Code
 sessions; it does not replace `AGENTS.md`.
 
+## UI components
+
+This project uses the `uireload` component library. Before writing UI, read
+`node_modules/uireload/dist/docs/llms.txt`. It lists every component and when to use it, and links to a page
+with props, defaults and an example for each. Prefer it over what you remember.
+
 ## Quick reference
 
 - Stack: Next.js 16.2.1 App Router, React 19.2.4, TypeScript strict, uireload 0.9.0, Jest 29 + jsdom.
@@ -33,7 +39,7 @@ npm test -- --runInBand
 npm run lint
 ```
 
-Baseline: `npm run lint` has no errors, only known warnings. `npm test -- --runInBand` is green: **117 suites / 1,091 tests**, 0
+Baseline: `npm run lint` has no errors, only known warnings. `npm test -- --runInBand` is green: **122 suites / 1,116 tests**, 0
 failures. Legacy page suites were consolidated into table-driven suites under `app/__tests__/`;
 `tests/utils/renderPageWithProviders.tsx` is the shared page renderer. Keep the suite green.
 

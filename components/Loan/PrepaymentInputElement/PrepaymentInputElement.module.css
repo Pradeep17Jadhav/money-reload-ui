@@ -89,3 +89,15 @@
     border-color: var(--primary);
     color: var(--primary);
 }
+
+@media (max-width: 600px) {
+    .prepaymentRow {
+        align-items: flex-start;
+        padding: var(--space-3) var(--space-1) var(--space-3) var(--space-3);
+    }
+
+    .addButton,
+    .saveButton {
+        min-height: 44px;
+    }
+}

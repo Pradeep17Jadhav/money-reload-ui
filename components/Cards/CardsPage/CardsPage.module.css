@@ -85,9 +85,11 @@
 }
 
 .number {
-  font-size: clamp(1rem, 0.9rem + 0.6vw, 1.25rem);
+  overflow: hidden;
+  font-size: 1.0625rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 

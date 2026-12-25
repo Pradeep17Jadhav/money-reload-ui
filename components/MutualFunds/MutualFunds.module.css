@@ -81,33 +81,6 @@
 }
 
 @media (max-width: 720px) {
-  .table thead {
-    display: none;
-  }
-
-  .table tr {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-1) var(--space-3);
-    padding: var(--space-2) 0;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .table td {
-    border: none;
-    padding: 0;
-  }
-
-  .table td:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .table td[data-label]:not(:first-child)::before {
-    content: attr(data-label) " ";
-    color: var(--foreground-secondary);
-    font-size: var(--text-xs, 12px);
-  }
-
   .barRow {
     grid-template-columns: 1fr auto;
   }

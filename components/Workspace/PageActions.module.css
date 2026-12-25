@@ -1,0 +1,79 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  box-shadow: var(--ring), var(--shadow-xs);
+  color: var(--foreground-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action:hover {
+  color: var(--primary);
+}
+
+.action:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.danger:hover {
+  color: var(--loss);
+}
+
+@media (max-width: 600px) {
+  .actions {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .action {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .action:first-child,
+  .more {
+    flex: 0 0 44px;
+    padding: 0;
+  }
+
+  /* Words over pictures, where both do not fit. */
+  .action:not(:first-child):not(.more) svg {
+    display: none;
+  }
+
+  /* The arrow says it on a phone. The link keeps its name for screen readers. */
+  .backLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .action {
+    padding: var(--space-1);
+    font-size: var(--text-xs);
+  }
+}

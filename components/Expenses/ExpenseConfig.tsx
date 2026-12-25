@@ -117,6 +117,7 @@ export const expenseColumns = (
   },
   {
     key: "category",
+    phone: "plain",
     header: "Category",
     render: (expense) => {
       const { category } = figuresFor(expense);
@@ -124,9 +125,10 @@ export const expenseColumns = (
       return category === null ? "-" : labelForEnumValue(category);
     },
   },
-  { key: "date", header: "Date", render: (expense) => formatDateOnly(expense.date) },
+  { key: "date", phone: "plain", header: "Date", render: (expense) => formatDateOnly(expense.date) },
   {
     key: "amount",
+    phone: "lead",
     header: "Amount",
     numeric: true,
     render: (expense) => {
@@ -137,12 +139,14 @@ export const expenseColumns = (
   },
   {
     key: "essential",
+    phone: "plain",
     header: "Essential",
     render: (expense) => (expense.isEssential ? <Badge tone="success">essential</Badge> : <Badge>optional</Badge>),
   },
-  { key: "paymentMode", header: "Mode", render: (expense) => labelForEnumValue(expense.paymentMode) },
+  { key: "paymentMode", phone: "hidden", header: "Mode", render: (expense) => labelForEnumValue(expense.paymentMode) },
   {
     key: "merchant",
+    phone: "plain",
     header: "Merchant",
     render: (expense) => expense.merchant ?? "-",
   },

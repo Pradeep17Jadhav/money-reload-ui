@@ -6,7 +6,9 @@ import classnames from "classnames";
 import { DataTable, useStoredState } from "uireload";
 import type { DataTableColumn, DataTableSort } from "uireload";
 import ViewColumnOutlinedIcon from "uireload/icons/ViewColumnOutlined";
-import { Checkbox, Popover } from "@/components/Elements";
+import { Checkbox, Popover, SelectField } from "@/components/Elements";
+import PhoneCell from "@/components/Records/CompactRows/PhoneCell";
+import compact from "@/components/Records/CompactRows/CompactRows.module.css";
 import {
   Money,
   SignedMoney,
@@ -192,6 +194,10 @@ const COLUMNS: Column[] = [
   },
 ];
 
+const SORT_OPTIONS = COLUMNS.flatMap(({ header, sortKey }) =>
+  sortKey ? [{ value: sortKey, label: header }] : [],
+);
+
 /** localStorage key for the chosen columns; the stock column is always shown. */
 export const HOLDINGS_COLUMNS_KEY = "moneyreload.stocks.columns";
 
@@ -214,7 +220,7 @@ type Props = {
 
 /**
  * Every holding with its live valuation. Columns sort on click, and the column chooser picks
- * which figures show (remembered in this browser). Rows turn into cards where there is no room.
+ * which figures show (remembered in this browser). On a phone each holding is a short row.
  */
 const HoldingsTable = ({ holdings }: Props) => {
   const [stored, setStored] = useStoredState<string[]>(
@@ -264,7 +270,11 @@ const HoldingsTable = ({ holdings }: Props) => {
   const tableColumns: DataTableColumn<StockHolding>[] = columns.map(
     ({ key, header, render, sortKey }) => ({
       align: key === "symbol" ? undefined : "end",
-      cell: render,
+      cell: (holding) => (
+        <PhoneCell role={key === "currentValue" ? "lead" : "fact"}>
+          {render(holding)}
+        </PhoneCell>
+      ),
       firstDirection: key === "symbol" ? "asc" : "desc",
       header,
       id: key,
@@ -276,6 +286,20 @@ const HoldingsTable = ({ holdings }: Props) => {
     <DataTable
       actions={
         <>
+          {/* The headings that sort are out of sight on a phone. */}
+          <SelectField
+            className={styles.sortSelect}
+            aria-label="Sort holdings by"
+            value={sort.column}
+            onValueChange={(value) => {
+              const column = value as SortableStockColumn;
+              setSort({
+                column,
+                direction: column === "symbol" ? "asc" : "desc",
+              });
+            }}
+            options={SORT_OPTIONS}
+          />
           <button
             type="button"
             className={classnames(shared.secondaryButton, styles.columnsButton)}
@@ -330,10 +354,15 @@ const HoldingsTable = ({ holdings }: Props) => {
           </Popover>
         </>
       }
-      className={styles.table}
+      className={classnames(styles.table, compact.table)}
       columns={tableColumns}
       data-testid="holdings-table"
-      description={`${holdings.length} holding${holdings.length === 1 ? "" : "s"} · click a column to sort`}
+      description={
+        <>
+          {`${holdings.length} holding${holdings.length === 1 ? "" : "s"}`}
+          <span className={styles.sortHint}> · click a column to sort</span>
+        </>
+      }
       getRowId={({ id }) => id}
       getRowProps={() => ({
         className: undefined,
@@ -348,6 +377,7 @@ const HoldingsTable = ({ holdings }: Props) => {
         direction: sort.direction,
       }}
       sortMode="server"
+      stickyFirstColumn
     />
   );
 };

@@ -117,3 +117,10 @@
         padding: var(--space-3) var(--space-5);
     }
 }
+
+@media (pointer: coarse) {
+    .tiny {
+        min-height: 36px;
+        padding-inline: var(--space-4);
+    }
+}

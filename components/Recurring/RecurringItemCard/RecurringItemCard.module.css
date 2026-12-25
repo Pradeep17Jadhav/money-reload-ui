@@ -85,3 +85,26 @@
   color: var(--foreground-caption);
   flex-shrink: 0;
 }
+
+/* The name is worth more than the arrow and the padding. */
+@media (max-width: 480px) {
+  .card {
+    padding: var(--space-3);
+  }
+
+  .meta {
+    font-size: var(--text-xs);
+  }
+
+  .chevron {
+    display: none;
+  }
+
+  .title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+}

@@ -4,6 +4,7 @@ import React from "react";
 import classnames from "classnames";
 import { useStoredState } from "uireload";
 import BrandMark from "@/components/BrandMark/BrandMark";
+import { PATHS } from "@/constants/path";
 import SidebarNav from "../SidebarNav/SidebarNav";
 
 import styles from "./SideDrawer.module.css";
@@ -32,7 +33,11 @@ const SideDrawer = () => {
         onCollapsedChange={(next) => setStored(next ? 1 : 0)}
         header={
           <div className={styles.brand}>
-            <BrandMark tone="onDark" iconOnly={collapsed} />
+            <BrandMark
+              tone="onDark"
+              href={PATHS.PROFILE}
+              iconOnly={collapsed}
+            />
           </div>
         }
       />

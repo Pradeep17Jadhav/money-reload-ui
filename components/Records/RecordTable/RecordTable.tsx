@@ -7,6 +7,9 @@ import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import EditOutlinedIcon from "uireload/icons/EditOutlined";
 
 import { IconButton } from "@/components/Elements";
+import PhoneCell from "@/components/Records/CompactRows/PhoneCell";
+import type { PhoneRole } from "@/components/Records/CompactRows/PhoneCell";
+import compact from "@/components/Records/CompactRows/CompactRows.module.css";
 import styles from "./RecordTable.module.css";
 
 /** The tones a badge has a colour for. */
@@ -20,6 +23,8 @@ export type TableColumn<TItem> = {
   header: string;
   /** Right-aligned with tabular figures, for money and other numbers. */
   numeric?: boolean;
+  /** Where the column goes on a phone. A labelled fact unless it says otherwise. */
+  phone?: PhoneRole;
   render: (item: TItem) => React.ReactNode;
 };
 
@@ -41,7 +46,12 @@ export const Badge = ({
   tone?: BadgeTone;
 }) => (
   <UirBadge
-    classNames={{ mark: classnames(styles.badge, styles[`badge${tone.charAt(0).toUpperCase()}${tone.slice(1)}`]) }}
+    classNames={{
+      mark: classnames(
+        styles.badge,
+        styles[`badge${tone.charAt(0).toUpperCase()}${tone.slice(1)}`],
+      ),
+    }}
     content={children}
     tone={tone}
     variant="soft"
@@ -72,7 +82,7 @@ export const Muted = ({ children }: { children: React.ReactNode }) => (
 /**
  * The shared record table. Columns are supplied by each resource, which keeps
  * loans and expenses rendering through the same markup, spacing and actions.
- * On a narrow screen every record becomes a card of its own.
+ * On a phone every record is a short row: its name and main figure, then the other columns small.
  */
 const RecordTable = <TItem,>({
   columns,
@@ -94,35 +104,40 @@ const RecordTable = <TItem,>({
   const tableColumns: DataTableColumn<TItem>[] = [
     ...columns.map<DataTableColumn<TItem>>((column) => ({
       align: column.numeric ? "end" : undefined,
-      cell: column.render,
-      header: column.header,
+      cell: (item) => (
+        <PhoneCell role={column.phone}>{column.render(item)}</PhoneCell>
+      ),
+      header: <PhoneCell role={column.phone}>{column.header}</PhoneCell>,
+      textValue: column.header,
       id: column.key,
     })),
     {
       align: "end",
       cell: (item) => (
-        <div className={styles.actions}>
-          <Tooltip label="Edit">
-            <IconButton
-              className={styles.iconButton}
-              size="sm"
-              aria-label={`Edit ${caption} row`}
-              onClick={() => onEdit(item)}
-            >
-              <EditOutlinedIcon size="1.25rem" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip label="Delete">
-            <IconButton
-              className={styles.iconButton}
-              size="sm"
-              aria-label={`Delete ${caption} row`}
-              onClick={() => onDelete(item)}
-            >
-              <DeleteOutlinedIcon size="1.25rem" />
-            </IconButton>
-          </Tooltip>
-        </div>
+        <PhoneCell role="actions">
+          <div className={styles.actions}>
+            <Tooltip label="Edit">
+              <IconButton
+                className={styles.iconButton}
+                size="sm"
+                aria-label={`Edit ${caption} row`}
+                onClick={() => onEdit(item)}
+              >
+                <EditOutlinedIcon size="1.25rem" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip label="Delete">
+              <IconButton
+                className={styles.iconButton}
+                size="sm"
+                aria-label={`Delete ${caption} row`}
+                onClick={() => onDelete(item)}
+              >
+                <DeleteOutlinedIcon size="1.25rem" />
+              </IconButton>
+            </Tooltip>
+          </div>
+        </PhoneCell>
       ),
       header: "Actions",
       id: "actions",
@@ -131,7 +146,7 @@ const RecordTable = <TItem,>({
 
   return (
     <DataTable
-      className={styles.table}
+      className={classnames(styles.table, compact.table)}
       columns={tableColumns}
       data-testid="records-table"
       getRowId={getId}

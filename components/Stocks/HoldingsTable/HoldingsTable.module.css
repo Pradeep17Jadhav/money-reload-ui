@@ -82,3 +82,26 @@
   border-radius: 2px;
   background: var(--foreground-primary);
 }
+
+@media (pointer: coarse) {
+  .chooserPreset {
+    min-height: 36px;
+    padding-inline: var(--space-4);
+  }
+}
+
+.sortSelect {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .sortHint {
+    display: none;
+  }
+
+  .sortSelect {
+    display: inline-flex;
+    flex: 1 1 0;
+    min-width: 130px;
+  }
+}

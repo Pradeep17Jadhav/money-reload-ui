@@ -12,20 +12,27 @@ import { compactPayload } from "@/services/finance/records";
 export const listRecurringItems = (request: AuthedRequest) =>
   request<{ items: RecurringItem[]; meta: unknown }>("/recurring-items");
 
-export const getRecurringItem = (request: AuthedRequest, id: string) =>
-  request<RecurringItem>(`/recurring-items/${id}`);
+/** The API names the record in its answer: `{ recurringItem }`. The screens want the record. */
+type RecurringItemAnswer = { recurringItem: RecurringItem };
 
-export const createRecurringItem = (request: AuthedRequest, payload: CreateRecurringItemPayload) =>
-  request<RecurringItem>("/recurring-items", {
-    method: "POST",
-    body: compactPayload(payload as Record<string, unknown>),
-  });
+export const getRecurringItem = async (request: AuthedRequest, id: string) =>
+  (await request<RecurringItemAnswer>(`/recurring-items/${id}`)).recurringItem;
 
-export const updateRecurringItem = (request: AuthedRequest, id: string, payload: UpdateRecurringItemPayload) =>
-  request<RecurringItem>(`/recurring-items/${id}`, {
-    method: "PATCH",
-    body: compactPayload(payload as Record<string, unknown>),
-  });
+export const createRecurringItem = async (request: AuthedRequest, payload: CreateRecurringItemPayload) =>
+  (
+    await request<RecurringItemAnswer>("/recurring-items", {
+      method: "POST",
+      body: compactPayload(payload as Record<string, unknown>),
+    })
+  ).recurringItem;
+
+export const updateRecurringItem = async (request: AuthedRequest, id: string, payload: UpdateRecurringItemPayload) =>
+  (
+    await request<RecurringItemAnswer>(`/recurring-items/${id}`, {
+      method: "PATCH",
+      body: compactPayload(payload as Record<string, unknown>),
+    })
+  ).recurringItem;
 
 export const removeRecurringItem = (request: AuthedRequest, id: string) =>
   request<void>(`/recurring-items/${id}`, { method: "DELETE" });
@@ -39,15 +46,17 @@ export const listRecurringDues = (
   return request<RecurringDuesResponse>(`/recurring-dues?${search.toString()}`);
 };
 
-export const createRecurringPayment = (
+export const createRecurringPayment = async (
   request: AuthedRequest,
   itemId: string,
   payload: CreateRecurringPaymentPayload
 ) =>
-  request<RecurringPayment>(`/recurring-items/${itemId}/payments`, {
-    method: "POST",
-    body: compactPayload(payload as Record<string, unknown>),
-  });
+  (
+    await request<{ recurringPayment: RecurringPayment }>(`/recurring-items/${itemId}/payments`, {
+      method: "POST",
+      body: compactPayload(payload as Record<string, unknown>),
+    })
+  ).recurringPayment;
 
 export const removeRecurringPayment = (request: AuthedRequest, itemId: string, paymentId: string) =>
   request<void>(`/recurring-items/${itemId}/payments/${paymentId}`, { method: "DELETE" });

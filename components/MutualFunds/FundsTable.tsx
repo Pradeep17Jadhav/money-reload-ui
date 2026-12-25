@@ -7,6 +7,7 @@ import { PATHS } from "@/constants/path";
 import type { FundHolding } from "@/types/MutualFundTypes";
 
 import shared from "@/components/Stocks/Stocks.module.css";
+import compact from "@/components/Records/CompactRows/CompactRows.module.css";
 import styles from "./MutualFunds.module.css";
 
 /** Every fund with its value at the latest NAV, largest first. Reflows into cards on phones. */
@@ -18,7 +19,10 @@ const FundsTable = ({ funds }: { funds: FundHolding[] }) => {
   );
   return (
     <div className={styles.tableWrap}>
-      <table className={styles.table} data-testid="funds-table">
+      <table
+        className={`${styles.table} ${compact.stacked}`}
+        data-testid="funds-table"
+      >
         <thead>
           <tr>
             <th scope="col">Fund</th>

@@ -20,7 +20,7 @@ type Props = {
  * screen.
  */
 const RequireAuth = ({ children }: Props) => {
-  const { status } = useAuth();
+  const { status, isReconnecting } = useAuth();
   const router = useRouter();
   const hasRedirected = useRef(false);
 
@@ -37,7 +37,13 @@ const RequireAuth = ({ children }: Props) => {
   if (status !== "authenticated") {
     return (
       <SessionPending
-        label={status === "initialising" ? "Checking your session" : "Redirecting to sign in"}
+        label={
+          status !== "initialising"
+            ? "Redirecting to sign in"
+            : isReconnecting
+              ? "Trying to reach the server. You are still signed in."
+              : "Checking your session"
+        }
       />
     );
   }

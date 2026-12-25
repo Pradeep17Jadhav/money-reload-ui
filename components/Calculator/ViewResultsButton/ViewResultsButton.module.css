@@ -4,6 +4,10 @@
 
 @media (max-width: 900px) {
     .button {
+        /* In reach while the form is on screen, above the tab bar when there is one. */
+        position: sticky;
+        bottom: calc(var(--bottom-inset, 0px) + var(--space-3));
+        z-index: 4;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -19,6 +23,7 @@
         font-weight: 650;
         box-shadow: var(--shadow-brand);
         cursor: pointer;
+        white-space: nowrap;
     }
 
     .button:disabled {
@@ -26,5 +31,19 @@
         color: var(--foreground-caption);
         box-shadow: none;
         cursor: not-allowed;
+    }
+}
+
+.headline {
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+    .button:has(.headline) {
+        padding: 0 var(--space-4);
     }
 }

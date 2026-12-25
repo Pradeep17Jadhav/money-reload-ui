@@ -50,14 +50,26 @@
     width: calc(100% - var(--space-4));
 }
 
-@media (max-width: 480px) {
-    .inputWithLabel {
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--space-2);
+/* A phone keeps the name and the number on one line, so more of the form is in view. */
+@media (max-width: 600px) {
+    .inputContainer {
+        gap: var(--space-1);
+        padding: var(--space-3) 0;
+    }
+
+    .label {
+        flex: 1 1 0;
+        min-width: 0;
     }
 
     .input {
-        width: 100%;
+        width: 148px;
+    }
+}
+
+/* Room for an amount in crores. */
+@media (max-width: 360px) {
+    .input {
+        width: 164px;
     }
 }

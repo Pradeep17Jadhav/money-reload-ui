@@ -17,6 +17,12 @@ comment disagrees with the code, follow the code and report the discrepancy.
   `authorisedRequest` function provided by `contexts/authContext.tsx`.
 - Do not rewrite the existing Telegram Profile panel without a concrete, justified bug.
 
+## UI components
+
+This project uses the `uireload` component library. Before writing UI, read
+`node_modules/uireload/dist/docs/llms.txt`. It lists every component and when to use it, and links to a page
+with props, defaults and an example for each. Prefer it over what you remember.
+
 ## Commands
 
 ```bash
@@ -34,7 +40,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 - `npm run lint` has no errors. It warns about `<img>` and about state set in an effect, which is new in
   this version of the rules; do not add more of either.
-- `npm test -- --runInBand` is green: **117 suites / 1,091 tests pass**, 0 failures. The legacy page
+- `npm test -- --runInBand` is green: **122 suites / 1,116 tests pass**, 0 failures. The legacy page
   suites were consolidated into table-driven suites that mount the real providers; the
   `ImportLoanDialog` assertion drift was corrected to include the user-owned `emiDay: null`. Keep
   the suite green rather than reintroducing "renders without crashing" tests.
@@ -174,6 +180,14 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `components/Records/RecordTable/RecordTable.tsx` is uireload's `DataTable` for every record screen.
   `narrowColumns="cards"` turns the rows into labelled cards on a phone instead of scrolling sideways.
   Keep the caption, testids and actions intact.
+- `components/Records/CompactRows` lays those cards out. Each column says where it goes on a phone with
+  `phone` (`lead`, `plain`, `labelled`, `fact`, `hidden`); a tablet keeps the table and drops the
+  `hidden` columns. Hand-written tables use its `.stacked` class with `data-label` on each cell.
+- A detail page with more than two header actions uses `PageActions` from `components/Workspace`: a phone
+  shows the back arrow, the two main actions and a "More actions" menu.
+- Anything that sticks to the bottom of the screen adds `var(--bottom-inset, 0px)`, which is the height of
+  the mobile tab bar where there is one.
+- Touch sizes go behind `@media (pointer: coarse)`, not behind a width: a laptop can have a touch screen.
 - Responsive rules are additive: keep the existing class names in JSX and add media queries in the
   component's own CSS module. Never introduce fixed widths that can overflow a 320px viewport;
   prefer `max-width: 100%`, wrapping/flex-wrap and the shared spacing tokens.
@@ -195,13 +209,18 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `services/auth/tokenStorage.ts` stores `{accessToken, refreshToken, expiresIn, expiresAt}` in
   `localStorage` under `moneyreload.auth`; all access is SSR-guarded.
 - `services/auth/auth.service.ts` implements register/login/refresh/logout/`fetchCurrentUser`;
-  refresh is single-flight because concurrent refreshes are treated as token reuse by the backend.
+  refresh is single-flight in a tab and, through a web lock, across tabs, because a refresh token is
+  meant to be used once. The backend forgives a repeat within 60 seconds and treats a later one as theft.
+- A login lasts 30 days from the last visit. Only a refusal from the backend ends it: a network or server
+  error during a refresh must never clear the stored tokens.
 - `contexts/authContext.tsx` (mounted in `app/layout.tsx`) owns the auth state machine, proactive
   refresh (60s early), reactive refresh on `token_expired`, cross-tab `storage` sync, and exposes
   **`authorisedRequest`**. Services receive that function as a parameter and never import React.
 - `components/RequireAuth/RequireAuth.tsx` guards private pages client-side;
   `components/RequireAnonymous/RequireAnonymous.tsx` guards login/register. `middleware.ts` is
   **not** an auth guard — it only restricts `/addBlog` to localhost in development.
+- A signed-in visitor belongs on `/profile`: `components/SignedInRedirect` sends `/` there, and the
+  logo links there. `app/not-found.tsx` is the 404 page for every unknown route.
 - Telegram pairing lives in `components/Profile/TelegramPanel/` and calls
   `services/auth/telegram.service.ts` through `authorisedRequest`. Error copy is in
   `helpers/apiErrors.ts` (including `telegram_not_configured` and 429 `Retry-After`).

@@ -1,9 +1,10 @@
 "use client";
 
-import { ChangeEvent, useMemo } from "react";
+import { ChangeEvent, useMemo, useRef } from "react";
 import classnames from "classnames";
 import Section from "@/components/Section/Section";
 import Workbench from "@/components/Calculator/Workbench/Workbench";
+import ViewResultsButton from "@/components/Calculator/ViewResultsButton/ViewResultsButton";
 import InputElement from "@/components/Common/InputElement/InputElement";
 import ToggleRow from "@/components/Common/ToggleRow/ToggleRow";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
@@ -217,6 +218,8 @@ type Props = {
 /** Renders any declarative calculator: its inputs on the left, its answer on the right. */
 const CalculatorEngine = ({ definition }: Props) => {
   const { values, setValue, fields } = useFieldValues(definition.fields);
+  const { formatAmount } = useCurrency();
+  const resultsRef = useRef<HTMLDivElement>(null);
   const outcome = useMemo(
     () => definition.compute(values),
     [definition, values],
@@ -269,6 +272,24 @@ const CalculatorEngine = ({ definition }: Props) => {
             );
           })}
       </div>
+      <ViewResultsButton
+        disabled={"error" in outcome}
+        headline={
+          "error" in outcome
+            ? undefined
+            : formatValue(
+                outcome.headline.value,
+                outcome.headline.format,
+                formatAmount,
+              )
+        }
+        onClick={() =>
+          resultsRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          })
+        }
+      />
     </Section>
   );
 
@@ -286,7 +307,11 @@ const CalculatorEngine = ({ definition }: Props) => {
   return (
     <Workbench
       inputs={inputs}
-      results={results}
+      results={
+        <div ref={resultsRef} className={styles.resultsAnchor}>
+          {results}
+        </div>
+      }
       testId={`calculator-${definition.id}`}
     />
   );

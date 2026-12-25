@@ -33,6 +33,8 @@ const AppBar = () => {
 
   const isAuthenticated = status === "authenticated";
 
+  const brandHref = isAuthenticated ? PATHS.PROFILE : PATHS.HOME_PAGE;
+
   const toolPages = useToolLinks();
 
   const openMenu = useCallback(() => setIsMenuOpen(true), []);
@@ -52,7 +54,7 @@ const AppBar = () => {
     <header className={styles.appbarContainer}>
       <div className={styles.appbarToolbar}>
         <div className={styles.logoContainer}>
-          <BrandMark />
+          <BrandMark href={brandHref} />
         </div>
 
         <nav className={styles.navLinkContainer} aria-label="Main">
@@ -100,7 +102,7 @@ const AppBar = () => {
         className={styles.sheet}
       >
         <div className={styles.sheetHeader}>
-          <BrandMark onClick={closeMenu} />
+          <BrandMark href={brandHref} onClick={closeMenu} />
           <IconButton aria-label="Close menu" onClick={closeMenu} size="sm">
             <CloseIcon size="1.5rem" />
           </IconButton>

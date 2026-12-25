@@ -18,3 +18,10 @@
   min-width: 120px;
   text-align: center;
 }
+
+@media (pointer: coarse) {
+  .root .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

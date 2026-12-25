@@ -17,7 +17,7 @@ const commonInputLabels = {
   roi: "Rate of Interest",
   roiPlaceholder: "8.25%",
   tenureYearsPlaceholder: "18 yrs",
-  tenureMonthsPlaceholder: "9 mos",
+  tenureMonthsPlaceholder: "0",
   loanAmountPlaceholder: "50,00,000",
   tenure: "Loan Tenure",
 };

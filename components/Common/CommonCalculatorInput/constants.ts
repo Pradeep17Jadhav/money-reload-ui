@@ -25,7 +25,7 @@ const commonInputLabels = {
   roiPlaceholder: "12.25%",
   stepUpPlaceholder: "10%",
   tenureYearsPlaceholder: "18 yrs",
-  tenureMonthsPlaceholder: "9 mos",
+  tenureMonthsPlaceholder: "0",
   investmentPlaceholder: "25,000",
   initialInvestmentPlaceholder: "50,000",
 };

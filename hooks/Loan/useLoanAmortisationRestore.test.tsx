@@ -109,7 +109,7 @@ const saved = (
 const amountField = () => screen.getByPlaceholderText("50,00,000");
 const roiField = () => screen.getByPlaceholderText("8.25%");
 const yearsField = () => screen.getByPlaceholderText("18 yrs");
-const monthsField = () => screen.getByPlaceholderText("9 mos");
+const monthsField = () => screen.getByPlaceholderText("0");
 
 const digits = (input: HTMLElement): string =>
   (input as HTMLInputElement).value.replace(/[^0-9.]/g, "");

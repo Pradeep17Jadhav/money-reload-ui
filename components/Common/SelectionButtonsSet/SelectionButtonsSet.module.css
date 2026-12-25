@@ -4,3 +4,21 @@
     gap: 6px;
     margin-top: var(--space-1);
 }
+
+/* One line that scrolls sideways, in place of two or three lines of chips. */
+@media (max-width: 600px) {
+    .tinyButtonsContainer {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+    }
+
+    .tinyButtonsContainer::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tinyButtonsContainer > * {
+        flex: 0 0 auto;
+    }
+}

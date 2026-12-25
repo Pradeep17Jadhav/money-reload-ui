@@ -837,10 +837,21 @@ export type Transaction = {
   updatedAt: string;
 };
 
+/** The answer of `GET /transactions/summary`. Amounts are integer paise. */
 export type TransactionsSummary = {
-  totalIncome: number;
-  totalExpense: number;
-  net: number;
-  byMonth: { month: string; income: number; expense: number }[];
-  asOf: string;
+  months: {
+    month: string;
+    expenseAmount: number;
+    incomeAmount: number;
+    netAmount: number;
+    count: number;
+  }[];
+  totals: {
+    expenseAmount: number;
+    incomeAmount: number;
+    netAmount: number;
+    /** Card bills paid, left out of the expenses because the purchases are counted already. */
+    cardBillAmount: number;
+    count: number;
+  };
 };

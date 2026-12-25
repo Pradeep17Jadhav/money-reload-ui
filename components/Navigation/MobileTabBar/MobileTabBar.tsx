@@ -7,8 +7,13 @@ import { BottomNav } from "uireload";
 import AppsFilledIcon from "uireload/icons/AppsFilled";
 import CloseIcon from "uireload/icons/Close";
 import { Drawer, IconButton } from "@/components/Elements";
-import { APP_NAV_PAGES, PATHS, isActivePath } from "@/constants/path";
-import NavList from "../NavList/NavList";
+import CalculateIcon from "uireload/icons/CalculatorOutlined";
+import {
+  APP_NAV_PAGES,
+  PATHS,
+  groupNavPages,
+  isActivePath,
+} from "@/constants/path";
 
 import styles from "./MobileTabBar.module.css";
 
@@ -18,6 +23,28 @@ const MOBILE_TAB_PATHS: string[] = [
   PATHS.EXPENSES,
   PATHS.LOANS,
   PATHS.INVESTMENTS,
+];
+
+/** Shorter names, for the pages whose own name does not fit under a tab. */
+const TAB_LABELS: Record<string, string> = {
+  [PATHS.INVESTMENTS]: "Invest",
+};
+
+/**
+ * Every page, by group, and the way to the calculators, which have no group of their own. The
+ * overview is alone in its group and has a tab already.
+ */
+const SHEET_GROUPS = [
+  ...groupNavPages(
+    APP_NAV_PAGES.filter((page) => page.to !== PATHS.PROFILE),
+  ).map(({ group, pages }) => ({
+    group: group as string,
+    pages: pages.map(({ to, label, icon }) => ({ to, label, icon })),
+  })),
+  {
+    group: "Tools",
+    pages: [{ to: "/calculators", label: "Calculators", icon: CalculateIcon }],
+  },
 ];
 
 const MOBILE_TABS = MOBILE_TAB_PATHS.map((to) =>
@@ -31,7 +58,9 @@ const MobileTabBar = () => {
   const openMore = useCallback(() => setIsMoreOpen(true), []);
   const closeMore = useCallback(() => setIsMoreOpen(false), []);
 
-  const currentTab = MOBILE_TABS.find((page) => isActivePath(pathname, page.to));
+  const currentTab = MOBILE_TABS.find((page) =>
+    isActivePath(pathname, page.to),
+  );
 
   return (
     <>
@@ -43,7 +72,7 @@ const MobileTabBar = () => {
         items={[
           ...MOBILE_TABS.map(({ to, label, icon: Icon }) => ({
             id: to,
-            label,
+            label: TAB_LABELS[to] ?? label,
             href: to,
             icon: <Icon />,
           })),
@@ -70,12 +99,30 @@ const MobileTabBar = () => {
             <CloseIcon size="1.25rem" />
           </IconButton>
         </div>
-        <NavList
-          pages={APP_NAV_PAGES}
-          pathname={pathname}
-          onNavigate={closeMore}
-          className={styles.sheetList}
-        />
+        <nav className={styles.sheetList} aria-label="Workspace pages">
+          {SHEET_GROUPS.map(({ group, pages }) => (
+            <section key={group} className={styles.group} aria-label={group}>
+              <h3 className={styles.groupTitle}>{group}</h3>
+              <ul className={styles.tiles}>
+                {pages.map(({ to, label, icon: Icon }) => (
+                  <li key={to}>
+                    <Link
+                      href={to}
+                      className={styles.tile}
+                      aria-current={
+                        isActivePath(pathname, to) ? "page" : undefined
+                      }
+                      onClick={closeMore}
+                    >
+                      <Icon size="1.5rem" aria-hidden="true" />
+                      <span>{label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </nav>
       </Drawer>
     </>
   );

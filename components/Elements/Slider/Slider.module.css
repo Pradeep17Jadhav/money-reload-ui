@@ -19,3 +19,8 @@
     background-color: #ffffff;
   }
 }
+
+/* The number is in the field above, written out properly. */
+.root :global(.uir-slider__readout) {
+  display: none;
+}

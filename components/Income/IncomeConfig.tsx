@@ -72,10 +72,11 @@ export const incomeColumns = (
       );
     },
   },
-  { key: "category", header: "Category", render: (income) => labelForEnumValue(income.category) },
-  { key: "date", header: "Date", render: (income) => formatDateOnly(income.date) },
+  { key: "category", phone: "plain", header: "Category", render: (income) => labelForEnumValue(income.category) },
+  { key: "date", phone: "plain", header: "Date", render: (income) => formatDateOnly(income.date) },
   {
     key: "amount",
+    phone: "lead",
     header: "Amount",
     numeric: true,
     render: (income) => {
@@ -88,6 +89,7 @@ export const incomeColumns = (
   },
   {
     key: "taxPaid",
+    phone: "labelled",
     header: "Tax",
     numeric: true,
     render: (income) => {
@@ -96,9 +98,10 @@ export const incomeColumns = (
       return taxPaid ? formatPaise(taxPaid) : "-";
     },
   },
-  { key: "paymentMode", header: "Mode", render: (income) => labelForEnumValue(income.paymentMode) },
+  { key: "paymentMode", phone: "plain", header: "Mode", render: (income) => labelForEnumValue(income.paymentMode) },
   {
     key: "destination",
+    phone: "hidden",
     header: "Destination",
     render: (income) => <Badge>{labelForEnumValue(income.destination)}</Badge>,
   },

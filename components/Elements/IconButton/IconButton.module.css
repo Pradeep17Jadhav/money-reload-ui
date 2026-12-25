@@ -27,3 +27,16 @@
     margin-inline-end: -3px;
   }
 }
+
+/* A finger needs more room than a mouse. */
+@media (pointer: coarse) {
+  @layer elements {
+    .root {
+      --_size: 44px;
+    }
+
+    .root[data-size="sm"] {
+      --_size: 40px;
+    }
+  }
+}

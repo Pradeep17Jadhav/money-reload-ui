@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import ArrowLeftIcon from "uireload/icons/ArrowLeft";
 import BanknotesOutlinedIcon from "uireload/icons/BanknotesOutlined";
 import CartAddOutlinedIcon from "uireload/icons/CartAddOutlined";
 import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
@@ -15,6 +13,7 @@ import {
   ConfirmDialog,
   ErrorBanner,
   LoadingState,
+  PageActions,
   WorkspacePage,
 } from "@/components/Workspace";
 import {
@@ -45,6 +44,7 @@ import { PATHS } from "@/constants/path";
 import type { FundHolding, FundTaxClass } from "@/types/MutualFundTypes";
 
 import shared from "@/components/Stocks/Stocks.module.css";
+import compact from "@/components/Records/CompactRows/CompactRows.module.css";
 import styles from "@/app/stocks/[id]/StockDetailRoutePage.module.css";
 
 type Stat = { label: string; value: React.ReactNode };
@@ -169,51 +169,51 @@ const FundDetailRoutePage = () => {
             ? [fund.amc, fund.category, `Scheme ${fund.schemeCode}`]
                 .filter(Boolean)
                 .join(" · ")
-            : "Loading the fund"
+            : loading
+              ? "Loading the fund"
+              : undefined
         }
         actions={
           fund ? (
-            <>
-              <Link href={PATHS.MUTUAL_FUNDS} className={styles.action}>
-                <ArrowLeftIcon size="1.25rem" /> All funds
-              </Link>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => setDialog("buy")}
-              >
-                <CartAddOutlinedIcon size="1.25rem" /> Purchase
-              </button>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => setDialog("sip")}
-              >
-                <SyncIcon size="1.25rem" /> SIP
-              </button>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => setDialog("redeem")}
-                disabled={figures?.units === 0}
-              >
-                <TagOutlinedIcon size="1.25rem" /> Redeem
-              </button>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => setDialog("dividend")}
-              >
-                <BanknotesOutlinedIcon size="1.25rem" /> Payout
-              </button>
-              <button
-                type="button"
-                className={`${styles.action} ${styles.danger}`}
-                onClick={() => setDialog("delete")}
-              >
-                <DeleteOutlinedIcon size="1.25rem" /> Delete
-              </button>
-            </>
+            <PageActions
+              back={{ href: PATHS.MUTUAL_FUNDS, label: "All funds" }}
+              actions={[
+                {
+                  id: "buy",
+                  label: "Purchase",
+                  icon: <CartAddOutlinedIcon size="1.25rem" />,
+                  onSelect: () => setDialog("buy"),
+                  primary: true,
+                },
+                {
+                  id: "sip",
+                  label: "SIP",
+                  icon: <SyncIcon size="1.25rem" />,
+                  onSelect: () => setDialog("sip"),
+                  primary: true,
+                },
+                {
+                  id: "redeem",
+                  label: "Redeem",
+                  icon: <TagOutlinedIcon size="1.25rem" />,
+                  onSelect: () => setDialog("redeem"),
+                  disabled: figures?.units === 0,
+                },
+                {
+                  id: "dividend",
+                  label: "Payout",
+                  icon: <BanknotesOutlinedIcon size="1.25rem" />,
+                  onSelect: () => setDialog("dividend"),
+                },
+                {
+                  id: "delete",
+                  label: "Delete",
+                  icon: <DeleteOutlinedIcon size="1.25rem" />,
+                  onSelect: () => setDialog("delete"),
+                  danger: true,
+                },
+              ]}
+            />
           ) : null
         }
       >
@@ -348,7 +348,10 @@ const FundDetailRoutePage = () => {
                 </p>
               </div>
               <div className={styles.tableWrap}>
-                <table className={styles.table} data-testid="fund-purchases">
+                <table
+                  className={`${styles.table} ${compact.stacked}`}
+                  data-testid="fund-purchases"
+                >
                   <thead>
                     <tr>
                       <th scope="col">Date</th>
@@ -376,31 +379,31 @@ const FundDetailRoutePage = () => {
                   <tbody>
                     {[...fund.purchases].reverse().map((purchase) => (
                       <tr key={purchase.id}>
-                        <td>
+                        <td data-label="Date">
                           {formatDateOnly(purchase.date)}
                           {purchase.isSip ? (
                             <span className={shared.exchangeTag}>SIP</span>
                           ) : null}
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Amount" className={styles.numeric}>
                           <Money paise={purchase.amount} />
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="NAV" className={styles.numeric}>
                           {formatNav(purchase.nav)}
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Units" className={styles.numeric}>
                           {formatUnits(purchase.units)}
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Still held" className={styles.numeric}>
                           {formatUnits(purchase.openUnits)}
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Current" className={styles.numeric}>
                           <Money paise={purchase.currentValue} />
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="P&amp;L" className={styles.numeric}>
                           <SignedMoney paise={purchase.pnl} />
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-actions className={styles.numeric}>
                           {fund.purchases.length > 1 ? (
                             <button
                               type="button"
@@ -435,7 +438,7 @@ const FundDetailRoutePage = () => {
                 </div>
                 <div className={styles.tableWrap}>
                   <table
-                    className={styles.table}
+                    className={`${styles.table} ${compact.stacked}`}
                     data-testid="fund-redemptions"
                   >
                     <thead>
@@ -465,26 +468,31 @@ const FundDetailRoutePage = () => {
                     <tbody>
                       {fund.redemptions.map((redemption) => (
                         <tr key={redemption.id}>
-                          <td>{formatDateOnly(redemption.date)}</td>
-                          <td className={styles.numeric}>
+                          <td data-label="Date">
+                            {formatDateOnly(redemption.date)}
+                          </td>
+                          <td data-label="Units" className={styles.numeric}>
                             {formatUnits(redemption.units)}
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="NAV" className={styles.numeric}>
                             {formatNav(redemption.nav)}
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Proceeds" className={styles.numeric}>
                             <Money paise={redemption.amount} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Cost" className={styles.numeric}>
                             <Money paise={redemption.cost} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Realised" className={styles.numeric}>
                             <SignedMoney paise={redemption.realisedPnl} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td
+                            data-label="Long-term units"
+                            className={styles.numeric}
+                          >
                             {formatUnits(redemption.longTermUnits)}
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-actions className={styles.numeric}>
                             <button
                               type="button"
                               className={`${styles.action} ${styles.danger}`}
@@ -515,7 +523,10 @@ const FundDetailRoutePage = () => {
                   <p className={shared.panelHint}>IDCW credited to your bank</p>
                 </div>
                 <div className={styles.tableWrap}>
-                  <table className={styles.table} data-testid="fund-dividends">
+                  <table
+                    className={`${styles.table} ${compact.stacked}`}
+                    data-testid="fund-dividends"
+                  >
                     <thead>
                       <tr>
                         <th scope="col">Date</th>
@@ -528,11 +539,13 @@ const FundDetailRoutePage = () => {
                     <tbody>
                       {fund.dividends.map((dividend) => (
                         <tr key={dividend.id}>
-                          <td>{formatDateOnly(dividend.date)}</td>
-                          <td className={styles.numeric}>
+                          <td data-label="Date">
+                            {formatDateOnly(dividend.date)}
+                          </td>
+                          <td data-label="Amount" className={styles.numeric}>
                             <Money paise={dividend.amount} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-actions className={styles.numeric}>
                             <button
                               type="button"
                               className={`${styles.action} ${styles.danger}`}

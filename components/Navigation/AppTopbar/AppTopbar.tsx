@@ -10,6 +10,7 @@ import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
 import AuthMenu from "@/components/AuthMenu/AuthMenu";
 import SearchTrigger from "@/components/CommandPalette/SearchTrigger";
 import ToolsMenu from "@/components/ToolsMenu/ToolsMenu";
+import { PATHS } from "@/constants/path";
 import { useToolLinks } from "@/hooks/Navigation/useToolLinks";
 import QuickLinks from "../QuickLinks/QuickLinks";
 import SidebarNav from "../SidebarNav/SidebarNav";
@@ -34,6 +35,7 @@ const AppTopbar = () => {
     <header className={styles.bar}>
       <div className={styles.mobileStart}>
         <IconButton
+          className={styles.menuButton}
           aria-label="Open menu"
           aria-controls="app-menu"
           aria-haspopup="dialog"
@@ -42,7 +44,7 @@ const AppTopbar = () => {
         >
           <MenuIcon size="1.5rem" />
         </IconButton>
-        <BrandMark />
+        <BrandMark href={PATHS.PROFILE} />
       </div>
 
       <div className={styles.search}>
@@ -74,7 +76,11 @@ const AppTopbar = () => {
         className={styles.sheet}
       >
         <div className={styles.sheetHeader}>
-          <BrandMark tone="onDark" onClick={() => setIsMenuOpen(false)} />
+          <BrandMark
+            tone="onDark"
+            href={PATHS.PROFILE}
+            onClick={() => setIsMenuOpen(false)}
+          />
           <IconButton
             aria-label="Close menu"
             onClick={() => setIsMenuOpen(false)}

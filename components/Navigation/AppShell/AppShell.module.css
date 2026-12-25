@@ -29,3 +29,10 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* What the tab bar takes off the bottom of the screen, for anything that sticks there. */
+@media (max-width: 1023px) {
+  .app {
+    --bottom-inset: calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom));
+  }
+}

@@ -41,9 +41,9 @@ export const GOAL_COLUMNS: TableColumn<Goal>[] = [
     header: "Goal",
     render: (goal) => <CellStack primary={goal.title} secondary={labelForEnumValue(goal.category)} />,
   },
-  { key: "target", header: "Target", numeric: true, render: (goal) => formatPaise(goal.targetAmount) },
+  { key: "target", phone: "lead", header: "Target", numeric: true, render: (goal) => formatPaise(goal.targetAmount) },
   { key: "saved", header: "Saved", numeric: true, render: (goal) => formatPaise(goal.currentAmount) },
-  { key: "remaining", header: "Remaining", numeric: true, render: (goal) => formatPaise(goal.remainingAmount) },
+  { key: "remaining", phone: "hidden", header: "Remaining", numeric: true, render: (goal) => formatPaise(goal.remainingAmount) },
   {
     key: "progress",
     header: "Progress",

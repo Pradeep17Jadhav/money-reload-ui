@@ -1,10 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useInterval } from "uireload";
-import ArrowLeftIcon from "uireload/icons/ArrowLeft";
 import BanknotesOutlinedIcon from "uireload/icons/BanknotesOutlined";
 import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import EditOutlinedIcon from "uireload/icons/EditOutlined";
@@ -15,6 +13,7 @@ import {
   ConfirmDialog,
   ErrorBanner,
   LoadingState,
+  PageActions,
   WorkspacePage,
 } from "@/components/Workspace";
 import {
@@ -44,6 +43,7 @@ import { PATHS } from "@/constants/path";
 import type { StockHolding } from "@/types/StockTypes";
 
 import shared from "@/components/Stocks/Stocks.module.css";
+import compact from "@/components/Records/CompactRows/CompactRows.module.css";
 import styles from "./StockDetailRoutePage.module.css";
 
 type Stat = { label: string; value: React.ReactNode };
@@ -139,51 +139,51 @@ const StockDetailRoutePage = () => {
         subtitle={
           holding
             ? `${holding.name ?? "Listed share"} · ${holding.exchange}`
-            : "Loading the holding"
+            : loading
+              ? "Loading the holding"
+              : undefined
         }
         actions={
           holding ? (
-            <>
-              <Link href={PATHS.STOCKS} className={styles.action}>
-                <ArrowLeftIcon size="1.25rem" /> All stocks
-              </Link>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => setDialog("edit")}
-              >
-                <EditOutlinedIcon size="1.25rem" /> Edit purchases
-              </button>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => setDialog("sell")}
-                disabled={figures?.quantity === 0}
-              >
-                <TagOutlinedIcon size="1.25rem" /> Record sale
-              </button>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => setDialog("dividend")}
-              >
-                <BanknotesOutlinedIcon size="1.25rem" /> Dividend
-              </button>
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => setDialog("split")}
-              >
-                <SplitIcon size="1.25rem" /> Split / bonus
-              </button>
-              <button
-                type="button"
-                className={`${styles.action} ${styles.danger}`}
-                onClick={() => setDialog("delete")}
-              >
-                <DeleteOutlinedIcon size="1.25rem" /> Delete
-              </button>
-            </>
+            <PageActions
+              back={{ href: PATHS.STOCKS, label: "All stocks" }}
+              actions={[
+                {
+                  id: "edit",
+                  label: "Edit purchases",
+                  icon: <EditOutlinedIcon size="1.25rem" />,
+                  onSelect: () => setDialog("edit"),
+                  primary: true,
+                },
+                {
+                  id: "sell",
+                  label: "Record sale",
+                  icon: <TagOutlinedIcon size="1.25rem" />,
+                  onSelect: () => setDialog("sell"),
+                  disabled: figures?.quantity === 0,
+                  primary: true,
+                },
+                {
+                  id: "dividend",
+                  label: "Dividend",
+                  icon: <BanknotesOutlinedIcon size="1.25rem" />,
+                  onSelect: () => setDialog("dividend"),
+                },
+                {
+                  id: "split",
+                  label: "Split / bonus",
+                  icon: <SplitIcon size="1.25rem" />,
+                  onSelect: () => setDialog("split"),
+                },
+                {
+                  id: "delete",
+                  label: "Delete",
+                  icon: <DeleteOutlinedIcon size="1.25rem" />,
+                  onSelect: () => setDialog("delete"),
+                  danger: true,
+                },
+              ]}
+            />
           ) : null
         }
       >
@@ -358,7 +358,10 @@ const StockDetailRoutePage = () => {
                 </p>
               </div>
               <div className={styles.tableWrap}>
-                <table className={styles.table} data-testid="stock-lots">
+                <table
+                  className={`${styles.table} ${compact.stacked}`}
+                  data-testid="stock-lots"
+                >
                   <thead>
                     <tr>
                       <th scope="col">Date</th>
@@ -391,7 +394,7 @@ const StockDetailRoutePage = () => {
                   <tbody>
                     {holding.lots.map((lot) => (
                       <tr key={lot.id}>
-                        <td>
+                        <td data-label="Date">
                           {formatDateOnly(lot.date)}
                           {lot.isIPO ? (
                             <span className={shared.exchangeTag}>IPO</span>
@@ -400,29 +403,29 @@ const StockDetailRoutePage = () => {
                             <span className={shared.exchangeTag}>Gift</span>
                           ) : null}
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Shares" className={styles.numeric}>
                           {formatShares(lot.quantity)}
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Still held" className={styles.numeric}>
                           {formatShares(lot.openQuantity)}
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Price" className={styles.numeric}>
                           <Money paise={lot.price} />
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Invested" className={styles.numeric}>
                           <Money paise={lot.figures.invested} />
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Current" className={styles.numeric}>
                           <Money paise={lot.figures.currentValue} />
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="P&amp;L" className={styles.numeric}>
                           <SignedMoney paise={lot.figures.pnl} />{" "}
                           <SignedPercent value={lot.figures.pnlPercent} />
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="Held" className={styles.numeric}>
                           {formatHoldingPeriod(lot.figures.daysHeld)}
                         </td>
-                        <td className={styles.numeric}>
+                        <td data-label="CAGR" className={styles.numeric}>
                           {lot.figures.cagrPercent === null
                             ? "-"
                             : formatPercent(lot.figures.cagrPercent)}
@@ -446,7 +449,10 @@ const StockDetailRoutePage = () => {
                   </p>
                 </div>
                 <div className={styles.tableWrap}>
-                  <table className={styles.table} data-testid="stock-sales">
+                  <table
+                    className={`${styles.table} ${compact.stacked}`}
+                    data-testid="stock-sales"
+                  >
                     <thead>
                       <tr>
                         <th scope="col">Date</th>
@@ -477,29 +483,29 @@ const StockDetailRoutePage = () => {
                     <tbody>
                       {holding.sales.map((sale) => (
                         <tr key={sale.id}>
-                          <td>{formatDateOnly(sale.date)}</td>
-                          <td className={styles.numeric}>
+                          <td data-label="Date">{formatDateOnly(sale.date)}</td>
+                          <td data-label="Shares" className={styles.numeric}>
                             {formatShares(sale.quantity)}
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Price" className={styles.numeric}>
                             <Money paise={sale.price} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Charges" className={styles.numeric}>
                             <Money paise={sale.charges} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Proceeds" className={styles.numeric}>
                             <Money paise={sale.amount} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Cost" className={styles.numeric}>
                             <Money paise={sale.cost} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Realised" className={styles.numeric}>
                             <SignedMoney paise={sale.realisedPnl} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-label="Long term" className={styles.numeric}>
                             {formatShares(sale.longTermQuantity)}
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-actions className={styles.numeric}>
                             <button
                               type="button"
                               className={`${styles.action} ${styles.danger}`}
@@ -532,7 +538,10 @@ const StockDetailRoutePage = () => {
                   </p>
                 </div>
                 <div className={styles.tableWrap}>
-                  <table className={styles.table} data-testid="stock-dividends">
+                  <table
+                    className={`${styles.table} ${compact.stacked}`}
+                    data-testid="stock-dividends"
+                  >
                     <thead>
                       <tr>
                         <th scope="col">Date</th>
@@ -545,11 +554,13 @@ const StockDetailRoutePage = () => {
                     <tbody>
                       {holding.dividends.map((dividend) => (
                         <tr key={dividend.id}>
-                          <td>{formatDateOnly(dividend.date)}</td>
-                          <td className={styles.numeric}>
+                          <td data-label="Date">
+                            {formatDateOnly(dividend.date)}
+                          </td>
+                          <td data-label="Amount" className={styles.numeric}>
                             <Money paise={dividend.amount} />
                           </td>
-                          <td className={styles.numeric}>
+                          <td data-actions className={styles.numeric}>
                             <button
                               type="button"
                               className={`${styles.action} ${styles.danger}`}

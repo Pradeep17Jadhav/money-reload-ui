@@ -161,6 +161,46 @@ describe("auth state machine", () => {
     expect(result.current.user).toEqual(renewedUser);
   });
 
+  it("keeps a stored login while the server is down, and restores it once it answers", async () => {
+    jest.useFakeTimers();
+    seedSession();
+    const user = createAuthUser();
+    mockFetchCurrentUser
+      .mockRejectedValueOnce(createApiError(AuthErrorCode.DATABASE_UNAVAILABLE))
+      .mockRejectedValueOnce(createApiError(AuthErrorCode.NETWORK_ERROR))
+      .mockResolvedValue(user);
+
+    const { result } = renderAuth();
+    await flush();
+    expect(result.current.status).toBe("initialising");
+    expect(result.current.isReconnecting).toBe(true);
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(3_000);
+    });
+    expect(result.current.status).toBe("authenticated");
+    expect(result.current.isReconnecting).toBe(false);
+    expect(result.current.user).toEqual(user);
+  });
+
+  it("renews a login whose token was retired, and ends it only when the renewal is refused", async () => {
+    seedSession();
+    const user = createAuthUser();
+    mockFetchCurrentUser.mockRejectedValue(createApiError(AuthErrorCode.SESSION_REVOKED));
+    mockRefreshSession.mockResolvedValueOnce(createAuthResult({ user }));
+
+    const first = renderAuth();
+    await flush();
+    expect(first.result.current.status).toBe("authenticated");
+    first.unmount();
+
+    mockRefreshSession.mockRejectedValueOnce(createApiError(AuthErrorCode.SESSION_REVOKED));
+    const second = renderAuth();
+    await flush();
+    expect(second.result.current.status).toBe("unauthenticated");
+    expect(second.result.current.sessionRestoreMessage).not.toBeNull();
+  });
+
   it("waits for the 60s refresh window and shares one in-flight refresh", async () => {
     const now = new Date("2026-11-29T10:00:00.000Z").getTime();
     jest.useFakeTimers();

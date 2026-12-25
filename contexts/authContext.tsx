@@ -29,6 +29,8 @@ import {
   getAccessTokenExpiry,
   getStoredTokens,
   isApiError,
+  isRenewable,
+  isSessionOver,
   listTelegramLinks,
   login,
   logout,
@@ -44,20 +46,24 @@ import { PATHS } from "@/constants/path";
 const REFRESH_SKEW_MS = 60_000;
 const REFRESH_JITTER_MS = 20_000;
 
-/** A transport blip should not end a session, but it should not retry forever. */
-const REFRESH_RETRY_MS = 10_000;
-const MAX_REFRESH_RETRIES = 2;
+/** Waits between attempts while the server cannot answer. The last one repeats. */
+const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
 
-/**
- * Codes after which a request can never succeed with the tokens held: the
- * session is gone, so there is nothing to refresh.
- */
-const UNRECOVERABLE = new Set<AuthErrorCode>([
-  AuthErrorCode.SESSION_REVOKED,
-  AuthErrorCode.TOKEN_INVALID,
-  AuthErrorCode.TOKEN_MISSING,
-  AuthErrorCode.USER_NOT_FOUND,
-]);
+const retryDelay = (attempt: number): number =>
+  RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)];
+
+/** Reads the user behind the stored session, renewing the access token when it is refused. */
+const loadUser = async (): Promise<AuthUser> => {
+  const usedToken = getStoredTokens()?.accessToken;
+  try {
+    return await fetchCurrentUser();
+  } catch (error) {
+    if (!isRenewable(error)) {
+      throw error;
+    }
+    return (await refreshSession(usedToken)).user;
+  }
+};
 
 type AuthState = {
   status: AuthStatus;
@@ -69,6 +75,8 @@ type AuthState = {
    * next refresh can be scheduled from the new expiry.
    */
   sessionAt: number;
+  /** A stored session is waiting for the server to answer. */
+  isReconnecting: boolean;
 };
 
 const INITIAL_STATE: AuthState = {
@@ -76,6 +84,7 @@ const INITIAL_STATE: AuthState = {
   user: null,
   sessionRestoreMessage: null,
   sessionAt: 0,
+  isReconnecting: false,
 };
 
 type AuthContextValue = {
@@ -83,6 +92,8 @@ type AuthContextValue = {
   user: AuthUser | null;
   isSignedIn: boolean;
   sessionRestoreMessage: string | null;
+  /** True while a stored session cannot be checked because the server does not answer. */
+  isReconnecting: boolean;
   /** Rejects with an `ApiError`, which the caller maps to user-facing copy. */
   signIn: (payload: LoginPayload) => Promise<AuthResult>;
   signUp: (payload: RegisterPayload) => Promise<AuthResult>;
@@ -150,6 +161,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       user,
       sessionRestoreMessage: null,
       sessionAt: Date.now(),
+      isReconnecting: false,
     });
   }, []);
 
@@ -158,14 +170,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const result = await refreshSession();
       adoptSession(result.user);
     } catch (error) {
-      // The contract ends the local session on any refresh failure. The single
-      // exception is a transport failure with retries left, where the session
-      // may still be good and the user is not online.
-      if (isApiError(error) && error.code === AuthErrorCode.NETWORK_ERROR && retryCountRef.current < MAX_REFRESH_RETRIES) {
-        retryCountRef.current += 1;
+      // Only a refusal ends the session. Offline, rate limited or a server that is down is
+      // retried for as long as the page is open.
+      if (!isSessionOver(error)) {
         refreshTimerRef.current = setTimeout(() => {
           void refreshNowRef.current();
-        }, REFRESH_RETRY_MS);
+        }, retryDelay(retryCountRef.current));
+        retryCountRef.current += 1;
         return;
       }
 
@@ -185,10 +196,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     let cancelled = false;
+    let attempt = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
     const restore = async () => {
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+
       try {
-        const user = await fetchCurrentUser();
+        const user = await loadUser();
         if (!cancelled) {
           adoptSession(user);
         }
@@ -197,23 +215,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
 
-        // An expired access token is not the end of the session: the refresh
-        // token behind it may still be good.
-        if (isApiError(error) && error.code === AuthErrorCode.TOKEN_EXPIRED) {
-          await refreshNow();
+        if (isSessionOver(error)) {
+          signOutLocally(getSessionRestoreMessage(error));
           return;
         }
 
-        signOutLocally(getSessionRestoreMessage(error));
+        // The server could not say. The stored login may still be good, so keep it and ask again.
+        setState((previous) =>
+          previous.status === "initialising" ? { ...previous, isReconnecting: true } : previous
+        );
+        retryTimer = setTimeout(() => void restore(), retryDelay(attempt));
+        attempt += 1;
+      }
+    };
+
+    const handleOnline = () => {
+      if (retryTimer) {
+        void restore();
       }
     };
 
     void restore();
+    window.addEventListener("online", handleOnline);
 
     return () => {
       cancelled = true;
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+      }
+      window.removeEventListener("online", handleOnline);
     };
-  }, [adoptSession, refreshNow, signOutLocally]);
+  }, [adoptSession, signOutLocally]);
 
   // Keep tabs in step: signing out in one tab signs out the others.
   useEffect(() => {
@@ -227,9 +259,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
 
-      void fetchCurrentUser()
+      void loadUser()
         .then(adoptSession)
-        .catch(() => signOutLocally());
+        .catch((error: unknown) => {
+          if (isSessionOver(error)) {
+            signOutLocally();
+          }
+        });
     };
 
     window.addEventListener("storage", handleStorage);
@@ -291,7 +327,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [signOutLocally]);
 
   const refreshUser = useCallback(async () => {
-    adoptSession(await fetchCurrentUser());
+    adoptSession(await loadUser());
   }, [adoptSession]);
 
   const authorisedRequest = useCallback(
@@ -326,41 +362,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             throw error;
           }
 
-          // An expired access token is renewable: exchange the refresh token once
-          // and replay the original request exactly once.
-          if (error.code === AuthErrorCode.TOKEN_EXPIRED) {
+          // A refused access token is renewable: exchange the refresh token once and replay the
+          // original request exactly once. A renewal that fails without ending the session
+          // leaves it alone: the user is offline, or the server is.
+          if (isRenewable(error)) {
+            let renewed: AuthResult;
             try {
-              const renewed = await refreshSession();
-              adoptSession(renewed.user);
+              renewed = await refreshSession(token);
             } catch (refreshError) {
-              // A transport failure leaves the session alone; the session may
-              // still be good and the user is simply offline.
-              if (
-                isApiError(refreshError) &&
-                refreshError.code !== AuthErrorCode.NETWORK_ERROR
-              ) {
+              if (isSessionOver(refreshError)) {
                 signOutLocally();
               }
               throw refreshError;
             }
 
-            const refreshedTokens = getStoredTokens();
-            if (!refreshedTokens) {
-              signOutLocally();
-              throw new ApiError({
-                code: AuthErrorCode.TOKEN_MISSING,
-                message: "The session was lost while renewing the access token.",
-              });
-            }
-
-            return authRequest<TData>(path, {
-              ...options,
-              token: refreshedTokens.accessToken,
-            });
+            adoptSession(renewed.user);
+            return authRequest<TData>(path, { ...options, token: renewed.accessToken });
           }
 
-          // Nothing to renew. Clear the session and let the guard redirect.
-          if (UNRECOVERABLE.has(error.code)) {
+          if (isSessionOver(error)) {
             signOutLocally();
           }
 
@@ -396,6 +416,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       user: state.user,
       isSignedIn: state.status === "authenticated",
       sessionRestoreMessage: state.sessionRestoreMessage,
+      isReconnecting: state.isReconnecting,
       signIn,
       signUp,
       signOut,
@@ -409,6 +430,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       state.status,
       state.user,
       state.sessionRestoreMessage,
+      state.isReconnecting,
       signIn,
       signUp,
       signOut,

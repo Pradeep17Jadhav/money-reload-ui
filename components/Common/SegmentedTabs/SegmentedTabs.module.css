@@ -20,3 +20,9 @@
   font-size: var(--text-sm);
   font-weight: 550;
 }
+
+@media (pointer: coarse) {
+  .root :global(.uir-tab-bar__tab) {
+    min-height: 40px;
+  }
+}

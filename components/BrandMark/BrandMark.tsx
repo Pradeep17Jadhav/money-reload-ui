@@ -7,6 +7,8 @@ import styles from "./BrandMark.module.css";
 
 type Props = {
   className?: string;
+  /** Where it leads: the home page, or the dashboard for someone signed in. */
+  href?: PATHS.HOME_PAGE | PATHS.PROFILE;
   /** Called after the home link is followed, e.g. to close a menu. */
   onClick?: () => void;
   size?: "md" | "lg";
@@ -16,9 +18,10 @@ type Props = {
   iconOnly?: boolean;
 };
 
-/** The MoneyReload icon and word mark, linking home. Used by the app bar, menus and footer. */
+/** The MoneyReload icon and word mark, linking home or to the dashboard. Used by the app bar, menus and footer. */
 const BrandMark = ({
   className,
+  href = PATHS.HOME_PAGE,
   onClick,
   size = "md",
   tone = "default",
@@ -31,9 +34,9 @@ const BrandMark = ({
       { [styles.onDark]: tone === "onDark" },
       className,
     )}
-    href={PATHS.HOME_PAGE}
+    href={href}
     onClick={onClick}
-    aria-label="MoneyReload home"
+    aria-label={href === PATHS.PROFILE ? "MoneyReload dashboard" : "MoneyReload home"}
   >
     <Logo className={styles.logo} />
     {!iconOnly && (
