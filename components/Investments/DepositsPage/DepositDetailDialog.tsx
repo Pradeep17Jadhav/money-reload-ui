@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ActionButton, DialogActions, DialogContent, DialogTitle } from "@/components/Elements";
+import { ActionButton, DialogContent, DialogTitle } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import type { RecordStat } from "@/components/Workspace/RecordCard";
 import { useBackToClose } from "@/hooks/Common/useBackToClose";
@@ -23,7 +23,7 @@ const DepositDetailDialog = ({ open, onClose, title, subtitle, stats, onEdit, on
   useBackToClose(open, onClose);
 
   return (
-    <AppDialog open={open} onClose={onClose} testId="deposit-detail-dialog">
+    <AppDialog open={open} onClose={onClose} testId="deposit-detail-dialog" showCloseButton>
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
         <p className={styles.subtitle}>{subtitle}</p>
@@ -35,15 +35,15 @@ const DepositDetailDialog = ({ open, onClose, title, subtitle, stats, onEdit, on
             </div>
           ))}
         </dl>
+        <div className={styles.actions}>
+          <ActionButton variant="outline" onClick={onDelete} tone="danger" data-testid="deposit-detail-delete">
+            Delete
+          </ActionButton>
+          <ActionButton variant="solid" onClick={onEdit} data-testid="deposit-detail-edit">
+            Edit
+          </ActionButton>
+        </div>
       </DialogContent>
-      <DialogActions>
-        <ActionButton variant="outline" onClick={onDelete} tone="danger">
-          Delete
-        </ActionButton>
-        <ActionButton variant="solid" onClick={onEdit}>
-          Edit
-        </ActionButton>
-      </DialogActions>
     </AppDialog>
   );
 };

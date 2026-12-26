@@ -22,6 +22,8 @@ type Props = {
    * a confirmation, that should leave the page behind it in view.
    */
   fullScreen?: boolean;
+  /** A close button in the header, for a dialog whose footer does not dismiss it. */
+  showCloseButton?: boolean;
 };
 
 /**
@@ -39,6 +41,7 @@ const AppDialog = ({
   testId,
   busy = false,
   fullScreen = true,
+  showCloseButton = false,
 }: Props) => {
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const isFullScreen = fullScreen && isSmallScreen;
@@ -49,6 +52,7 @@ const AppDialog = ({
       onClose={onClose}
       size={size}
       fullScreen={isFullScreen}
+      showCloseButton={showCloseButton}
       className={classnames(styles.surface, {
         [styles.fullScreen]: isFullScreen,
       })}

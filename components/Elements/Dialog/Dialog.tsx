@@ -13,6 +13,8 @@ type Props = {
   onClose?: () => void;
   size?: "xs" | "sm" | "md";
   fullScreen?: boolean;
+  /** Shows a close button in the header, for a dialog that has no footer to dismiss it from. */
+  showCloseButton?: boolean;
   /** Names a dialog that has no `DialogTitle`. */
   label?: string;
   className?: string;
