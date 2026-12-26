@@ -24,6 +24,8 @@ type Props = {
   fullScreen?: boolean;
   /** A close button in the header, for a dialog whose footer does not dismiss it. */
   showCloseButton?: boolean;
+  /** The heading as text, which keeps the header close button; a `DialogTitle` child would hide it. */
+  title?: string;
 };
 
 /**
@@ -42,6 +44,7 @@ const AppDialog = ({
   busy = false,
   fullScreen = true,
   showCloseButton = false,
+  title,
 }: Props) => {
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const isFullScreen = fullScreen && isSmallScreen;
@@ -53,6 +56,7 @@ const AppDialog = ({
       size={size}
       fullScreen={isFullScreen}
       showCloseButton={showCloseButton}
+      title={title}
       className={classnames(styles.surface, {
         [styles.fullScreen]: isFullScreen,
       })}

@@ -15,6 +15,8 @@ type Props = {
   fullScreen?: boolean;
   /** Shows a close button in the header, for a dialog that has no footer to dismiss it from. */
   showCloseButton?: boolean;
+  /** The heading, as text. A `DialogTitle` child suppresses the header close button, so use this instead. */
+  title?: string;
   /** Names a dialog that has no `DialogTitle`. */
   label?: string;
   className?: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ActionButton, DialogActions, DialogContent, DialogTitle } from "@/components/Elements";
+import { ActionButton, DialogActions, DialogContent } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import type { RecordStat } from "@/components/Workspace/RecordCard";
 import { useBackToClose } from "@/hooks/Common/useBackToClose";
@@ -26,8 +26,7 @@ const DepositDetailDialog = ({ open, onClose, title, subtitle, stats, onEdit, on
   useBackToClose(open, onClose);
 
   return (
-    <AppDialog open={open} onClose={onClose} testId="deposit-detail-dialog" showCloseButton>
-      <DialogTitle className={styles.title}>{title}</DialogTitle>
+    <AppDialog open={open} onClose={onClose} testId="deposit-detail-dialog" showCloseButton title={title}>
       <DialogContent className={styles.content}>
         <p className={styles.subtitle}>{subtitle}</p>
         <dl className={styles.list}>
