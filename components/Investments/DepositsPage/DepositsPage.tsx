@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import dayjs from "dayjs";
+import { useMediaQuery } from "uireload";
 import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
+import DepositDetailDialog from "@/components/Investments/DepositsPage/DepositDetailDialog";
+import DepositPhoneCard from "@/components/Investments/DepositsPage/DepositPhoneCard";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import { FieldGroup } from "@/components/Records/Field/Field";
@@ -37,9 +40,14 @@ import {
 import type { Bank, Investment } from "@/types/FinanceTypes";
 import { CompoundingFrequency, InvestmentType } from "@/types/FinanceTypes";
 import { buildInvestmentFields } from "@/components/Investments/InvestmentsConfig";
+import {
+  deriveInvestmentEditValues,
+  syncTerminateOnChange,
+} from "@/components/Investments/helpers/tenureSync";
 import { projectInvestment } from "@/components/Investments/helpers/investmentProjection";
 import { formatDateOnly } from "@/helpers/dates";
 import { formatPaise, formatPercent } from "@/helpers/money";
+import styles from "./DepositsPage.module.css";
 
 type DepositKind = "fd" | "rd";
 
@@ -55,6 +63,9 @@ type KindConfig = {
 };
 
 const dash = "-";
+
+/** The figures a deposit card shows on a phone. Everything else is in the detail dialog. */
+const PHONE_FIGURES = ["Invested", "Total paid", "Monthly", "Maturity"];
 
 const CONFIG: Record<DepositKind, KindConfig> = {
   fd: {
@@ -187,6 +198,10 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
     },
     recordToValues: (investment) =>
       investment as unknown as Record<string, unknown>,
+    // The API stores the term, not the end date: derive the end date when editing, and keep
+    // the end date and the years/months/days in step as either one is changed.
+    deriveEditValues: deriveInvestmentEditValues,
+    applyChange: syncTerminateOnChange,
     getId: (investment) => investment.id,
     create: createInvestment,
     update: updateInvestment,
@@ -214,6 +229,10 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
   );
 
   /** Totals across the active deposits, all in integer paise. */
+  const isPhone = useMediaQuery("(max-width: 600px)");
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = rows.find(({ item }) => item.id === detailId) ?? null;
+
   const tiles = useMemo<SummaryTile[]>(() => {
     const active = rows.filter(({ item }) => item.status === "active");
     if (active.length === 0) return [];
@@ -227,9 +246,18 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
         label: "Active",
         value: String(active.length),
         subValue: `of ${rows.length} ${config.noun}s`,
+        hideOnPhone: true,
       },
-      { label: "Invested so far", value: formatPaise(sum((p) => p.invested)) },
-      { label: "Worth today", value: formatPaise(sum((p) => p.currentValue)) },
+      {
+        label: "Invested so far",
+        value: formatPaise(sum((p) => p.invested)),
+        phoneCaption: `Worth today ${formatPaise(sum((p) => p.currentValue))}`,
+      },
+      {
+        label: "Worth today",
+        value: formatPaise(sum((p) => p.currentValue)),
+        hideOnPhone: true,
+      },
       { label: "At maturity", value: formatPaise(sum((p) => p.maturityValue)) },
     ];
   }, [rows, config.noun]);
@@ -268,9 +296,43 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
                 item.startDate,
                 projection?.maturityDate,
               );
+              if (isPhone) {
+                const stats = config.stats(item, projection);
+                const subtitle = bank
+                  ? `${bank.name} •••• ${bank.accountLast4}`
+                  : item.institution || "No bank linked";
+                return (
+                  <DepositPhoneCard
+                    key={item.id}
+                    testId={`${kind}-card`}
+                    title={item.title}
+                    subtitle={subtitle}
+                    leading={
+                      <BankLogo
+                        bankName={bank?.name ?? item.institution ?? ""}
+                        size={28}
+                      />
+                    }
+                    trailing={
+                      <>
+                        {item.status !== "active" && (
+                          <StatusPill>{item.status}</StatusPill>
+                        )}
+                        <TenurePie percent={progress} />
+                      </>
+                    }
+                    bareFigure={stats.find((s) => s.label === "Rate")?.value}
+                    figures={stats
+                      .filter((s) => PHONE_FIGURES.includes(s.label))
+                      .map((s) => ({ label: s.label, value: s.value }))}
+                    onOpen={() => setDetailId(item.id)}
+                  />
+                );
+              }
               return (
                 <RecordCard
                   key={item.id}
+                  className={styles.card}
                   testId={`${kind}-card`}
                   noun={config.noun}
                   leading={
@@ -302,6 +364,28 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
           </CardGrid>
         )}
       </WorkspacePage>
+
+      {detail && (
+        <DepositDetailDialog
+          open
+          onClose={() => setDetailId(null)}
+          title={detail.item.title}
+          subtitle={
+            detail.item.institution ||
+            bankById.get(detail.item.bankId ?? "")?.name ||
+            "No bank linked"
+          }
+          stats={config.stats(detail.item, detail.projection)}
+          onEdit={() => {
+            setDetailId(null);
+            screen.openEdit(detail.item);
+          }}
+          onDelete={() => {
+            setDetailId(null);
+            screen.askDelete(detail.item);
+          }}
+        />
+      )}
 
       <RecordDialog
         open={isDialogOpen}

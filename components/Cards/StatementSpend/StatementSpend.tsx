@@ -53,9 +53,7 @@ const StatementSpend = ({ statements }: { statements: CardStatement[] }) => {
                 <Line
                   key={expense.id}
                   label={expense.title}
-                  detail={[formatDateOnly(expense.date), expense.merchant]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  detail={formatDateOnly(expense.date)}
                   amount={expense.amount}
                 />
               ))}

@@ -454,7 +454,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           checked={values.isEssential === true}
           onCheckedChange={(checked) => handleChange("isEssential", checked)}
           disabled={isSaving}
-          label="This is an essential expense"
+          label="Essential"
         />
 
         <TextField

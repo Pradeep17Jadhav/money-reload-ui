@@ -37,6 +37,16 @@
     gap: 16px;
 }
 
+.switches {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-6);
+}
+
+.switches > * {
+    width: auto;
+}
+
 .switchRow {
     display: flex;
     align-items: center;

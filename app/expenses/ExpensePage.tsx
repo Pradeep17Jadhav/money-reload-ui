@@ -30,6 +30,10 @@ import {
 import { asUpiChoice } from "@/helpers/paymentAccounts";
 import BankLogo from "@/components/Cards/BankLogo";
 
+/** Newest transaction first, unless another sort is picked. */
+const listByDate: typeof listExpenses = (request, query) =>
+  listExpenses(request, { ...query, sort: query?.sort ?? "date" });
+
 const ExpensePage = () => {
   const now = new Date();
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
@@ -62,7 +66,7 @@ const ExpensePage = () => {
   );
 
   const collection = useRecordCollection<Expense>({
-    list: listExpenses,
+    list: listByDate,
     remove: deleteExpense,
     baseQuery,
     cacheKey: "expenses",

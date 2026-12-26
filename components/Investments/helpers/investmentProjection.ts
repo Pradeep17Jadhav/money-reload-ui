@@ -132,6 +132,18 @@ const recurringInvestedUnits = (
   return total;
 };
 
+/** Instalments that have fallen due: one on the start date, then one a month, within the term. */
+const instalmentsDue = (startDate: string, totalMonths: number, today: Dayjs): number => {
+  const start = dayjs(startDate);
+  let due = 0;
+
+  while (due < Math.floor(totalMonths) && !start.add(due, "month").isAfter(today, "day")) {
+    due += 1;
+  }
+
+  return due;
+};
+
 /**
  * Reads an investment as it stands today.
  *
@@ -269,15 +281,27 @@ export const projectInvestment = (
     days: 0,
   };
 
-  const currentValueInUnits = isMatured ? maturityValue : valueAt(elapsedTerm);
+  const paidIn = (months: number) =>
+    recurringInvestedUnits(
+      monthlyAmount,
+      { years: 0, months, days: 0 },
+      investment.stepUpPercent ?? 0,
+    );
+  const totalMonths = monthsIn(fullTerm);
+  const due = isRecurring(investment.type)
+    ? instalmentsDue(investment.startDate, totalMonths, today)
+    : 0;
 
-  const investedUnits = isRecurring(investment.type)
-    ? recurringInvestedUnits(
-        monthlyAmount,
-        fullTerm,
-        investment.stepUpPercent ?? 0,
-      )
-    : principal;
+  const investedUnits = isRecurring(investment.type) ? paidIn(due) : principal;
+
+  /*
+   * An instalment paid since the last whole month has earned nothing yet, but it is still the
+   * user's money: without it the holding would read as worth less than was just put in.
+   */
+  const unearned = isRecurring(investment.type)
+    ? Math.max(0, investedUnits - paidIn(Math.min(elapsedMonths, Math.floor(totalMonths))))
+    : 0;
+  const currentValueInUnits = isMatured ? maturityValue : valueAt(elapsedTerm) + unearned;
 
   const returns = summariseReturns(
     Math.round(investedUnits * 100),

@@ -380,6 +380,16 @@ table {
   color: var(--primary-strong);
 }
 
+/*
+ * Phones get smaller text. Sizes across the site and uireload are in rem, so the root size scales
+ * them together. Typed text in fields keeps its 16px on touch, so iOS does not zoom on focus.
+ */
+@media (max-width: 767px) {
+  html {
+    font-size: 87.5%;
+  }
+}
+
 /* ---------- On a touch screen the site behaves like an app ---------- */
 
 /* Pressing answers with the control itself, not with the browser's grey box or a text selection. */

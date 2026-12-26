@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, MetricPanel } from "uireload";
+import { Alert, MetricPanel, useMediaQuery } from "uireload";
 
 import styles from "./SummaryTiles.module.css";
 
@@ -9,6 +9,10 @@ export type SummaryTile = {
   value: string;
   /** Secondary line, such as a record count. */
   subValue?: string;
+  /** Left out on a phone, where the row has room for fewer totals. */
+  hideOnPhone?: boolean;
+  /** On a phone, replaces `subValue`: a short line that carries a combined total. */
+  phoneCaption?: string;
 };
 
 type Props = {
@@ -23,6 +27,8 @@ type Props = {
  * a lie.
  */
 const SummaryTiles = ({ tiles, isLoading, error }: Props) => {
+  const isPhone = useMediaQuery("(max-width: 600px)");
+
   if (error) {
     return (
       <Alert
@@ -40,15 +46,17 @@ const SummaryTiles = ({ tiles, isLoading, error }: Props) => {
     return null;
   }
 
-  if (tiles.length === 0) {
+  const shown = isPhone ? tiles.filter((tile) => !tile.hideOnPhone) : tiles;
+
+  if (shown.length === 0) {
     return null;
   }
 
   return (
     <div className={styles.grid} data-testid="summary-tiles">
-      {tiles.map((tile) => (
+      {shown.map((tile) => (
         <MetricPanel
-          caption={tile.subValue || undefined}
+          caption={(isPhone && tile.phoneCaption) || tile.subValue || undefined}
           className={styles.tile}
           data-testid={`summary-tile-${tile.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
           key={tile.label}

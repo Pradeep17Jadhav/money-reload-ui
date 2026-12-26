@@ -154,6 +154,23 @@ describe("reading an investment", () => {
       expect(projection?.maturityValue).toBe(expected * 100);
     });
 
+    it("counts only the instalments that have fallen due", () => {
+      const rd = investment({
+        type: InvestmentType.RD,
+        amount: null,
+        monthlyAmount: 50_000,
+        startDate: "2026-01-15",
+        tenureYears: 5,
+      });
+      const paidOn = (day: string) => projectInvestment(rd, dayjs(day))!;
+
+      expect(paidOn("2026-01-14").invested).toBe(0);
+      expect(paidOn("2026-01-15").invested).toBe(50_000);
+      expect(paidOn("2026-03-14").invested).toBe(100_000);
+      expect(paidOn("2026-03-15").invested).toBe(150_000);
+      expect(paidOn("2026-03-15").currentValue).toBeGreaterThanOrEqual(150_000);
+    });
+
     it("adds up everything deposited over the whole term", () => {
       const sip = investment({
         type: InvestmentType.SIP,
@@ -245,10 +262,8 @@ describe("reading an investment", () => {
       // Six hundred flat payments of Rs 1,000, and two years of them elapsed by 2026.
       expect(projection!.maturityValue).toBe(60_000_000);
       expect(projection!.currentValue).toBe(2_400_000);
-      // 12 payments at 1,000, then each year's instalment rises by half: 12 × 1,000 ×
-      // (1.5^50 - 1) / 0.5 = 15,302,915,981,137.184 units, rounded to paise.
-      expect(projection!.invested).toBe(1_530_291_598_113_718);
-      expect(projection!.invested).toBeGreaterThan(projection!.maturityValue);
+      // Only what has fallen due: 12 payments of Rs 1,000, then 12 of Rs 1,500.
+      expect(projection!.invested).toBe(3_000_000);
     });
   });
 

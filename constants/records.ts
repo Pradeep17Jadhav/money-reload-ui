@@ -71,7 +71,7 @@ export const INSTALLMENT_TYPE_OPTIONS = optionsFrom(Object.values(InstallmentTyp
 export const PAYMENT_SOURCE_OPTIONS = optionsFrom(Object.values(PaymentSource));
 export const PAYMENT_MODE_OPTIONS = PAYMENT_SOURCE_OPTIONS;
 /** Older modes that each name a UPI app. Forms show them as UPI with the app picked. */
-export const LEGACY_UPI_APP_MODES: readonly string[] = ["gpay", "phonepe", "paytm", "cred", "bank_app"];
+export const LEGACY_UPI_APP_MODES: readonly string[] = ["gpay", "phonepe", "paytm", "cred"];
 /** What a payment form offers: one UPI choice, with its app asked for separately. */
 export const PAYMENT_FORM_OPTIONS = PAYMENT_SOURCE_OPTIONS.filter(
   (option) => !LEGACY_UPI_APP_MODES.includes(option.value)

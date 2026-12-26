@@ -6,7 +6,6 @@ import { formatPaise } from "@/helpers/money";
 import { Badge, CellStack } from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
 import {
-  DESTINATION_OPTIONS,
   EXPENSE_CATEGORY_OPTIONS,
   EXPENSE_SORTS,
   INSTALLMENT_TYPE_OPTIONS,
@@ -89,10 +88,8 @@ export const buildExpenseFields = (
       isBankMode(String(values.paymentMode)) ||
       (values.paymentMode === "card" && cardOf(values)?.cardType === "debit"),
   },
-  { kind: "text", name: "merchant", label: "merchant", maxLength: 120 },
-  { kind: "select", name: "destination", label: "destination", options: DESTINATION_OPTIONS },
-  { kind: "switch", name: "isEssential", label: "This is an essential expense" },
-  { kind: "switch", name: "isRecurring", label: "This is a recurring expense" },
+  { kind: "switch", name: "isEssential", label: "Essential", rowGroup: "flags" },
+  { kind: "switch", name: "isRecurring", label: "Recurring", rowGroup: "flags" },
   {
     kind: "select",
     name: "recurrenceFrequency",
@@ -101,8 +98,6 @@ export const buildExpenseFields = (
     options: RECURRENCE_OPTIONS,
     visibleWhen: { name: "isRecurring", equals: true },
   },
-  { kind: "text", name: "reference", label: "reference", maxLength: 60 },
-  { kind: "text", name: "reason", label: "reason", maxLength: 300 },
   { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
   ];
 };
@@ -171,12 +166,6 @@ export const expenseColumns = (
     render: (expense) => (expense.isEssential ? <Badge tone="success">essential</Badge> : <Badge>optional</Badge>),
   },
   { key: "paymentMode", phone: "hidden", header: "Mode", render: (expense) => paymentLabel(expense.paymentMode, expense.upiApp) },
-  {
-    key: "merchant",
-    phone: "plain",
-    header: "Merchant",
-    render: (expense) => expense.merchant ?? "-",
-  },
 ];
 
 /**

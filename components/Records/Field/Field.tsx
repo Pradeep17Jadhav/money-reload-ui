@@ -225,7 +225,16 @@ const FieldGroup = ({
     <div className={styles.formGrid}>
       {rows.map((row, rowIndex) => (
         <div
-          className={row.length === 3 ? styles.row3 : row.length > 1 ? styles.row : undefined}
+          // Checkboxes are short, so they share a line even on a phone.
+          className={
+            row.length > 1 && row.every((field) => field.kind === "switch")
+              ? styles.switches
+              : row.length === 3
+                ? styles.row3
+                : row.length > 1
+                  ? styles.row
+                  : undefined
+          }
           key={`row-${rowIndex}`}
         >
           {row.map((field) => (

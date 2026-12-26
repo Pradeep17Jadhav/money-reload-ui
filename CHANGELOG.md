@@ -2,6 +2,17 @@
 
 What changed on the MoneyReload website, newest first. Each push to `main` goes live, so entries are grouped by date.
 
+## 2026-12-26
+
+- "Total paid" on recurring deposits, SIPs, EPF and NPS counts only the instalments due up to today, not the
+  whole term.
+- Fixed and recurring deposit cards are more compact on phones.
+- Text and spacing are about an eighth smaller on phones. Typed text in fields stays at 16px.
+- Expenses are listed by transaction date, newest first.
+- "Bank app" is a payment mode again.
+- The expense form no longer asks for merchant, destination, reference or reason, and its two checkboxes read
+  "Essential" and "Recurring" on one line.
+
 ## 2026-12-25
 
 ### Added

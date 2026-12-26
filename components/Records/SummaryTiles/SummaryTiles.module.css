@@ -43,14 +43,14 @@
     }
 
     .tile {
-        --uir-metric-panel-value-size: var(--text-base);
+        --uir-metric-panel-value-size: var(--text-sm);
         --uir-tile-pad: var(--space-3);
     }
 }
 
 @media (max-width: 360px) {
     .tile {
-        --uir-metric-panel-value-size: var(--text-sm);
+        --uir-metric-panel-value-size: var(--text-xs);
     }
 }
 

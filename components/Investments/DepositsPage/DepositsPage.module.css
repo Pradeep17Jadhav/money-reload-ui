@@ -1,0 +1,49 @@
+/*
+ * Every figure on a deposit card uses the same size: the smaller one, which the
+ * dates and plain values already use. Strong values (RecordCard's statStrong) are
+ * larger by default, so this rule outranks them at every width.
+ * The classes named with :global are uireload's, doubled to outrank its narrow-card layout.
+ */
+.card.card :global(.uir-record-card__item > dd > span) {
+  font-size: var(--text-sm);
+}
+
+/*
+ * A deposit card on a phone: tenure beside the title, figures three to a row and less padding.
+ */
+@media (max-width: 600px) {
+  .card.card {
+    --uir-tile-pad: var(--space-3);
+    --uir-record-card-gap: var(--space-2);
+  }
+
+  .card.card :global(.uir-record-card__header) {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+
+  .card.card :global(.uir-record-card__header > .uir-record-card__status) {
+    flex-basis: auto;
+    order: 0;
+  }
+
+  /* The ring already shows its percentage; the word under it costs a line. */
+  .card.card :global(.uir-record-card__status > div > span) {
+    display: none;
+  }
+
+  .card.card :global(.uir-record-card__leading) {
+    width: 36px;
+    height: 36px;
+  }
+
+  .card.card :global(.uir-record-card__items) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .card.card :global(.uir-record-card__footer) {
+    margin: auto calc(var(--space-3) * -1) calc(var(--space-3) * -1);
+    padding: var(--space-1) var(--space-2);
+  }
+}

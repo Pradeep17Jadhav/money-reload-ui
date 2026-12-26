@@ -79,7 +79,14 @@ export const buildInvestmentFields = (
     required: true,
     options: INVESTMENT_TYPE_OPTIONS,
   },
-  { kind: "date", name: "startDate", label: "start date", required: true },
+  { kind: "text", name: "reference", label: "account / folio number", maxLength: 60 },
+  {
+    kind: "date",
+    name: "startDate",
+    label: "start date",
+    required: true,
+    rowGroup: "dates",
+  },
   {
     kind: "date",
     name: "endDate",
@@ -87,6 +94,7 @@ export const buildInvestmentFields = (
     visibleWhen: { name: "type", equals: TERM_TYPES },
     formOnly: true,
     enabledWhen: { name: "startDate" },
+    rowGroup: "dates",
   },
   {
     kind: "money",
@@ -94,6 +102,7 @@ export const buildInvestmentFields = (
     label: "amount",
     required: true,
     visibleWhen: { name: "type", equals: ONE_TIME_TYPES },
+    rowGroup: "amountRate",
   },
   {
     kind: "money",
@@ -101,6 +110,7 @@ export const buildInvestmentFields = (
     label: "monthly amount",
     required: true,
     visibleWhen: { name: "type", equals: RECURRING_TYPES },
+    rowGroup: "amountRate",
   },
   {
     kind: "percent",
@@ -108,6 +118,7 @@ export const buildInvestmentFields = (
     label: "rate of return",
     required: true,
     visibleWhen: { name: "type", equals: FIXED_RETURN_TYPES },
+    rowGroup: "amountRate",
   },
   {
     kind: "money",
@@ -119,7 +130,7 @@ export const buildInvestmentFields = (
   {
     kind: "select",
     name: "tenureYears",
-    label: "tenure (years)",
+    label: "years",
     options: countOptions(MAX_YEARS),
     numeric: true,
     required: true,
@@ -129,7 +140,7 @@ export const buildInvestmentFields = (
   {
     kind: "select",
     name: "tenureMonths",
-    label: "tenure (months)",
+    label: "months",
     options: countOptions(MAX_MONTHS),
     numeric: true,
     required: true,
@@ -139,7 +150,7 @@ export const buildInvestmentFields = (
   {
     kind: "select",
     name: "tenureDays",
-    label: "tenure (days)",
+    label: "days",
     options: countOptions(MAX_DAYS),
     numeric: true,
     required: true,
@@ -153,7 +164,9 @@ export const buildInvestmentFields = (
     options: COMPOUNDING_OPTIONS,
     numeric: true,
     visibleWhen: { name: "type", equals: FIXED_RETURN_TYPES },
+    rowGroup: "compounding",
   },
+  { kind: "select", name: "status", label: "status", options: INVESTMENT_STATUS_OPTIONS, rowGroup: "compounding" },
   {
     kind: "percent",
     name: "stepUpPercent",
@@ -167,8 +180,6 @@ export const buildInvestmentFields = (
     maxLength: 120,
     visibleWhen: { name: "type", equals: INSTITUTION_TYPES },
   },
-  { kind: "text", name: "reference", label: "account / folio number", maxLength: 60 },
-  { kind: "select", name: "status", label: "status", options: INVESTMENT_STATUS_OPTIONS },
   { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
 ];
 
