@@ -16,3 +16,10 @@
   font-size: 10px;
   color: var(--foreground-secondary);
 }
+
+/* On a phone the ring alone says enough; the word under it costs a line. */
+@media (max-width: 600px) {
+  .caption {
+    display: none;
+  }
+}

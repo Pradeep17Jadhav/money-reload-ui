@@ -14,8 +14,6 @@ type Props = {
   subtitle: ReactNode;
   leading: ReactNode;
   trailing: ReactNode;
-  /** A figure shown with no label, such as the rate of return. */
-  bareFigure?: ReactNode;
   /** The few figures a phone shows, each with its label. */
   figures: PhoneFigure[];
   onOpen: () => void;
@@ -31,7 +29,6 @@ const DepositPhoneCard = ({
   subtitle,
   leading,
   trailing,
-  bareFigure,
   figures,
   onOpen,
   testId,
@@ -58,8 +55,6 @@ const DepositPhoneCard = ({
       </div>
       <div className={styles.trailing}>{trailing}</div>
     </div>
-
-    {bareFigure ? <div className={styles.bare}>{bareFigure}</div> : null}
 
     <dl className={styles.figures}>
       {figures.map((figure) => (

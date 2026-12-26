@@ -65,7 +65,7 @@ type KindConfig = {
 const dash = "-";
 
 /** The figures a deposit card shows on a phone. Everything else is in the detail dialog. */
-const PHONE_FIGURES = ["Invested", "Total paid", "Monthly", "Maturity"];
+const PHONE_FIGURES = ["Invested", "Total paid", "Rate", "Maturity"];
 
 const CONFIG: Record<DepositKind, KindConfig> = {
   fd: {
@@ -321,7 +321,6 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
                         <TenurePie percent={progress} />
                       </>
                     }
-                    bareFigure={stats.find((s) => s.label === "Rate")?.value}
                     figures={stats
                       .filter((s) => PHONE_FIGURES.includes(s.label))
                       .map((s) => ({ label: s.label, value: s.value }))}

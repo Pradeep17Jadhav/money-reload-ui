@@ -53,17 +53,9 @@
   gap: var(--space-1);
 }
 
-/* The rate of return, shown bare: its meaning is clear from the figure itself. */
-.bare {
-  color: var(--primary-strong);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 .figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   margin: 0;
 }
@@ -76,7 +68,7 @@
 .figure dd {
   margin: 0;
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
