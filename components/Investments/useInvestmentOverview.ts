@@ -3,10 +3,12 @@
 import { useMemo } from "react";
 import dayjs from "dayjs";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
-import { listInvestments } from "@/services/finance/records";
-import type { AuthedRequest } from "@/services/finance/records";
+import { getInvestmentsOverview } from "@/services/finance/records";
+import type {
+  AuthedRequest,
+  InvestmentsOverview,
+} from "@/services/finance/records";
 import { todayAsMonth } from "@/helpers/dates";
-import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { projectInvestment } from "@/components/Investments/helpers/investmentProjection";
 import type { InvestmentTotals } from "@/components/Investments/InvestmentsConfig";
 import type { Investment, InvestmentType } from "@/types/FinanceTypes";
@@ -19,7 +21,11 @@ export type InvestmentOverview = {
   typesPresent: InvestmentType[];
   /** Base monthly contributions that fall in the current month. */
   monthlyContribution: number;
+  /** The stock and fund summaries, from the same response. `undefined` until it arrives. */
+  market: Pick<InvestmentsOverview, "stocks" | "funds"> | undefined;
   isLoading: boolean;
+  /** Set when the overview request failed and nothing is cached to show. */
+  error: unknown;
 };
 
 const EMPTY_TOTALS: InvestmentTotals = {
@@ -34,35 +40,34 @@ const EMPTY_TOTALS: InvestmentTotals = {
 
 const NO_HOLDINGS: Investment[] = [];
 
-const loadHoldings = async (request: AuthedRequest) =>
-  (await listInvestments(request, { limit: MAX_PAGE_LIMIT })).items;
+const loadOverview = (request: AuthedRequest) => getInvestmentsOverview(request);
 
 /**
- * Every holding, totalled once.
+ * Every holding, totalled once, from the single `/investments/overview` response.
  *
  * **There is no server total for this route, and that is deliberate rather than a gap.** Each
  * figure — a deposit's value, a SIP's, a holding's profit — is arithmetic over the stored
  * inputs, so an aggregate on the server could only have summed the amounts and missed the
  * returns entirely.
  *
- * Read once, unfiltered, and totalled **per kind as well as overall**. Splitting by kind here
- * rather than re-reading on every tab is what keeps the tab bar from needing a request of its
- * own, and — more importantly — what breaks what would otherwise be a cycle: the tab list is
- * built from what the user holds, and the table is narrowed to whichever kind is on screen, so
- * each would otherwise have to wait on the other.
+ * Read once and totalled **per kind as well as overall**. Splitting by kind here rather than
+ * re-reading on every tab is what keeps the tab bar from needing a request of its own, and —
+ * more importantly — what breaks what would otherwise be a cycle: the tab list is built from
+ * what the user holds, and the table is narrowed to whichever kind is on screen, so each would
+ * otherwise have to wait on the other.
  *
- * Capped at {@link MAX_PAGE_LIMIT} holdings, the same ceiling the API enforces. The count sits
- * beside the total, so a shortfall is visible rather than inferred.
+ * The server caps the list at its page ceiling and says how many holdings exist in `total`, so
+ * a shortfall is visible rather than inferred. The count sits beside the total.
  */
 export const useInvestmentOverview = (
   reloadToken = 0
 ): InvestmentOverview => {
-  const { data, isLoading } = useCachedRequest(
-    "investments.all",
-    loadHoldings,
+  const { data, isLoading, error } = useCachedRequest(
+    "investments.overview",
+    loadOverview,
     reloadToken
   );
-  const holdings = data ?? NO_HOLDINGS;
+  const holdings = data?.investments ?? NO_HOLDINGS;
 
   return useMemo(() => {
     const typesPresent: InvestmentType[] = [];
@@ -128,11 +133,15 @@ export const useInvestmentOverview = (
       }
     }
 
+    const market = data ? { stocks: data.stocks, funds: data.funds } : undefined;
+
     return {
       byType,
       typesPresent: [...typesPresent].sort(),
       monthlyContribution,
       isLoading,
+      error: error ?? null,
+      market,
       totals: {
         totalInvested,
         totalCurrentValue,
@@ -143,5 +152,5 @@ export const useInvestmentOverview = (
         isLoading: false,
       },
     };
-  }, [holdings, isLoading]);
+  }, [holdings, isLoading, data, error]);
 };

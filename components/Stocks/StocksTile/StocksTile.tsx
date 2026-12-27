@@ -3,13 +3,9 @@
 import type { ReactNode } from "react";
 import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
 import DonutChartIcon from "uireload/icons/DonutChart";
-import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
-import type { AuthedRequest } from "@/services/finance/records";
 import { LinkCard } from "@/components/Elements";
 import { SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import { formatPaise } from "@/helpers/money";
-import { getStockSummary } from "@/services/finance/stocks";
-import { getFundPortfolio } from "@/services/finance/mutualFunds";
 import { PATHS } from "@/constants/path";
 import type { PortfolioSummary } from "@/types/StockTypes";
 
@@ -31,16 +27,17 @@ type Props = {
   icon: ReactNode;
   testId: string;
   emptyHint: string;
-  load: (request: AuthedRequest) => Promise<TileSummary>;
+  /** From `/investments/overview`; `undefined` while it loads. */
+  summary: TileSummary | undefined;
+  /** Set when the overview request failed. */
+  error: unknown;
 };
 
 /**
  * A market-priced portfolio in one card, for `/investments`. Kept separate from the investment
  * totals above it: those come from `/investments`, these from live prices and NAVs.
  */
-const MarketTile = ({ href, title, icon, testId, emptyHint, load }: Props) => {
-  const { data: summary, error } = useCachedRequest(`${testId}.summary`, load);
-
+const MarketTile = ({ href, title, icon, testId, emptyHint, summary, error }: Props) => {
   return (
     <LinkCard
       data-testid={testId}
@@ -76,33 +73,29 @@ const MarketTile = ({ href, title, icon, testId, emptyHint, load }: Props) => {
   );
 };
 
-const loadStocks: Props["load"] = (request) =>
-  getStockSummary(request).then((result) => result.summary);
-
-const loadFunds: Props["load"] = (request) =>
-  getFundPortfolio(request).then((result) => result.summary);
+type TileProps = Pick<Props, "summary" | "error">;
 
 /** The share portfolio tile. */
-const StocksTile = () => (
+const StocksTile = (props: TileProps) => (
   <MarketTile
     href={PATHS.STOCKS}
     title="Stocks"
     icon={<CandlestickChartOutlinedIcon />}
     testId="stocks-tile"
     emptyHint="Track your shares at live market prices"
-    load={loadStocks}
+    {...props}
   />
 );
 
 /** The mutual fund tile. */
-export const FundsTile = () => (
+export const FundsTile = (props: TileProps) => (
   <MarketTile
     href={PATHS.MUTUAL_FUNDS}
     title="Mutual Funds"
     icon={<DonutChartIcon />}
     testId="funds-tile"
     emptyHint="Track funds and SIPs at the latest NAV"
-    load={loadFunds}
+    {...props}
   />
 );
 

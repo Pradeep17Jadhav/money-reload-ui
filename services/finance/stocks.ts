@@ -5,7 +5,6 @@ import type {
   StockSaleInput,
   WatchlistItem,
   MarketIndex,
-  PortfolioSummary,
   StockHolding,
   StockImportResult,
   StockImportRow,
@@ -24,9 +23,6 @@ const refreshQuery = (refresh: boolean) => (refresh ? "" : "?refresh=false");
 
 export const getStockPortfolio = (request: AuthedRequest, refresh = true) =>
   request<StockPortfolio>(`/stocks${refreshQuery(refresh)}`);
-
-export const getStockSummary = (request: AuthedRequest) =>
-  request<{ summary: PortfolioSummary }>("/stocks/summary");
 
 export const getMarketIndices = (request: AuthedRequest) =>
   request<{ items: MarketIndex[] }>("/stocks/indices");

@@ -109,6 +109,15 @@ describe("readXlsxRows", () => {
     ]);
   });
 
+  it("reads the sheet named in the request instead of the first one", async () => {
+    const rows = await readXlsxRows(
+      buildZip(ZERODHA_FILES),
+      nodeInflate,
+      /mutual\s*fund/i,
+    );
+    expect(rows).toEqual([["wrong sheet"]]);
+  });
+
   it("turns a Zerodha holdings sheet into import rows", async () => {
     const rows = await readXlsxRows(buildZip(ZERODHA_FILES), nodeInflate);
     expect(parseHoldingsRows(rows)).toEqual({

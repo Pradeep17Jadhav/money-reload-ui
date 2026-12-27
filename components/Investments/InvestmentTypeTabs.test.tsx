@@ -1,17 +1,25 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { render, screen } from "@testing-library/react";
 import { useAuth } from "@/contexts/authContext";
-import { listInvestments } from "@/services/finance/records";
+import { getInvestmentsOverview } from "@/services/finance/records";
 import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
 import InvestmentTypeTabs from "@/components/Investments/InvestmentTypeTabs/InvestmentTypeTabs";
 import { InvestmentStatus, InvestmentType } from "@/types/FinanceTypes";
 import type { Investment } from "@/types/FinanceTypes";
 
 jest.mock("@/contexts/authContext", () => ({ useAuth: jest.fn() }));
-jest.mock("@/services/finance/records", () => ({ listInvestments: jest.fn() }));
+jest.mock("@/services/finance/records", () => ({ getInvestmentsOverview: jest.fn() }));
 
 const mockUseAuth = useAuth as unknown as jest.Mock;
-const mockListInvestments = listInvestments as unknown as jest.Mock;
+const mockGetOverview = getInvestmentsOverview as unknown as jest.Mock;
+
+/** The one `/investments/overview` response, with the market summaries the page does not read here. */
+const overviewOf = (investments: Investment[]) => ({
+  investments,
+  total: investments.length,
+  stocks: { summary: null },
+  funds: { summary: null },
+});
 
 const holding = (overrides: Partial<Investment> = {}): Investment => ({
   id: "inv-1",
@@ -45,14 +53,14 @@ beforeEach(() => {
 
 describe("which kinds of holding the user has", () => {
   it("reports every type present, so a table can be offered for each", async () => {
-    mockListInvestments.mockResolvedValue({
-      items: [
+    mockGetOverview.mockResolvedValue(
+      overviewOf([
         holding({ id: "a", type: InvestmentType.FD }),
         holding({ id: "b", type: InvestmentType.STOCKS }),
         holding({ id: "c", type: InvestmentType.MUTUAL_FUND }),
         holding({ id: "d", type: InvestmentType.FD }),
-      ],
-    });
+      ]),
+    );
 
     const { result } = renderHook(() => useInvestmentOverview());
 
@@ -71,12 +79,12 @@ describe("which kinds of holding the user has", () => {
   });
 
   it("totals each kind separately, so choosing a tab costs no extra request", async () => {
-    mockListInvestments.mockResolvedValue({
-      items: [
+    mockGetOverview.mockResolvedValue(
+      overviewOf([
         holding({ id: "a", type: InvestmentType.FD, amount: 50_000_000 }),
         holding({ id: "b", type: InvestmentType.STOCKS, amount: 20_000_000, rate: null, tenureYears: null, currentValue: 30_000_000 }),
-      ],
-    });
+      ]),
+    );
 
     const { result } = renderHook(() => useInvestmentOverview());
 

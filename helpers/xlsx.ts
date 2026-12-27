@@ -100,20 +100,30 @@ const columnIndex = (reference: string) => {
   return index - 1;
 };
 
-/** Zip path of the first sheet in workbook order, falling back to sheet1. */
-const firstSheetPath = async (
+/**
+ * Zip path of a sheet: the first one in workbook order, or the first whose name matches
+ * `sheetName`, falling back to sheet1 when the workbook cannot be read.
+ */
+const sheetPath = async (
   view: DataView,
   entries: Map<string, ZipEntry>,
   inflate: Inflate,
+  sheetName?: RegExp,
 ) => {
   const fallback = "xl/worksheets/sheet1.xml";
   const workbook = entries.get("xl/workbook.xml");
   const rels = entries.get("xl/_rels/workbook.xml.rels");
   if (!workbook || !rels) return fallback;
-  const sheet = elements(
+  const sheets = elements(
     parseXml(await readEntry(view, workbook, inflate)),
     "sheet",
-  )[0];
+  );
+  const sheet =
+    (sheetName === undefined
+      ? undefined
+      : sheets.find((candidate) =>
+          sheetName.test(candidate.getAttribute("name") ?? ""),
+        )) ?? sheets[0];
   const relationId =
     sheet?.getAttribute("r:id") ??
     sheet?.getAttributeNS(
@@ -130,15 +140,21 @@ const firstSheetPath = async (
   return target.startsWith("/") ? target.slice(1) : `xl/${target}`;
 };
 
-/** Rows of cell text from the first worksheet of an .xlsx file. */
+/**
+ * Rows of cell text from a worksheet of an .xlsx file: the one named by `sheetName` when it
+ * matches, otherwise the first worksheet.
+ */
 export const readXlsxRows = async (
   file: ArrayBuffer,
   inflate: Inflate = browserInflate,
+  sheetName?: RegExp,
 ): Promise<string[][]> => {
   const view = new DataView(file);
   const entries = readDirectory(view);
 
-  const sheetEntry = entries.get(await firstSheetPath(view, entries, inflate));
+  const sheetEntry = entries.get(
+    await sheetPath(view, entries, inflate, sheetName),
+  );
   if (!sheetEntry) throw new Error("This Excel file has no worksheet.");
 
   const sharedEntry = entries.get("xl/sharedStrings.xml");

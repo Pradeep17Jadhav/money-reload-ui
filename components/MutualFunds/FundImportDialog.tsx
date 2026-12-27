@@ -66,7 +66,11 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
     let result: ParsedFundImport;
     if (/\.xlsx$/i.test(file.name)) {
       try {
-        result = parseFundHoldingsRows(await readXlsxRows(await file.arrayBuffer()));
+        // Zerodha's combined statement puts the fund rows on a "Mutual Funds" sheet; the first
+        // sheet is equities, whose ISINs match no scheme.
+        result = parseFundHoldingsRows(
+          await readXlsxRows(await file.arrayBuffer(), undefined, /mutual\s*fund/i),
+        );
       } catch (thrown) {
         setBanner(thrown instanceof Error ? thrown.message : "This Excel file could not be read.");
         return;

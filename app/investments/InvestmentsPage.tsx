@@ -40,8 +40,15 @@ const TYPE_ICONS: Partial<Record<InvestmentType, TypeIcon>> = {
 };
 
 const InvestmentsPage = () => {
-  const { totals, byType, typesPresent, monthlyContribution, isLoading } =
-    useInvestmentOverview();
+  const {
+    totals,
+    byType,
+    typesPresent,
+    monthlyContribution,
+    isLoading,
+    market,
+    error,
+  } = useInvestmentOverview();
 
   const maxInvested = Math.max(
     0,
@@ -71,8 +78,8 @@ const InvestmentsPage = () => {
           <section>
             <SectionHeader className={styles.sectionTitle} size="sm" title="Market investments" />
             <div className={styles.tiles}>
-              <StocksTile />
-              <FundsTile />
+              <StocksTile summary={market?.stocks.summary} error={error} />
+              <FundsTile summary={market?.funds.summary} error={error} />
             </div>
             <p className={styles.tilesNote}>
               Valued at live prices and NAVs, separately from the totals above.{" "}

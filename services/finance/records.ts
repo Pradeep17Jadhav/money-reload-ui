@@ -1,3 +1,5 @@
+import type { PortfolioSummary } from "@/types/StockTypes";
+import type { FundPortfolioSummary } from "@/types/MutualFundTypes";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import type { AuthRequestMethod } from "@/services/apiClient.types";
 import type {
@@ -185,6 +187,20 @@ export const listLoans = (request: AuthedRequest, query?: ListQuery) =>
 
 export const listInvestments = (request: AuthedRequest, query?: ListQuery) =>
   listRecords<Investment>(request, "investments", query);
+
+/**
+ * Everything the investments page reads, in one request: the holdings (only the fields its
+ * projection uses, `total` counts all of them) and the stock and fund summaries.
+ */
+export type InvestmentsOverview = {
+  investments: Investment[];
+  total: number;
+  stocks: { summary: PortfolioSummary };
+  funds: { summary: FundPortfolioSummary };
+};
+
+export const getInvestmentsOverview = (request: AuthedRequest) =>
+  request<InvestmentsOverview>("/investments/overview");
 
 export const createInvestment = (
   request: AuthedRequest,

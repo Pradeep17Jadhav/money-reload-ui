@@ -22,6 +22,7 @@ const loan = {
 beforeEach(() => {
   (useAuth as jest.Mock).mockReturnValue({ authorisedRequest });
   (listExpenses as jest.Mock).mockResolvedValue({
+    meta: { totalPages: 1 },
     items: [
       {
         id: "food",

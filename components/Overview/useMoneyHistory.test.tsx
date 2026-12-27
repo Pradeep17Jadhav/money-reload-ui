@@ -5,40 +5,39 @@ import { monthsUpTo, UNLISTED_CARD_SPENDING, useMoneyHistory } from "./useMoneyH
 
 jest.mock("@/contexts/authContext", () => ({ useAuth: jest.fn() }));
 
-const expense = (id: string, date: string, amount: number | null, more = {}) => ({
-  id,
-  date,
-  amount,
-  category: "food",
-  installmentStatus: null,
-  installmentType: null,
-  loanId: null,
-  ...more,
-});
-
-const PAGES = [
-  [
-    expense("a", "2026-12-03", 500_00),
-    expense("b", "2026-11-03", 300_00, { category: "travel" }),
-    // Settles purchases that are expenses already.
-    expense("c", "2026-12-05", 900_00, { category: "credit_card_bill" }),
-    expense("d", "2026-12-06", 700_00, { installmentStatus: "not_required" }),
+/*
+ * What `/overview/money-history` returns for the same data as before: non-linked spending summed
+ * by month and category (bills and "not required" left out, card spending that only a bill
+ * shows under its own key), income per month, and the loan-linked row unresolved.
+ */
+const SERVER_HISTORY = {
+  months: [
+    { month: "2026-11", income: 0, expense: 300_00, byCategory: { travel: 300_00 } },
+    {
+      month: "2026-12",
+      income: 9_000_00,
+      expense: 550_00,
+      byCategory: { food: 500_00, [UNLISTED_CARD_SPENDING]: 50_00 },
+    },
   ],
-  [expense("e", "2026-12-09", null, { category: "installment", loanId: "loan-1" })],
-];
+  linked: [
+    {
+      id: "e",
+      date: "2026-12-09",
+      loanId: "loan-1",
+      installmentType: null,
+      installmentStatus: null,
+    },
+  ],
+};
 
 const answer = async (path: string) => {
   const { pathname, searchParams } = new URL(path, "http://api.test");
   switch (pathname) {
-    case "/expenses": {
-      const page = Number(searchParams.get("page"));
-      return { items: PAGES[page - 1], meta: { totalPages: PAGES.length } };
-    }
-    case "/cards/unregistered-spend":
-      return { totalAmount: 50_00, items: [{ date: "2026-12-20", amount: 50_00 }] };
-    case "/transactions/summary":
-      expect(searchParams.get("type")).toBe("income");
-      return { months: [{ month: "2026-12", incomeAmount: 9_000_00 }] };
+    case "/overview/money-history":
+      expect(searchParams.get("month")).toBe("2026-12");
+      expect(searchParams.get("count")).toBe("2");
+      return SERVER_HISTORY;
     case "/loans":
       return {
         items: [
@@ -62,7 +61,7 @@ describe("useMoneyHistory", () => {
     (useAuth as unknown as jest.Mock).mockReturnValue({ authorisedRequest });
   });
 
-  it("adds up every page by the rules of the expenses page, instalments included", async () => {
+  it("adds the server sums to the instalments resolved from their loans", async () => {
     const { result } = renderHook(() => useMoneyHistory("2026-12", 2));
     expect(result.current.history).toBeNull();
     await waitFor(() => expect(result.current.history).not.toBeNull());

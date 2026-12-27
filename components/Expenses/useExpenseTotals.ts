@@ -19,6 +19,9 @@ export const isSpending = (expense: Expense): boolean =>
 
 const NO_EXPENSES: Expense[] = [];
 
+/** Pages of expenses read for one total: 1,000 records. */
+const MAX_EXPENSE_PAGES = 10;
+
 const EMPTY: ExpenseTotals = {
   totalExpense: 0,
   essentialTotal: 0,
@@ -48,15 +51,26 @@ export const useExpenseTotals = (
   from?: string,
   to?: string
 ): ExpenseTotals => {
+  /*
+   * Every page of the month, not only the first: a total over one page of a busy month would
+   * come out short with nothing to say so. Capped at the same ten pages the Overview reads.
+   */
   const load = useCallback(
-    async (request: AuthedRequest) =>
-      (
-        await listExpenses(request, {
-          limit: MAX_PAGE_LIMIT,
-          ...(from ? { from } : {}),
-          ...(to ? { to } : {}),
-        })
-      ).items,
+    async (request: AuthedRequest) => {
+      const range = {
+        ...(from ? { from } : {}),
+        ...(to ? { to } : {}),
+      };
+      const read = (page: number) =>
+        listExpenses(request, { ...range, limit: MAX_PAGE_LIMIT, page });
+      const first = await read(1);
+      const pages = Math.min(first.meta.totalPages, MAX_EXPENSE_PAGES);
+      const rest = await Promise.all(
+        Array.from({ length: Math.max(pages - 1, 0) }, (_, index) => read(index + 2))
+      );
+
+      return [first, ...rest].flatMap(({ items }) => items);
+    },
     [from, to]
   );
   const { data, isLoading: isLoadingList, error } = useCachedRequest(
