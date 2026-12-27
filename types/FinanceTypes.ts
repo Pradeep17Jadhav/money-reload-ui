@@ -828,7 +828,10 @@ export type RecurringItem = RecordTimestamps & {
   title: string;
   anchorDate: string;
   frequency: RecurrenceFrequency;
+  /** The due day: 1–31 for a month-based item, 1–7 from Sunday for a weekly one. */
   frequencyDay: number | null;
+  /** The day of the month the bill is generated, when that is not the due day. */
+  billDay: number | null;
   amountMode: AmountMode;
   fixedAmount: number | null;
   counterpartyKind: CounterpartyKind | null;
@@ -840,6 +843,7 @@ export type RecurringItem = RecordTimestamps & {
   status: RecurringStatus;
   notes: string | null;
   nextDueDate: string | null;
+  nextBillDate: string | null;
   daysUntilDue: number | null;
   dueState: DueState;
   paymentCount: number;
@@ -858,17 +862,18 @@ export type CreateRecurringItemPayload = {
   title: string;
   anchorDate?: string;
   frequency: RecurrenceFrequency;
-  frequencyDay?: number;
+  frequencyDay?: number | null;
+  billDay?: number | null;
   amountMode?: AmountMode;
-  fixedAmount?: number;
-  counterpartyKind?: CounterpartyKind;
-  counterpartyId?: string;
-  tagId?: TagId;
-  subtagId?: SubtagId;
+  fixedAmount?: number | null;
+  counterpartyKind?: CounterpartyKind | null;
+  counterpartyId?: string | null;
+  tagId?: TagId | null;
+  subtagId?: SubtagId | null;
   dueReminder?: ReminderOffset;
   stopReminder?: ReminderOffset;
   status?: RecurringStatus;
-  notes?: string;
+  notes?: string | null;
 };
 export type UpdateRecurringItemPayload = Partial<CreateRecurringItemPayload>;
 

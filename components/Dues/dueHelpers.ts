@@ -47,6 +47,10 @@ export const duesWindow = (month: string, today: string): DuesQuery => {
 const tabOf = (entry: DueEntry): DueTab =>
   entry.status === "upcoming" || entry.status === "overdue" ? entry.status : "done";
 
+/** The day a bill is generated, of a card or a recurring item, rather than the day it is due. */
+const isStatement = ({ source }: DueEntry): boolean =>
+  source === "card_statement" || source === "recurring_statement";
+
 const FREQUENT: (string | null)[] = ["daily", "weekly", "biweekly"];
 
 /** What comes round within weeks is listed once, for its next day; the calendar shows the rest. */
@@ -144,13 +148,13 @@ export const dueText = (entry: DueEntry, today: string): string => {
     case "skipped":
       return "Skipped";
     case "past":
-      if (entry.source === "card_statement") return "Bill generated";
+      if (isStatement(entry)) return "Bill generated";
 
       return isBill ? "Before you added it" : "Past";
     default: {
       const days = daysBetweenDateOnly(today, entry.date);
       if (days < 0) return days === -1 ? "1 day late" : `${-days} days late`;
-      const lead = entry.source === "card_statement" ? "Bill comes" : isBill ? "Due" : "";
+      const lead = isStatement(entry) ? "Bill comes" : isBill ? "Due" : "";
       const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
       const text = lead ? `${lead} ${when}` : when;
 
@@ -220,7 +224,7 @@ export const dueLook = (
 
 /** The title on a day of the calendar, where the two dates of a card have to be told apart. */
 export const shortTitle = (entry: DueEntry): string => {
-  if (entry.source === "card_statement") return `Bill: ${entry.title}`;
+  if (isStatement(entry)) return `Bill: ${entry.title}`;
 
   if (entry.source === "card_due") return `Due: ${entry.title}`;
 

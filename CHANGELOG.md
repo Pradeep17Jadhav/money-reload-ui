@@ -4,6 +4,12 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-27
 
+- Recurring items look like Dues: the totals on top, the list in a sheet by what is due first, and the same rows and dialogs.
+  What is overdue shows as overdue here too, and an item can be skipped.
+- Adding or editing a recurring item takes one step, with a preview, common items to pick from, and any next due date.
+- A recurring item can have a bill date of its own, such as a postpaid bill made on the 3rd and due on the 10th. Dues shows both.
+- Recurring items can be paused, resumed and stopped from their dialog. What fell due during a pause is not overdue afterwards.
+- "Mark paid" on Recurring items works again.
 - Recurring items: the "Recurring Dues" page is gone. Its link in the menu is removed, and the Dues page links to the items.
 - Recurring items on a phone: the status tabs and the list sit in a sheet, with rows like the Dues list.
 - Recurring items open in a dialog, like Dues and Expenses, both to view and to add or edit an item. The old

@@ -1,17 +1,21 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useMediaQuery } from "uireload";
-import { useAuth } from "@/contexts/authContext";
-import { useCachedList } from "@/hooks/Finance/useCachedList";
-import { usePendingDelete } from "@/hooks/Common/usePendingDelete";
-import { forgetCached } from "@/helpers/localCache";
-import { PATHS } from "@/constants/path";
+import { Suspense, useCallback, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Snackbar, useMediaQuery } from "uireload";
+import EventRepeatOutlinedIcon from "uireload/icons/EventRepeatOutlined";
 import AddButton from "@/components/Common/AddButton/AddButton";
-import ListRow from "@/components/Common/ListRow/ListRow";
-import RequireAuth from "@/components/RequireAuth/RequireAuth";
+import ListRow, { ListRows } from "@/components/Common/ListRow/ListRow";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
+import DueRow, { DuePicture } from "@/components/Dues/DueRow";
+import { amountText, dueLook, duesWindow, needsDetails } from "@/components/Dues/dueHelpers";
+import { ActionButton } from "@/components/Elements";
+import RecurringDetailDialog from "@/components/Recurring/RecurringDetailDialog/RecurringDetailDialog";
+import type { RecurringAction } from "@/components/Recurring/RecurringDetailDialog/RecurringDetailDialog";
+import RecurringItemForm from "@/components/Recurring/RecurringItemForm/RecurringItemForm";
+import { activeSections, entryOf, recurringTotals } from "@/components/Recurring/recurringHelpers";
+import type { RecurringTab } from "@/components/Recurring/recurringHelpers";
+import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import {
   ConfirmDialog,
   EmptyState,
@@ -19,237 +23,314 @@ import {
   LoadingState,
   WorkspacePage,
 } from "@/components/Workspace";
-import RepeatIcon from "uireload/icons/Repeat";
+import { PATHS } from "@/constants/path";
+import { useAuth } from "@/contexts/authContext";
+import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { todayAsDateOnly } from "@/helpers/dates";
+import { formatPaise } from "@/helpers/money";
+import { useCachedList } from "@/hooks/Finance/useCachedList";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { formatFrequency } from "@/sdk/finance/recurring";
+import { completeDue, listDues, reopenDue, skipDue } from "@/services/finance/dues";
+import type { Undo } from "@/services/finance/dues";
 import {
-  createRecurringPayment,
   listRecurringItems,
   removeRecurringItem,
+  updateRecurringItem,
 } from "@/services/finance/recurring";
+import type { AuthedRequest } from "@/services/finance/records";
+import { RecurringStatus } from "@/types/FinanceTypes";
 import type { RecurringItem } from "@/types/FinanceTypes";
+import type { DueEntry } from "@/types/DueTypes";
 
 import styles from "@/components/Recurring/RecurringPages.module.css";
-import RecurringItemCard, {
-  amountTextOf,
-  dueTextOf,
-} from "@/components/Recurring/RecurringItemCard/RecurringItemCard";
-import RecurringDetailDialog from "@/components/Recurring/RecurringDetailDialog/RecurringDetailDialog";
-import RecurringItemForm from "@/components/Recurring/RecurringItemForm/RecurringItemForm";
 
-const FREQUENCY_GROUPS = [
-  "daily",
-  "weekly",
-  "biweekly",
-  "monthly",
-  "bimonthly",
-  "quarterly",
-  "half_yearly",
-  "yearly",
+type Notice = { message: string; undo: Undo | null };
+
+const TABS: { value: RecurringTab; label: string }[] = [
+  { value: "active", label: "Active" },
+  { value: "paused", label: "Paused" },
+  { value: "stopped", label: "Stopped" },
 ];
 
-const errorText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
+const EMPTY_COPY: Record<RecurringTab, { title: string; message: string }> = {
+  active: { title: "Nothing repeats yet", message: "Add your rent, bills and anything else that comes back." },
+  paused: { title: "Nothing is paused", message: "Pause an item to take it off Dues for a while." },
+  stopped: { title: "Nothing is stopped", message: "What has ended is kept here, with its payments." },
+};
+
+const STATUS_DONE: Record<RecurringTab, string> = {
+  active: "is active again",
+  paused: "is paused",
+  stopped: "is stopped",
+};
 
 const RecurringItemsPage = () => {
   const { authorisedRequest } = useAuth();
-  const router = useRouter();
   const search = useSearchParams();
-  const isPhone = useMediaQuery("(max-width: 600px)");
-  const [tab, setTab] = useState<"active" | "paused" | "stopped">("active");
-  const { items, loading, error, reload } = useCachedList<RecurringItem>(
-    "recurringItems",
-    listRecurringItems,
-  );
+  const isPhone = useMediaQuery("(max-width: 767px)");
+  const today = todayAsDateOnly();
+  const month = today.slice(0, 7);
+  const [tab, setTab] = useState<RecurringTab>("active");
   const [openedId, setOpenedId] = useState<string | null>(null);
   // "new" adds an item; an item edits it; null leaves the form closed.
   const [form, setForm] = useState<RecurringItem | "new" | null>(
     search.get("new") === "1" ? "new" : null,
   );
+  const [deleting, setDeleting] = useState<RecurringItem | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
-  const opened = items.find((item) => item.id === openedId) ?? null;
-  const filtered = items.filter((item) => item.status === tab);
-  const grouped = FREQUENCY_GROUPS.map((freq) => ({
-    freq,
-    items: filtered.filter((item) => item.frequency === freq),
-  })).filter((g) => g.items.length > 0);
+  const { items, loading, error, reload } = useCachedList<RecurringItem>(
+    "recurringItems",
+    listRecurringItems,
+  );
+  // The same answer as on Dues, which knows what is overdue, paid and skipped, and the colours.
+  const loadDues = useCallback(
+    (request: AuthedRequest) => listDues(request, duesWindow(month, today)),
+    [month, today],
+  );
+  const dues = useCachedRequest(`dues::${month}::${today}`, loadDues);
+
+  const isLoading = loading || dues.isLoading;
+  const totals = recurringTotals(items);
+  const listed = items.filter(({ status }) => status === tab);
+  const entryFor = (item: RecurringItem) => entryOf(item, dues.data ?? [], today);
+  const opened = items.find(({ id }) => id === openedId) ?? null;
+
+  /** Runs one change, then reads both lists again. Resolves to whether it worked. */
+  const run = async (change: () => Promise<Undo | void>, message: string | null) => {
+    setIsBusy(true);
+    setActionError(null);
+    try {
+      const undo = await change();
+      if (message !== null) setNotice({ message, undo: undo ?? null });
+      reload();
+      dues.refetch();
+      return true;
+    } catch (thrown) {
+      setActionError(getAuthErrorCopy(thrown).banner);
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  };
 
   const finishForm = () => {
     setForm(null);
     // The "New" link opens the form with ?new=1; closing it leaves the address clean.
-    if (search.get("new")) router.replace(PATHS.RECURRING_ITEMS);
+    if (search.get("new")) window.history.replaceState(null, "", PATHS.RECURRING_ITEMS);
   };
 
-  const deletion = usePendingDelete<string>(async (itemId) => {
+  const open = (id: string) => {
     setActionError(null);
-    try {
-      await removeRecurringItem(authorisedRequest, itemId);
-      forgetCached("recurringItems");
-      forgetCached(`recurringItem::${itemId}`);
-      setOpenedId(null);
-      reload();
-    } catch (e) {
-      setActionError(errorText(e, "Delete failed"));
+    setOpenedId(id);
+  };
+
+  const complete = async (entry: DueEntry, details: { amount?: number; paidOn?: string } = {}) => {
+    const worked = await run(
+      () => completeDue(authorisedRequest, entry, { today, ...details }),
+      `${entry.title} marked as paid.`,
+    );
+    if (worked) setOpenedId(null);
+  };
+
+  const setStatus = (item: RecurringItem, status: RecurringTab): Promise<Undo> => {
+    const change = (next: RecurringStatus) =>
+      updateRecurringItem(authorisedRequest, item.id, { status: next });
+
+    return change(status as RecurringStatus).then(() => () => change(item.status));
+  };
+
+  const handleAction = async (item: RecurringItem, action: RecurringAction) => {
+    const entry = entryFor(item);
+    let worked = true;
+
+    switch (action.type) {
+      case "complete":
+        await complete(entry, { amount: action.amount, paidOn: action.paidOn });
+        return;
+      case "skip":
+        worked = await run(() => skipDue(authorisedRequest, entry), `${item.title} skipped.`);
+        break;
+      case "reopen":
+        worked = await run(() => reopenDue(authorisedRequest, entry), null);
+        break;
+      case "status":
+        worked = await run(
+          () => setStatus(item, action.status),
+          `${item.title} ${STATUS_DONE[action.status]}.`,
+        );
+        break;
+      case "edit":
+        setForm(item);
+        break;
+      case "delete":
+        setDeleting(item);
+        break;
     }
-  });
+    if (worked) setOpenedId(null);
+  };
 
-  const markPaid = async (item: RecurringItem) => {
-    setBusy(true);
-    setActionError(null);
-    try {
-      await createRecurringPayment(authorisedRequest, item.id, {
-        dueDate: item.nextDueDate ?? item.anchorDate,
-        amount: item.fixedAmount ?? 0,
-      });
-      forgetCached(`recurringItem::${item.id}`);
-      reload();
-    } catch (e) {
-      setActionError(errorText(e, "Payment failed"));
-    } finally {
-      setBusy(false);
+  const list = () => {
+    if (isLoading) return <LoadingState label="Loading recurring items" />;
+
+    if (listed.length === 0) {
+      return (
+        <EmptyState {...EMPTY_COPY[tab]} icon={<EventRepeatOutlinedIcon size="1.5rem" />} />
+      );
     }
-  };
 
-  const openItem = (item: RecurringItem) => {
-    setActionError(null);
-    setOpenedId(item.id);
-  };
+    if (tab !== "active") {
+      return (
+        <ListRows label={TABS.find(({ value }) => value === tab)?.label ?? ""}>
+          {listed.map((item) => {
+            const entry = entryFor(item);
 
-  const phoneRows = (
-    <section className={styles.sheet} aria-label="List" data-testid="recurring-sheet">
-      <SegmentedTabs
-        fullWidth
-        ariaLabel="Item status"
-        options={[
-          { value: "active", label: "Active" },
-          { value: "paused", label: "Paused" },
-          { value: "stopped", label: "Stopped" },
-        ]}
-        value={tab}
-        onChange={(v) => setTab(v as typeof tab)}
-      />
-      {error && <ErrorBanner>{error}</ErrorBanner>}
-      {loading ? (
-        <LoadingState label="Loading recurring items" />
-      ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<RepeatIcon size="1.5rem" />}
-          title="No recurring items"
-          message="Nothing in this tab."
-        />
-      ) : (
-        <div className={styles.rows}>
-          {filtered.map((item) => (
-            <ListRow
-              key={item.id}
-              icon={<RepeatIcon size="1.4rem" aria-hidden="true" />}
-              color="var(--primary)"
-              title={item.title}
-              amount={amountTextOf(item)}
-              status={dueTextOf(item)}
-              what={formatFrequency(item.frequency)}
-              date={item.nextDueDate ?? null}
-              tone={item.dueState === "overdue" ? "late" : undefined}
-              onOpen={() => openItem(item)}
-              testId="recurring-row"
+            return (
+              <ListRow
+                key={item.id}
+                icon={<DuePicture entry={entry} />}
+                color={dueLook(entry).color}
+                title={item.title}
+                amount={amountText(entry)}
+                status={formatFrequency(item.frequency)}
+                what={dueLook(entry).label}
+                tone="faded"
+                onOpen={() => open(item.id)}
+                testId="recurring-row"
+              />
+            );
+          })}
+        </ListRows>
+      );
+    }
+
+    return activeSections(listed.map(entryFor), today).map((section) => (
+      <section key={section.title} aria-label={section.title}>
+        <h3 className={styles.sectionTitle}>{section.title}</h3>
+        <ListRows label={section.title}>
+          {section.entries.map((entry) => (
+            <DueRow
+              key={entry.sourceId}
+              entry={entry}
+              today={today}
+              busy={isBusy}
+              onOpen={() => open(entry.sourceId)}
+              onComplete={() =>
+                needsDetails(entry) ? open(entry.sourceId) : void complete(entry)
+              }
             />
           ))}
-        </div>
-      )}
-    </section>
-  );
+        </ListRows>
+      </section>
+    ));
+  };
 
-  const desktopGroups = (
-    <>
-      <SegmentedTabs
-        options={[
-          { value: "active", label: "Active" },
-          { value: "paused", label: "Paused" },
-          { value: "stopped", label: "Stopped" },
-        ]}
-        value={tab}
-        onChange={(v) => setTab(v as typeof tab)}
-        ariaLabel="Item status"
-      />
-      <div className={styles.body}>
-        {error && <ErrorBanner>{error}</ErrorBanner>}
-        {loading ? (
-          <LoadingState label="Loading recurring items" />
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon={<RepeatIcon size="1.5rem" />}
-            title="No recurring items"
-            message="Nothing in this tab."
-          />
-        ) : (
-          <div className={styles.groups}>
-            {grouped.map((group) => (
-              <section key={group.freq} aria-label={formatFrequency(group.freq)}>
-                <h2 className={styles.groupTitle}>
-                  {formatFrequency(group.freq)}
-                  <span className={styles.groupCount}>{group.items.length}</span>
-                </h2>
-                <div className={styles.list}>
-                  {group.items.map((item) => (
-                    <RecurringItemCard key={item.id} item={item} onOpen={openItem} />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
-      </div>
-    </>
-  );
+  const addButton = <AddButton onClick={() => setForm("new")}>Add recurring item</AddButton>;
 
   return (
-    <WorkspacePage
-      title="Recurring Items"
-      subtitle="Rent, bills, SIPs and anything else that repeats, grouped by how often."
-      actions={
-        <AddButton onClick={() => setForm("new")}>Add recurring item</AddButton>
-      }
-    >
-      {isPhone ? phoneRows : desktopGroups}
+    <WorkspacePage title="Recurring items" isTitleHidden className={styles.page}>
+      {error && <ErrorBanner>{error}</ErrorBanner>}
+      {dues.error && dues.error !== error && <ErrorBanner>{dues.error}</ErrorBanner>}
+      {actionError && opened === null && <ErrorBanner>{actionError}</ErrorBanner>}
+      {isPhone && <div data-page-actions="">{addButton}</div>}
+
+      <div className={styles.layout} data-testid="recurring-page">
+        <section className={styles.hero} aria-label="Summary">
+          <p className={styles.count}>
+            <b>{totals.active}</b> active
+            {totals.variable > 0 && `, ${totals.variable} with a changing amount`}
+          </p>
+          <dl className={styles.totals}>
+            <div>
+              <dt>Per month</dt>
+              <dd>{formatPaise(totals.monthly)}</dd>
+            </div>
+            <div>
+              <dt>Per year</dt>
+              <dd>{formatPaise(totals.yearly)}</dd>
+            </div>
+          </dl>
+          {!isPhone && addButton}
+        </section>
+
+        <section className={styles.sheet} aria-label="List" data-testid="recurring-sheet">
+          <div className={styles.tabs}>
+            <SegmentedTabs
+              fullWidth
+              ariaLabel="Item status"
+              options={TABS}
+              value={tab}
+              onChange={(value) => setTab(value as RecurringTab)}
+            />
+          </div>
+          {list()}
+        </section>
+      </div>
 
       {opened && (
         <RecurringDetailDialog
           key={opened.id}
           item={opened}
-          busy={busy || deletion.isDeleting}
+          entry={entryFor(opened)}
+          today={today}
+          busy={isBusy}
           error={actionError}
           onClose={() => setOpenedId(null)}
-          onEdit={() => {
-            setOpenedId(null);
-            setForm(opened);
-          }}
-          onDelete={() => deletion.ask(opened.id)}
-          onMarkPaid={() => void markPaid(opened)}
+          onAction={(action) => void handleAction(opened, action)}
         />
       )}
-
       {form !== null && (
         <RecurringItemForm
           key={form === "new" ? "new" : form.id}
           item={form === "new" ? undefined : form}
           onClose={finishForm}
-          onSaved={() => {
-            reload();
+          onSaved={(saved, problem) => {
             finishForm();
+            setNotice({ message: problem ?? `${saved.title} saved.`, undo: null });
+            reload();
+            dues.refetch();
           }}
         />
       )}
-
       <ConfirmDialog
-        open={deletion.isOpen}
-        title="Delete recurring item"
-        message="This recurring item and its payment history will be removed."
-        busy={deletion.isDeleting}
-        onCancel={deletion.cancel}
+        open={deleting !== null}
+        title={`Delete ${deleting?.title ?? "this"}?`}
+        message="It is removed from every date, with its payments. To keep the payments, stop it instead."
+        busy={isBusy}
+        onCancel={() => setDeleting(null)}
         onConfirm={() => {
-          void deletion.confirm();
+          if (deleting === null) return;
+          void run(
+            () => removeRecurringItem(authorisedRequest, deleting.id),
+            `${deleting.title} deleted.`,
+          ).then(() => setDeleting(null));
         }}
       />
+      <Snackbar
+        open={notice !== null}
+        onClose={() => setNotice(null)}
+        placement="bottom-center"
+        tone="success"
+        action={
+          notice?.undo ? (
+            <ActionButton
+              size="sm"
+              onClick={() => {
+                const { undo } = notice;
+                setNotice(null);
+                if (undo) void run(async () => void (await undo()), null);
+              }}
+            >
+              Undo
+            </ActionButton>
+          ) : undefined
+        }
+      >
+        {notice?.message ?? ""}
+      </Snackbar>
     </WorkspacePage>
   );
 };

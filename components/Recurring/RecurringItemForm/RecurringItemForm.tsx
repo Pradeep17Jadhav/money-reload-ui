@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Stepper } from "uireload";
+import { ToggleButton } from "uireload";
+import ChevronDownIcon from "uireload/icons/ChevronDown";
+import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
+import EventRepeatOutlinedIcon from "uireload/icons/EventRepeatOutlined";
 import {
   ActionButton,
+  Collapse,
+  DateField,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -12,82 +17,102 @@ import {
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import { useAuth } from "@/contexts/authContext";
-import DueSettingsSection from "@/components/Dues/DueSettingsSection";
-import { reminderAlerts } from "@/components/Dues/dueAlerts";
-import { useDueSettings } from "@/hooks/Finance/useDueSettings";
-import { forgetCached } from "@/helpers/localCache";
-import { FormStack } from "@/components/Workspace";
-
-import styles from "./RecurringItemForm.module.css";
-import TagPicker from "@/components/Common/TagPicker/TagPicker";
 import EntityPicker from "@/components/Common/EntityPicker/EntityPicker";
 import type { EntityOption } from "@/components/Common/EntityPicker/EntityPicker";
+import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
+import TagPicker from "@/components/Common/TagPicker/TagPicker";
+import ToggleRow from "@/components/Common/ToggleRow/ToggleRow";
+import DueSettingsSection from "@/components/Dues/DueSettingsSection";
+import { reminderAlerts } from "@/components/Dues/dueAlerts";
+import { QUICK_PICKS, categoryLook } from "@/components/Recurring/recurringHelpers";
+import { REPEAT_OPTIONS } from "@/constants/dues";
+import { COUNTERPARTY_KIND_OPTIONS } from "@/constants/records";
+import type { SubtagId, TagId } from "@/constants/tags";
+import { useAuth } from "@/contexts/authContext";
+import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { formatDateOnly, isDateOnly, todayAsDateOnly } from "@/helpers/dates";
+import { forgetCached } from "@/helpers/localCache";
+import { formatPaise, validateMoneyInput } from "@/helpers/money";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
-import { listBanks, listContacts, listMerchants } from "@/services/finance/records";
-import type { Bank, Contact, Merchant, RecurringItem } from "@/types/FinanceTypes";
-import {
-  REMINDER_OFFSET_OPTIONS,
-  AMOUNT_MODE_OPTIONS,
-  COUNTERPARTY_KIND_OPTIONS,
-  RECURRENCE_OPTIONS,
-} from "@/constants/records";
+import { useDueSettings } from "@/hooks/Finance/useDueSettings";
+import { billDateFor, frequencyDayOf, isMonthBased, ordinal } from "@/sdk/finance/recurring";
 import { createRecurringItem, updateRecurringItem } from "@/services/finance/recurring";
+import { listBanks, listContacts, listMerchants } from "@/services/finance/records";
+import { AmountMode, ReminderOffset } from "@/types/FinanceTypes";
+import type {
+  Bank,
+  Contact,
+  CounterpartyKind,
+  Merchant,
+  RecurrenceFrequency,
+  RecurringItem,
+} from "@/types/FinanceTypes";
+
+import dialogStyles from "@/components/Dues/DueDialogs.module.css";
+import styles from "./RecurringItemForm.module.css";
 
 type Props = {
   /** The item being edited. Without one the dialog adds one. */
   item?: RecurringItem;
   onClose: () => void;
-  /** Called once the item is saved and its reminders are too. */
-  onSaved: (item: RecurringItem) => void;
+  /** Called once the item and its Dues settings are saved, with what there is to say about them. */
+  onSaved: (item: RecurringItem, notice: string | null) => void;
 };
 
-const STEPS = ["Schedule", "Amount and payee", "Reminders"];
+const FREQUENCY_OPTIONS = REPEAT_OPTIONS.filter(({ value }) => value !== "");
 
-/** The step-by-step dialog of a recurring item, for a new one and for editing. */
+const DAY_OPTIONS = Array.from({ length: 31 }, (_, index) => ({
+  value: String(index + 1),
+  label: `${ordinal(index + 1)} of the month`,
+}));
+
+/** A bill is usually out about a week before it is due. */
+const usualBillDay = (dueDate: string): string => {
+  const day = Number(dueDate.slice(8)) - 7;
+
+  return String(day > 0 ? day : day + 30);
+};
+
+/** Adds or edits a recurring item, all on one page. */
 const RecurringItemForm = ({ item, onClose, onSaved }: Props) => {
   const { authorisedRequest } = useAuth();
-  const [step, setStep] = useState(1);
-  const [tagPickerOpen, setTagPickerOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [savedNotice, setSavedNotice] = useState<{ item: RecurringItem; text: string } | null>(null);
-
-  const [form, setForm] = useState({
-    title: item?.title ?? "",
-    frequency: (item?.frequency ?? "monthly") as string,
-    frequencyDay: item?.frequencyDay ? String(item.frequencyDay) : "",
-    amountMode: (item?.amountMode ?? "fixed") as string,
-    fixedAmount: item?.fixedAmount ? String(item.fixedAmount / 100) : "",
-    counterpartyKind: (item?.counterpartyKind ?? "") as string,
-    counterpartyId: item?.counterpartyId ?? "",
-    tagId: (item?.tagId ?? null) as string | null,
-    subtagId: (item?.subtagId ?? null) as string | null,
-    stopReminder: (item?.stopReminder ?? "never") as string,
-    notes: item?.notes ?? "",
+  const initialDate = item?.nextDueDate ?? todayAsDateOnly();
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [amountMode, setAmountMode] = useState<AmountMode>(item?.amountMode ?? AmountMode.FIXED);
+  const [amount, setAmount] = useState(item?.fixedAmount ? String(item.fixedAmount / 100) : "");
+  const [frequency, setFrequency] = useState<string>(item?.frequency ?? "monthly");
+  const [date, setDate] = useState(initialDate);
+  const [hasBillDate, setHasBillDate] = useState(Boolean(item?.billDay));
+  const [billDay, setBillDay] = useState(item?.billDay ? String(item.billDay) : "");
+  const [category, setCategory] = useState<{ tagId: TagId | null; subtagId: SubtagId | null }>({
+    tagId: item?.tagId ?? null,
+    subtagId: item?.subtagId ?? null,
   });
+  const [payeeKind, setPayeeKind] = useState<string>(item?.counterpartyKind ?? "");
+  const [payeeId, setPayeeId] = useState(item?.counterpartyId ?? "");
+  const [notes, setNotes] = useState(item?.notes ?? "");
+  const [isPickingCategory, setIsPickingCategory] = useState(false);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [banner, setBanner] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
   const dues = useDueSettings("recurring");
   const openDues = dues.open;
   const itemId = item?.id ?? null;
-  const dueReminder = item?.dueReminder ?? "never";
-
+  const dueReminder = item?.dueReminder ?? ReminderOffset.NEVER;
   useEffect(() => {
     void openDues(itemId, reminderAlerts(dueReminder));
   }, [dueReminder, itemId, openDues]);
 
-  const merchants = useCachedList<Merchant>("payeeMerchants", (req) =>
-    listMerchants(req, { limit: 100 }),
+  const merchants = useCachedList<Merchant>("payeeMerchants", (request) =>
+    listMerchants(request, { limit: 100 }),
   );
-  const contacts = useCachedList<Contact>("payeeContacts", (req) =>
-    listContacts(req, { limit: 100 }),
+  const contacts = useCachedList<Contact>("payeeContacts", (request) =>
+    listContacts(request, { limit: 100 }),
   );
-  const banks = useCachedList<Bank>("banks", (req) =>
-    listBanks(req, { limit: 100 }),
-  );
-  const payees: Record<
-    string,
-    { error: string | null; options: EntityOption[] }
-  > = {
+  const banks = useCachedList<Bank>("banks", (request) => listBanks(request, { limit: 100 }));
+  const payees: Record<string, { error: string | null; options: EntityOption[] }> = {
     merchant: {
       error: merchants.error,
       options: merchants.items.map(({ id, name }) => ({ value: id, label: name })),
@@ -104,267 +129,306 @@ const RecurringItemForm = ({ item, onClose, onSaved }: Props) => {
       })),
     },
   };
-  const payee = payees[form.counterpartyKind];
+  const payee = payees[payeeKind];
 
-  const isWeekly = form.frequency === "weekly" || form.frequency === "biweekly";
-  const dayLabel =
-    form.frequency === "weekly" || form.frequency === "biweekly"
-      ? "Day of week (1-7)"
-      : form.frequency === "daily"
-        ? "Not applicable"
-        : "Day of month (1-31)";
+  const isFixed = amountMode === AmountMode.FIXED;
+  const canHaveBillDate = isMonthBased(frequency);
+  const isRescheduled = item !== undefined && (date !== initialDate || frequency !== item.frequency);
+  /** The due day asked for. A cycle on the 31st stays on it in a month that ends sooner. */
+  const dueDay =
+    item !== undefined && !isRescheduled
+      ? item.frequencyDay
+      : isDateOnly(date)
+        ? frequencyDayOf(date, frequency)
+        : null;
+  const billDate =
+    canHaveBillDate && hasBillDate && billDay && isDateOnly(date)
+      ? billDateFor(date, Number(billDay), dueDay)
+      : null;
+
+  const look = categoryLook(category.tagId, category.subtagId);
+  const CategoryIcon = look?.icon ?? EventRepeatOutlinedIcon;
+  const money = validateMoneyInput(amount);
+
+  const pick = (choice: (typeof QUICK_PICKS)[number]) => {
+    // A name typed by hand is kept.
+    if (!title.trim() || QUICK_PICKS.some((other) => other.title === title)) setTitle(choice.title);
+    setCategory({ tagId: choice.tagId, subtagId: choice.subtagId });
+    if (!amount) setAmountMode(choice.isVariable ? AmountMode.VARIABLE : AmountMode.FIXED);
+  };
 
   const save = async () => {
-    if (!dues.validate()) return;
-    setSaving(true);
-    setError(null);
-    // A cleared field has to be said when editing; a new item simply leaves it out.
-    const blank = item ? null : undefined;
+    const next: Record<string, string> = {};
+    if (!title.trim()) next.title = "Enter a name.";
+    if (isFixed && money.error) next.amount = money.error;
+    if (!isDateOnly(date)) next.date = "Choose a date.";
+    setErrors(next);
+    setBanner(null);
+    const areAlertsRight = dues.validate();
+    if (!areAlertsRight) setIsMoreOpen(true);
+    if (Object.keys(next).length > 0 || !areAlertsRight) return;
+
+    const payload = {
+      title: title.trim(),
+      frequency: frequency as RecurrenceFrequency,
+      // An item starts over from a new date, so that no date of the old schedule turns up as unpaid.
+      ...(item === undefined || isRescheduled ? { anchorDate: date, frequencyDay: dueDay } : {}),
+      billDay: canHaveBillDate && hasBillDate ? Number(billDay) : null,
+      amountMode,
+      fixedAmount: isFixed ? (money.paise ?? null) : null,
+      counterpartyKind: payeeId ? (payeeKind as CounterpartyKind) : null,
+      counterpartyId: payeeId || null,
+      tagId: category.tagId,
+      subtagId: category.subtagId,
+      // The older single reminder counts only while there are no alerts, so none clears it.
+      dueReminder:
+        dues.status === "ready" && dues.draft.drafts.length === 0
+          ? ReminderOffset.NEVER
+          : dueReminder,
+      notes: notes.trim() || null,
+    };
+
+    setIsSaving(true);
     try {
-      const isFixed = form.amountMode === "fixed" && form.fixedAmount;
-      const payload = {
-        title: form.title,
-        frequency: form.frequency,
-        frequencyDay:
-          form.frequency === "daily"
-            ? blank
-            : Number(form.frequencyDay || (isWeekly ? "1" : "")) || blank,
-        amountMode: form.amountMode,
-        fixedAmount: isFixed ? Math.round(Number(form.fixedAmount) * 100) : blank,
-        counterpartyKind: form.counterpartyKind || blank,
-        counterpartyId: form.counterpartyId || blank,
-        tagId: form.tagId ?? blank,
-        subtagId: form.subtagId ?? blank,
-        // The older single reminder counts only while there are no alerts, so none clears it.
-        dueReminder:
-          dues.status === "ready" && dues.draft.drafts.length === 0 ? "never" : dueReminder,
-        stopReminder: form.stopReminder,
-        notes: form.notes || blank,
-      } as never;
       const saved = item
         ? await updateRecurringItem(authorisedRequest, item.id, payload)
         : await createRecurringItem(authorisedRequest, payload);
       const notice = await dues.save(saved.id);
       forgetCached("recurringItems");
-      forgetCached(`recurringItem::${saved.id}`);
-      // It is saved by now, so there is only something to read before closing.
-      if (notice) setSavedNotice({ item: saved, text: notice });
-      else onSaved(saved);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Save failed");
-    } finally {
-      setSaving(false);
+      onSaved(saved, notice);
+    } catch (thrown) {
+      setBanner(getAuthErrorCopy(thrown).banner);
+      setIsSaving(false);
     }
   };
-
-  const title = item ? "Edit recurring item" : "New recurring expense";
-
-  if (savedNotice) {
-    return (
-      <AppDialog open onClose={onClose} size="sm">
-        <DialogTitle>{`${savedNotice.item.title} is saved`}</DialogTitle>
-        <DialogContent>
-          <p>{savedNotice.text.replace(/^Saved\. /, "")}</p>
-        </DialogContent>
-        <DialogActions>
-          <ActionButton variant="solid" onClick={() => onSaved(savedNotice.item)}>
-            Done
-          </ActionButton>
-        </DialogActions>
-      </AppDialog>
-    );
-  }
 
   return (
     <AppDialog
       open
-      onClose={saving ? undefined : onClose}
-      busy={saving}
-      size="md"
+      onClose={isSaving ? undefined : onClose}
+      busy={isSaving}
       testId="recurring-item-form"
     >
-      <DialogTitle>{title}</DialogTitle>
+      <DialogTitle>{item ? "Edit recurring item" : "Add recurring item"}</DialogTitle>
       <DialogContent>
-        <Stepper
-          active={step - 1}
-          label={title}
-          onStepChange={(index) => setStep(index + 1)}
-          size="sm"
-          steps={STEPS.map((label) => ({ label }))}
-          variant="bar"
-        />
-        <DialogBanner message={error} />
+        <DialogBanner message={banner} />
+        <div className={dialogStyles.stack}>
+          <div className={styles.preview} data-testid="recurring-preview">
+            <div className={styles.previewHead}>
+              <span className={styles.previewIcon}>
+                <CategoryIcon size="1.5rem" aria-hidden="true" />
+              </span>
+              <span className={styles.previewCopy}>
+                <b>{title.trim() || "New item"}</b>
+                <span>{FREQUENCY_OPTIONS.find(({ value }) => value === frequency)?.label}</span>
+              </span>
+              <span className={styles.previewAmount}>
+                {isFixed ? formatPaise(money.paise ?? 0) : "Varies"}
+              </span>
+            </div>
+            {isDateOnly(date) && (
+              <dl className={styles.dates}>
+                {billDate && (
+                  <div>
+                    <dt>Bill comes</dt>
+                    <dd>{formatDateOnly(billDate)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Payment due</dt>
+                  <dd>{formatDateOnly(date)}</dd>
+                </div>
+              </dl>
+            )}
+          </div>
 
-        {step === 1 && (
-          <FormStack>
+          {!item && (
+            <div className={styles.picks} role="group" aria-label="Common items">
+              {QUICK_PICKS.map((choice) => {
+                const Icon = categoryLook(choice.tagId, choice.subtagId)?.icon;
+
+                return (
+                  <ToggleButton
+                    key={choice.title}
+                    onClick={() => pick(choice)}
+                    pressed={
+                      category.tagId === choice.tagId && category.subtagId === choice.subtagId
+                    }
+                    disabled={isSaving}
+                    shape="pill"
+                    size="sm"
+                    startIcon={Icon && <Icon />}
+                    variant="outline"
+                  >
+                    {choice.title}
+                  </ToggleButton>
+                );
+              })}
+            </div>
+          )}
+
+          <TextField
+            fullWidth
+            label="Name"
+            placeholder="Airtel postpaid"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            error={!!errors.title}
+            helperText={errors.title}
+            disabled={isSaving}
+            maxLength={150}
+            data-testid="recurring-title"
+          />
+          <SegmentedTabs
+            fullWidth
+            ariaLabel="Amount"
+            options={[
+              { value: AmountMode.FIXED, label: "Same amount" },
+              { value: AmountMode.VARIABLE, label: "Changes each time" },
+            ]}
+            value={amountMode}
+            onChange={(value) => setAmountMode(value as AmountMode)}
+          />
+          {isFixed && (
             <TextField
-              label="Name"
               fullWidth
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-            />
-            <SelectField
-              label="Frequency"
-              fullWidth
-              value={form.frequency}
-              onValueChange={(value) => setForm({ ...form, frequency: value })}
-              options={RECURRENCE_OPTIONS}
-            />
-            {form.frequency === "weekly" || form.frequency === "biweekly" ? (
-              <SelectField
-                label="Day of week"
-                fullWidth
-                value={form.frequencyDay || "1"}
-                onValueChange={(value) =>
-                  setForm({ ...form, frequencyDay: value })
-                }
-                options={[
-                  "Sunday",
-                  "Monday",
-                  "Tuesday",
-                  "Wednesday",
-                  "Thursday",
-                  "Friday",
-                  "Saturday",
-                ].map((name, index) => ({
-                  value: String(index + 1),
-                  label: name,
-                }))}
-              />
-            ) : form.frequency !== "daily" ? (
-              <TextField
-                label={dayLabel}
-                fullWidth
-                value={form.frequencyDay}
-                onChange={(e) =>
-                  setForm({ ...form, frequencyDay: e.target.value })
-                }
-              />
-            ) : null}
-          </FormStack>
-        )}
-
-        {step === 2 && (
-          <FormStack>
-            <SelectField
+              type="number"
               label="Amount"
-              fullWidth
-              value={form.amountMode}
-              onValueChange={(value) => setForm({ ...form, amountMode: value })}
-              options={AMOUNT_MODE_OPTIONS}
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              error={!!errors.amount}
+              helperText={errors.amount}
+              disabled={isSaving}
+              startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
+              step="0.01"
+              min={0}
+              data-testid="recurring-amount"
             />
-            {form.amountMode === "fixed" && (
-              <TextField
-                label="Fixed amount (₹)"
-                fullWidth
-                value={form.fixedAmount}
-                onChange={(e) =>
-                  setForm({ ...form, fixedAmount: e.target.value })
-                }
-              />
-            )}
+          )}
+          <div className={dialogStyles.pair}>
             <SelectField
-              label="Payee type"
               fullWidth
-              value={form.counterpartyKind}
-              onValueChange={(value) =>
-                setForm({
-                  ...form,
-                  counterpartyKind: value,
-                  counterpartyId: "",
-                })
-              }
-              options={[
-                { value: "", label: "None" },
-                ...COUNTERPARTY_KIND_OPTIONS,
-              ]}
+              label="Repeats"
+              value={frequency}
+              onValueChange={setFrequency}
+              options={FREQUENCY_OPTIONS}
+              disabled={isSaving}
+              data-testid="recurring-frequency"
             />
-            {payee?.error && <DialogBanner message={payee.error} />}
-            {payee && (
-              <EntityPicker
-                label="Payee"
-                value={form.counterpartyId}
-                onChange={(v) => setForm({ ...form, counterpartyId: v })}
-                options={payee.options}
-                kind={form.counterpartyKind as "merchant" | "contact" | "bank"}
+            <DateField
+              fullWidth
+              label="Next due date"
+              value={date}
+              onValueChange={setDate}
+              error={!!errors.date}
+              helperText={errors.date}
+              disabled={isSaving}
+            />
+          </div>
+          {isRescheduled && (
+            <p className={dialogStyles.hint}>
+              The new schedule starts on this date. Earlier unpaid dates leave Dues, and payments stay.
+            </p>
+          )}
+          {canHaveBillDate && (
+            <div className={styles.billDate}>
+              <ToggleRow
+                label="Bill comes on another date"
+                description="Such as a postpaid bill made on the 3rd and due on the 10th. Dues shows both."
+                checked={hasBillDate}
+                onChange={() => {
+                  setHasBillDate(!hasBillDate);
+                  if (!billDay) setBillDay(usualBillDay(isDateOnly(date) ? date : todayAsDateOnly()));
+                }}
               />
-            )}
-            <div>
-              <ActionButton
-                variant="outline"
-                onClick={() => setTagPickerOpen(true)}
-              >
-                {form.tagId ? "Change category" : "Select category"}
-              </ActionButton>
-              {form.tagId && (
-                <span className={styles.tag}>
-                  {form.tagId} / {form.subtagId}
-                </span>
+              {hasBillDate && (
+                <SelectField
+                  fullWidth
+                  label="Bill date"
+                  value={billDay}
+                  onValueChange={setBillDay}
+                  options={DAY_OPTIONS}
+                  disabled={isSaving}
+                  data-testid="recurring-bill-day"
+                />
               )}
             </div>
-            <TagPicker
-              open={tagPickerOpen}
-              onClose={() => setTagPickerOpen(false)}
-              value={
-                form.tagId
-                  ? {
-                      tagId: form.tagId as never,
-                      subtagId: form.subtagId as never,
-                    }
-                  : undefined
-              }
-              onChange={(v) =>
-                setForm({ ...form, tagId: v.tagId, subtagId: v.subtagId })
-              }
-            />
-          </FormStack>
-        )}
+          )}
+          <ActionButton
+            variant="outline"
+            className={styles.category}
+            startIcon={<CategoryIcon />}
+            disabled={isSaving}
+            onClick={() => setIsPickingCategory(true)}
+          >
+            {look?.label ?? "Choose a category"}
+          </ActionButton>
 
-        {step === 3 && (
-          <FormStack>
-            <SelectField
-              label="Stop reminder"
-              fullWidth
-              value={form.stopReminder}
-              onValueChange={(value) =>
-                setForm({ ...form, stopReminder: value })
-              }
-              options={REMINDER_OFFSET_OPTIONS}
-            />
-            <TextField
-              label="Notes"
-              fullWidth
-              multiline
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-            />
-            <DueSettingsSection form={dues} disabled={saving} />
-          </FormStack>
-        )}
+          <ActionButton
+            size="sm"
+            className={styles.moreButton}
+            endIcon={<ChevronDownIcon />}
+            aria-expanded={isMoreOpen}
+            onClick={() => setIsMoreOpen(!isMoreOpen)}
+          >
+            Payee, notes, colour and alerts
+          </ActionButton>
+          <Collapse in={isMoreOpen} unmountOnExit>
+            <div className={styles.moreBody}>
+              <SelectField
+                fullWidth
+                label="Payee type"
+                value={payeeKind}
+                onValueChange={(value) => {
+                  setPayeeKind(value);
+                  setPayeeId("");
+                }}
+                options={[{ value: "", label: "None" }, ...COUNTERPARTY_KIND_OPTIONS]}
+                disabled={isSaving}
+              />
+              {payee?.error && <DialogBanner message={payee.error} />}
+              {payee && (
+                <EntityPicker
+                  label="Payee"
+                  value={payeeId}
+                  onChange={setPayeeId}
+                  options={payee.options}
+                  kind={payeeKind as "merchant" | "contact" | "bank"}
+                />
+              )}
+              <TextField
+                fullWidth
+                multiline
+                minRows={2}
+                label="Notes"
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                disabled={isSaving}
+              />
+              <DueSettingsSection form={dues} disabled={isSaving} />
+            </div>
+          </Collapse>
+        </div>
+        <TagPicker
+          open={isPickingCategory}
+          onClose={() => setIsPickingCategory(false)}
+          value={category}
+          onChange={setCategory}
+        />
       </DialogContent>
       <DialogActions>
-        {step > 1 && (
-          <ActionButton variant="outline" onClick={() => setStep(step - 1)}>
-            Back
-          </ActionButton>
-        )}
-        {step < 3 ? (
-          <ActionButton
-            variant="solid"
-            onClick={() => setStep(step + 1)}
-            disabled={!form.title}
-          >
-            Next
-          </ActionButton>
-        ) : (
-          <ActionButton
-            variant="solid"
-            onClick={save}
-            disabled={saving || !form.title}
-          >
-            {saving ? "Saving…" : "Save"}
-          </ActionButton>
-        )}
+        <ActionButton variant="outline" onClick={onClose} disabled={isSaving}>
+          Cancel
+        </ActionButton>
+        <ActionButton
+          variant="solid"
+          onClick={() => void save()}
+          disabled={isSaving}
+          loading={isSaving}
+          data-testid="recurring-save"
+        >
+          {item ? "Save changes" : "Add"}
+        </ActionButton>
       </DialogActions>
     </AppDialog>
   );

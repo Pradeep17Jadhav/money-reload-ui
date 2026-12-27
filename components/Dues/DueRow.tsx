@@ -21,13 +21,15 @@ type Props = {
 };
 
 /** The picture of an entry: the bank of a card, the logo of a subscription, or its icon. */
-const DuePicture = ({ entry }: { entry: DueEntry }) => {
+export const DuePicture = ({ entry }: { entry: DueEntry }) => {
   const { icon: Icon } = dueLook(entry);
   const isCard = entry.source === "card_due" || entry.source === "card_statement";
   if (isCard) return <BankLogo bankName={entry.subtitle?.split(" •")[0] ?? ""} size={26} />;
 
   const logo =
-    entry.source === "recurring" ? getSubscriptionPreset(entry.title)?.iconUrl : undefined;
+    entry.source === "recurring" || entry.source === "recurring_statement"
+      ? getSubscriptionPreset(entry.title)?.iconUrl
+      : undefined;
 
   return logo ? (
     <img src={logo} alt="" width={24} height={24} />

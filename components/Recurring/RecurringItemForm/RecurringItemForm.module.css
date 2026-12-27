@@ -1,5 +1,153 @@
-.tag {
-  margin-left: var(--space-2);
+/* What is being added, as it fills in: the dark panel of the other pages, in small. */
+.preview {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: #ffffff;
+}
+
+.previewHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.previewIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--ink-line);
+  color: var(--ink-active);
+}
+
+.previewCopy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.previewCopy b,
+.previewCopy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewCopy span {
+  color: var(--ink-text);
+  font-size: var(--text-xs);
+}
+
+.previewAmount {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+/* The bill date and the due date, joined by a line. */
+.dates {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.dates div {
+  display: grid;
+  flex: none;
+}
+
+.dates dt {
+  color: var(--ink-text);
+  font-size: var(--text-xs);
+}
+
+.dates dd {
+  margin: 0;
   font-size: var(--text-sm);
-  color: var(--foreground-secondary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.dates div + div {
+  flex: 1 1 auto;
+  grid-template-columns: minmax(var(--space-4), 1fr) auto;
+  column-gap: var(--space-3);
+}
+
+.dates div + div::before {
+  content: "";
+  grid-row: 1 / 3;
+  align-self: center;
+  border-top: 2px dashed color-mix(in srgb, var(--ink-active) 55%, transparent);
+}
+
+.dates div + div > * {
+  grid-column: 2;
+}
+
+/* One line that scrolls sideways, to the edges of the dialog on a phone. */
+.picks {
+  display: flex;
+  gap: var(--space-2);
+  padding-block: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.picks::-webkit-scrollbar {
+  display: none;
+}
+
+.picks > * {
+  flex: none;
+}
+
+.billDate {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.category {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.moreButton {
+  justify-self: start;
+}
+
+.moreButton svg {
+  transition: transform var(--motion-fast);
+}
+
+.moreButton[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.moreBody {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .picks {
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreButton svg {
+    transition: none;
+  }
 }

@@ -9,7 +9,7 @@ import type {
 import { compactPayload } from "@/services/finance/records";
 
 export const listRecurringItems = (request: AuthedRequest) =>
-  request<{ items: RecurringItem[]; meta: unknown }>("/recurring-items");
+  request<{ items: RecurringItem[]; meta: unknown }>("/recurring-items?limit=100");
 
 /** The API names the record in its answer: `{ recurringItem }`. The screens want the record. */
 type RecurringItemAnswer = { recurringItem: RecurringItem };

@@ -106,6 +106,7 @@ export const DUE_SOURCE_INFO: Record<
   card_statement: { label: "Card bill date", icon: ReceiptLongOutlinedIcon, color: "blue" },
   card_due: { label: "Card due date", icon: CreditCardOutlinedIcon, color: "amber" },
   recurring: { label: "Recurring", icon: EventRepeatOutlinedIcon, color: "purple" },
+  recurring_statement: { label: "Bill date", icon: ReceiptLongOutlinedIcon, color: "purple" },
   loan_emi: { label: "Loan EMI", icon: BankOutlinedIcon, color: "orange" },
   expense: { label: "Recurring expense", icon: ReceiptOutlinedIcon, color: "teal" },
   investment: { label: "Investment", icon: PiggyBankOutlinedIcon, color: "indigo" },

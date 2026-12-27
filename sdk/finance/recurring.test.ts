@@ -1,6 +1,9 @@
 import {
+  billDateFor,
   formatFrequency,
+  frequencyDayOf,
   monthlyEquivalent,
+  ordinal,
   yearlyEquivalent,
 } from "./recurring";
 
@@ -32,5 +35,31 @@ describe("recurring cost helpers", () => {
   it("formats a frequency for display", () => {
     expect(formatFrequency("half_yearly")).toBe("Half yearly");
     expect(formatFrequency("monthly")).toBe("Monthly");
+  });
+});
+
+describe("recurring dates", () => {
+  it.each([
+    ["2026-01-10", 3, undefined, "2026-01-03"],
+    ["2026-01-05", 25, undefined, "2025-12-25"],
+    ["2026-03-05", 31, undefined, "2026-02-28"],
+    // Due on the 31st, which February does not have: still a bill of the same month.
+    ["2026-02-28", 30, 31, "2026-02-28"],
+  ])("puts the bill due on %s with bill day %s on its date", (due, billDay, dueDay, expected) => {
+    expect(billDateFor(due, billDay, dueDay)).toBe(expected);
+  });
+
+  it("reads the due day off a date", () => {
+    expect(frequencyDayOf("2026-01-31", "quarterly")).toBe(31);
+    // 4 January 2026 is a Sunday.
+    expect(frequencyDayOf("2026-01-04", "weekly")).toBe(1);
+    expect(frequencyDayOf("2026-01-10", "biweekly")).toBe(7);
+    expect(frequencyDayOf("2026-01-10", "daily")).toBeNull();
+  });
+
+  it("writes a day with its ending", () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 30, 31].map(ordinal)).toEqual([
+      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "30th", "31st",
+    ]);
   });
 });

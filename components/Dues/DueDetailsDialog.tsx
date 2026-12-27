@@ -66,7 +66,7 @@ const SOURCE_PAGES: Partial<Record<DueSource, { href: string; label: string }>> 
 };
 
 const sourcePage = (entry: DueEntry) => {
-  if (entry.source === "recurring") {
+  if (entry.source === "recurring" || entry.source === "recurring_statement") {
     return { href: PATHS.RECURRING_ITEMS, label: "Open recurring items" };
   }
 
@@ -143,6 +143,10 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
       value: `${formatDateOnly(entry.date)}${entry.time ? `, ${formatTime(entry.time)}` : ""}`,
     },
     { label: "Status", value: dueText(entry, today) },
+    // The bill date of a recurring item is named by the due date it belongs to.
+    ...(entry.source === "recurring_statement"
+      ? [{ label: "Payment due", value: formatDateOnly(entry.occurrence) }]
+      : []),
     ...(entry.kind === "bill" || entry.amount !== null
       ? [{ label: entry.status === "done" ? "Paid" : "Amount", value: amountText(entry) ?? "Not entered" }]
       : []),

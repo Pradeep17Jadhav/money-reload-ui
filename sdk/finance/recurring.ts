@@ -31,6 +31,41 @@ export const monthlyEquivalent = (
 export const yearlyEquivalent = (amount: number, frequency: string): number =>
   Math.round(amount * (OCCURRENCES_PER_YEAR[frequency] ?? 12));
 
+/** Whether a cycle is counted in months, so that its dates are days of a month. */
+export const isMonthBased = (frequency: string): boolean =>
+  ["monthly", "bimonthly", "quarterly", "half_yearly", "yearly"].includes(frequency);
+
+/**
+ * The `frequencyDay` the API keeps for a cycle that has a due date on `date` (`YYYY-MM-DD`): the day
+ * of the month, the weekday from 1 for Sunday, or `null` for a daily one.
+ */
+export const frequencyDayOf = (date: string, frequency: string): number | null => {
+  const [year, month, day] = date.split("-").map(Number);
+  if (isMonthBased(frequency)) return day;
+
+  return frequency === "daily" ? null : new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 1;
+};
+
+/**
+ * The day the bill for a due date is generated: the last `billDay` before it. A bill day after the
+ * due day falls in the month before. The API works it out the same way.
+ */
+export const billDateFor = (dueDate: string, billDay: number, dueDay?: number | null): string => {
+  const [year, month, day] = dueDate.split("-").map(Number);
+  const first = new Date(Date.UTC(year, month - 1 - (billDay <= (dueDay ?? day) ? 0 : 1), 1));
+  const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
+  lastDay.setUTCDate(Math.min(billDay, lastDay.getUTCDate()));
+
+  return lastDay.toISOString().slice(0, 10);
+};
+
+/** 3 → "3rd". */
+export const ordinal = (day: number): string => {
+  const isTeen = day % 100 > 10 && day % 100 < 14;
+
+  return `${day}${isTeen ? "th" : (["th", "st", "nd", "rd"][day % 10] ?? "th")}`;
+};
+
 /** "half_yearly" → "Half yearly". */
 export const formatFrequency = (frequency: string): string => {
   const words = frequency.replace(/_/g, " ");

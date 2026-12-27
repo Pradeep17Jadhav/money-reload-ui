@@ -198,6 +198,8 @@ const SubscriptionsPage = () => {
         anchorDate: form.anchorDate,
         frequency: form.frequency,
         ...(frequencyDay ? { frequencyDay } : {}),
+        // Only a month-based item can keep the bill date it was given on Recurring items.
+        ...(editing && !monthBased ? { billDay: null } : {}),
         amountMode: AmountMode.FIXED,
         fixedAmount: Math.round(amount * 100),
         tagId: "subscriptions",
