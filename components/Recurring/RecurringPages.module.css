@@ -1,4 +1,4 @@
-/* Shared layout for the recurring dues, items and detail screens. */
+/* Shared layout for the recurring items screen. */
 .body {
   margin-top: var(--space-5);
 }
@@ -34,4 +34,21 @@
   background: var(--accent-soft);
   color: var(--primary);
   font-size: 0.75rem;
+}
+
+/* On a phone the list sits in a sheet, like the dues list. */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
 }

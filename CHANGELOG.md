@@ -4,6 +4,13 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-27
 
+- Recurring items: the "Recurring Dues" page is gone. Its link in the menu is removed, and the Dues page links to the items.
+- Recurring items on a phone: the status tabs and the list sit in a sheet, with rows like the Dues list.
+- Recurring items open in a dialog, like Dues and Expenses, both to view and to add or edit an item. The old
+  `/recurring/...` and `/recurringItems/new` pages are removed; "New recurring" opens the dialog on `/recurringItems`.
+- Credit cards: a "UPI enabled" switch when adding or editing a credit card. When a UPI payment is chosen in an expense, the
+  account list shows the UPI-enabled cards beside the bank accounts; a payment made on a card counts toward that card's bill for its payment date.
+- Add expense: the category dropdown shows each category's icon.
 - Dues page: when the list is swiped up over the calendar on a phone, its top corners are square. The calendar keeps them.
 - On a phone, swiping down the "All pages" drawer from its header or its list closes it.
 - Dues page: on a bill generation day, the reminder's main button and its row button are "Add bill", not a tick.

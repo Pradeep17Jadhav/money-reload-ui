@@ -1,17 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ActionButton, SelectField, TextField } from "@/components/Elements";
+import { Stepper } from "uireload";
+import {
+  ActionButton,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  SelectField,
+  TextField,
+} from "@/components/Elements";
+import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { useAuth } from "@/contexts/authContext";
 import DueSettingsSection from "@/components/Dues/DueSettingsSection";
 import { reminderAlerts } from "@/components/Dues/dueAlerts";
 import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { forgetCached } from "@/helpers/localCache";
-import { PATHS } from "@/constants/path";
-import StepShell from "@/components/Common/StepShell/StepShell";
-import { EmptyState, ErrorBanner, FormStack } from "@/components/Workspace";
+import { FormStack } from "@/components/Workspace";
 
 import styles from "./RecurringItemForm.module.css";
 import TagPicker from "@/components/Common/TagPicker/TagPicker";
@@ -29,19 +35,23 @@ import {
 import { createRecurringItem, updateRecurringItem } from "@/services/finance/recurring";
 
 type Props = {
-  /** The item being edited. Without one the form adds one. */
+  /** The item being edited. Without one the dialog adds one. */
   item?: RecurringItem;
+  onClose: () => void;
+  /** Called once the item is saved and its reminders are too. */
+  onSaved: (item: RecurringItem) => void;
 };
 
-/** The step-by-step form of a recurring item, for a new one and for editing. */
-const RecurringItemForm = ({ item }: Props) => {
+const STEPS = ["Schedule", "Amount and payee", "Reminders"];
+
+/** The step-by-step dialog of a recurring item, for a new one and for editing. */
+const RecurringItemForm = ({ item, onClose, onSaved }: Props) => {
   const { authorisedRequest } = useAuth();
-  const router = useRouter();
   const [step, setStep] = useState(1);
   const [tagPickerOpen, setTagPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [savedNotice, setSavedNotice] = useState<{ item: RecurringItem; text: string } | null>(null);
 
   const [form, setForm] = useState({
     title: item?.title ?? "",
@@ -104,8 +114,6 @@ const RecurringItemForm = ({ item }: Props) => {
         ? "Not applicable"
         : "Day of month (1-31)";
 
-  const leaveTo = item ? `/recurring/${item.id}` : PATHS.RECURRING_ITEMS;
-
   const save = async () => {
     if (!dues.validate()) return;
     setSaving(true);
@@ -139,9 +147,9 @@ const RecurringItemForm = ({ item }: Props) => {
       const notice = await dues.save(saved.id);
       forgetCached("recurringItems");
       forgetCached(`recurringItem::${saved.id}`);
-      // It is saved by now, so there is only something to read before leaving.
-      if (notice) setSavedNotice(notice);
-      else router.push(leaveTo);
+      // It is saved by now, so there is only something to read before closing.
+      if (notice) setSavedNotice({ item: saved, text: notice });
+      else onSaved(saved);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");
     } finally {
@@ -149,55 +157,43 @@ const RecurringItemForm = ({ item }: Props) => {
     }
   };
 
+  const title = item ? "Edit recurring item" : "New recurring expense";
+
   if (savedNotice) {
     return (
-      <EmptyState
-        title={`${form.title} is saved`}
-        message={savedNotice.replace(/^Saved\. /, "")}
-        action={
-          <ActionButton variant="solid" as={Link} href={leaveTo}>
+      <AppDialog open onClose={onClose} size="sm">
+        <DialogTitle>{`${savedNotice.item.title} is saved`}</DialogTitle>
+        <DialogContent>
+          <p>{savedNotice.text.replace(/^Saved\. /, "")}</p>
+        </DialogContent>
+        <DialogActions>
+          <ActionButton variant="solid" onClick={() => onSaved(savedNotice.item)}>
             Done
           </ActionButton>
-        }
-      />
+        </DialogActions>
+      </AppDialog>
     );
   }
 
   return (
-    <>
-      <StepShell
-        title={item ? "Edit recurring item" : "New recurring expense"}
-        step={step}
-        steps={["Schedule", "Amount and payee", "Reminders"]}
-        onStepChange={setStep}
-        footer={
-          <>
-            {step > 1 && (
-              <ActionButton onClick={() => setStep(step - 1)}>
-                Back
-              </ActionButton>
-            )}
-            {step < 3 ? (
-              <ActionButton
-                variant="solid"
-                onClick={() => setStep(step + 1)}
-                disabled={!form.title}
-              >
-                Next
-              </ActionButton>
-            ) : (
-              <ActionButton
-                variant="solid"
-                onClick={save}
-                disabled={saving || !form.title}
-              >
-                {saving ? "Saving…" : "Save"}
-              </ActionButton>
-            )}
-          </>
-        }
-      >
-        {error && <ErrorBanner>{error}</ErrorBanner>}
+    <AppDialog
+      open
+      onClose={saving ? undefined : onClose}
+      busy={saving}
+      size="md"
+      testId="recurring-item-form"
+    >
+      <DialogTitle>{title}</DialogTitle>
+      <DialogContent>
+        <Stepper
+          active={step - 1}
+          label={title}
+          onStepChange={(index) => setStep(index + 1)}
+          size="sm"
+          steps={STEPS.map((label) => ({ label }))}
+          variant="bar"
+        />
+        <DialogBanner message={error} />
 
         {step === 1 && (
           <FormStack>
@@ -283,7 +279,7 @@ const RecurringItemForm = ({ item }: Props) => {
                 ...COUNTERPARTY_KIND_OPTIONS,
               ]}
             />
-            {payee?.error && <ErrorBanner>{payee.error}</ErrorBanner>}
+            {payee?.error && <DialogBanner message={payee.error} />}
             {payee && (
               <EntityPicker
                 label="Payee"
@@ -345,8 +341,32 @@ const RecurringItemForm = ({ item }: Props) => {
             <DueSettingsSection form={dues} disabled={saving} />
           </FormStack>
         )}
-      </StepShell>
-    </>
+      </DialogContent>
+      <DialogActions>
+        {step > 1 && (
+          <ActionButton variant="outline" onClick={() => setStep(step - 1)}>
+            Back
+          </ActionButton>
+        )}
+        {step < 3 ? (
+          <ActionButton
+            variant="solid"
+            onClick={() => setStep(step + 1)}
+            disabled={!form.title}
+          >
+            Next
+          </ActionButton>
+        ) : (
+          <ActionButton
+            variant="solid"
+            onClick={save}
+            disabled={saving || !form.title}
+          >
+            {saving ? "Saving…" : "Save"}
+          </ActionButton>
+        )}
+      </DialogActions>
+    </AppDialog>
   );
 };
 

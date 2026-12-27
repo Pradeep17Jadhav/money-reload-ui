@@ -6,7 +6,6 @@ import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutline
 import CreditCardOutlinedIcon from "uireload/icons/CreditCardOutlined";
 import DashboardOutlinedIcon from "uireload/icons/DashboardOutlined";
 import DonutChartIcon from "uireload/icons/DonutChart";
-import EventRepeatOutlinedIcon from "uireload/icons/EventRepeatOutlined";
 import FileTextOutlinedIcon from "uireload/icons/FileTextOutlined";
 import FlagOutlinedIcon from "uireload/icons/FlagOutlined";
 import GavelOutlinedIcon from "uireload/icons/GavelOutlined";
@@ -53,9 +52,7 @@ export enum PATHS {
   EXPENSES = "/expenses",
   INVESTMENTS = "/investments",
   GOALS = "/goals",
-  RECURRING_DUES = "/recurringDues",
   RECURRING_ITEMS = "/recurringItems",
-  RECURRING_ITEMS_NEW = "/recurringItems/new",
   SUBSCRIPTIONS = "/subscriptions",
   MERCHANTS = "/merchants",
   CONTACTS = "/contacts",
@@ -200,13 +197,6 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     icon: CalendarMonthOutlinedIcon,
   },
   {
-    to: PATHS.RECURRING_DUES,
-    label: "Recurring Dues",
-    tooltip: "Upcoming, overdue and paid dues",
-    group: "Recurring",
-    icon: EventRepeatOutlinedIcon,
-  },
-  {
     to: PATHS.RECURRING_ITEMS,
     label: "Recurring Items",
     tooltip: "Manage recurring payments",
@@ -336,7 +326,7 @@ export const isActivePath = (pathname: string | null | undefined, to: string) =>
   !!pathname && (pathname === to || pathname.startsWith(`${to}/`));
 
 /** Routes that belong to the workspace but have no entry of their own in the menus. */
-const EXTRA_APP_ROUTES = ["/recurring", "/cards"];
+const EXTRA_APP_ROUTES = ["/cards"];
 
 /**
  * Whether a route is part of the signed-in workspace, i.e. the only place the

@@ -8,6 +8,10 @@
   border: 1px solid var(--border-color);
   text-decoration: none;
   color: inherit;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   transition: box-shadow var(--motion-fast), transform var(--motion-fast);
 }
 

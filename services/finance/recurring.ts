@@ -5,7 +5,6 @@ import type {
   CreateRecurringItemPayload,
   UpdateRecurringItemPayload,
   CreateRecurringPaymentPayload,
-  RecurringDuesResponse,
 } from "@/types/FinanceTypes";
 import { compactPayload } from "@/services/finance/records";
 
@@ -36,15 +35,6 @@ export const updateRecurringItem = async (request: AuthedRequest, id: string, pa
 
 export const removeRecurringItem = (request: AuthedRequest, id: string) =>
   request<void>(`/recurring-items/${id}`, { method: "DELETE" });
-
-export const listRecurringDues = (
-  request: AuthedRequest,
-  params: { month: string; status?: "upcoming" | "overdue" | "paid" }
-) => {
-  const search = new URLSearchParams({ month: params.month });
-  if (params.status) search.set("status", params.status);
-  return request<RecurringDuesResponse>(`/recurring-dues?${search.toString()}`);
-};
 
 export const createRecurringPayment = async (
   request: AuthedRequest,

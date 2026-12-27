@@ -48,7 +48,7 @@ describe("SiteFrame", () => {
   it.each([
     "/expenses",
     "/profile",
-    "/recurring/42",
+    "/recurringItems",
     "/",
     "/calculators",
     "/sip-calculator",

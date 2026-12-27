@@ -72,6 +72,21 @@ export const getVisibleFields = (
   ];
 };
 
+/** A select's options: the form-dependent list when it has one, else the static list. */
+export const optionsOf = (
+  field: FieldConfig,
+  values: FormValues
+): { value: string; label: string }[] => {
+  if (field.kind !== "select") return [];
+  return field.optionsFor ? field.optionsFor(values) : field.options;
+};
+
+/** The field with its options worked out from the form, for drawing it. */
+export const withOptions = (field: FieldConfig, values: FormValues): FieldConfig =>
+  field.kind === "select" && field.optionsFor
+    ? { ...field, options: field.optionsFor(values) }
+    : field;
+
 export const validateField = (
   field: FieldConfig,
   values: FormValues
@@ -132,7 +147,7 @@ export const validateField = (
     }
 
     case "select":
-      return field.options.some((option) => option.value === raw)
+      return optionsOf(field, values).some((option) => option.value === raw)
         ? undefined
         : `Choose ${field.label.toLowerCase()}.`;
 

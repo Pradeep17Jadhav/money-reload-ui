@@ -4,7 +4,7 @@ import { Checkbox, DateField, SelectField, TextField } from "@/components/Elemen
 import classnames from "classnames";
 import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import type { FieldConfig, FormValues } from "@/types/RecordFormTypes";
-import { isFieldEnabled } from "@/helpers/recordForm";
+import { isFieldEnabled, withOptions } from "@/helpers/recordForm";
 
 import styles from "./Field.module.css";
 
@@ -240,7 +240,7 @@ const FieldGroup = ({
           {row.map((field) => (
             <Field
               key={field.name}
-              field={field}
+              field={withOptions(field, values)}
               value={values[field.name] ?? (field.kind === "switch" ? false : "")}
               error={errors[field.name]}
               hint={field.hint?.(values)}

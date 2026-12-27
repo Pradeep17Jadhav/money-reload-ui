@@ -123,6 +123,11 @@ export type SelectFieldConfig = FieldBase & {
   numeric?: boolean;
   /** Can be emptied again; emptying a stored value sends `null`. */
   clearable?: boolean;
+  /**
+   * The options when they depend on the form, such as the accounts a UPI payment can name, which
+   * change with the payment mode. Wins over `options` where both are set.
+   */
+  optionsFor?: (values: FormValues) => { value: string; label: string }[];
   /** Optional leading element for each option, such as a bank's badge. */
   optionIcon?: (value: string) => React.ReactNode;
 };

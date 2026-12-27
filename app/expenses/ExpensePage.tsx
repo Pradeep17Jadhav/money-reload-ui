@@ -66,7 +66,7 @@ const ExpensePage = () => {
     [cards]
   );
   const fields = useMemo(
-    () => buildExpenseFields(bankOptions, cardOptions, (value) => <BankLogo bankName={bankById.get(value)?.name ?? ""} size={18} />, cards),
+    () => buildExpenseFields(bankOptions, cardOptions, (value) => <BankLogo bankName={bankById.get(value)?.name ?? cards.find((card) => card.id === value)?.bankName ?? ""} size={18} />, cards),
     [bankOptions, cardOptions, bankById, cards]
   );
 
@@ -88,6 +88,18 @@ const ExpensePage = () => {
     }),
     [dues],
   );
+  // A UPI payment made on a credit card is picked from the same list as the bank accounts, and
+  // saved as that card. The form has no field for it, so it is moved here.
+  const upiCardIds = useMemo(
+    () => new Set(cards.filter((card) => card.cardType === "credit" && card.upiEnabled).map((card) => card.id)),
+    [cards]
+  );
+  const toExpenseBody = (payload: Record<string, unknown>): Record<string, unknown> => {
+    const { bankId, ...rest } = payload;
+
+    return typeof bankId === "string" && upiCardIds.has(bankId) ? { ...rest, cardId: bankId } : payload;
+  };
+
   const screen = useRecordsScreen<Expense>({
     linked: linkedDues,
     fields,
@@ -95,8 +107,15 @@ const ExpensePage = () => {
     createDefaults: { date: todayAsDateOnly() },
     recordToValues: (expense) => {
       const { mode, upiApp } = asUpiChoice(expense.paymentMode, expense.upiApp);
+      // A UPI payment on a card shows that card in the account list.
+      const onCard = mode === "upi" && expense.cardId !== null;
 
-      return { ...expense, paymentMode: mode, upiApp };
+      return {
+        ...expense,
+        paymentMode: mode,
+        upiApp,
+        ...(onCard ? { bankId: expense.cardId, cardId: "" } : {}),
+      };
     },
     // A debit card already says which account it spends from. It can still be changed.
     applyChange: ({ name, value }): Record<string, string> => {
@@ -105,8 +124,8 @@ const ExpensePage = () => {
       return card?.cardType === "debit" && card.bankId ? { bankId: card.bankId } : {};
     },
     getId: (expense) => expense.id,
-    create: createExpense,
-    update: updateExpense,
+    create: (request, payload) => createExpense(request, toExpenseBody(payload)),
+    update: (request, id, payload) => updateExpense(request, id, toExpenseBody(payload)),
     remove: deleteExpense,
     onMutated: collection.refetch,
   });
