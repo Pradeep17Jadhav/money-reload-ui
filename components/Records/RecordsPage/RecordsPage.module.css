@@ -82,17 +82,22 @@
     box-shadow: var(--shadow-lg);
 }
 
-/* The sheet's own gutter is the one that counts, so the rows line up with the Dues list. */
+/*
+ * The sheet's own gutter is the one that counts, and the spacing matches Dues: the handle sits
+ * straight on the controls, a space of var(--space-3) separates them from the list, and no rule
+ * draws a line between them.
+ */
 .sheet .toolbarRow {
-    padding: var(--space-3) 0;
-}
-
-.sheet .panelBody {
-    padding: var(--space-3) 0 0;
+    padding: 0 0 var(--space-3);
+    border-bottom: 0;
 }
 
 .sheet .tableHeader {
-    padding: var(--space-3) 0 0;
+    padding: 0 0 var(--space-3);
+}
+
+.sheet .panelBody {
+    padding: 0;
 }
 
 .sheetHead {
