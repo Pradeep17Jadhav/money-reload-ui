@@ -2,6 +2,7 @@
 
 import CheckCircleFilledIcon from "uireload/icons/CheckCircleFilled";
 import CheckCircleIcon from "uireload/icons/CheckCircleOutlined";
+import ReceiptLongOutlinedIcon from "uireload/icons/ReceiptLongOutlined";
 import { IconButton } from "@/components/Elements";
 import ListRow, { RowIcon } from "@/components/Common/ListRow/ListRow";
 import BankLogo from "@/components/Cards/BankLogo";
@@ -67,14 +68,25 @@ const DueRow = ({ entry, today, busy, onOpen, onComplete }: Props) => {
       testId="due-row"
       trailing={
         canCompleteNow(entry, today) ? (
-          <IconButton
-            aria-label={`${doneLabel(entry)}: ${entry.title}`}
-            className={styles.tick}
-            disabled={busy}
-            onClick={() => onComplete(entry)}
-          >
-            <CheckCircleIcon size="1.6rem" />
-          </IconButton>
+          entry.source === "card_statement" ? (
+            <IconButton
+              aria-label={`Add bill: ${entry.title}`}
+              className={styles.tick}
+              disabled={busy}
+              onClick={() => onComplete(entry)}
+            >
+              <ReceiptLongOutlinedIcon size="1.6rem" />
+            </IconButton>
+          ) : (
+            <IconButton
+              aria-label={`${doneLabel(entry)}: ${entry.title}`}
+              className={styles.tick}
+              disabled={busy}
+              onClick={() => onComplete(entry)}
+            >
+              <CheckCircleIcon size="1.6rem" />
+            </IconButton>
+          )
         ) : (
           <span className={styles.ticked} aria-hidden="true">
             {entry.status === "done" && <CheckCircleFilledIcon size="1.6rem" />}

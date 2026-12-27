@@ -139,7 +139,8 @@ const DuesPage = () => {
 
   /** The tick of a row. It asks first only when there is something to choose or to enter. */
   const quickComplete = (entry: DueEntry) => {
-    if (entry.source === "card_due" && entry.recordId !== null) void openBill(entry, true);
+    if (entry.source === "card_statement") void openBill(entry, false);
+    else if (entry.source === "card_due" && entry.recordId !== null) void openBill(entry, true);
     else if (needsDetails(entry)) openEntry(entry);
     else void complete(entry);
   };

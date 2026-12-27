@@ -6,7 +6,7 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 - Dues page: when the list is swiped up over the calendar on a phone, its top corners are square. The calendar keeps them.
 - On a phone, swiping down the "All pages" drawer from its header or its list closes it.
-- Dues page: on a bill generation day, the reminder's main button is "Add bill" instead of "Mark bill received".
+- Dues page: on a bill generation day, the reminder's main button and its row button are "Add bill", not a tick.
 - Investments: new icon in the navigation. On a phone, "By type" shows each type as a smaller card, two to a row, without the bar,
   with one figure to a line. Each type has its icon, as on the other pages.
 - Overview: on a phone, the "Jump to" links are smaller and four fit in a row.
