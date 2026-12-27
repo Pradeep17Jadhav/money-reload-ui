@@ -53,8 +53,6 @@ type Props = {
     year: number;
     onMonthChange: (month: number) => void;
     onYearChange: (year: number) => void;
-    /** One month picker with a calendar popup, in place of the month and year selects. */
-    picker?: boolean;
   };
 };
 
@@ -80,24 +78,6 @@ const RecordToolbar = ({
   secondaryAction,
   monthYearFilter,
 }: Props) => {
-  const MONTH_NAMES = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-
-  const currentYear = new Date().getFullYear();
-  const yearOptions = Array.from({ length: 7 }, (_, index) => currentYear - 5 + index);
-
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filterButton, setFilterButton] = useState<HTMLButtonElement | null>(null);
   const filterPanelId = useId();
@@ -181,7 +161,7 @@ const RecordToolbar = ({
         )}
       </IconButton>
 
-      {monthYearFilter?.picker && (
+      {monthYearFilter && (
         <div className={styles.monthYearGroup}>
           <MonthPicker
             size="sm"
@@ -196,33 +176,6 @@ const RecordToolbar = ({
             format="MMMM YYYY"
             min="2000-01"
             max="2100-12"
-          />
-        </div>
-      )}
-
-      {monthYearFilter && !monthYearFilter.picker && (
-        <div className={styles.monthYearGroup}>
-          <SelectField
-            value={String(monthYearFilter.month)}
-            onValueChange={(month) =>
-              monthYearFilter.onMonthChange(Number(month))
-            }
-            className={styles.monthSelect}
-            aria-label="Month"
-            options={MONTH_NAMES.map((name, index) => ({
-              value: String(index + 1),
-              label: name,
-            }))}
-          />
-          <SelectField
-            value={String(monthYearFilter.year)}
-            onValueChange={(year) => monthYearFilter.onYearChange(Number(year))}
-            className={styles.yearSelect}
-            aria-label="Year"
-            options={yearOptions.map((year) => ({
-              value: String(year),
-              label: String(year),
-            }))}
           />
         </div>
       )}

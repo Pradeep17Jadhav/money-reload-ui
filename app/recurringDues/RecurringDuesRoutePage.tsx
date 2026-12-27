@@ -5,7 +5,7 @@ import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import type { AuthedRequest } from "@/services/finance/records";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
-import MonthYearPicker from "@/components/Common/MonthYearPicker/MonthYearPicker";
+import { MonthPicker } from "uireload";
 import {
   EmptyState,
   ErrorBanner,
@@ -54,13 +54,18 @@ const RecurringDuesPage = () => {
       title="Recurring Dues"
       subtitle="What is coming up, what is late and what you have already paid this month."
       actions={
-        <MonthYearPicker
-          year={year}
-          month={month}
-          onChange={(y, m) => {
+        <MonthPicker
+          size="sm"
+          value={monthStr}
+          onValueChange={(value) => {
+            if (!value) return;
+            const [y, m] = value.split("-").map(Number);
             setYear(y);
             setMonth(m);
           }}
+          format="MMMM YYYY"
+          min="2000-01"
+          max="2100-12"
         />
       }
     >

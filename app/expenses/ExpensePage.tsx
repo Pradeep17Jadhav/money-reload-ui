@@ -240,7 +240,6 @@ const ExpensePage = () => {
           year: selectedYear,
           onMonthChange: setSelectedMonth,
           onYearChange: setSelectedYear,
-          picker: true,
         }}
       />
 
