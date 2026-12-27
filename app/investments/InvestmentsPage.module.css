@@ -18,6 +18,12 @@
   --uir-metric-panel-item-min: 120px;
 }
 
+.typeLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .profitPositive {
   color: var(--profit);
 }
@@ -72,5 +78,12 @@
 
   .meter {
     display: none;
+  }
+
+  /* One figure to a line, so that a price and its profit never wrap onto the next line apart. */
+  .typeCard .typeItems {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
   }
 }

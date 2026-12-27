@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentType } from "react";
 import { MetricPanel, Meter } from "uireload";
 import HeroPanel from "@/components/Common/HeroPanel/HeroPanel";
 import { LinkCard, SectionHeader } from "@/components/Elements";
@@ -8,8 +9,12 @@ import { labelForEnumValue } from "@/constants/investments";
 import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
 import Link from "next/link";
 import LineChartIcon from "uireload/icons/LineChart";
+import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
+import CoinsOutlinedIcon from "uireload/icons/CoinsOutlined";
+import DonutChartIcon from "uireload/icons/DonutChart";
 import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
 import SyncIcon from "uireload/icons/Sync";
+import { InvestmentType } from "@/types/FinanceTypes";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import StocksTile, {
   FundsTile,
@@ -22,6 +27,17 @@ import {
 import { PATHS } from "@/constants/path";
 
 import styles from "./InvestmentsPage.module.css";
+
+type TypeIcon = ComponentType<{ size?: string }>;
+
+/** The icon each type has on the other pages: FDs, RDs, funds and stocks. Other types get the savings coins. */
+const TYPE_ICONS: Partial<Record<InvestmentType, TypeIcon>> = {
+  [InvestmentType.FD]: PiggyBankOutlinedIcon,
+  [InvestmentType.RD]: SyncIcon,
+  [InvestmentType.SIP]: DonutChartIcon,
+  [InvestmentType.MUTUAL_FUND]: DonutChartIcon,
+  [InvestmentType.STOCKS]: CandlestickChartOutlinedIcon,
+};
 
 const InvestmentsPage = () => {
   const { totals, byType, typesPresent, monthlyContribution, isLoading } =
@@ -86,11 +102,13 @@ const InvestmentsPage = () => {
                       ? Math.max(4, (bucket.totalInvested / maxInvested) * 100)
                       : 0;
                   const profit = bucket.totalProfit;
+                  const TypeIconComponent = TYPE_ICONS[type] ?? CoinsOutlinedIcon;
                   return (
                     <MetricPanel
                       key={type}
                       caption={`${bucket.recordCount} holding${bucket.recordCount === 1 ? "" : "s"}${bucket.unresolved > 0 ? ` · ${bucket.unresolved} unresolved` : ""}`}
                       className={styles.typeCard}
+                      classNames={{ items: styles.typeItems }}
                       data-testid="investment-type-card"
                       items={[
                         { label: "Invested", value: formatPaise(bucket.totalInvested) },
@@ -109,7 +127,12 @@ const InvestmentsPage = () => {
                           ),
                         },
                       ]}
-                      label={labelForEnumValue(type)}
+                      label={
+                        <span className={styles.typeLabel}>
+                          <TypeIconComponent size="1rem" aria-hidden="true" />
+                          {labelForEnumValue(type)}
+                        </span>
+                      }
                       size="sm"
                       value={formatPaise(bucket.totalCurrentValue)}
                     >
