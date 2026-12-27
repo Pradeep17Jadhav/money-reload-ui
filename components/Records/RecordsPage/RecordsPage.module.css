@@ -75,11 +75,24 @@
 .sheet {
     position: relative;
     min-height: 60vh;
-    margin: calc(var(--radius-xl) * -1) calc(var(--space-4) * -1) 0;
+    margin: var(--space-4) calc(var(--space-4) * -1) 0;
     padding: 0 var(--space-4) var(--space-4);
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     background: var(--background-secondary);
     box-shadow: var(--shadow-lg);
+}
+
+/* The sheet's own gutter is the one that counts, so the rows line up with the Dues list. */
+.sheet .toolbarRow {
+    padding: var(--space-3) 0;
+}
+
+.sheet .panelBody {
+    padding: var(--space-3) 0 0;
+}
+
+.sheet .tableHeader {
+    padding: var(--space-3) 0 0;
 }
 
 .sheetHead {
@@ -111,7 +124,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: calc(var(--bottom-inset, 0px) + var(--space-6) * 3);
-    will-change: transform;
 }
 
 /* Full screen, the list reaches the top edge, so its top corners go square. */
