@@ -1,4 +1,5 @@
 import { useMediaQuery } from "uireload";
+import AddButton from "@/components/Common/AddButton/AddButton";
 import { IconButton, Pagination, Spinner } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordTable from "@/components/Records/RecordTable/RecordTable";
@@ -159,6 +160,7 @@ const RecordsPage = <TItem,>({
         onReset={collection.resetFilters}
         onAdd={screen.openCreate}
         addLabel={addLabel}
+        addInToolbar={!isSheet}
         secondaryAction={secondaryAction}
         monthYearFilter={monthYearFilter}
       />
@@ -267,6 +269,11 @@ const RecordsPage = <TItem,>({
                 isLoading={isSummaryLoading}
                 error={summaryError}
               />
+            </div>
+
+            {/* Outside of the sheet, so it stays where it is while the sheet moves, as on Dues. */}
+            <div data-page-actions="">
+              <AddButton onClick={screen.openCreate}>{addLabel}</AddButton>
             </div>
 
             <div className={styles.slot} ref={slotRef}>

@@ -31,6 +31,8 @@ type Props = {
   onReset: () => void;
   onAdd: () => void;
   addLabel: string;
+  /** Off where the page shows the add button itself, outside of a sheet that moves. */
+  addInToolbar?: boolean;
   /**
    * A second action beside the primary one, for screens with a second way in.
    *
@@ -75,6 +77,7 @@ const RecordToolbar = ({
   onReset,
   onAdd,
   addLabel,
+  addInToolbar = true,
   secondaryAction,
   monthYearFilter,
 }: Props) => {
@@ -306,15 +309,17 @@ const RecordToolbar = ({
             {secondaryAction.label}
           </ActionButton>
         )}
-        <ActionButton
-          variant="solid"
-          onClick={onAdd}
-          data-testid="records-add"
-          data-floating-add=""
-          startIcon={<AddIcon />}
-        >
-          <span>{addLabel}</span>
-        </ActionButton>
+        {addInToolbar && (
+          <ActionButton
+            variant="solid"
+            onClick={onAdd}
+            data-testid="records-add"
+            data-floating-add=""
+            startIcon={<AddIcon />}
+          >
+            <span>{addLabel}</span>
+          </ActionButton>
+        )}
       </div>
     </div>
   );
