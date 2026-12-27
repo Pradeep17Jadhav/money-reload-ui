@@ -8,6 +8,8 @@ import { CommandPaletteProvider } from "@/components/CommandPalette/CommandPalet
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import { CurrencyProvider } from "@/contexts/currency";
 import { AuthProvider } from "@/contexts/authContext";
+import { ThemeProvider } from "@/contexts/themeContext";
+import { THEME_INIT_SCRIPT } from "@/helpers/theme";
 import CanonicalTag from "@/components/System/CanonicalTag/CanonicalTag";
 import { inter, manrope } from "./fonts";
 
@@ -84,6 +86,9 @@ export default function RootLayout({
           }}
         />
 
+        {/* Colour scheme: set before first paint, from the saved choice or the device */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+
         {/* Canonical URL */}
         <CanonicalTag />
 
@@ -133,10 +138,12 @@ export default function RootLayout({
       <body>
         <CurrencyProvider>
           <AuthProvider>
-            <CommandPaletteProvider>
-              <SiteFrame>{children}</SiteFrame>
-              <ScrollToTop />
-            </CommandPaletteProvider>
+            <ThemeProvider>
+              <CommandPaletteProvider>
+                <SiteFrame>{children}</SiteFrame>
+                <ScrollToTop />
+              </CommandPaletteProvider>
+            </ThemeProvider>
           </AuthProvider>
         </CurrencyProvider>
       </body>

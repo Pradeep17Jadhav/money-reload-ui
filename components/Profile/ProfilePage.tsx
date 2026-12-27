@@ -21,6 +21,7 @@ import { NO_FILTERS, useRecordSummary } from "@/hooks/Finance/useRecordSummary";
 import EditProfileDialog from "@/components/Profile/EditProfileDialog/EditProfileDialog";
 import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/ChangePasswordDialog";
 import TelegramPanel from "@/components/Profile/TelegramPanel/TelegramPanel";
+import AppearancePanel from "@/components/Profile/AppearancePanel/AppearancePanel";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
 import type { LoanTotals } from "@/components/Loans/useLoanTotals";
 import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
@@ -398,6 +399,11 @@ const ProfilePage = () => {
                 );
               })}
             </div>
+          </section>
+
+          <section className={styles.section}>
+            <SectionHeader size="sm" title="Appearance" />
+            <AppearancePanel />
           </section>
 
           <section className={styles.section}>

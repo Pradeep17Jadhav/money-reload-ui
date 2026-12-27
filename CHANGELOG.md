@@ -4,6 +4,8 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-27
 
+- Colour scheme: choose System default, Light or Dark under Profile > Appearance. Signed-in users' choice is saved to
+  their account and applied on every refresh; guests keep it in this browser.
 - A signed-in visitor no longer waits for the session check: a refresh or a new window opens the page at once with what
   was last loaded (kept in the browser for a day, until sign-out) and confirms the login in the background.
 - An expired access token is renewed at once, without first asking the server about it.

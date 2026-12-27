@@ -2,6 +2,7 @@ import { createElement, type ReactElement, type ReactNode } from "react";
 import { render, type RenderResult } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthProvider } from "@/contexts/authContext";
+import { ThemeProvider } from "@/contexts/themeContext";
 import { CurrencyContext, type Currency } from "@/contexts/currency";
 import { formatAmount } from "@/helpers/price";
 
@@ -36,6 +37,7 @@ const Providers = ({ children, currency }: Props) => {
   const currencySymbol = "₹";
   return (
     <AuthProvider>
+      <ThemeProvider>
       <CurrencyContext.Provider
         value={{
           currency,
@@ -49,6 +51,7 @@ const Providers = ({ children, currency }: Props) => {
       >
         {children}
       </CurrencyContext.Provider>
+      </ThemeProvider>
     </AuthProvider>
   );
 };

@@ -158,8 +158,11 @@ iframe {
   color-scheme: dark !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/*
+ * The dark palette applies when the page carries data-theme="dark". The theme script in
+ * app/layout.tsx sets that attribute before first paint, resolving "system" from the device.
+ */
+:root[data-theme="dark"] {
     --primary-soft: #0d2a1f;
     --on-primary: #ffffff;
 
@@ -191,20 +194,18 @@ iframe {
     --accent-border: color-mix(in srgb, var(--primary) 42%, transparent);
     --surface-glass: color-mix(in srgb, var(--background) 76%, transparent);
     --chart-2: #9fb0a8;
-  }
-
-  iframe {
-    color-scheme: light !important;
-  }
 }
+
+:root[data-theme="dark"] iframe {
+  color-scheme: light !important;
+}
+
 html {
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 html,

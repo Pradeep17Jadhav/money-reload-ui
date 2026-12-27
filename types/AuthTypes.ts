@@ -73,10 +73,15 @@ export type AuthUser = {
   /** Uppercase ISO 3166-1 alpha-2. */
   country: string;
   gender: Gender;
+  /** Colour scheme saved on the account. Missing on responses from older servers. */
+  themePreference?: ThemePreference;
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt: string;
 };
+
+/** `system` follows the device; `light` and `dark` override it. */
+export type ThemePreference = "system" | "light" | "dark";
 
 export type AuthResult = {
   user: AuthUser;
@@ -127,6 +132,7 @@ export type UpdateProfilePayload = {
   lastName?: string;
   country?: string;
   gender?: Gender;
+  themePreference?: ThemePreference;
 };
 
 /** A one-time credential issued by the website and redeemed inside Telegram. */
