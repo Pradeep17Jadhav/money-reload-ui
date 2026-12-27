@@ -1,5 +1,5 @@
 import { useMediaQuery } from "uireload";
-import { Pagination, Spinner } from "@/components/Elements";
+import { IconButton, Pagination, Spinner } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordTable from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
@@ -13,6 +13,7 @@ import type { SummaryTile } from "@/components/Records/SummaryTiles/SummaryTiles
 import { FieldGroup } from "@/components/Records/Field/Field";
 import type { RecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import type { RecordCollection } from "@/hooks/Finance/useRecordCollection";
+import { useExpandingSheet } from "@/hooks/Common/useExpandingSheet";
 import type { SelectOption } from "@/constants/records";
 import {
   ConfirmDialog,
@@ -52,6 +53,11 @@ export type RecordsPageProps<TItem> = {
   tableHeader?: React.ReactNode;
   /** Lists the records as rows on a phone, instead of the narrow table. Its details add the columns. */
   phoneRecord?: (item: TItem) => Omit<PhoneRecord, "details">;
+  /**
+   * On a phone the title is left out, and the toolbar and the list become a sheet under the
+   * summary, which a swipe up lifts over the page, as on Dues. Tablets and desktops are unchanged.
+   */
+  phoneSheet?: boolean;
   /** Rendered after the fields of the create and edit form. */
   formExtra?: React.ReactNode;
   monthYearFilter?: {
@@ -95,6 +101,7 @@ const RecordsPage = <TItem,>({
   onRowEdit,
   tableHeader,
   phoneRecord,
+  phoneSheet = false,
   formExtra,
   monthYearFilter,
   submitLabel,
@@ -126,6 +133,8 @@ const RecordsPage = <TItem,>({
   } = screen;
 
   const isPhone = useMediaQuery("(max-width: 600px)");
+  const isSheet = isPhone && phoneSheet;
+  const { slotRef, sheetRef, isFull, toggle } = useExpandingSheet(isSheet);
   // A row the screen claims for itself; every other row falls through to the generic dialog.
   // Returning `false` is how a screen says "not this one".
   const editRow = (item: TItem) => {
@@ -139,120 +148,167 @@ const RecordsPage = <TItem,>({
     filters.some((filter) => query[filter.key as keyof typeof query]),
   );
 
+  const toolbar = (
+    <div className={styles.toolbarRow}>
+      <RecordToolbar
+        query={query}
+        sortOptions={sortOptions}
+        filters={filters}
+        hasActiveFilters={hasActiveFilters}
+        onChange={collection.updateQuery}
+        onReset={collection.resetFilters}
+        onAdd={screen.openCreate}
+        addLabel={addLabel}
+        secondaryAction={secondaryAction}
+        monthYearFilter={monthYearFilter}
+      />
+    </div>
+  );
+
+  /*
+   * Between the toolbar and the table, because that is where a control over *what the
+   * table is showing* belongs: these tabs decide what is in the list at all, unlike the
+   * search and sort above, which only narrow it.
+   */
+  const tableHeaderRow = tableHeader ? (
+    <div className={styles.tableHeader}>{tableHeader}</div>
+  ) : null;
+
+  const panelBody = (
+    <div className={styles.panelBody}>
+      {seedingHint && (
+        <p
+          className={styles.seedingHint}
+          role="status"
+          data-testid="records-seeding-hint"
+        >
+          {seedingHint}
+        </p>
+      )}
+
+      {isSeeding && (
+        <div
+          className={styles.loading}
+          role="status"
+          aria-live="polite"
+          data-testid="records-seeding"
+        >
+          <Spinner size={28} label="Adding loan instalments" />
+          <span>Adding this month&apos;s loan instalments</span>
+        </div>
+      )}
+
+      {error && <ErrorBanner testId="records-error">{error}</ErrorBanner>}
+
+      {isLoading ? (
+        <LoadingState
+          label={`Loading ${caption}`}
+          testId="records-loading"
+        />
+      ) : (
+        <div data-testid="records-table-region">
+          {phoneRecord && isPhone && items.length > 0 ? (
+            <RecordPhoneList
+              items={items}
+              getId={screen.getId}
+              label={title}
+              testId="records-phone-row"
+              onEdit={editRow}
+              onDelete={screen.askDelete}
+              toRecord={(item) => ({
+                ...phoneRecord(item),
+                // The first column is the name, which is the title of the details.
+                details: columns
+                  .slice(1)
+                  .map((column) => ({ label: column.header, value: column.render(item) }))
+                  .filter(({ value }) => value !== "-"),
+              })}
+            />
+          ) : (
+            <RecordTable
+              columns={columns}
+              items={items}
+              getId={screen.getId}
+              onEdit={editRow}
+              onDelete={screen.askDelete}
+              emptyMessage={emptyMessage}
+              caption={caption}
+            />
+          )}
+
+          {meta && meta.totalPages > 1 && (
+            <div className={styles.footer}>
+              <span data-testid="records-total">
+                {meta.total} record{meta.total === 1 ? "" : "s"}
+              </span>
+              <Pagination
+                pageCount={meta.totalPages}
+                page={(query.page ?? 1) - 1}
+                onPageChange={(page) => collection.setPage(page + 1)}
+                shape="pill"
+                showEdges={false}
+                size="sm"
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <RequireAuth>
-      <WorkspacePage title={title} subtitle={subtitle}>
-        <SummaryTiles
-          tiles={summaryTiles}
-          isLoading={isSummaryLoading}
-          error={summaryError}
-        />
-
-        <section className={styles.panel} aria-label={caption}>
-          <div className={styles.toolbarRow}>
-            <RecordToolbar
-              query={query}
-              sortOptions={sortOptions}
-              filters={filters}
-              hasActiveFilters={hasActiveFilters}
-              onChange={collection.updateQuery}
-              onReset={collection.resetFilters}
-              onAdd={screen.openCreate}
-              addLabel={addLabel}
-              secondaryAction={secondaryAction}
-              monthYearFilter={monthYearFilter}
-            />
-          </div>
-
-          {/*
-           * Between the toolbar and the table, because that is where a control over *what the
-           * table is showing* belongs: these tabs decide what is in the list at all, unlike the
-           * search and sort above, which only narrow it.
-           */}
-          {tableHeader ? (
-            <div className={styles.tableHeader}>{tableHeader}</div>
-          ) : null}
-
-          <div className={styles.panelBody}>
-            {seedingHint && (
-              <p
-                className={styles.seedingHint}
-                role="status"
-                data-testid="records-seeding-hint"
-              >
-                {seedingHint}
-              </p>
-            )}
-
-            {isSeeding && (
-              <div
-                className={styles.loading}
-                role="status"
-                aria-live="polite"
-                data-testid="records-seeding"
-              >
-                <Spinner size={28} label="Adding loan instalments" />
-                <span>Adding this month&apos;s loan instalments</span>
-              </div>
-            )}
-
-            {error && <ErrorBanner testId="records-error">{error}</ErrorBanner>}
-
-            {isLoading ? (
-              <LoadingState
-                label={`Loading ${caption}`}
-                testId="records-loading"
+      <WorkspacePage title={title} subtitle={subtitle} isTitleHidden={isSheet}>
+        {isSheet ? (
+          <>
+            <div inert={isFull}>
+              <SummaryTiles
+                tiles={summaryTiles}
+                isLoading={isSummaryLoading}
+                error={summaryError}
               />
-            ) : (
-              <div data-testid="records-table-region">
-                {phoneRecord && isPhone && items.length > 0 ? (
-                  <RecordPhoneList
-                    items={items}
-                    getId={screen.getId}
-                    label={title}
-                    testId="records-phone-row"
-                    onEdit={editRow}
-                    onDelete={screen.askDelete}
-                    toRecord={(item) => ({
-                      ...phoneRecord(item),
-                      // The first column is the name, which is the title of the details.
-                      details: columns
-                        .slice(1)
-                        .map((column) => ({ label: column.header, value: column.render(item) }))
-                        .filter(({ value }) => value !== "-"),
-                    })}
-                  />
-                ) : (
-                  <RecordTable
-                    columns={columns}
-                    items={items}
-                    getId={screen.getId}
-                    onEdit={editRow}
-                    onDelete={screen.askDelete}
-                    emptyMessage={emptyMessage}
-                    caption={caption}
-                  />
-                )}
+            </div>
 
-                {meta && meta.totalPages > 1 && (
-                  <div className={styles.footer}>
-                    <span data-testid="records-total">
-                      {meta.total} record{meta.total === 1 ? "" : "s"}
-                    </span>
-                    <Pagination
-                      pageCount={meta.totalPages}
-                      page={(query.page ?? 1) - 1}
-                      onPageChange={(page) => collection.setPage(page + 1)}
-                      shape="pill"
-                      showEdges={false}
-                      size="sm"
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
+            <div className={styles.slot} ref={slotRef}>
+              <section
+                className={styles.sheet}
+                aria-label={caption}
+                ref={sheetRef}
+                data-full={isFull ? "" : undefined}
+                data-testid="records-sheet"
+              >
+                <div className={styles.sheetHead}>
+                  <IconButton
+                    size="sm"
+                    className={styles.handle}
+                    onClick={toggle}
+                    aria-label={isFull ? `Show the summary` : `Show the ${caption} list on the full screen`}
+                    aria-expanded={isFull}
+                  >
+                    <span className={styles.grip} />
+                  </IconButton>
+                </div>
+                {toolbar}
+                {tableHeaderRow}
+                {panelBody}
+              </section>
+            </div>
+          </>
+        ) : (
+          <>
+            <SummaryTiles
+              tiles={summaryTiles}
+              isLoading={isSummaryLoading}
+              error={summaryError}
+            />
+
+            <section className={styles.panel} aria-label={caption}>
+              {toolbar}
+              {tableHeaderRow}
+              {panelBody}
+            </section>
+          </>
+        )}
       </WorkspacePage>
 
       <RecordDialog

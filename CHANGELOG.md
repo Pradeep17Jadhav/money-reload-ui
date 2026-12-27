@@ -10,6 +10,8 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 - Investments: new icon in the navigation. On a phone, "By type" shows each type as a smaller card, two to a row, without the bar,
   with one figure to a line. Each type has its icon, as on the other pages.
 - Overview: on a phone, the "Jump to" links are smaller and four fit in a row.
+- Expenses page: on a phone the title is hidden, and the filters, month selector and list sit in a sheet under the summary
+  that a swipe up lifts over the page, as on the Dues page.
 - Colour scheme: choose System default, Light or Dark from the navbar button or under Profile > Appearance. Signed-in users' choice is saved to
   their account and applied on every refresh; guests keep it in this browser.
 - A signed-in visitor no longer waits for the session check: a refresh or a new window opens the page at once with what
