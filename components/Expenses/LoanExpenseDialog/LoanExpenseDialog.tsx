@@ -8,6 +8,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  RadioGroup,
   SelectField,
   TextField,
 } from "@/components/Elements";
@@ -29,7 +30,7 @@ import { CARD_PAYMENT_MODES } from "@/components/Expenses/ExpenseConfig";
 import { asUpiChoice, isBankMode } from "@/helpers/paymentAccounts";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
-import { ExpenseCategory, RecurrenceFrequency } from "@/types/FinanceTypes";
+import { ExpenseCategory, InstallmentStatus, RecurrenceFrequency } from "@/types/FinanceTypes";
 import type { Bank, Expense, Loan, PaymentMode } from "@/types/FinanceTypes";
 
 import styles from "./LoanExpenseDialog.module.css";
@@ -69,6 +70,8 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   const [errors, setErrors] = useState<Partial<Record<TypedField, string>>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  /** `""` while the instalment is still due, otherwise a completion mark. */
+  const [installmentStatus, setInstallmentStatus] = useState<string>("");
 
   const { figuresFor } = useImportedLoanFigures(loans, 0);
   const { items: bankAccounts } = useCachedList<Bank>("banks", (req) => listBanks(req, { limit: 100 }));
@@ -80,6 +83,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
     }
 
     setSelectedId(expense.loanId ?? "");
+    setInstallmentStatus(expense.installmentStatus ?? "");
     setValues({
       title: expense.title,
       paymentMode: asUpiChoice(expense.paymentMode, expense.upiApp).mode,
@@ -298,6 +302,11 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       upiApp,
       isEssential: values.isEssential === true,
       loanId: selectedId.length > 0 ? selectedId : null,
+      // Only an instalment on a loan carries a completion mark; the API refuses one otherwise.
+      installmentStatus:
+        selectedId.length > 0 && installmentStatus !== ""
+          ? (installmentStatus as InstallmentStatus)
+          : null,
       ...(String(values.notes).trim() ? { notes: String(values.notes).trim() } : {}),
     };
 
@@ -332,6 +341,20 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
 
       <DialogContent>
         <DialogBanner message={banner} testId="loan-expense-banner" />
+
+        <RadioGroup
+          label="Status"
+          orientation="horizontal"
+          columns={3}
+          value={installmentStatus}
+          onValueChange={setInstallmentStatus}
+          disabled={isSaving}
+          options={[
+            { value: "", label: "Due" },
+            { value: InstallmentStatus.COMPLETED, label: "Completed" },
+            { value: InstallmentStatus.NOT_REQUIRED, label: "Not required" },
+          ]}
+        />
 
         <div className={styles.field}>
           <div>

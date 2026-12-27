@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import classnames from "classnames";
 import { BottomNav } from "uireload";
-import AppsFilledIcon from "uireload/icons/AppsFilled";
 import CloseIcon from "uireload/icons/Close";
 import { Drawer, IconButton } from "@/components/Elements";
 import CalculateIcon from "uireload/icons/CalculatorOutlined";
+import DuesIcon from "uireload/icons/CalendarMonthOutlined";
 import {
   APP_NAV_PAGES,
   NAVIGATION_PAGES,
@@ -19,18 +19,22 @@ import {
 
 import styles from "./MobileTabBar.module.css";
 
-/** The four destinations a phone gets one tap away; everything else is under "More". */
+/** The destinations a phone gets one tap away. Every other page opens by swiping the bar up. */
 const MOBILE_TAB_PATHS: string[] = [
   PATHS.PROFILE,
+  PATHS.DUES,
   PATHS.EXPENSES,
-  PATHS.LOANS,
   PATHS.INVESTMENTS,
 ];
 
-/** Shorter names, for the pages whose own name does not fit under a tab. */
+/** Names for the tabs, where the page's own name differs or is too long for a tab. */
 const TAB_LABELS: Record<string, string> = {
-  [PATHS.INVESTMENTS]: "Invest",
+  [PATHS.PROFILE]: "Overview",
+  [PATHS.DUES]: "Dues",
 };
+
+/** How far up the bar a swipe must travel to open every page. */
+const SWIPE_UP_PX = 40;
 
 /**
  * Every page, by group, the way to the calculators, which have no group of their own, and the links of
@@ -56,9 +60,19 @@ const SHEET_GROUPS = [
   },
 ];
 
-const MOBILE_TABS = MOBILE_TAB_PATHS.map((to) =>
-  APP_NAV_PAGES.find((page) => page.to === to),
-).filter((page): page is NonNullable<typeof page> => Boolean(page));
+/** Pages that are not in the navigation lists yet, so they carry their own label and icon. */
+const EXTRA_TABS = [
+  { to: PATHS.DUES, label: "Dues", icon: DuesIcon },
+  { to: "/calculators", label: "Calculators", icon: CalculateIcon },
+];
+
+const MOBILE_TABS = MOBILE_TAB_PATHS.map(
+  (to) =>
+    APP_NAV_PAGES.find((page) => page.to === to) ??
+    EXTRA_TABS.find((page) => page.to === to),
+)
+  .concat(EXTRA_TABS.filter((page) => !MOBILE_TAB_PATHS.includes(page.to)))
+  .filter((page): page is NonNullable<typeof page> => Boolean(page));
 
 const MobileTabBar = () => {
   const pathname = usePathname();
@@ -66,6 +80,23 @@ const MobileTabBar = () => {
 
   const openMore = useCallback(() => setIsMoreOpen(true), []);
   const closeMore = useCallback(() => setIsMoreOpen(false), []);
+
+  /** A swipe up from the bar opens every page. */
+  const swipeStartY = useRef<number | null>(null);
+  const onTouchStart = useCallback((event: React.TouchEvent) => {
+    swipeStartY.current = event.touches[0]?.clientY ?? null;
+  }, []);
+  const onTouchEnd = useCallback(
+    (event: React.TouchEvent) => {
+      const start = swipeStartY.current;
+      const end = event.changedTouches[0]?.clientY;
+      swipeStartY.current = null;
+      if (start !== null && end !== undefined && start - end >= SWIPE_UP_PX) {
+        openMore();
+      }
+    },
+    [openMore],
+  );
 
   /** Pressing the tab of the page that is open goes back to its top. */
   const scrollUpIfHere = useCallback(
@@ -81,6 +112,7 @@ const MobileTabBar = () => {
 
   return (
     <>
+      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <BottomNav
         className={classnames(styles.bar, { [styles.elsewhere]: !currentTab })}
         data-tab-bar=""
@@ -95,15 +127,9 @@ const MobileTabBar = () => {
             href: to,
             icon: <Icon />,
           })),
-          {
-            id: "more",
-            label: "More",
-            icon: <AppsFilledIcon />,
-            expanded: isMoreOpen,
-            onSelect: openMore,
-          },
         ]}
       />
+      </div>
 
       <Drawer
         placement="block-end"

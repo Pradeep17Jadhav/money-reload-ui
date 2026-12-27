@@ -7,7 +7,7 @@ import type { AuthedRequest } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
 import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
-import { ExpenseCategory, type Expense } from "@/types/FinanceTypes";
+import { ExpenseCategory, InstallmentStatus, type Expense } from "@/types/FinanceTypes";
 
 const NO_EXPENSES: Expense[] = [];
 
@@ -94,6 +94,11 @@ export const useExpenseTotals = (
       if (expense.category === ExpenseCategory.CREDIT_CARD_BILL) {
         cardBillCount += 1;
         cardBillTotal += expense.amount ?? 0;
+        continue;
+      }
+
+      // An instalment marked not required did not happen, so it is in no total at all.
+      if (expense.installmentStatus === InstallmentStatus.NOT_REQUIRED) {
         continue;
       }
       recordCount += 1;

@@ -13,6 +13,7 @@ import {
   GoalPriority,
   GoalStatus,
   IncomeCategory,
+  InstallmentStatus,
   InstallmentType,
   InterestType,
   InvestmentStatus,
@@ -45,6 +46,7 @@ export {
   GoalPriority,
   GoalStatus,
   IncomeCategory,
+  InstallmentStatus,
   InstallmentType,
   InterestType,
   InvestmentStatus,
@@ -350,6 +352,11 @@ export type Expense = RecordTimestamps & {
    * is the loan's own amortisation.
    */
   loanId: string | null;
+  /**
+   * On an instalment linked to a loan: `completed` once paid, `not_required` when it did not
+   * happen, and `null` while it is still due. Never set on an expense recorded by hand.
+   */
+  installmentStatus?: InstallmentStatus | null;
   paymentMode: PaymentMode;
   bankId: string | null;
   cardId: string | null;

@@ -21,6 +21,10 @@ import type { SummaryTile } from "@/components/Records/SummaryTiles/SummaryTiles
 import type { FieldConfig, FormValues } from "@/types/RecordFormTypes";
 import type { Card, Expense } from "@/types/FinanceTypes";
 import type { ResolvedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
+import { isLinkedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
+import { CategoryTag, SourcedTitle } from "@/components/Expenses/ExpenseSource/ExpenseSource";
+import type { ExpenseSource } from "@/components/Expenses/ExpenseSource/ExpenseSource";
+import { InstallmentStatus } from "@/types/FinanceTypes";
 
 export const CARD_PAYMENT_MODES = ["card"] as const;
 
@@ -116,7 +120,8 @@ export const EXPENSE_FIELDS: FieldConfig[] = buildExpenseFields();
  * a zero would read as a free expense rather than one missing its source.
  */
 export const expenseColumns = (
-  figuresFor: (expense: Expense) => ResolvedExpense
+  figuresFor: (expense: Expense) => ResolvedExpense,
+  sourceOf: (expense: Expense) => ExpenseSource = () => ({ kind: "none" })
 ): TableColumn<Expense>[] => [
   {
     key: "title",
@@ -125,15 +130,17 @@ export const expenseColumns = (
       const { lender } = figuresFor(expense);
 
       return (
-        <CellStack
-          primary={expense.title}
-          secondary={
-            lender ??
-            (expense.isRecurring && expense.recurrenceFrequency
-              ? expense.recurrenceFrequency
-              : undefined)
-          }
-        />
+        <SourcedTitle source={sourceOf(expense)}>
+          <CellStack
+            primary={expense.title}
+            secondary={
+              lender ??
+              (expense.isRecurring && expense.recurrenceFrequency
+                ? expense.recurrenceFrequency
+                : undefined)
+            }
+          />
+        </SourcedTitle>
       );
     },
   },
@@ -144,7 +151,11 @@ export const expenseColumns = (
     render: (expense) => {
       const { category } = figuresFor(expense);
 
-      return category === null ? "-" : labelForEnumValue(category);
+      return category === null ? (
+        "-"
+      ) : (
+        <CategoryTag category={category} label={labelForEnumValue(category)} />
+      );
     },
   },
   { key: "date", phone: "plain", header: "Date", render: (expense) => formatDateOnly(expense.date) },
@@ -156,12 +167,40 @@ export const expenseColumns = (
     render: (expense) => {
       const { amount } = figuresFor(expense);
 
-      return amount === null ? "-" : formatPaise(amount);
+      if (amount === null) {
+        return "-";
+      }
+
+      // A not-required instalment stays in the list, struck through, and counts nowhere.
+      return expense.installmentStatus === InstallmentStatus.NOT_REQUIRED ? (
+        <s>{formatPaise(amount)}</s>
+      ) : (
+        formatPaise(amount)
+      );
+    },
+  },
+  {
+    key: "installmentStatus",
+    phone: "plain",
+    header: "Status",
+    render: (expense) => {
+      if (!isLinkedExpense(expense)) {
+        return "-";
+      }
+
+      switch (expense.installmentStatus) {
+        case InstallmentStatus.COMPLETED:
+          return <Badge tone="success">Completed</Badge>;
+        case InstallmentStatus.NOT_REQUIRED:
+          return <Badge>Not required</Badge>;
+        default:
+          return <Badge tone="warning">Due</Badge>;
+      }
     },
   },
   {
     key: "essential",
-    phone: "plain",
+    phone: "hidden",
     header: "Essential",
     render: (expense) => (expense.isEssential ? <Badge tone="success">essential</Badge> : <Badge>optional</Badge>),
   },
@@ -220,11 +259,16 @@ export const expenseSummaryTiles = (totals: ExpenseTotals): SummaryTile[] => {
   }
 
   const tiles: SummaryTile[] = [
-    { label: "Total expenses", value: formatPaise(totals.totalExpense) },
-    { label: "Essential", value: formatPaise(totals.essentialTotal) },
-    { label: "Non-essential", value: formatPaise(totals.nonEssentialTotal) },
+    {
+      label: "Total expenses",
+      value: formatPaise(totals.totalExpense),
+      phoneCaption: `${totals.recordCount} records`,
+    },
+    { label: "Essential", value: formatPaise(totals.essentialTotal), hideOnPhone: true },
+    { label: "Non-essential", value: formatPaise(totals.nonEssentialTotal), hideOnPhone: true },
     {
       label: "Records",
+      hideOnPhone: true,
       value: String(totals.recordCount),
       subValue:
         totals.recordCount === 0
@@ -240,6 +284,7 @@ export const expenseSummaryTiles = (totals: ExpenseTotals): SummaryTile[] => {
   if (totals.linkedExpenses > 0) {
     tiles.push({
       label: "From loans",
+      hideOnPhone: true,
       value: String(totals.linkedExpenses),
       subValue:
         totals.unresolved > 0
@@ -251,6 +296,7 @@ export const expenseSummaryTiles = (totals: ExpenseTotals): SummaryTile[] => {
   if (totals.unregisteredTotal > 0) {
     tiles.push({
       label: "Unregistered card spend",
+      hideOnPhone: true,
       value: formatPaise(totals.unregisteredTotal),
       subValue: "on card bills, included in totals",
     });

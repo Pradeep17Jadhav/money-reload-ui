@@ -20,6 +20,7 @@ import {
   updateExpense,
 } from "@/services/finance/records";
 import type { Bank, Card, Expense } from "@/types/FinanceTypes";
+import type { ExpenseSource } from "@/components/Expenses/ExpenseSource/ExpenseSource";
 import {
   buildExpenseFields,
   EXPENSE_FILTERS,
@@ -93,6 +94,34 @@ const ExpensePage = () => {
     remove: deleteExpense,
     onMutated: collection.refetch,
   });
+
+  /** Where an expense's money came from: the cash, the card's issuing bank, or the account. */
+  const cardById = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
+  const sourceOf = (expense: Expense): ExpenseSource => {
+    if (expense.paymentMode === "cash") {
+      return { kind: "cash", tooltip: "Paid in cash" };
+    }
+
+    const card = expense.cardId ? cardById.get(expense.cardId) : undefined;
+    if (card) {
+      return {
+        kind: "card",
+        bankName: card.bankName,
+        tooltip: `${card.title} · ${card.cardType} card •••• ${card.last4}`,
+      };
+    }
+
+    const bank = expense.bankId ? bankById.get(expense.bankId) : undefined;
+    if (bank) {
+      return {
+        kind: "bank",
+        bankName: bank.name,
+        tooltip: `${bank.name} · account •••• ${bank.accountLast4}`,
+      };
+    }
+
+    return { kind: "none" };
+  };
 
   const { figuresFor } = useLinkedExpenseFigures(
     collection.items,
@@ -172,7 +201,7 @@ const ExpensePage = () => {
         emptyMessage="No expenses recorded yet. Add your first one to see what is going out."
         caption="expense"
         deleteMessage="This expense will be removed from your records and from every total. It cannot be undone from here."
-        columns={expenseColumns(figuresFor)}
+        columns={expenseColumns(figuresFor, sourceOf)}
         sortOptions={EXPENSE_SORT_OPTIONS}
         filters={EXPENSE_FILTERS}
         summaryTiles={expenseSummaryTiles(totals)}

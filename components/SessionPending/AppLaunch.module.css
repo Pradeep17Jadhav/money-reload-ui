@@ -1,0 +1,97 @@
+.desktop {
+  display: block;
+}
+
+.phone {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .desktop {
+    display: none;
+  }
+
+  .phone {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    align-items: stretch;
+    justify-content: center;
+    padding: var(--space-6) var(--space-5);
+    background: var(--background);
+  }
+
+  .brand {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 750;
+    color: var(--foreground-strongest);
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .card {
+    display: block;
+    height: 76px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(90deg, var(--surface-muted) 25%, var(--surface-raised) 50%, var(--surface-muted) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  .card:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .card:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .progress {
+    height: 3px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+
+  .progressFill {
+    display: block;
+    height: 100%;
+    width: 40%;
+    border-radius: inherit;
+    background: var(--primary);
+    animation: launch-progress 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes launch-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .progressFill {
+    animation: none;
+  }
+}

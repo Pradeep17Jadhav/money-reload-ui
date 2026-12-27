@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import SessionPending from "@/components/SessionPending/SessionPending";
+import AppLaunch from "@/components/SessionPending/AppLaunch";
 import { PATHS } from "@/constants/path";
 import { useAuth } from "@/contexts/authContext";
 import { getStoredTokens } from "@/services/auth";
@@ -38,7 +38,7 @@ const SignedInRedirect = ({ children }: Props) => {
     status === "initialising" && isReturning && !isReconnecting;
 
   if (status === "authenticated" || isRestoring) {
-    return <SessionPending label="Opening your dashboard" />;
+    return <AppLaunch label="Opening your dashboard" />;
   }
 
   return <>{children}</>;

@@ -123,6 +123,12 @@ export const RecurrenceFrequency = {
 } as const;
 export type RecurrenceFrequency = (typeof RecurrenceFrequency)[keyof typeof RecurrenceFrequency];
 
+export const InstallmentStatus = {
+  COMPLETED: "completed",
+  NOT_REQUIRED: "not_required"
+} as const;
+export type InstallmentStatus = (typeof InstallmentStatus)[keyof typeof InstallmentStatus];
+
 export const ExpenseCategory = {
   FOOD: "food",
   TRANSPORT: "transport",
@@ -454,6 +460,11 @@ export const INSTALLMENT_TYPES = [
   "mortgage",
   "credit_card",
   "other"
+] as const;
+
+export const INSTALLMENT_STATUSES = [
+  "completed",
+  "not_required"
 ] as const;
 
 export const INVESTMENT_TYPES = [

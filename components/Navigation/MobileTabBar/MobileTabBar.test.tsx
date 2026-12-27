@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MobileTabBar from "./MobileTabBar";
 
@@ -33,7 +33,7 @@ describe("MobileTabBar", () => {
     const user = userEvent.setup();
     render(<MobileTabBar />);
 
-    await user.click(screen.getByRole("link", { name: "Loans" }));
+    await user.click(screen.getByRole("link", { name: "Dues" }));
     expect(scrollTo).not.toHaveBeenCalled();
     await user.click(screen.getByRole("link", { name: "Expenses" }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
@@ -42,7 +42,7 @@ describe("MobileTabBar", () => {
     mockPathname = "/bankAccounts";
   });
 
-  it("offers four tabs and a More button", () => {
+  it("offers five tabs and no More button", () => {
     render(<MobileTabBar />);
     const bar = screen.getByRole("navigation", { name: "Mobile navigation" });
 
@@ -50,17 +50,24 @@ describe("MobileTabBar", () => {
       within(bar)
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/profile", "/expenses", "/loans", "/investments"]);
+    ).toEqual([
+      "/profile",
+      "/dues",
+      "/expenses",
+      "/investments",
+      "/calculators",
+    ]);
     expect(
-      within(bar).getByRole("button", { name: "More" }),
-    ).toBeInTheDocument();
+      within(bar).queryByRole("button", { name: "More" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("opens every workspace page from More", async () => {
-    const user = userEvent.setup();
+  it("opens every workspace page when the bar is swiped up", () => {
     render(<MobileTabBar />);
+    const bar = screen.getByRole("navigation", { name: "Mobile navigation" });
 
-    await user.click(screen.getByRole("button", { name: "More" }));
+    fireEvent.touchStart(bar, { touches: [{ clientY: 300 }] });
+    fireEvent.touchEnd(bar, { changedTouches: [{ clientY: 200 }] });
 
     const sheet = screen.getByRole("dialog", { name: "All pages" });
     expect(

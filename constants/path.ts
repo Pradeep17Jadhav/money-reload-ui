@@ -46,6 +46,7 @@ export enum PATHS {
   LOGIN = "/login",
   REGISTER = "/register",
   PROFILE = "/profile",
+  DUES = "/dues",
   LOANS = "/loans",
   INCOME = "/income",
   EXPENSES = "/expenses",
