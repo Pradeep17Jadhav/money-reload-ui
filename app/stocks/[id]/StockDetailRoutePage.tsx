@@ -694,6 +694,7 @@ const StockDetailRoutePage = () => {
       {holding && dialog === "sell" ? (
         <TransactionDialog
           open
+          name={holding.name ?? holding.symbol}
           testId="stock-sale-dialog"
           title={`Sell ${holding.symbol}`}
           intro={`You hold ${formatShares(holding.figures.quantity)}. The oldest purchases are sold first.`}
@@ -733,6 +734,7 @@ const StockDetailRoutePage = () => {
       {holding && dialog === "dividend" ? (
         <TransactionDialog
           open
+          name={holding.name ?? holding.symbol}
           testId="stock-dividend-dialog"
           title={`Dividend from ${holding.symbol}`}
           intro="The total credited to your bank, after any tax deducted."

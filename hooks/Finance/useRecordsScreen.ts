@@ -15,7 +15,7 @@ import {
 import type { AuthedRequest } from "@/services/finance/records";
 import type { CrossFieldRule, FieldConfig, FormValues } from "@/types/RecordFormTypes";
 
-/** A second record edited in the same form, such as the Dues settings of a loan. */
+/** A second record edited in the same form, such as the Tasks settings of a loan. */
 export type LinkedForm = {
   /** The form opened on a record, or on a new one with `null`. */
   open: (id: string | null) => void;

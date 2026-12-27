@@ -45,8 +45,9 @@ export enum PATHS {
   COPYRIGHT = "/copyright",
   LOGIN = "/login",
   REGISTER = "/register",
+  OVERVIEW = "/overview",
   PROFILE = "/profile",
-  DUES = "/dues",
+  TASKS = "/tasks",
   LOANS = "/loans",
   INCOME = "/income",
   EXPENSES = "/expenses",
@@ -190,8 +191,8 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     icon: SwapHorizIcon,
   },
   {
-    to: PATHS.DUES,
-    label: "Dues",
+    to: PATHS.TASKS,
+    label: "Tasks",
     tooltip: "Bills, card dates, events and tasks on one calendar",
     group: "Recurring",
     icon: CalendarMonthOutlinedIcon,
@@ -284,9 +285,8 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
 
 export const PRIVATE_PATHS = PRIVATE_PAGES.map((page) => page.to);
 
-/** The overview (dashboard) lives on the profile route. */
 export const OVERVIEW_PAGE: PrivatePage = {
-  to: PATHS.PROFILE,
+  to: PATHS.OVERVIEW,
   label: "Overview",
   tooltip: "Your money at a glance",
   group: "Overview",
@@ -326,7 +326,7 @@ export const isActivePath = (pathname: string | null | undefined, to: string) =>
   !!pathname && (pathname === to || pathname.startsWith(`${to}/`));
 
 /** Routes that belong to the workspace but have no entry of their own in the menus. */
-const EXTRA_APP_ROUTES = ["/cards"];
+const EXTRA_APP_ROUTES = ["/cards", PATHS.PROFILE];
 
 /**
  * Whether a route is part of the signed-in workspace, i.e. the only place the

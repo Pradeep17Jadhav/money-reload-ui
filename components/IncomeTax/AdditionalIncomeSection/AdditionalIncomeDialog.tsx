@@ -8,10 +8,13 @@ import {
   DialogTitle,
   TextField,
 } from "@/components/Elements";
+import BanknotesIcon from "uireload/icons/BanknotesOutlined";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import type { AdditionalIncomeEntry } from "@/types/IncomeTax/CalculationTypes";
 import { PAISE_PER_RUPEE } from "@/helpers/money";
 
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 import styles from "./AdditionalIncomeDialog.module.css";
 
 export type Props = {
@@ -90,68 +93,61 @@ const AdditionalIncomeDialog = ({ open, entry, onClose, onSave }: Props) => {
   const resolvedAmountError = amountError;
 
   return (
-    <AppDialog
-      open={open}
-      onClose={onClose}
-      size="xs"
-      testId="additional-income-dialog"
-    >
-      <DialogTitle>
-        {isEditing ? "Edit Additional Income" : "Add Additional Income"}
-      </DialogTitle>
+    <AppDialog open={open} onClose={onClose} size="xs" testId="additional-income-dialog">
+      <DialogTitle>{isEditing ? "Edit Additional Income" : "Add Additional Income"}</DialogTitle>
 
       <DialogContent>
-        <div className={styles.field}>
-          <TextField
-            fullWidth
-            required
-            label="Source"
-            value={source}
-            onChange={(event) => {
-              setSource(event.target.value);
-              setSourceError((current) => (current ? null : current));
-            }}
-            error={!!resolvedSourceError}
-            helperText={resolvedSourceError}
-            reserveHelperSpace
-            autoFocus
-            maxLength={120}
-            data-testid="additional-income-source"
+        <div className={formStyles.stack}>
+          <DialogPreview
+            icon={<BanknotesIcon size="1.5rem" aria-hidden="true" />}
+            title={source.trim() || "New income"}
+            subtitle="Every year"
+            amount={`₹${(Number(amount.replace(/,/g, "")) || 0).toLocaleString("en-IN")}`}
           />
-        </div>
+          <div>
+            <TextField
+              fullWidth
+              required
+              label="Source"
+              value={source}
+              onChange={(event) => {
+                setSource(event.target.value);
+                setSourceError((current) => (current ? null : current));
+              }}
+              error={!!resolvedSourceError}
+              helperText={resolvedSourceError}
+              reserveHelperSpace
+              autoFocus
+              maxLength={120}
+              data-testid="additional-income-source"
+            />
+          </div>
 
-        <div className={styles.field}>
-          <TextField
-            fullWidth
-            required
-            label="Annual amount"
-            value={amount}
-            onChange={(event) => {
-              setAmount(event.target.value);
-              setAmountError((current) => (current ? null : current));
-            }}
-            error={!!resolvedAmountError}
-            helperText={resolvedAmountError}
-            reserveHelperSpace
-            inputMode="numeric"
-            data-testid="additional-income-amount"
-          />
+          <div>
+            <TextField
+              fullWidth
+              required
+              label="Annual amount"
+              value={amount}
+              onChange={(event) => {
+                setAmount(event.target.value);
+                setAmountError((current) => (current ? null : current));
+              }}
+              error={!!resolvedAmountError}
+              helperText={resolvedAmountError}
+              reserveHelperSpace
+              inputMode="numeric"
+              data-testid="additional-income-amount"
+            />
+          </div>
         </div>
       </DialogContent>
 
       <DialogActions className={styles.actions}>
-        <ActionButton
-          variant="outline"
-          onClick={onClose}
-          data-testid="additional-income-cancel"
-        >
+        <ActionButton variant="outline" onClick={onClose} data-testid="additional-income-cancel">
           Cancel
         </ActionButton>
-        <ActionButton
-          variant="solid"
-          onClick={handleSave}
-          data-testid="additional-income-save"
-        >
+        <ActionButton variant="solid" onClick={handleSave} data-testid="additional-income-save">
           {isEditing ? "Save changes" : "Save"}
         </ActionButton>
       </DialogActions>

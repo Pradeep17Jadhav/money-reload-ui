@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { todayAsDateOnly } from "@/helpers/dates";
+import { expensePreview } from "@/components/Records/recordPreviews";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import LoanExpenseDialog from "@/components/Expenses/LoanExpenseDialog/LoanExpenseDialog";
 import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
@@ -78,7 +79,7 @@ const ExpensePage = () => {
   });
 
   const dues = useDueSettings("expense");
-  // Only a recurring expense has a next date, and so a place on Dues.
+  // Only a recurring expense has a next date, and so a place on Tasks.
   const linkedDues = useMemo(
     () => ({
       ...dues,
@@ -249,6 +250,8 @@ const ExpensePage = () => {
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
+        formPreview={expensePreview}
+        hasFormExtraError={Object.keys(dues.errors).length > 0}
         formExtra={
           screen.values.isRecurring === true ? (
             <DueSettingsSection form={dues} disabled={screen.isSubmitting} />

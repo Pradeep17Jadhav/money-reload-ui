@@ -4,19 +4,21 @@ import { useState } from "react";
 import {
   ActionButton,
   Checkbox,
+  DialogActions,
   DialogContent,
   DialogTitle,
   TextField,
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import { FormStack } from "@/components/Workspace";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import SplitIcon from "uireload/icons/TrendingUp";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { splitStockHolding } from "@/services/finance/stocks";
 import type { StockHolding } from "@/types/StockTypes";
 
-import shared from "../Stocks.module.css";
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 
 type Props = {
   holding: StockHolding;
@@ -27,9 +29,7 @@ type Props = {
 
 const parseRatioPart = (value: string) => {
   const number = Number(value.trim());
-  return Number.isInteger(number) && number >= 1 && number <= 1000
-    ? number
-    : null;
+  return Number.isInteger(number) && number >= 1 && number <= 1000 ? number : null;
 };
 
 /**
@@ -65,9 +65,7 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
       });
       onSplit(result.holding);
     } catch (thrown) {
-      setBanner(
-        getAuthErrorCopy(thrown).banner ?? "Check the ratio and try again.",
-      );
+      setBanner(getAuthErrorCopy(thrown).banner ?? "Check the ratio and try again.");
     } finally {
       setBusy(false);
     }
@@ -83,14 +81,26 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
     >
       <DialogTitle>Split or bonus for {holding.symbol}</DialogTitle>
       <DialogContent>
-        <FormStack>
+        <div className={formStyles.stack}>
           <DialogBanner message={banner} />
-          <p className={shared.muted}>
-            Enter the ratio as old : new shares. A 1:2 split or a 1:1 bonus is 1
-            : 2; a 5:1 consolidation is 5 : 1. Your invested amount does not
-            change.
+          <DialogPreview
+            icon={<SplitIcon size="1.5rem" aria-hidden="true" />}
+            title={holding.symbol}
+            subtitle={holding.exchange}
+            facts={[
+              { label: "Shares now", value: holding.figures.quantity },
+              {
+                label: "After",
+                value:
+                  preview === null ? "-" : Number.isInteger(preview) ? preview : preview.toFixed(2),
+              },
+            ]}
+          />
+          <p className={formStyles.hint}>
+            Enter the ratio as old : new shares. A 1:2 split or a 1:1 bonus is 1 : 2; a 5:1
+            consolidation is 5 : 1. Your invested amount does not change.
           </p>
-          <div className={shared.toolbar}>
+          <div className={formStyles.pair}>
             <TextField
               label="Old shares"
               inputMode="numeric"
@@ -119,20 +129,21 @@ const SplitDialog = ({ holding, open, onClose, onSplit }: Props) => {
               ? "Enter two different whole numbers."
               : `${holding.figures.quantity} shares become ${Number.isInteger(preview) ? preview : preview.toFixed(2)}.`}
           </p>
-        </FormStack>
+        </div>
       </DialogContent>
-      <div className={shared.actions}>
+      <DialogActions>
         <ActionButton variant="outline" onClick={onClose} disabled={busy}>
           Cancel
         </ActionButton>
         <ActionButton
           variant="solid"
-          disabled={busy || !valid}
           onClick={() => void submit()}
+          disabled={busy || !valid}
+          loading={busy}
         >
-          {busy ? "Applying…" : "Apply"}
+          Apply
         </ActionButton>
-      </div>
+      </DialogActions>
     </AppDialog>
   );
 };

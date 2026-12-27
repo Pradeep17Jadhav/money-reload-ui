@@ -653,6 +653,7 @@ const FundDetailRoutePage = () => {
       {fund && dialog === "buy" ? (
         <TransactionDialog
           open
+          name={fund.name ?? undefined}
           testId="fund-buy-dialog"
           title="Add a purchase"
           intro="Units are worked out from the NAV of the date unless you enter them."
@@ -686,6 +687,7 @@ const FundDetailRoutePage = () => {
       {fund && dialog === "sip" ? (
         <TransactionDialog
           open
+          name={fund.name ?? undefined}
           testId="fund-sip-dialog"
           title="Add SIP instalments"
           intro="Every monthly instalment from the first date up to today (or the last date) is added at the NAV of its day."
@@ -732,6 +734,7 @@ const FundDetailRoutePage = () => {
       {fund && dialog === "redeem" ? (
         <TransactionDialog
           open
+          name={fund.name ?? undefined}
           testId="fund-redeem-dialog"
           title="Redeem units"
           intro={`You hold ${formatUnits(fund.figures.units)} units. The oldest units are redeemed first.`}
@@ -761,6 +764,7 @@ const FundDetailRoutePage = () => {
       {fund && dialog === "dividend" ? (
         <TransactionDialog
           open
+          name={fund.name ?? undefined}
           testId="fund-dividend-dialog"
           title="Add a payout"
           intro="An IDCW (dividend) credited to your bank. Reinvested payouts are purchases instead."

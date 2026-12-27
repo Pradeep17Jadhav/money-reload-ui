@@ -26,7 +26,7 @@ const HeroActions = () => {
       </ActionButton>
       <ActionButton
         as={Link}
-        href={signedIn ? PATHS.PROFILE : PATHS.LOGIN}
+        href={signedIn ? PATHS.OVERVIEW : PATHS.LOGIN}
         variant="outline"
         size="lg"
       >

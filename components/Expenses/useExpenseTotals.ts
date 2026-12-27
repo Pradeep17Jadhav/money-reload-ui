@@ -9,6 +9,14 @@ import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseF
 import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
 import { ExpenseCategory, InstallmentStatus, type Expense } from "@/types/FinanceTypes";
 
+/**
+ * Whether an expense is money spent. A card bill payment settles purchases that are expenses
+ * already, and an instalment marked not required did not happen.
+ */
+export const isSpending = (expense: Expense): boolean =>
+  expense.category !== ExpenseCategory.CREDIT_CARD_BILL &&
+  expense.installmentStatus !== InstallmentStatus.NOT_REQUIRED;
+
 const NO_EXPENSES: Expense[] = [];
 
 const EMPTY: ExpenseTotals = {
@@ -97,8 +105,7 @@ export const useExpenseTotals = (
         continue;
       }
 
-      // An instalment marked not required did not happen, so it is in no total at all.
-      if (expense.installmentStatus === InstallmentStatus.NOT_REQUIRED) {
+      if (!isSpending(expense)) {
         continue;
       }
       recordCount += 1;

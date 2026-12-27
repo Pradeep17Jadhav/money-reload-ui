@@ -95,6 +95,11 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   raw `Dialog` to a feature component. On a phone it fills the screen, with the buttons pinned at the bottom;
   pass `fullScreen={false}` only for a short question. The empty error line under a field is hidden there: use
   `reserveHelperSpace`, or put `data-empty-message` on a message element of your own.
+- A form or details dialog starts with `DialogPreview` (icon, name, figure, dates), lays its fields out with
+  `DialogForm.module.css` (`stack`, `pair`, `wide`, `hint`) and puts what few people fill in behind `MoreOptions`, which opens by
+  itself when something inside is wrong. `QuickPicks` is the row of usual choices. All are in `components/Common/AppDialog`.
+  Record forms get this from `RecordForm`: mark such a field `isExtra` in its config, and build the preview in
+  `components/Records/recordPreviews.tsx`. An `isExtra` field is never a required one.
 - Controls come from `components/Elements`, thin layers over uireload; do not add a second
   component or icon library. Icons come from
   `uireload/icons/<Name>` and `Tooltip` from `uireload`, without a wrapper. `tone`, `variant` and `size` are uireload's typed strings, never constants of
@@ -114,8 +119,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   draft restore → loan projection → linked expense amount
   (`components/Loans/helpers/savedCalculationChain.test.ts`). The authenticated write seams have
   dedicated hook tests (`components/Expenses/useAutoLoanInstallments.test.tsx`,
-  `useRecurringExpenses.test.tsx`) and the profile overview aggregation is asserted in
-  `components/Profile/__tests__/ProfilePage.test.tsx`. `contexts/authContext.test.tsx` is the only
+  `useRecurringExpenses.test.tsx`) and the overview's monthly figures are asserted in
+  `components/Overview/useMoneyHistory.test.tsx`. `contexts/authContext.test.tsx` is the only
   direct test of the real auth state machine (cross-tab sync, expiry replay, single-flight).
 - Never silence a failing suite by weakening its assertion. Fix the mock/provider setup, or establish
   from the source which side (test or production) is wrong. `jest.setup.ts` provides a no-op
@@ -202,8 +207,10 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `SummaryList` (titled label and value lines) and `components/Common/FactGrid` (a few facts side by side).
 - The loan summary leads with the latest EMI. `sdk/finance/loanChanges.ts` compares the edited schedule with the
   untouched one, for that figure and for the "After your changes" list.
-- Charts are uireload's `LineChart`, `BarChart` and `PieChart`. Pass `var(--chart-1…5)` as `color`, and a `formatValue`
-  that is short for `axis`. Do not add a chart library.
+- **Use only charts from uireload**: `LineChart`, `BarChart`, `PieChart`, and `Meter`, `BarList`, `Sparkline` and the others its
+  docs list. Never add a chart library, and never draw a chart by hand in SVG, canvas or CSS. When uireload lacks a kind of
+  chart, pick another one it has and report the gap. Pass `var(--chart-1…5)` as `color`, and a `formatValue`
+  that is short for `axis`.
 - Calculator tiles show the icon of `constants/calculatorCatalog.ts`. There are no tile pictures.
 - A detail page with more than two header actions uses `PageActions` from `components/Workspace`: a phone
   shows the back arrow, the two main actions and a "More actions" menu.
@@ -216,8 +223,10 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   the mobile tab bar where there is one.
 - On a phone the site should feel like an installed app. The page's add button floats above the tab bar: `AddButton`
   in a page header and the `RecordToolbar` one do so by themselves (rules at the end of `app/globals.css`). What opens
-  over a page calls `useBackToClose`, so that the phone's back button closes it; `Dialog`, `Drawer`, `ConfirmDialog` and
-  the command palette do already. `public/manifest.json` and `public/icons` are what the home screen uses.
+  over a page calls `useBackToClose`, so that the back button or back swipe closes it: each open layer is an entry in the
+  browser's history, on touch screens and on windows as narrow as a phone. `Dialog`, `Drawer`, `ConfirmDialog` and
+  the command palette do so already. To change the address while a dialog is open, use `replaceAddress` from the same file,
+  never a bare `history.replaceState`. `public/manifest.json` and `public/icons` are what the home screen uses.
 - uireload makes its controls larger and the text of its fields 16px on a touch screen by itself. Touch sizes of our own
   go behind `@media (pointer: coarse)`, not behind a width: a laptop can have a touch screen.
 - Responsive rules are additive: keep the existing class names in JSX and add media queries in the
@@ -256,7 +265,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `components/RequireAuth/RequireAuth.tsx` guards private pages client-side;
   `components/RequireAnonymous/RequireAnonymous.tsx` guards login/register. `middleware.ts` is
   **not** an auth guard — it only restricts `/addBlog` to localhost in development.
-- A signed-in visitor belongs on `/profile`: `components/SignedInRedirect` sends `/` there, and the
+- A signed-in visitor belongs on `/overview`: `components/SignedInRedirect` sends `/` there, and the
   logo links there. `app/not-found.tsx` is the 404 page for every unknown route.
 - Telegram pairing lives in `components/Profile/TelegramPanel/` and calls
   `services/auth/telegram.service.ts` through `authorisedRequest`. Error copy is in
@@ -264,6 +273,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 ## Financial data rules
 
+- `/tasks` is where a bill, reminder or recurring item is marked paid, done or skipped. `/recurringItems` only lists the items,
+  sets them up and shows their history. The API, `components/Dues` and the types still say "dues" for the entries of Tasks.
 - `services/finance/records.ts` is the generic CRUD layer for loans/incomes/expenses/goals/
   investments/cards (plus nested card bills). Hooks in `hooks/Finance/` drive
   `components/Records/RecordsPage/RecordsPage.tsx`; per-resource config lives in
@@ -273,9 +284,9 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - Server-computed fields (e.g. goal `progressPercent`, `remainingAmount`, `daysRemaining`, card bill
   `expenseId`) are read-only: never send them in create/update payloads. `compactPayload()` drops
   `undefined` keys in PATCH requests.
-- `components/Profile/ProfilePage.tsx` assembles its overview from several `/summary` endpoints;
-  there is no combined dashboard endpoint. Expenses and loans are the exception: use `useExpenseTotals` and
-  `useLoanTotals`, because the summaries leave out amounts that are read from a loan or a saved calculation.
+- `/overview` (`components/Overview`) sums up every feature, one panel each, and changes nothing. `/profile` is the account only.
+  Each panel reads its own data from the `/summary` endpoints; there is no combined dashboard endpoint. Expenses and loans are
+  the exception: use `useMoneyHistory`, `useExpenseTotals` and `useLoanTotals`, because the summaries leave out amounts that are read from a loan or a saved calculation.
 
 ## Environment
 

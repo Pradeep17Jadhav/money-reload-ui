@@ -1,5 +1,6 @@
 "use client";
 
+import { goalPreview } from "@/components/Records/recordPreviews";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordSummary } from "@/hooks/Finance/useRecordSummary";
@@ -61,6 +62,7 @@ const GoalsPage = () => {
       summaryError={error}
       isSummaryLoading={isLoading}
       collection={collection}
+      formPreview={goalPreview}
       screen={screen}
     />
   );

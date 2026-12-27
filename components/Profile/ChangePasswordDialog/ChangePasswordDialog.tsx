@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import LockIcon from "uireload/icons/LockOutlined";
 import {
   ActionButton,
   DialogActions,
@@ -14,11 +16,7 @@ import AuthField from "@/components/AuthField/AuthField";
 import AuthSubmitButton from "@/components/AuthPanel/AuthSubmitButton";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy, getRateLimitMessage } from "@/helpers/apiErrors";
-import {
-  hasErrors,
-  validateConfirmPassword,
-  validatePassword,
-} from "@/helpers/authValidation";
+import { hasErrors, validateConfirmPassword, validatePassword } from "@/helpers/authValidation";
 
 import styles from "./ChangePasswordDialog.module.css";
 
@@ -68,7 +66,7 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
       newPassword: validatePassword(values.newPassword),
       confirmPassword: validateConfirmPassword(values.confirmPassword, values.newPassword),
     }),
-    [values]
+    [values],
   );
   const isValid = !hasErrors(validation);
 
@@ -115,23 +113,23 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
         setIsSaving(false);
       }
     },
-    [authorisedRequest, isSaving, onClose, validation, values]
+    [authorisedRequest, isSaving, onClose, validation, values],
   );
 
   return (
     <>
-      <AppDialog
-        open={open}
-        onClose={isSaving ? undefined : onClose}
-        size="xs"
-        busy={isSaving}
-      >
+      <AppDialog open={open} onClose={isSaving ? undefined : onClose} size="xs" busy={isSaving}>
         <form onSubmit={handleSubmit} noValidate aria-busy={isSaving}>
           <DialogTitle>Change password</DialogTitle>
           <DialogContent>
-          <DialogBanner message={banner} testId="change-password-banner" />
+            <DialogBanner message={banner} testId="change-password-banner" />
 
-          <div className={styles.fields}>
+            <div className={styles.fields}>
+              <DialogPreview
+                icon={<LockIcon size="1.5rem" aria-hidden="true" />}
+                title="Choose a new password"
+                subtitle="You use it the next time you sign in"
+              />
               <AuthField
                 id="current-password"
                 label="current password"
@@ -161,23 +159,19 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
                 withVisibilityToggle
               />
             </div>
-        </DialogContent>
+          </DialogContent>
 
-        <DialogActions className={styles.actions}>
-          <ActionButton
-            variant="outline"
-            onClick={onClose}
-            disabled={isSaving}
-            data-testid="change-password-cancel"
-          >
-            Cancel
-          </ActionButton>
-          <AuthSubmitButton
-            label="change password"
-            isSubmitting={isSaving}
-            disabled={!isValid}
-          />
-        </DialogActions>
+          <DialogActions className={styles.actions}>
+            <ActionButton
+              variant="outline"
+              onClick={onClose}
+              disabled={isSaving}
+              data-testid="change-password-cancel"
+            >
+              Cancel
+            </ActionButton>
+            <AuthSubmitButton label="change password" isSubmitting={isSaving} disabled={!isValid} />
+          </DialogActions>
         </form>
       </AppDialog>
 

@@ -30,7 +30,7 @@ describe("SideDrawer", () => {
 
     expect(screen.getByRole("link", { name: /Overview/ })).toHaveAttribute(
       "href",
-      "/profile",
+      "/overview",
     );
     expect(screen.getByRole("link", { name: /Expenses/ })).toHaveAttribute(
       "aria-current",

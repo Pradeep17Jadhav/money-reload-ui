@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
+import Link from "next/link";
 import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import EditOutlinedIcon from "uireload/icons/EditOutlined";
 import PauseOutlinedIcon from "uireload/icons/PauseOutlined";
@@ -9,40 +8,35 @@ import PlayOutlinedIcon from "uireload/icons/PlayOutlined";
 import StopOutlinedIcon from "uireload/icons/StopOutlined";
 import {
   ActionButton,
-  DateField,
   DialogActions,
   DialogContent,
-  TextField,
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import type { Fact } from "@/components/Common/FactGrid/FactGrid";
 import { DueIcon } from "@/components/Dues/DueRow";
-import { amountText, canComplete, dueLook, dueText } from "@/components/Dues/dueHelpers";
+import { amountText, dueLook, dueText } from "@/components/Dues/dueHelpers";
 import { categoryLook } from "@/components/Recurring/recurringHelpers";
 import type { RecurringTab } from "@/components/Recurring/recurringHelpers";
+import RecurringHistory from "@/components/Recurring/RecurringHistory/RecurringHistory";
 import { REPEAT_OPTIONS } from "@/constants/dues";
-import { formatDateOnly, isDateOnly } from "@/helpers/dates";
-import { validateMoneyInput } from "@/helpers/money";
+import { PATHS } from "@/constants/path";
+import { formatDateOnly } from "@/helpers/dates";
 import { ordinal } from "@/sdk/finance/recurring";
-import { canReopen } from "@/services/finance/dues";
 import type { DueEntry } from "@/types/DueTypes";
 import type { RecurringItem } from "@/types/FinanceTypes";
 
 import styles from "@/components/Dues/DueDialogs.module.css";
 
 export type RecurringAction =
-  | { type: "complete"; amount?: number; paidOn: string }
-  | { type: "skip" }
-  | { type: "reopen" }
   | { type: "status"; status: RecurringTab }
   | { type: "edit" }
   | { type: "delete" };
 
 type Props = {
   item: RecurringItem;
-  /** Its overdue or next date on Dues. */
+  /** Its overdue or next date on Tasks. */
   entry: DueEntry;
   today: string;
   busy: boolean;
@@ -51,28 +45,9 @@ type Props = {
   onAction: (action: RecurringAction) => void;
 };
 
-/** Everything about one recurring item, and what can be done with it. Drawn like a Dues entry. */
+/** Everything about one recurring item: its settings and its history. Paying or skipping it is done on Tasks. */
 const RecurringDetailDialog = ({ item, entry, today, busy, error, onClose, onAction }: Props) => {
-  const [amount, setAmount] = useState(entry.amount === null ? "" : String(entry.amount / 100));
-  const [paidOn, setPaidOn] = useState(today);
-  const [errors, setErrors] = useState<{ amount?: string; paidOn?: string }>({});
-
   const isActive = item.status === "active";
-  const isOpen = isActive && canComplete(entry);
-  const canTakeBack = isActive && canReopen(entry);
-
-  const complete = () => {
-    const money = validateMoneyInput(amount);
-    const next = {
-      ...(money.error ? { amount: money.error } : {}),
-      ...(isDateOnly(paidOn) ? {} : { paidOn: "Choose the date it was paid." }),
-    };
-    setErrors(next);
-    if (Object.keys(next).length === 0) {
-      onAction({ type: "complete", amount: money.paise, paidOn });
-    }
-  };
-
   const facts: Fact[] = [
     ...(isActive
       ? [
@@ -120,36 +95,9 @@ const RecurringDetailDialog = ({ item, entry, today, busy, error, onClose, onAct
           {!isActive && (
             <p className={styles.hint}>
               {item.status === "paused"
-                ? "While it is paused, it is not on Dues and sends no alerts. Nothing from the pause is overdue once you resume it."
-                : "It is no longer on Dues. What you paid stays there, and you can start it again."}
+                ? "While it is paused, it is not on Tasks and sends no alerts. Nothing from the pause is overdue once you resume it."
+                : "It is no longer on Tasks. What you paid stays there, and you can start it again."}
             </p>
-          )}
-
-          {isOpen && (
-            <div className={styles.pair}>
-              <TextField
-                fullWidth
-                type="number"
-                label="Amount paid"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-                error={!!errors.amount}
-                helperText={errors.amount}
-                disabled={busy}
-                startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
-                step="0.01"
-                min={0}
-              />
-              <DateField
-                fullWidth
-                label="Paid on"
-                value={paidOn}
-                onValueChange={setPaidOn}
-                error={!!errors.paidOn}
-                helperText={errors.paidOn}
-                disabled={busy}
-              />
-            </div>
           )}
 
           <div className={styles.more}>
@@ -195,54 +143,27 @@ const RecurringDetailDialog = ({ item, entry, today, busy, error, onClose, onAct
               Delete
             </ActionButton>
           </div>
+          <RecurringHistory itemId={item.id} />
         </div>
       </DialogContent>
 
-      {(isOpen || canTakeBack || !isActive) && (
-        <DialogActions>
-          {!isActive && (
-            <ActionButton
-              variant="solid"
-              startIcon={<PlayOutlinedIcon />}
-              loading={busy}
-              disabled={busy}
-              onClick={() => onAction({ type: "status", status: "active" })}
-            >
-              {item.status === "paused" ? "Resume" : "Start again"}
-            </ActionButton>
-          )}
-          {canTakeBack && (
-            <ActionButton
-              variant="outline"
-              loading={busy}
-              disabled={busy}
-              onClick={() => onAction({ type: "reopen" })}
-            >
-              {entry.status === "skipped" ? "Undo skip" : "Mark as not done"}
-            </ActionButton>
-          )}
-          {isOpen && (
-            <>
-              <ActionButton
-                variant="outline"
-                disabled={busy}
-                onClick={() => onAction({ type: "skip" })}
-              >
-                Skip this one
-              </ActionButton>
-              <ActionButton
-                variant="solid"
-                loading={busy}
-                disabled={busy}
-                onClick={complete}
-                data-testid="recurring-complete"
-              >
-                Mark paid
-              </ActionButton>
-            </>
-          )}
-        </DialogActions>
-      )}
+      <DialogActions>
+        {isActive ? (
+          <ActionButton variant="outline" as={Link} href={PATHS.TASKS}>
+            Open Tasks
+          </ActionButton>
+        ) : (
+          <ActionButton
+            variant="solid"
+            startIcon={<PlayOutlinedIcon />}
+            loading={busy}
+            disabled={busy}
+            onClick={() => onAction({ type: "status", status: "active" })}
+          >
+            {item.status === "paused" ? "Resume" : "Start again"}
+          </ActionButton>
+        )}
+      </DialogActions>
     </AppDialog>
   );
 };

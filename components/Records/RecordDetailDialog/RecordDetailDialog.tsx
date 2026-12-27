@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { ActionButton, DialogActions, DialogContent } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import type { RecordStat } from "@/components/Workspace/RecordCard";
 import { useBackToClose } from "@/hooks/Common/useBackToClose";
 
@@ -12,6 +14,9 @@ type Props = {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Its picture and main figure, as in its row. */
+  icon: ReactNode;
+  amount?: ReactNode;
   subtitle: ReactNode;
   stats: RecordStat[];
   onEdit: () => void;
@@ -19,24 +24,17 @@ type Props = {
 };
 
 /**
- * Every figure of one record, full screen on a phone. Each figure sits under its label, and
- * Edit and Delete stay pinned at the bottom.
+ * Every figure of one record, full screen on a phone. Its picture and figure lead, the rest are
+ * two in a row, and Edit and Delete stay pinned at the bottom.
  */
-const RecordDetailDialog = ({ open, onClose, title, subtitle, stats, onEdit, onDelete }: Props) => {
+const RecordDetailDialog = ({ open, onClose, title, icon, amount, subtitle, stats, onEdit, onDelete }: Props) => {
   useBackToClose(open, onClose);
 
   return (
     <AppDialog open={open} onClose={onClose} testId="record-detail-dialog" showCloseButton title={title}>
       <DialogContent className={styles.content}>
-        <p className={styles.subtitle}>{subtitle}</p>
-        <dl className={styles.list}>
-          {stats.map((stat) => (
-            <div className={styles.row} key={stat.label}>
-              <dt>{stat.label}</dt>
-              <dd>{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <DialogPreview icon={icon} title={subtitle} amount={amount} />
+        <FactGrid facts={stats} className={styles.facts} />
       </DialogContent>
       <DialogActions className={styles.footer}>
         <ActionButton variant="outline" onClick={onDelete} tone="danger" data-testid="record-detail-delete">

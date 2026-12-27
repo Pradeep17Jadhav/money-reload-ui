@@ -29,7 +29,7 @@ type Props<TItem> = {
   testId: string;
 };
 
-/** The records of a page on a phone, as on Dues. A row opens its details, with Edit and Delete. */
+/** The records of a page on a phone, as on Tasks. A row opens its details, with Edit and Delete. */
 const RecordPhoneList = <TItem,>({
   items,
   getId,
@@ -70,6 +70,8 @@ const RecordPhoneList = <TItem,>({
           open
           onClose={() => setOpenId(null)}
           title={record.title}
+          icon={record.icon}
+          amount={record.amount}
           subtitle={record.subtitle}
           stats={record.details}
           onEdit={leaveFor(onEdit)}

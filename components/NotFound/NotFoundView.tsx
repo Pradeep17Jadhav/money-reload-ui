@@ -31,7 +31,7 @@ const NotFoundView = () => {
           <>
             <ActionButton
               as={Link}
-              href={signedIn ? PATHS.PROFILE : PATHS.HOME_PAGE}
+              href={signedIn ? PATHS.OVERVIEW : PATHS.HOME_PAGE}
               variant="solid"
               size="lg"
             >

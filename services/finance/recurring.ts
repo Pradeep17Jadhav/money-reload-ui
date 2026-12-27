@@ -1,6 +1,7 @@
 import type { AuthedRequest } from "@/services/finance/records";
 import type {
   RecurringItem,
+  RecurringHistoryEntry,
   RecurringPayment,
   CreateRecurringItemPayload,
   UpdateRecurringItemPayload,
@@ -50,6 +51,9 @@ export const createRecurringPayment = async (
 
 export const removeRecurringPayment = (request: AuthedRequest, itemId: string, paymentId: string) =>
   request<void>(`/recurring-items/${itemId}/payments/${paymentId}`, { method: "DELETE" });
+
+export const getRecurringHistory = async (request: AuthedRequest, itemId: string) =>
+  (await request<{ items: RecurringHistoryEntry[] }>(`/recurring-items/${itemId}/history`)).items;
 
 export const listTags = (request: AuthedRequest, search?: string) => {
   const qs = search ? `?search=${encodeURIComponent(search)}` : "";

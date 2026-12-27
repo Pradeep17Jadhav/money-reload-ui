@@ -88,7 +88,7 @@ describe("route guards", () => {
 
       expect(screen.queryByText("The form")).not.toBeInTheDocument();
       expect(replace).toHaveBeenCalledTimes(1);
-      expect(replace).toHaveBeenCalledWith("/profile");
+      expect(replace).toHaveBeenCalledWith("/overview");
     });
   });
 });

@@ -281,7 +281,7 @@ describe("AppBar", () => {
         "/income",
         "/expenses",
         "/goals",
-        "/profile",
+        "/overview",
       ]) {
         expect(toolbarLinks()).not.toContain(path);
       }
@@ -309,7 +309,7 @@ describe("AppBar", () => {
         "/income",
         "/expenses",
         "/goals",
-        "/profile",
+        "/overview",
       ]) {
         expect(toolsPanelHrefs).not.toContain(path);
       }
@@ -326,7 +326,7 @@ describe("AppBar", () => {
         "/income",
         "/expenses",
         "/goals",
-        "/profile",
+        "/overview",
       ]) {
         expect(toolbarLinks()).not.toContain(path);
       }

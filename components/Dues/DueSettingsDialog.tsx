@@ -13,7 +13,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** The Dues settings by themselves, for an item that has no form to put them in. */
+/** The Tasks settings by themselves, for an item that has no form to put them in. */
 const DueSettingsDialog = ({ title, form, sourceId, onClose }: Props) => {
   const [isSaving, setIsSaving] = useState(false);
   const { open, status } = form;

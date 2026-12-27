@@ -54,6 +54,8 @@ type FieldBase = {
   enabledWhen?: { name: string };
   /** Consecutive fields sharing the same rowGroup are rendered on one horizontal row. */
   rowGroup?: string;
+  /** Optional and seldom filled in, so it waits under "more options" at the end of the form. */
+  isExtra?: boolean;
 };
 
 export type TextFieldConfig = FieldBase & {

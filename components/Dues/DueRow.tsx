@@ -15,9 +15,10 @@ import styles from "./DueRow.module.css";
 type Props = {
   entry: DueEntry;
   today: string;
-  busy: boolean;
+  busy?: boolean;
   onOpen: (entry: DueEntry) => void;
-  onComplete: (entry: DueEntry) => void;
+  /** Left out where the list is only read: the row then has no tick. */
+  onComplete?: (entry: DueEntry) => void;
 };
 
 /** The picture of an entry: the bank of a card, the logo of a subscription, or its icon. */
@@ -69,7 +70,7 @@ const DueRow = ({ entry, today, busy, onOpen, onComplete }: Props) => {
       onOpen={() => onOpen(entry)}
       testId="due-row"
       trailing={
-        canCompleteNow(entry, today) ? (
+        onComplete === undefined ? undefined : canCompleteNow(entry, today) ? (
           entry.source === "card_statement" ? (
             <IconButton
               aria-label={`Add bill: ${entry.title}`}

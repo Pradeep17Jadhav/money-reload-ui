@@ -35,7 +35,7 @@ const SideDrawer = () => {
           <div className={styles.brand}>
             <BrandMark
               tone="onDark"
-              href={PATHS.PROFILE}
+              href={PATHS.OVERVIEW}
               iconOnly={collapsed}
             />
           </div>

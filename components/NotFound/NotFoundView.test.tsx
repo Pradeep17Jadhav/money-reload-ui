@@ -10,7 +10,7 @@ jest.mock("@/components/CommandPalette/SearchTrigger", () => ({
 
 describe("NotFoundView", () => {
   it.each([
-    ["authenticated", "/profile"],
+    ["authenticated", "/overview"],
     ["unauthenticated", "/"],
     ["initialising", "/"],
   ])("offers a way out that fits the visitor (%s)", (status, href) => {

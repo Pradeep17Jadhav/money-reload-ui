@@ -12,11 +12,11 @@ const EMPTY: DueSettings = { alerts: null, color: null, category: null };
 
 type Status = "ready" | "loading" | "failed";
 
-/** What a form needs to edit the Dues settings of the record it saves. */
+/** What a form needs to edit the Tasks settings of the record it saves. */
 export type DueSettingsForm = ReturnType<typeof useDueSettings>;
 
 /**
- * The Dues settings (category, colour, alerts) inside the edit form of an item. They are a record
+ * The Tasks settings (category, colour, alerts) inside the edit form of an item. They are a record
  * of their own, saved after the item, which has to exist first.
  */
 export const useDueSettings = (source: DueSource) => {
@@ -91,7 +91,7 @@ export const useDueSettings = (source: DueSource) => {
         );
         message = problem && `Saved. ${problem}`;
       } catch {
-        message = "The item is saved, but its Dues settings are not. Edit it to set them again.";
+        message = "The item is saved, but its Tasks settings are not. Edit it to set them again.";
       }
       setNotice(message);
 

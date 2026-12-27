@@ -11,7 +11,8 @@ import classnames from "classnames";
 import { ActionButton, IconButton } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
-import { FieldGroup } from "@/components/Records/Field/Field";
+import RecordForm from "@/components/Records/RecordForm/RecordForm";
+import { cardPreview } from "@/components/Records/recordPreviews";
 import SummaryTiles from "@/components/Records/SummaryTiles/SummaryTiles";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import BankLogo from "@/components/Cards/BankLogo";
@@ -281,8 +282,6 @@ const CardsPage = ({ kind }: { kind: CardKind }) => {
   const {
     mode,
     values,
-    visibleFields,
-    errors,
     banner,
     isSubmitting,
     isDialogOpen,
@@ -344,21 +343,10 @@ const CardsPage = ({ kind }: { kind: CardKind }) => {
           void screen.submit();
         }}
       >
-        <form
-          id="record-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void screen.submit();
-          }}
-        >
-          <FieldGroup
-            fields={visibleFields}
-            values={values}
-            errors={errors}
-            onChange={screen.handleChange}
-            onBlur={screen.handleBlur}
-          />
-        </form>
+        <RecordForm
+          screen={screen}
+          preview={cardPreview(values, bankNameById.get(String(values.bankId)))}
+        />
       </RecordDialog>
 
       {kind === "credit" ? (

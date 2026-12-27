@@ -1,55 +1,9 @@
-.field {
-    margin-bottom: var(--space-4);
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-}
-
-/* Derived figures live in a panel, never in disabled inputs the user cannot edit. */
-.derived {
-    margin: var(--space-1) 0 var(--space-5);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background-color: var(--surface-muted);
-}
-
-.derivedTitle {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--foreground-caption);
-}
-
-.helper {
-    margin: var(--space-2) 0 0;
-    font-size: var(--text-sm);
-    line-height: var(--leading-normal);
-    color: var(--foreground-secondary);
-}
-
 .error {
     margin: var(--space-1) var(--space-1) 0;
     font-size: var(--text-sm);
     color: var(--loss);
 }
 
-@media (max-width: 600px) {
-    .grid {
-        grid-template-columns: 1fr;
-    }
-
-}
-
 .actions {
     composes: actions from "../../Common/DialogStyles/DialogStyles.module.css";
-}
-
-.spaced {
-    margin-top: 16px;
 }

@@ -67,13 +67,13 @@ export const buildLoanFields = (
   { kind: "number", name: "tenureMonths", label: "tenure (months)", min: 1, max: 600 },
   {
     kind: "money",
-    name: "undisbursedAmount",
+    name: "undisbursedAmount", isExtra: true,
     label: "undisbursed amount",
   },
-  { kind: "select", name: "status", label: "status", options: LOAN_STATUS_OPTIONS },
-  { kind: "text", name: "purpose", label: "purpose", maxLength: 300 },
-  { kind: "text", name: "reference", label: "reference", maxLength: 60 },
-  { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
+  { kind: "select", name: "status", isExtra: true, label: "status", options: LOAN_STATUS_OPTIONS },
+  { kind: "text", name: "purpose", isExtra: true, label: "purpose", maxLength: 300 },
+  { kind: "text", name: "reference", isExtra: true, label: "reference", maxLength: 60 },
+  { kind: "text", name: "notes", isExtra: true, label: "notes", maxLength: 2000, multiline: true },
 ];
 
 export const LOAN_FIELDS: FieldConfig[] = buildLoanFields();

@@ -53,7 +53,7 @@ describe("isActivePath", () => {
 
 describe("APP_NAV_PAGES", () => {
   it("starts with the overview and leaves the general pages to the footer", () => {
-    expect(APP_NAV_PAGES[0].to).toBe(PATHS.PROFILE);
+    expect(APP_NAV_PAGES[0].to).toBe(PATHS.OVERVIEW);
     expect(APP_NAV_PAGES.some((page) => page.group === "General")).toBe(false);
   });
 

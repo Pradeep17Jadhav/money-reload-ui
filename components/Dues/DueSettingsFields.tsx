@@ -36,7 +36,7 @@ type Props = {
   disabled?: boolean;
 };
 
-/** How an item looks on Dues and when it is announced: category, colour and Telegram alerts. */
+/** How an item looks on Tasks and when it is announced: category, colour and Telegram alerts. */
 const DueSettingsFields = ({
   source,
   value,
@@ -50,7 +50,7 @@ const DueSettingsFields = ({
     {CATEGORISED_SOURCES.includes(source) && (
       <SelectField
         fullWidth
-        label="Category on Dues"
+        label="Category on Tasks"
         value={value.category ?? ""}
         onValueChange={(next) =>
           onChange({ ...value, category: (next || null) as ReminderCategory | null })
@@ -61,7 +61,7 @@ const DueSettingsFields = ({
       />
     )}
     <div className={styles.colors}>
-      <span className={styles.colorsLabel}>Colour on Dues</span>
+      <span className={styles.colorsLabel}>Colour on Tasks</span>
       <ColorPicker
         inline
         swatchesOnly

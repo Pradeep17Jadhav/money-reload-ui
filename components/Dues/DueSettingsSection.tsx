@@ -10,16 +10,16 @@ type Props = {
   form: DueSettingsForm;
   isEvent?: boolean;
   disabled?: boolean;
-  /** Why the item is not on Dues yet, if it is not. */
+  /** Why the item is not on Tasks yet, if it is not. */
   hint?: string;
   /** The only thing in its dialog, whose title already names it. */
   isAlone?: boolean;
 };
 
-/** The Dues settings as a section at the end of an item's own form. */
+/** The Tasks settings as a section at the end of an item's own form. */
 const DueSettingsSection = ({ form, isEvent, disabled, hint, isAlone }: Props) => (
-  <section className={isAlone ? undefined : styles.section} aria-label="Dues calendar and alerts">
-    {!isAlone && <h3 className={styles.sectionTitle}>Dues calendar and alerts</h3>}
+  <section className={isAlone ? undefined : styles.section} aria-label="Tasks calendar and alerts">
+    {!isAlone && <h3 className={styles.sectionTitle}>Tasks calendar and alerts</h3>}
     {hint && <p className={styles.hint}>{hint}</p>}
     {form.status === "failed" ? (
       <p className={styles.hint} role="alert">

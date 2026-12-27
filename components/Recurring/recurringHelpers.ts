@@ -36,8 +36,8 @@ export const categoryLook = (tagId: string | null, subtagId: string | null) => {
 };
 
 /**
- * An item as the Dues entry it stands for: its oldest overdue one, or else its next one. Dues knows
- * the colour and what is overdue; what is further ahead than Dues looks comes from the item.
+ * An item as the Tasks entry it stands for: its oldest overdue one, or else its next one. Tasks knows
+ * the colour and what is overdue; what is further ahead than Tasks looks comes from the item.
  */
 export const entryOf = (item: RecurringItem, dues: DueEntry[], today: string): DueEntry => {
   const own = dues.filter(({ source, sourceId }) => source === "recurring" && sourceId === item.id);

@@ -11,7 +11,9 @@ import type { MultiFilter } from "@/components/Records/RecordToolbar/RecordToolb
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import SummaryTiles from "@/components/Records/SummaryTiles/SummaryTiles";
 import type { SummaryTile } from "@/components/Records/SummaryTiles/SummaryTiles";
-import { FieldGroup } from "@/components/Records/Field/Field";
+import RecordForm from "@/components/Records/RecordForm/RecordForm";
+import type { DialogPreviewProps } from "@/components/Common/AppDialog/DialogPreview";
+import type { FormValues } from "@/types/RecordFormTypes";
 import type { RecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import type { RecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useExpandingSheet } from "@/hooks/Common/useExpandingSheet";
@@ -56,11 +58,15 @@ export type RecordsPageProps<TItem> = {
   phoneRecord?: (item: TItem) => Omit<PhoneRecord, "details">;
   /**
    * On a phone the title is left out, and the toolbar and the list become a sheet under the
-   * summary, which a swipe up lifts over the page, as on Dues. Tablets and desktops are unchanged.
+   * summary, which a swipe up lifts over the page, as on Tasks. Tablets and desktops are unchanged.
    */
   phoneSheet?: boolean;
-  /** Rendered after the fields of the create and edit form. */
+  /** What the head of the create and edit form shows for the values typed so far. */
+  formPreview?: (values: FormValues) => DialogPreviewProps;
+  /** The Tasks settings, at the end of the create and edit form. */
   formExtra?: React.ReactNode;
+  /** Something in `formExtra` is wrong, so it has to be in view. */
+  hasFormExtraError?: boolean;
   monthYearFilter?: {
     month: number;
     year: number;
@@ -103,7 +109,9 @@ const RecordsPage = <TItem,>({
   tableHeader,
   phoneRecord,
   phoneSheet = false,
+  formPreview,
   formExtra,
+  hasFormExtraError,
   monthYearFilter,
   submitLabel,
   editSubmitLabel,
@@ -125,8 +133,6 @@ const RecordsPage = <TItem,>({
   const {
     mode,
     values,
-    visibleFields,
-    errors,
     banner,
     isSubmitting,
     isDialogOpen,
@@ -222,6 +228,8 @@ const RecordsPage = <TItem,>({
                 // The first column is the name, which is the title of the details.
                 details: columns
                   .slice(1)
+                  // The amount leads the details already.
+                  .filter(({ header }) => header.toLowerCase() !== "amount")
                   .map((column) => ({ label: column.header, value: column.render(item) }))
                   .filter(({ value }) => value !== "-"),
               })}
@@ -271,7 +279,7 @@ const RecordsPage = <TItem,>({
               />
             </div>
 
-            {/* Outside of the sheet, so it stays where it is while the sheet moves, as on Dues. */}
+            {/* Outside of the sheet, so it stays where it is while the sheet moves, as on Tasks. */}
             <div data-page-actions="">
               <AddButton onClick={screen.openCreate}>{addLabel}</AddButton>
             </div>
@@ -329,22 +337,13 @@ const RecordsPage = <TItem,>({
           void screen.submit();
         }}
       >
-        <form
-          id="record-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void screen.submit();
-          }}
-        >
-          <FieldGroup
-            fields={visibleFields}
-            values={values}
-            errors={errors}
-            onChange={screen.handleChange}
-            onBlur={screen.handleBlur}
-          />
-          {formExtra}
-        </form>
+        <RecordForm
+          screen={screen}
+          preview={formPreview?.(values)}
+          extra={formExtra}
+          extraLabels={["colour", "alerts"]}
+          hasExtraError={hasFormExtraError}
+        />
       </RecordDialog>
 
       <ConfirmDialog

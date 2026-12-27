@@ -11,6 +11,8 @@ import {
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import PersonIcon from "uireload/icons/PersonOutlined";
 import AuthField from "@/components/AuthField/AuthField";
 import AuthSubmitButton from "@/components/AuthPanel/AuthSubmitButton";
 import { useAuth } from "@/contexts/authContext";
@@ -27,6 +29,7 @@ import {
 import { Gender } from "@/types/AuthTypes";
 import type { AuthUser } from "@/types/AuthTypes";
 
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 import styles from "./EditProfileDialog.module.css";
 
 type Props = {
@@ -95,7 +98,7 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
       country: validateCountry(values.country),
       gender: validateGender(values.gender as Gender | ""),
     }),
-    [values]
+    [values],
   );
   const isValid = !hasErrors(validation);
 
@@ -150,23 +153,23 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
         setIsSaving(false);
       }
     },
-    [authorisedRequest, isSaving, onClose, onSaved, validation, values]
+    [authorisedRequest, isSaving, onClose, onSaved, validation, values],
   );
 
   return (
     <>
-      <AppDialog
-        open={open}
-        onClose={isSaving ? undefined : onClose}
-        size="xs"
-        busy={isSaving}
-      >
+      <AppDialog open={open} onClose={isSaving ? undefined : onClose} size="xs" busy={isSaving}>
         <form onSubmit={handleSubmit} noValidate aria-busy={isSaving}>
           <DialogTitle>Edit profile</DialogTitle>
           <DialogContent>
-          <DialogBanner message={banner} testId="edit-profile-banner" />
+            <DialogBanner message={banner} testId="edit-profile-banner" />
 
-          <div className={styles.fields}>
+            <div className={styles.fields}>
+              <DialogPreview
+                icon={<PersonIcon size="1.5rem" aria-hidden="true" />}
+                title={`${values.firstName} ${values.lastName}`.trim() || "Your profile"}
+                subtitle={values.email}
+              />
               <AuthField
                 id="edit-username"
                 label="username"
@@ -185,70 +188,70 @@ const EditProfileDialog = ({ open, user, onClose, onSaved }: Props) => {
                 type="email"
                 autoComplete="email"
               />
-              <AuthField
-                id="edit-first-name"
-                label="first name"
-                value={values.firstName}
-                onChange={(value) => setField("firstName", value)}
-                error={visibleError("firstName")}
-                autoComplete="given-name"
-              />
-              <AuthField
-                id="edit-last-name"
-                label="last name"
-                value={values.lastName}
-                onChange={(value) => setField("lastName", value)}
-                error={visibleError("lastName")}
-                autoComplete="family-name"
-              />
+              <div className={formStyles.pair}>
+                <AuthField
+                  id="edit-first-name"
+                  label="first name"
+                  value={values.firstName}
+                  onChange={(value) => setField("firstName", value)}
+                  error={visibleError("firstName")}
+                  autoComplete="given-name"
+                />
+                <AuthField
+                  id="edit-last-name"
+                  label="last name"
+                  value={values.lastName}
+                  onChange={(value) => setField("lastName", value)}
+                  error={visibleError("lastName")}
+                  autoComplete="family-name"
+                />
+              </div>
 
-              <SelectField
-                id="edit-country"
-                fullWidth
-                label="country"
-                value={values.country}
-                onValueChange={(value) => setField("country", value)}
-                error={!!visibleError("country")}
-                helperText={visibleError("country")}
-                reserveHelperSpace
-                options={COUNTRIES.map((country) => ({
-                  value: country.code,
-                  label: country.name,
-                }))}
-              />
+              <div className={formStyles.pair}>
+                <SelectField
+                  id="edit-country"
+                  fullWidth
+                  label="country"
+                  value={values.country}
+                  onValueChange={(value) => setField("country", value)}
+                  error={!!visibleError("country")}
+                  helperText={visibleError("country")}
+                  reserveHelperSpace
+                  options={COUNTRIES.map((country) => ({
+                    value: country.code,
+                    label: country.name,
+                  }))}
+                />
 
-              <SelectField
-                id="edit-gender"
-                fullWidth
-                label="gender"
-                value={values.gender}
-                onValueChange={(value) => setField("gender", value)}
-                error={!!visibleError("gender")}
-                helperText={visibleError("gender")}
-                reserveHelperSpace
-                options={Object.values(Gender).map((gender) => ({
-                  value: gender,
-                  label: gender.charAt(0).toUpperCase() + gender.slice(1),
-                }))}
-              />
+                <SelectField
+                  id="edit-gender"
+                  fullWidth
+                  label="gender"
+                  value={values.gender}
+                  onValueChange={(value) => setField("gender", value)}
+                  error={!!visibleError("gender")}
+                  helperText={visibleError("gender")}
+                  reserveHelperSpace
+                  options={Object.values(Gender).map((gender) => ({
+                    value: gender,
+                    label: gender.charAt(0).toUpperCase() + gender.slice(1),
+                  }))}
+                />
+              </div>
             </div>
-        </DialogContent>
+          </DialogContent>
 
-        <DialogActions className={styles.actions}>
-          <ActionButton
-            variant="outline"
-            onClick={onClose}
-            disabled={isSaving}
-            data-testid="edit-profile-cancel"
-          >
-            Cancel
-          </ActionButton>
-          <AuthSubmitButton
-            label="save profile"
-            isSubmitting={isSaving}
-            disabled={!isValid}
-          />
-        </DialogActions>
+          <DialogActions className={styles.actions}>
+            <ActionButton
+              variant="outline"
+              onClick={onClose}
+              disabled={isSaving}
+              data-testid="edit-profile-cancel"
+            >
+              Cancel
+            </ActionButton>
+            <AuthSubmitButton label="save profile" isSubmitting={isSaving} disabled={!isValid} />
+          </DialogActions>
         </form>
       </AppDialog>
 

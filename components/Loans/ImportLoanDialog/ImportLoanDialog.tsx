@@ -1,6 +1,5 @@
 "use client";
 
-import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActionButton,
@@ -11,26 +10,28 @@ import {
   Spinner,
   TextField,
 } from "@/components/Elements";
+import BankIcon from "uireload/icons/BankOutlined";
+import BankLogo from "@/components/Cards/BankLogo";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import MoreOptions from "@/components/Common/AppDialog/MoreOptions";
 import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
 import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
-import { formatPercent } from "@/helpers/money";
+import { formatPaise, formatPercent } from "@/helpers/money";
 import { getCalculationsByIds, listCalculations } from "@/services/loan/calculations";
 import { createLoan, listLoans, updateLoan } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { projectLoanCalculation } from "@/components/Loans/helpers/loanProjection";
 import type { LoanProjection } from "@/components/Loans/helpers/loanProjection";
-import {
-  LOAN_STATUS_OPTIONS,
-  LOAN_TYPE_OPTIONS,
-} from "@/constants/records";
+import { LOAN_STATUS_OPTIONS, LOAN_TYPE_OPTIONS } from "@/constants/records";
 import { InterestType, LoanStatus, LoanType } from "@/types/FinanceTypes";
 import type { Loan } from "@/types/FinanceTypes";
 import type { SavedLoanCalculation } from "@/types/Loan/CalculationTypes";
 
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 import styles from "./ImportLoanDialog.module.css";
 
 /**
@@ -139,7 +140,7 @@ const takenCalculationIds = (loans: Loan[]): Set<string> =>
   new Set(
     loans
       .map((loan) => loan.loanCalculationId)
-      .filter((id): id is string => typeof id === "string" && id.length > 0)
+      .filter((id): id is string => typeof id === "string" && id.length > 0),
   );
 
 const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
@@ -183,12 +184,10 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
             notes: loan.notes ?? "",
             // Rupees, because that is what the box holds.
             undisbursedAmount:
-              loan.undisbursedAmount === null
-                ? ""
-                : String(loan.undisbursedAmount / 100),
+              loan.undisbursedAmount === null ? "" : String(loan.undisbursedAmount / 100),
             emiDay: loan.emiDay === null ? "" : String(loan.emiDay),
           }
-        : DEFAULT_VALUES
+        : DEFAULT_VALUES,
     );
     setErrors({});
     setBanner(null);
@@ -222,9 +221,7 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
          */
         if (isEditing) {
           const result = Object.values(
-            await getCalculationsByIds(authorisedRequest, [
-              loan?.loanCalculationId ?? "",
-            ])
+            await getCalculationsByIds(authorisedRequest, [loan?.loanCalculationId ?? ""]),
           );
 
           if (cancelled) {
@@ -274,20 +271,20 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
    */
   const available = useMemo(
     () => calculations.filter((entry) => !importedIds.has(entry.id)),
-    [calculations, importedIds]
+    [calculations, importedIds],
   );
 
   const selected = useMemo(
     () =>
       isEditing
-        ? calculations[0] ?? null
-        : available.find((entry) => entry.id === selectedId) ?? null,
-    [available, calculations, isEditing, selectedId]
+        ? (calculations[0] ?? null)
+        : (available.find((entry) => entry.id === selectedId) ?? null),
+    [available, calculations, isEditing, selectedId],
   );
 
   const projection = useMemo(
     () => (selected ? projectLoanCalculation(selected) : null),
-    [selected]
+    [selected],
   );
 
   const handleSelect = useCallback(
@@ -301,13 +298,11 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
       if (calculation) {
         setValues((current) => ({
           ...current,
-          loanType:
-            LOAN_TYPE_BY_CALCULATION_TYPE[calculation.calculationType] ??
-            current.loanType,
+          loanType: LOAN_TYPE_BY_CALCULATION_TYPE[calculation.calculationType] ?? current.loanType,
         }));
       }
     },
-    [available]
+    [available],
   );
 
   const handleChange = useCallback((field: TypedField, value: string) => {
@@ -420,231 +415,233 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
 
   return (
     <>
-    <DueSettingsNotice form={dues} />
-    <AppDialog
-      open={open}
-      onClose={onClose}
-      testId="import-loan-dialog"
-      busy={isSaving}
-    >
-      <DialogTitle>
-        {isEditing ? "Edit imported loan" : "Import loan from a saved calculation"}
-      </DialogTitle>
+      <DueSettingsNotice form={dues} />
+      <AppDialog open={open} onClose={onClose} testId="import-loan-dialog" busy={isSaving}>
+        <DialogTitle>
+          {isEditing ? "Edit imported loan" : "Import loan from a saved calculation"}
+        </DialogTitle>
 
-      <DialogContent>
-        <DialogBanner message={banner} testId="import-loan-banner" />
+        <DialogContent>
+          <DialogBanner message={banner} testId="import-loan-banner" />
+          <div className={formStyles.stack}>
+            {/*
+             * The calculation dropdown only exists when importing. On an edit the scenario is
+             * already attached, and swapping it for a different one is a different operation —
+             * it would silently re-point every figure on the loan, which is not something to do
+             * by accident while renaming it.
+             */}
+            {!isEditing && (
+              <div>
+                <SelectField
+                  id="import-calculation"
+                  label="Saved calculation"
+                  fullWidth
+                  error={!!listError}
+                  value={selectedId}
+                  onValueChange={handleSelect}
+                  disabled={isLoadingList || available.length === 0}
+                  data-testid="import-calculation-select"
+                  options={available.map((calculation) => ({
+                    value: calculation.id,
+                    label: calculation.name,
+                  }))}
+                />
+                {listError && (
+                  <p className={styles.error} role="alert">
+                    {listError}
+                  </p>
+                )}
+                {!isLoadingList && !listError && available.length === 0 && (
+                  <p className={formStyles.hint}>
+                    {calculations.length > 0
+                      ? "Every saved calculation has already been imported as a loan."
+                      : "No saved calculations yet. Save one from a loan calculator first."}
+                  </p>
+                )}
+              </div>
+            )}
 
-        {/*
-          * The calculation dropdown only exists when importing. On an edit the scenario is
-          * already attached, and swapping it for a different one is a different operation —
-          * it would silently re-point every figure on the loan, which is not something to do
-          * by accident while renaming it.
-          */}
-        {!isEditing && (
-          <div className={styles.field}>
-            <div>
-              <SelectField
-                id="import-calculation"
-                label="Saved calculation"
-                fullWidth
-                error={!!listError}
-                value={selectedId}
-                onValueChange={handleSelect}
-                disabled={isLoadingList || available.length === 0}
-                data-testid="import-calculation-select"
-                options={available.map((calculation) => ({
-                  value: calculation.id,
-                  label: calculation.name,
-                }))}
+            {isLoadingList && (
+              <p className={formStyles.hint} role="status">
+                <Spinner size={14} /> Loading saved calculations
+              </p>
+            )}
+
+            {projection && (
+              <DialogPreview
+                testId="import-derived"
+                icon={
+                  values.lender.trim() ? (
+                    <BankLogo bankName={values.lender} size={30} />
+                  ) : (
+                    <BankIcon size="1.5rem" aria-hidden="true" />
+                  )
+                }
+                title={values.title.trim() || selected?.name || "Imported loan"}
+                subtitle={`From the calculation, at ${projection.activeMonth.format("MMMM YYYY")}`}
+                facts={[
+                  { label: "Amount disbursed", value: formatPaise(projection.principal) },
+                  { label: "EMI", value: formatPaise(Math.round(projection.emi)) },
+                  { label: "Rate of interest", value: formatPercent(projection.interestRate) },
+                  { label: "Ends", value: projection.endMonth.format("MMM YYYY") },
+                  {
+                    label: "Tenure",
+                    value: `${Math.floor(projection.tenureMonths / 12)}y ${projection.tenureMonths % 12}m`,
+                  },
+                ]}
               />
-              {listError && (
-                <p className={styles.error} role="alert">
-                  {listError}
-                </p>
-              )}
-              {!isLoadingList && !listError && available.length === 0 && (
-                <p className={styles.helper}>
-                  {calculations.length > 0
-                    ? "Every saved calculation has already been imported as a loan."
-                    : "No saved calculations yet. Save one from a loan calculator first."}
-                </p>
-              )}
+            )}
+
+            {/*
+             * The calculation behind an edited loan could not be read — deleted, or belonging to
+             * somebody else. Said plainly rather than left as an absent panel, because the loan
+             * still works: its own fields are editable and saving them does not touch the link.
+             */}
+            {isEditing && !isLoadingList && !listError && !projection && (
+              <DialogBanner
+                severity="warning"
+                testId="import-calculation-missing"
+                message="The saved calculation behind this loan could not be read, so its figures are not shown. You can still edit the details below."
+              />
+            )}
+
+            <TextField
+              fullWidth
+              label="Title"
+              required
+              value={values.title}
+              onChange={(event) => handleChange("title", event.target.value)}
+              error={!!errors.title}
+              helperText={errors.title}
+              reserveHelperSpace
+              disabled={isSaving}
+              data-testid="import-title"
+            />
+            <TextField
+              fullWidth
+              label="Lender"
+              required
+              value={values.lender}
+              onChange={(event) => handleChange("lender", event.target.value)}
+              error={!!errors.lender}
+              helperText={errors.lender}
+              reserveHelperSpace
+              disabled={isSaving}
+              data-testid="import-lender"
+            />
+            <div className={formStyles.pair}>
+              <SelectField
+                fullWidth
+                label="Loan type"
+                value={values.loanType}
+                onValueChange={(value) => handleChange("loanType", value)}
+                disabled={isSaving}
+                data-testid="import-loan-type"
+                options={LOAN_TYPE_OPTIONS}
+              />
+              <TextField
+                fullWidth
+                type="number"
+                label="EMI day"
+                value={values.emiDay}
+                onChange={(event) => handleChange("emiDay", event.target.value)}
+                error={!!errors.emiDay}
+                helperText={errors.emiDay ?? "Set to add this loan's EMI as an expense each month."}
+                disabled={isSaving}
+                data-testid="import-emi-day"
+                min={1}
+                max={28}
+                step={1}
+              />
             </div>
+            <MoreOptions
+              label="Status, purpose, notes and alerts"
+              hasError={Object.keys(dues.errors).length > 0}
+            >
+              <div className={formStyles.pair}>
+                <SelectField
+                  fullWidth
+                  label="Status"
+                  value={values.status}
+                  onValueChange={(value) => handleChange("status", value)}
+                  disabled={isSaving}
+                  data-testid="import-status"
+                  options={LOAN_STATUS_OPTIONS}
+                />
+                <TextField
+                  fullWidth
+                  label="Undisbursed amount"
+                  value={values.undisbursedAmount}
+                  onChange={(event) => handleChange("undisbursedAmount", event.target.value)}
+                  disabled={isSaving}
+                  data-testid="import-undisbursed"
+                  inputMode="decimal"
+                />
+              </div>
+              <TextField
+                fullWidth
+                label="Reference"
+                value={values.reference}
+                onChange={(event) => handleChange("reference", event.target.value)}
+                disabled={isSaving}
+                data-testid="import-reference"
+              />
+              <TextField
+                fullWidth
+                label="Purpose"
+                value={values.purpose}
+                onChange={(event) => handleChange("purpose", event.target.value)}
+                disabled={isSaving}
+                data-testid="import-purpose"
+              />
+              <TextField
+                fullWidth
+                multiline
+                minRows={2}
+                label="Notes"
+                value={values.notes}
+                onChange={(event) => handleChange("notes", event.target.value)}
+                disabled={isSaving}
+                data-testid="import-notes"
+              />
+              <DueSettingsSection
+                form={dues}
+                disabled={isSaving}
+                hint={
+                  values.emiDay ? undefined : "The EMI is on Tasks once this loan has an EMI date."
+                }
+              />
+            </MoreOptions>
           </div>
-        )}
+        </DialogContent>
 
-        {isLoadingList && (
-          <p className={styles.helper} role="status">
-            <Spinner size={14} /> Loading saved calculations
-          </p>
-        )}
-
-        {projection && (
-          <div className={styles.derived} data-testid="import-derived">
-            <p className={styles.derivedTitle}>
-              From the calculation, at {projection.activeMonth.format("MMMM YYYY")}
-            </p>
-            <FactGrid facts={[{ label: "Amount disbursed", value: (projection.principal / 100).toLocaleString("en-IN") }, { label: "Rate of interest", value: formatPercent(projection.interestRate) }, { label: "EMI", value: Math.round(projection.emi / 100).toLocaleString("en-IN") }, { label: "Ends", value: projection.endMonth.format("MMM YYYY") }, { label: "Tenure", value: <>{Math.floor(projection.tenureMonths / 12)}y{" "}
-                  {projection.tenureMonths % 12}m</> }]} />
-          </div>
-        )}
-
-        {/*
-          * The calculation behind an edited loan could not be read — deleted, or belonging to
-          * somebody else. Said plainly rather than left as an absent panel, because the loan
-          * still works: its own fields are editable and saving them does not touch the link.
-          */}
-        {isEditing && !isLoadingList && !listError && !projection && (
-          <DialogBanner
-            severity="warning"
-            testId="import-calculation-missing"
-            message="The saved calculation behind this loan could not be read, so its figures are not shown. You can still edit the details below."
-          />
-        )}
-
-        <div className={styles.grid}>
-          <TextField
-            fullWidth
-            label="Title"
-            required
-            value={values.title}
-            onChange={(event) => handleChange("title", event.target.value)}
-            error={!!errors.title}
-            helperText={errors.title}
-            reserveHelperSpace
+        <DialogActions className={styles.actions}>
+          <ActionButton
+            variant="outline"
+            onClick={onClose}
             disabled={isSaving}
-            data-testid="import-title"
-          />
-
-          <TextField
-            fullWidth
-            label="Lender"
-            required
-            value={values.lender}
-            onChange={(event) => handleChange("lender", event.target.value)}
-            error={!!errors.lender}
-            helperText={errors.lender}
-            reserveHelperSpace
-            disabled={isSaving}
-            data-testid="import-lender"
-          />
-
-          <SelectField
-            fullWidth
-            label="Loan type"
-            value={values.loanType}
-            onValueChange={(value) => handleChange("loanType", value)}
-            disabled={isSaving}
-            data-testid="import-loan-type"
-            options={LOAN_TYPE_OPTIONS}
-          />
-
-          <SelectField
-            fullWidth
-            label="Status"
-            value={values.status}
-            onValueChange={(value) => handleChange("status", value)}
-            disabled={isSaving}
-            data-testid="import-status"
-            options={LOAN_STATUS_OPTIONS}
-          />
-
-          <TextField
-            fullWidth
-            label="Undisbursed amount"
-            value={values.undisbursedAmount}
-            onChange={(event) =>
-              handleChange("undisbursedAmount", event.target.value)
-            }
-            disabled={isSaving}
-            data-testid="import-undisbursed"
-            inputMode="decimal"
-          />
-
-          <TextField
-            fullWidth
-            type="number"
-            label="EMI date (day of month)"
-            value={values.emiDay}
-            onChange={(event) => handleChange("emiDay", event.target.value)}
-            error={!!errors.emiDay}
-            helperText={
-              errors.emiDay ??
-              "Set to add this loan's EMI as an expense each month."
-            }
-            disabled={isSaving}
-            data-testid="import-emi-day"
-            min={1}
-            max={28}
-            step={1}
-          />
-
-          <TextField
-            fullWidth
-            label="Reference"
-            value={values.reference}
-            onChange={(event) => handleChange("reference", event.target.value)}
-            disabled={isSaving}
-            data-testid="import-reference"
-          />
-        </div>
-
-        <TextField
-          fullWidth
-          label="Purpose"
-          value={values.purpose}
-          onChange={(event) => handleChange("purpose", event.target.value)}
-          disabled={isSaving}
-          className={styles.spaced}
-          data-testid="import-purpose"
-        />
-
-        <TextField
-          fullWidth
-          multiline
-          minRows={2}
-          label="Notes"
-          value={values.notes}
-          onChange={(event) => handleChange("notes", event.target.value)}
-          disabled={isSaving}
-          className={styles.spaced}
-          data-testid="import-notes"
-        />
-
-        <DueSettingsSection
-          form={dues}
-          disabled={isSaving}
-          hint={values.emiDay ? undefined : "The EMI is on Dues once this loan has an EMI date."}
-        />
-      </DialogContent>
-
-      <DialogActions className={styles.actions}>
-        <ActionButton
-          variant="outline"
-          onClick={onClose}
-          disabled={isSaving}
-          data-testid="import-cancel"
-        >
-          Cancel
-        </ActionButton>
-        <ActionButton
-          variant="solid"
-          onClick={() => {
-            void handleSave();
-          }}
-          /*
-           * Gated on the calculation only when importing. Editing must not depend on it:
-           * a loan whose scenario has been deleted still has editable fields of its own, and
-           * refusing to save them would make a broken link permanent.
-           */
-          disabled={isSaving || (!isEditing && !selected)}
-          data-testid="import-save"
-          loading={isSaving}
-        >
-          {isEditing ? "Save changes" : "Import loan"}
-        </ActionButton>
-      </DialogActions>
-    </AppDialog>
+            data-testid="import-cancel"
+          >
+            Cancel
+          </ActionButton>
+          <ActionButton
+            variant="solid"
+            onClick={() => {
+              void handleSave();
+            }}
+            /*
+             * Gated on the calculation only when importing. Editing must not depend on it:
+             * a loan whose scenario has been deleted still has editable fields of its own, and
+             * refusing to save them would make a broken link permanent.
+             */
+            disabled={isSaving || (!isEditing && !selected)}
+            data-testid="import-save"
+            loading={isSaving}
+          >
+            {isEditing ? "Save changes" : "Import loan"}
+          </ActionButton>
+        </DialogActions>
+      </AppDialog>
     </>
   );
 };

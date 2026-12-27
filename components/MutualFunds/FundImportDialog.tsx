@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   ActionButton,
+  DialogActions,
   DialogContent,
   DialogTitle,
   FilePicker,
@@ -10,6 +11,8 @@ import {
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import TrendingUpIcon from "uireload/icons/TrendingUp";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
@@ -63,15 +66,9 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
     let result: ParsedFundImport;
     if (/\.xlsx$/i.test(file.name)) {
       try {
-        result = parseFundHoldingsRows(
-          await readXlsxRows(await file.arrayBuffer()),
-        );
+        result = parseFundHoldingsRows(await readXlsxRows(await file.arrayBuffer()));
       } catch (thrown) {
-        setBanner(
-          thrown instanceof Error
-            ? thrown.message
-            : "This Excel file could not be read.",
-        );
+        setBanner(thrown instanceof Error ? thrown.message : "This Excel file could not be read.");
         return;
       }
     } else if (/\.csv$/i.test(file.name)) {
@@ -95,17 +92,12 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
     setBusy(true);
     setBanner(null);
     try {
-      const result = await importFundHoldings(
-        authorisedRequest,
-        parsed.rows,
-        mode,
-      );
+      const result = await importFundHoldings(authorisedRequest, parsed.rows, mode);
       reset();
       onImported(result);
     } catch (thrown) {
       setBanner(
-        getAuthErrorCopy(thrown).banner ??
-          "Some rows could not be imported. Check the file.",
+        getAuthErrorCopy(thrown).banner ?? "Some rows could not be imported. Check the file.",
       );
     } finally {
       setBusy(false);
@@ -115,29 +107,20 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
   const rows = parsed?.rows ?? [];
 
   return (
-    <AppDialog
-      open={open}
-      onClose={close}
-      busy={busy}
-      testId="fund-import-dialog"
-    >
+    <AppDialog open={open} onClose={close} busy={busy} testId="fund-import-dialog">
       <DialogTitle>Import mutual funds</DialogTitle>
       <DialogContent>
         <div className={styles.body}>
           <ol className={styles.steps}>
             <li>
-              Download your fund holdings: Zerodha Console → Portfolio →
-              Holdings → Mutual funds, or the summary from a CAMS/KFintech
-              statement, as <strong>Excel (.xlsx)</strong> or{" "}
+              Download your fund holdings: Zerodha Console → Portfolio → Holdings → Mutual funds, or
+              the summary from a CAMS/KFintech statement, as <strong>Excel (.xlsx)</strong> or{" "}
               <strong>CSV</strong>.
             </li>
+            <li>Choose the file and check the preview. Funds are matched by ISIN.</li>
             <li>
-              Choose the file and check the preview. Funds are matched by ISIN.
-            </li>
-            <li>
-              Each fund is recorded as one purchase of its units at its total
-              cost, dated today: edit the date on the fund page for accurate
-              XIRR and tax.
+              Each fund is recorded as one purchase of its units at its total cost, dated today:
+              edit the date on the fund page for accurate XIRR and tax.
             </li>
           </ol>
           <FilePicker
@@ -152,18 +135,21 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
           <DialogBanner message={banner} />
           {rows.length > 0 ? (
             <>
-              <p className={shared.muted} data-testid="fund-import-count">
-                {rows.length} fund{rows.length === 1 ? "" : "s"} found
-                {parsed && parsed.skippedLines.length > 0
-                  ? ` · skipped line${parsed.skippedLines.length === 1 ? "" : "s"} ${parsed.skippedLines.join(", ")}`
-                  : ""}
-              </p>
+              <DialogPreview
+                testId="fund-import-count"
+                icon={<TrendingUpIcon size="1.5rem" aria-hidden="true" />}
+                title={`${rows.length} fund${rows.length === 1 ? "" : "s"} found`}
+                subtitle={
+                  parsed && parsed.skippedLines.length > 0
+                    ? `Skipped line${parsed.skippedLines.length === 1 ? "" : "s"} ${parsed.skippedLines.join(", ")}`
+                    : fileName
+                }
+                amount={formatPaise(Math.round(rows.reduce((sum, row) => sum + row.amount, 0)))}
+              />
               <ul className={styles.preview}>
                 {rows.slice(0, 50).map((row, index) => (
                   <li key={`${row.isin ?? row.schemeCode ?? ""}-${index}`}>
-                    <span className={shared.symbol}>
-                      {row.isin ?? row.schemeCode}
-                    </span>
+                    <span className={shared.symbol}>{row.isin ?? row.schemeCode}</span>
                     <span className={shared.figure}>
                       {formatUnits(row.units)} units · {formatPaise(row.amount)}
                     </span>
@@ -173,9 +159,7 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
               <RadioGroup
                 aria-label="What to do with the imported purchases"
                 value={mode}
-                onValueChange={(value) =>
-                  setMode(value as "replace" | "append")
-                }
+                onValueChange={(value) => setMode(value as "replace" | "append")}
                 options={[
                   {
                     value: "replace",
@@ -189,20 +173,19 @@ const FundImportDialog = ({ open, onClose, onImported }: Props) => {
           ) : null}
         </div>
       </DialogContent>
-      <div className={shared.actions}>
+      <DialogActions>
         <ActionButton variant="outline" onClick={close} disabled={busy}>
           Cancel
         </ActionButton>
         <ActionButton
           variant="solid"
-          disabled={busy || rows.length === 0}
           onClick={() => void submit()}
+          disabled={busy || rows.length === 0}
+          loading={busy}
         >
-          {busy
-            ? "Importing…"
-            : `Import ${rows.length || ""} fund${rows.length === 1 ? "" : "s"}`}
+          {`Import ${rows.length || ""} fund${rows.length === 1 ? "" : "s"}`}
         </ActionButton>
-      </div>
+      </DialogActions>
     </AppDialog>
   );
 };

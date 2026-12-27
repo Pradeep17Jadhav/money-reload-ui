@@ -49,7 +49,7 @@ import type { AuthedRequest } from "@/services/finance/records";
 import type { DueAlert, DueEntry, Reminder } from "@/types/DueTypes";
 import type { Card, CardBill } from "@/types/FinanceTypes";
 
-import styles from "./Dues.module.css";
+import styles from "./Tasks.module.css";
 
 type Editing = { reminder: Reminder | null; alerts: DueAlert[] | null; date: string };
 type Paying = { card: Card; bill: CardBill | null; month: string; paid: boolean };
@@ -61,7 +61,7 @@ const EMPTY_COPY: Record<DueTab, { title: string; message: string }> = {
   done: { title: "Nothing done yet", message: "What you pay or finish this month shows here." },
 };
 
-const DuesPage = () => {
+const TasksPage = () => {
   const { authorisedRequest } = useAuth();
   const isPhone = useMediaQuery("(max-width: 767px)");
   /** The list is beside the calendar, not under it. */
@@ -214,7 +214,7 @@ const DuesPage = () => {
   );
 
   const list = () => {
-    if (isLoading) return <LoadingState label="Loading dues" />;
+    if (isLoading) return <LoadingState label="Loading tasks" />;
 
     if (ofDay !== null) {
       return ofDay.length > 0 ? (
@@ -269,7 +269,7 @@ const DuesPage = () => {
 
   return (
     <WorkspacePage
-      title="Dues"
+      title="Tasks"
       isTitleHidden
       className={styles.page}
     >
@@ -331,7 +331,7 @@ const DuesPage = () => {
               {selectedDay === null ? (
                 <SegmentedTabs
                   fullWidth
-                  ariaLabel="Which dues to list"
+                  ariaLabel="Which tasks to list"
                   options={[
                     { value: "upcoming", label: "Upcoming" },
                     { value: "overdue", label: "Overdue", count: overview.lists.overdue.length || undefined },
@@ -444,10 +444,10 @@ const DuesPage = () => {
   );
 };
 
-const DuesRoutePage = () => (
+const TasksRoutePage = () => (
   <RequireAuth>
-    <DuesPage />
+    <TasksPage />
   </RequireAuth>
 );
 
-export default DuesRoutePage;
+export default TasksRoutePage;

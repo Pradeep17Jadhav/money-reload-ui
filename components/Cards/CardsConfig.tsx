@@ -48,12 +48,11 @@ export const buildCardFields = (
     required: true,
     maxLength: 4,
     inputMode: "numeric",
-    // The rest of the number is never asked for, and never stored — only shown as a mask.
-    prefix: "**** **** ****",
+    // The rest of the number is never asked for, and never stored.
     pattern: { regex: /^\d{4}$/, message: "Enter exactly four digits." },
   },
-  { kind: "select", name: "expiryMonth", label: "expiry month", options: EXPIRY_MONTH_OPTIONS, numeric: true },
-  { kind: "select", name: "expiryYear", label: "expiry year", options: EXPIRY_YEAR_OPTIONS, numeric: true },
+  { kind: "select", name: "expiryMonth", isExtra: true, label: "expiry month", options: EXPIRY_MONTH_OPTIONS, numeric: true },
+  { kind: "select", name: "expiryYear", isExtra: true, label: "expiry year", options: EXPIRY_YEAR_OPTIONS, numeric: true },
   {
     kind: "number",
     name: "billGenerationDay",
@@ -72,15 +71,15 @@ export const buildCardFields = (
     max: 31,
     visibleWhen: { name: "cardType", equals: CardType.CREDIT },
   },
-  { kind: "money", name: "creditLimit", label: "credit limit" },
+  { kind: "money", name: "creditLimit", isExtra: true, label: "credit limit" },
   {
     kind: "switch",
     name: "upiEnabled",
     label: "UPI enabled",
     visibleWhen: { name: "cardType", equals: CardType.CREDIT },
   },
-  { kind: "select", name: "status", label: "status", options: CARD_STATUS_OPTIONS },
-  { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
+  { kind: "select", name: "status", isExtra: true, label: "status", options: CARD_STATUS_OPTIONS },
+  { kind: "text", name: "notes", isExtra: true, label: "notes", maxLength: 2000, multiline: true },
 ];
 
 /** Backward-compatible default; pages should prefer buildCardFields with real bank accounts. */

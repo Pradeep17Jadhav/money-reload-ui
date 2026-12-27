@@ -119,7 +119,7 @@ export const buildExpenseFields = (
     options: RECURRENCE_OPTIONS,
     visibleWhen: { name: "isRecurring", equals: true },
   },
-  { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
+  { kind: "text", name: "notes", isExtra: true, label: "notes", maxLength: 2000, multiline: true },
   ];
 };
 

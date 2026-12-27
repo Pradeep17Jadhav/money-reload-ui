@@ -1,6 +1,5 @@
 "use client";
 
-import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActionButton,
@@ -15,15 +14,13 @@ import {
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import MoreOptions from "@/components/Common/AppDialog/MoreOptions";
+import CreditCardIcon from "uireload/icons/CreditCardOutlined";
 import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
-import {
-  formatDateOnly,
-  formatMonthOnly,
-  todayAsDateOnly,
-  todayAsMonth,
-} from "@/helpers/dates";
+import { formatDateOnly, formatMonthOnly, todayAsDateOnly, todayAsMonth } from "@/helpers/dates";
 import { formatPaise, validateMoneyInput } from "@/helpers/money";
 import { CARD_PAYMENT_SOURCE_OPTIONS, UPI_APP_OPTIONS } from "@/constants/records";
 import { asUpiChoice, isBankMode } from "@/helpers/paymentAccounts";
@@ -35,6 +32,7 @@ import { CardBillPaymentType } from "@/types/FinanceTypes";
 import type { Bank, Card, CardBill } from "@/types/FinanceTypes";
 
 import styles from "./CardBillDialog.module.css";
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 
 type Props = {
   open: boolean;
@@ -95,7 +93,9 @@ const CardBillDialog = ({
   const [upiApp, setUpiApp] = useState("");
   const [bankId, setBankId] = useState("");
   const [notes, setNotes] = useState("");
-  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) => listBanks(req, { limit: 100 }));
+  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) =>
+    listBanks(req, { limit: 100 }),
+  );
   // A debit card draws on an account too.
   const takesBank = paymentSource === "card" || isBankMode(paymentSource);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -115,9 +115,7 @@ const CardBillDialog = ({
     setAmount(bill ? paiseToInput(bill.amount) : "");
     setMinimumDue(bill?.minimumDue ? paiseToInput(bill.minimumDue) : "");
     setPaymentType(payment);
-    setTotalOutstanding(
-      bill?.totalOutstanding ? paiseToInput(bill.totalOutstanding) : ""
-    );
+    setTotalOutstanding(bill?.totalOutstanding ? paiseToInput(bill.totalOutstanding) : "");
     setPaymentDate(bill?.paymentDate ?? (payment === NOT_PAID ? "" : todayAsDateOnly()));
     const stored = asUpiChoice(bill?.paymentSource ?? "", bill?.upiApp);
     setPaymentSource(stored.mode);
@@ -130,7 +128,7 @@ const CardBillDialog = ({
 
   const derived = useMemo(
     () => (card ? deriveBillDates(month, card.billGenerationDay, card.billDueDay) : null),
-    [card, month]
+    [card, month],
   );
 
   const clearError = useCallback((field: string) => {
@@ -150,7 +148,7 @@ const CardBillDialog = ({
       setMonth(next ?? "");
       clearError("month");
     },
-    [clearError]
+    [clearError],
   );
 
   const handlePaymentType = useCallback((value: string) => {
@@ -320,22 +318,31 @@ const CardBillDialog = ({
       <DialogContent>
         <DialogBanner message={banner} testId="card-bill-banner" />
 
-        <div className={styles.derived} data-testid="card-bill-derived">
-          <div className={styles.derivedTitle}>
-            {card ? (
-              <span>
-                <BankLogo bankName={card.bankName} size={18} />
-                <span>{card.title} · {card.maskedNumber}</span>
-              </span>
-            ) : (
-              "Bill dates"
-            )}
-          </div>
-          <FactGrid facts={[{ label: "Statement", value: formatMonthOnly(month) }, { label: "Generated", value: derived ? formatDateOnly(derived.generationDate) : "-" }, { label: "Due", value: derived ? formatDateOnly(derived.dueDate) : "-" }]} />
-        </div>
+        <div className={formStyles.stack}>
+          <DialogPreview
+            testId="card-bill-derived"
+            icon={
+              card ? (
+                <BankLogo bankName={card.bankName} size={30} />
+              ) : (
+                <CreditCardIcon size="1.5rem" />
+              )
+            }
+            title={card?.title ?? "Card bill"}
+            subtitle={[card?.maskedNumber, formatMonthOnly(month)].filter(Boolean).join(" · ")}
+            amount={formatPaise(validateMoneyInput(amount, { allowZero: true }).paise ?? 0)}
+            facts={
+              derived
+                ? [
+                    { label: "Generated", value: formatDateOnly(derived.generationDate) },
+                    { label: "Due", value: formatDateOnly(derived.dueDate) },
+                  ]
+                : []
+            }
+          />
 
-          <div className={styles.grid}>
-            <div className={styles.fullWidth}>
+          <div className={formStyles.pair}>
+            <div className={formStyles.wide}>
               <MonthField
                 fullWidth
                 label="Statement month"
@@ -343,7 +350,7 @@ const CardBillDialog = ({
                 onValueChange={handleMonth}
                 disabled={isSaving}
                 invalid={!!errors.month}
-                helperText={errors.month ?? " "}
+                helperText={errors.month}
               />
             </div>
 
@@ -369,14 +376,14 @@ const CardBillDialog = ({
             <TextField
               fullWidth
               type="number"
-              label="Minimum due (optional)"
+              label="Minimum due"
               value={minimumDue}
               onChange={(event) => {
                 setMinimumDue(event.target.value);
                 clearError("minimumDue");
               }}
               error={!!errors.minimumDue}
-              helperText={errors.minimumDue}
+              helperText={errors.minimumDue ?? "Optional"}
               reserveHelperSpace
               disabled={isSaving}
               startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
@@ -386,12 +393,12 @@ const CardBillDialog = ({
             />
 
             {isSettled ? (
-              <p className={styles.fullWidth} data-testid="card-bill-settled">
-                Paid together with a later bill, on {formatDateOnly(bill?.paymentDate)}. Edit
-                that bill to change the payment.
+              <p className={formStyles.wide} data-testid="card-bill-settled">
+                Paid together with a later bill, on {formatDateOnly(bill?.paymentDate)}. Edit that
+                bill to change the payment.
               </p>
             ) : (
-              <div className={styles.fullWidth}>
+              <div className={formStyles.wide}>
                 <RadioGroup
                   label="Payment"
                   variant="card"
@@ -407,7 +414,7 @@ const CardBillDialog = ({
             {isPaid && !isSettled ? (
               <>
                 {paymentType === CardBillPaymentType.TOTAL_OUTSTANDING ? (
-                  <div className={styles.fullWidth}>
+                  <div className={formStyles.wide}>
                     <TextField
                       fullWidth
                       type="number"
@@ -441,7 +448,7 @@ const CardBillDialog = ({
                   }}
                   disabled={isSaving}
                   error={!!errors.paymentDate}
-                  helperText={errors.paymentDate ?? " "}
+                  helperText={errors.paymentDate}
                 />
 
                 <SelectField
@@ -490,27 +497,29 @@ const CardBillDialog = ({
                 ) : null}
               </>
             ) : null}
-
-            <div className={styles.fullWidth}>
-              <TextField
-                fullWidth
-                multiline
-                minRows={2}
-                label="Notes"
-                value={notes}
-                onChange={(event) => {
-                  setNotes(event.target.value);
-                  clearError("notes");
-                }}
-                disabled={isSaving}
-                data-testid="card-bill-notes"
-              />
-            </div>
           </div>
 
-        <p className={styles.helper}>
-          The dates come from the card. What you pay is added to your expenses on the payment date.
-        </p>
+          <MoreOptions label="Notes" hasError={!!errors.notes}>
+            <TextField
+              fullWidth
+              multiline
+              minRows={2}
+              label="Notes"
+              value={notes}
+              onChange={(event) => {
+                setNotes(event.target.value);
+                clearError("notes");
+              }}
+              disabled={isSaving}
+              data-testid="card-bill-notes"
+            />
+          </MoreOptions>
+
+          <p className={formStyles.hint}>
+            The dates come from the card. What you pay is added to your expenses on the payment
+            date.
+          </p>
+        </div>
       </DialogContent>
 
       <DialogActions className={styles.actions}>

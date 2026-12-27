@@ -30,7 +30,7 @@ const SignedInRedirect = ({ children }: Props) => {
 
   useEffect(() => {
     if (status === "authenticated") {
-      router.replace(PATHS.PROFILE);
+      router.replace(PATHS.OVERVIEW);
     }
   }, [router, status]);
 

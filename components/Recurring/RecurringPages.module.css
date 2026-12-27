@@ -1,4 +1,4 @@
-/* The recurring items screen: what they cost, and the list under it. Laid out like Dues. */
+/* The recurring items screen: what they cost, and the list under it. Laid out like Tasks. */
 .layout {
   display: grid;
   gap: var(--space-5);

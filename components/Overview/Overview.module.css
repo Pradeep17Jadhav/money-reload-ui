@@ -1,0 +1,158 @@
+.grid {
+  /* The small parts of a chart, put together. */
+  --chart-rest: color-mix(in srgb, var(--foreground-caption) 45%, var(--surface-raised));
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+}
+
+.half {
+  grid-column: span 3;
+}
+
+/* The balance and the months under it, with the tasks beside both. */
+.hero,
+.cashFlow {
+  grid-column: 1 / 5;
+}
+
+.tasks {
+  grid-row: 1 / 3;
+  grid-column: 5 / 7;
+}
+
+/* Two short panels in the room of one. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.stack > :last-child {
+  flex: 1;
+}
+
+.center {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  color: var(--foreground-secondary);
+  font-size: var(--text-sm);
+}
+
+.late {
+  margin: 0;
+  color: var(--loss);
+  font-weight: 600;
+}
+
+.noteLink {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.more {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-3);
+}
+
+.linkHint {
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 1179px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel,
+  .half {
+    grid-column: span 1;
+  }
+
+  .hero,
+  .tasks,
+  .cashFlow {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+
+  .stack {
+    display: contents;
+  }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .panel,
+  .half {
+    grid-column: 1 / -1;
+    padding: var(--space-4);
+  }
+}
+
+/* A phone gets the links as small tiles, four to a row, in place of a long list. */
+@media (max-width: 600px) {
+  .links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .link {
+    --uir-tile-pad: var(--space-2) var(--space-1);
+  }
+
+  .link svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .linkBody {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+  }
+
+  .linkText {
+    flex: 0 1 auto;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .linkLabel {
+    font-size: var(--text-xs);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .linkHint,
+  .linkArrow {
+    display: none;
+  }
+}

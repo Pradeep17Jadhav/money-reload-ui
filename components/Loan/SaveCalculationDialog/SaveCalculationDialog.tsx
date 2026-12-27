@@ -10,27 +10,30 @@ import {
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import CalculatorIcon from "uireload/icons/CalculatorOutlined";
 import {
-    CALCULATION_DESCRIPTION_MAX_LENGTH,
-    CALCULATION_NAME_MAX_LENGTH,
+  CALCULATION_DESCRIPTION_MAX_LENGTH,
+  CALCULATION_NAME_MAX_LENGTH,
 } from "@/constants/calculations";
 
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 import styles from "./SaveCalculationDialog.module.css";
 
 export type SaveCalculationValues = {
-    name: string;
-    description: string;
+  name: string;
+  description: string;
 };
 
 type Props = {
-    open: boolean;
-    isSaving: boolean;
-    /** Form-level message, or null. */
-    banner: string | null;
-    /** Field-level messages keyed by the API's field name. */
-    errors?: Record<string, string>;
-    onClose: () => void;
-    onSubmit: (values: SaveCalculationValues) => void;
+  open: boolean;
+  isSaving: boolean;
+  /** Form-level message, or null. */
+  banner: string | null;
+  /** Field-level messages keyed by the API's field name. */
+  errors?: Record<string, string>;
+  onClose: () => void;
+  onSubmit: (values: SaveCalculationValues) => void;
 };
 
 const NAME_REQUIRED_MESSAGE = "Give this calculation a name so you can find it again.";
@@ -41,113 +44,120 @@ const NAME_REQUIRED_MESSAGE = "Give this calculation a name so you can find it a
  * changing a field would save something the user never saw.
  */
 const SaveCalculationDialog = ({ open, isSaving, banner, errors, onClose, onSubmit }: Props) => {
-    const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
-    const [nameError, setNameError] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [nameError, setNameError] = useState<string | null>(null);
 
-    // Reopened for a new scenario each time, so it must not open carrying the
-    // last one's name or a message about it.
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
+  // Reopened for a new scenario each time, so it must not open carrying the
+  // last one's name or a message about it.
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
 
-        setName("");
-        setDescription("");
-        setNameError(null);
-    }, [open]);
+    setName("");
+    setDescription("");
+    setNameError(null);
+  }, [open]);
 
-    const handleNameChange = useCallback((value: string) => {
-        setName(value);
-        // Cleared as soon as the user starts fixing it, rather than sitting
-        // under a field they are actively typing into.
-        setNameError((current) => (current === null ? current : null));
-    }, []);
+  const handleNameChange = useCallback((value: string) => {
+    setName(value);
+    // Cleared as soon as the user starts fixing it, rather than sitting
+    // under a field they are actively typing into.
+    setNameError((current) => (current === null ? current : null));
+  }, []);
 
-    const handleDescriptionChange = useCallback((value: string) => {
-        setDescription(value);
-    }, []);
+  const handleDescriptionChange = useCallback((value: string) => {
+    setDescription(value);
+  }, []);
 
-    const handleSubmit = useCallback(() => {
-        const trimmedName = name.trim();
+  const handleSubmit = useCallback(() => {
+    const trimmedName = name.trim();
 
-        if (!trimmedName) {
-            setNameError(NAME_REQUIRED_MESSAGE);
-            return;
-        }
+    if (!trimmedName) {
+      setNameError(NAME_REQUIRED_MESSAGE);
+      return;
+    }
 
-        onSubmit({ name: trimmedName, description: description.trim() });
-    }, [description, name, onSubmit]);
+    onSubmit({ name: trimmedName, description: description.trim() });
+  }, [description, name, onSubmit]);
 
-    // The API's own message wins, since it knows more about the name than a
-    // local blank check does.
-    const resolvedNameError = errors?.name ?? nameError;
+  // The API's own message wins, since it knows more about the name than a
+  // local blank check does.
+  const resolvedNameError = errors?.name ?? nameError;
 
-    return (
-        <AppDialog open={open} onClose={onClose} size="xs" testId="save-calculation-dialog">
-            <DialogTitle>Save Calculations</DialogTitle>
+  return (
+    <AppDialog open={open} onClose={onClose} size="xs" testId="save-calculation-dialog">
+      <DialogTitle>Save Calculations</DialogTitle>
 
-            <DialogContent>
-                <DialogBanner message={banner} />
+      <DialogContent>
+        <DialogBanner message={banner} />
+        <div className={formStyles.stack}>
+          <DialogPreview
+            icon={<CalculatorIcon size="1.5rem" aria-hidden="true" />}
+            title={name.trim() || "New calculation"}
+            subtitle="Open it again from your saved calculations"
+          />
 
-                <div className={styles.field}>
-                    <TextField
-                        id="calculation-name"
-                        label="Calculation name"
-                        type="text"
-                        fullWidth
-                        autoFocus
-                        value={name}
-                        onChange={(event) => handleNameChange(event.target.value)}
-                        error={!!resolvedNameError}
-                        helperText={resolvedNameError}
-                        reserveHelperSpace
-                        disabled={isSaving}
-                        maxLength={CALCULATION_NAME_MAX_LENGTH}
-                        data-testid="calculation-name-input"
-                    />
-                </div>
+          <div>
+            <TextField
+              id="calculation-name"
+              label="Calculation name"
+              type="text"
+              fullWidth
+              autoFocus
+              value={name}
+              onChange={(event) => handleNameChange(event.target.value)}
+              error={!!resolvedNameError}
+              helperText={resolvedNameError}
+              reserveHelperSpace
+              disabled={isSaving}
+              maxLength={CALCULATION_NAME_MAX_LENGTH}
+              data-testid="calculation-name-input"
+            />
+          </div>
 
-                <div className={styles.field}>
-                    <TextField
-                        id="calculation-description"
-                        label="Description"
-                        fullWidth
-                        multiline
-                        minRows={3}
-                        value={description}
-                        onChange={(event) => handleDescriptionChange(event.target.value)}
-                        helperText="Optional. What this scenario assumes."
-                        disabled={isSaving}
-                        maxLength={CALCULATION_DESCRIPTION_MAX_LENGTH}
-                        data-testid="calculation-description-input"
-                    />
-                </div>
-            </DialogContent>
+          <div>
+            <TextField
+              id="calculation-description"
+              label="Description"
+              fullWidth
+              multiline
+              minRows={3}
+              value={description}
+              onChange={(event) => handleDescriptionChange(event.target.value)}
+              helperText="Optional. What this scenario assumes."
+              disabled={isSaving}
+              maxLength={CALCULATION_DESCRIPTION_MAX_LENGTH}
+              data-testid="calculation-description-input"
+            />
+          </div>
+        </div>
+      </DialogContent>
 
-            <DialogActions className={styles.actions}>
-                <ActionButton
-                    variant="outline"
-                    onClick={onClose}
-                    disabled={isSaving}
-                    data-testid="save-calculation-cancel"
-                >
-                    Cancel
-                </ActionButton>
-                <ActionButton
-                    variant="solid"
-                    onClick={handleSubmit}
-                    // Disabled rather than silent: a blank name would otherwise
-                    // do nothing at all, which reads as a broken button.
-                    disabled={isSaving || name.trim().length === 0}
-                    data-testid="save-calculation-submit"
-                    loading={isSaving}
-                >
-                    Save
-                </ActionButton>
-            </DialogActions>
-        </AppDialog>
-    );
+      <DialogActions className={styles.actions}>
+        <ActionButton
+          variant="outline"
+          onClick={onClose}
+          disabled={isSaving}
+          data-testid="save-calculation-cancel"
+        >
+          Cancel
+        </ActionButton>
+        <ActionButton
+          variant="solid"
+          onClick={handleSubmit}
+          // Disabled rather than silent: a blank name would otherwise
+          // do nothing at all, which reads as a broken button.
+          disabled={isSaving || name.trim().length === 0}
+          data-testid="save-calculation-submit"
+          loading={isSaving}
+        >
+          Save
+        </ActionButton>
+      </DialogActions>
+    </AppDialog>
+  );
 };
 
 export default SaveCalculationDialog;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { loanPreview } from "@/components/Records/recordPreviews";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import ImportLoanDialog from "@/components/Loans/ImportLoanDialog/ImportLoanDialog";
 import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
@@ -149,6 +150,8 @@ const LoansPage = () => {
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
+        formPreview={(values) => loanPreview(values, bankById.get(String(values.bankId))?.name)}
+        hasFormExtraError={Object.keys(dues.errors).length > 0}
         formExtra={
           <DueSettingsSection
             form={dues}
@@ -156,7 +159,7 @@ const LoansPage = () => {
             hint={
               screen.values.emiDay && screen.values.emiAmount
                 ? undefined
-                : "The EMI is on Dues once this loan has an EMI amount and an EMI day."
+                : "The EMI is on Tasks once this loan has an EMI amount and an EMI day."
             }
           />
         }

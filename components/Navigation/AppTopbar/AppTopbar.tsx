@@ -46,7 +46,7 @@ const AppTopbar = () => {
         >
           <MenuIcon size="1.5rem" />
         </IconButton>
-        <BrandMark href={PATHS.PROFILE} />
+        <BrandMark href={PATHS.OVERVIEW} />
       </div>
 
       <div className={styles.search}>
@@ -83,7 +83,7 @@ const AppTopbar = () => {
         <div className={styles.sheetHeader}>
           <BrandMark
             tone="onDark"
-            href={PATHS.PROFILE}
+            href={PATHS.OVERVIEW}
             onClick={() => setIsMenuOpen(false)}
           />
           <IconButton

@@ -3,18 +3,21 @@
 import { useState } from "react";
 import {
   ActionButton,
+  DateField,
+  DialogActions,
   DialogContent,
   DialogTitle,
   TextField,
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
-import { FormStack } from "@/components/Workspace";
+import ReceiptIcon from "uireload/icons/ReceiptLongOutlined";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
-import { todayAsDateOnly } from "@/helpers/dates";
-import { validateMoneyInput } from "@/helpers/money";
+import { formatDateOnly, isDateOnly, todayAsDateOnly } from "@/helpers/dates";
+import { formatPaise, validateMoneyInput } from "@/helpers/money";
 
-import shared from "../Stocks.module.css";
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 
 /**
  * One field of a transaction form. `money` is rupees typed and paise returned; `count` is a
@@ -39,6 +42,8 @@ export type TransactionValues = Record<string, string | number | undefined>;
 type Props = {
   open: boolean;
   title: string;
+  /** The share or fund it belongs to. */
+  name?: string;
   intro?: string;
   fields: TransactionField[];
   submitLabel: string;
@@ -93,10 +98,31 @@ export const parseField = (
   }
 };
 
+const labelOf = (field: TransactionField): string =>
+  field.optional ? `${field.label} (optional)` : field.label;
+
+/** The longest label that fits in half of a phone. */
+const MAX_SHORT_LABEL = 16;
+
+/** The fields that share a row: two in succession whose labels are short. */
+const pairedFields = (fields: TransactionField[]): Set<string> => {
+  const paired = new Set<string>();
+  fields.forEach((field, index) => {
+    const previous = fields[index - 1];
+    if (!previous || paired.has(previous.name)) return;
+    if ([previous, field].every((one) => labelOf(one).length <= MAX_SHORT_LABEL)) {
+      paired.add(previous.name).add(field.name);
+    }
+  });
+
+  return paired;
+};
+
 /** A small form for one transaction: a sale, dividend, redemption or SIP. */
 const TransactionDialog = ({
   open,
   title,
+  name = title,
   intro,
   fields,
   submitLabel,
@@ -108,8 +134,7 @@ const TransactionDialog = ({
     Object.fromEntries(
       fields.map((field) => [
         field.name,
-        field.initial ??
-          (field.kind === "date" && !field.optional ? todayAsDateOnly() : ""),
+        field.initial ?? (field.kind === "date" && !field.optional ? todayAsDateOnly() : ""),
       ]),
     ),
   );
@@ -132,14 +157,24 @@ const TransactionDialog = ({
     try {
       await onSubmit(values);
     } catch (thrown) {
-      setBanner(
-        getAuthErrorCopy(thrown).banner ??
-          "That could not be saved. Try again.",
-      );
+      setBanner(getAuthErrorCopy(thrown).banner ?? "That could not be saved. Try again.");
     } finally {
       setBusy(false);
     }
   };
+
+  const paired = pairedFields(fields);
+  const numberIn = (fieldName: string): number | undefined => {
+    const field = fields.find((one) => one.name === fieldName);
+    const value = field && parseField(field, raw[fieldName] ?? "").value;
+
+    return typeof value === "number" ? value : undefined;
+  };
+  // A sale is typed as a price per share, everything else as the whole amount.
+  const price = numberIn("price");
+  const quantity = numberIn("quantity");
+  const total =
+    price !== undefined && quantity !== undefined ? price * quantity : numberIn("amount");
 
   return (
     <AppDialog
@@ -151,42 +186,60 @@ const TransactionDialog = ({
     >
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
-        <FormStack>
+        <div className={formStyles.stack}>
           <DialogBanner message={banner} />
-          {intro ? <p className={shared.muted}>{intro}</p> : null}
-          {fields.map((field) => (
-            <TextField
-              key={field.name}
-              label={field.optional ? `${field.label} (optional)` : field.label}
-              type={field.kind === "date" ? "date" : "text"}
-              inputMode={field.kind === "date" ? undefined : "decimal"}
-              value={raw[field.name] ?? ""}
-              disabled={busy}
-              onChange={(event) =>
-                setRaw((current) => ({
-                  ...current,
-                  [field.name]: event.target.value,
-                }))
-              }
-              error={Boolean(errors[field.name])}
-              helperText={errors[field.name] ?? field.helper}
-              data-testid={`field-${field.name}`}
-            />
-          ))}
-        </FormStack>
+          <DialogPreview
+            icon={<ReceiptIcon size="1.5rem" aria-hidden="true" />}
+            title={name}
+            subtitle={submitLabel}
+            amount={total === undefined ? undefined : formatPaise(total)}
+            facts={fields
+              .filter((field) => field.kind === "date" && isDateOnly(raw[field.name] ?? ""))
+              .map((field) => ({ label: field.label, value: formatDateOnly(raw[field.name]) }))}
+          />
+          {intro ? <p className={formStyles.hint}>{intro}</p> : null}
+          <div className={formStyles.pair}>
+            {fields.map((field) => {
+              const shared = {
+                label: labelOf(field),
+                value: raw[field.name] ?? "",
+                disabled: busy,
+                error: Boolean(errors[field.name]),
+                helperText: errors[field.name] ?? field.helper,
+                "data-testid": `field-${field.name}`,
+              };
+              const change = (value: string) =>
+                setRaw((current) => ({ ...current, [field.name]: value }));
+
+              return (
+                <div
+                  key={field.name}
+                  className={paired.has(field.name) ? undefined : formStyles.wide}
+                >
+                  {field.kind === "date" ? (
+                    <DateField fullWidth onValueChange={change} {...shared} />
+                  ) : (
+                    <TextField
+                      fullWidth
+                      inputMode="decimal"
+                      onChange={(event) => change(event.target.value)}
+                      {...shared}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </DialogContent>
-      <div className={shared.actions}>
+      <DialogActions>
         <ActionButton variant="outline" onClick={onClose} disabled={busy}>
           Cancel
         </ActionButton>
-        <ActionButton
-          variant="solid"
-          disabled={busy}
-          onClick={() => void submit()}
-        >
-          {busy ? "Saving…" : submitLabel}
+        <ActionButton variant="solid" onClick={() => void submit()} disabled={busy} loading={busy}>
+          {submitLabel}
         </ActionButton>
-      </div>
+      </DialogActions>
     </AppDialog>
   );
 };

@@ -858,6 +858,14 @@ export type RecurringPayment = RecordTimestamps & {
   notes: string | null;
 };
 
+/** One date of a recurring item that was paid or skipped. Amounts are integer paise. */
+export type RecurringHistoryEntry = {
+  dueDate: string;
+  status: "done" | "skipped";
+  amount: number | null;
+  paidOn: string | null;
+};
+
 export type CreateRecurringItemPayload = {
   title: string;
   anchorDate?: string;

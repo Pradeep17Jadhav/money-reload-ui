@@ -21,68 +21,6 @@
     color: var(--foreground-caption);
 }
 
-.overviewLoading {
-    display: flex;
-    justify-content: center;
-    padding: var(--space-7) 0;
-}
-
-.overview {
-    display: grid;
-    grid-template-columns: minmax(280px, 1fr) 2fr;
-    gap: var(--space-4);
-    align-items: stretch;
-}
-
-.hero {
-    --uir-metric-panel-value-size: clamp(1.75rem, 2.6vw, 2.6rem);
-
-    height: 100%;
-}
-
-.heroStatSub {
-    display: block;
-}
-
-/* ---------- Tiles ---------- */
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: var(--space-3);
-}
-
-.tileLabel {
-    font-size: 0.75rem;
-}
-
-.tileValue {
-    font-size: var(--text-lg);
-    overflow-wrap: anywhere;
-}
-
-.tileSub {
-    font-size: 0.75rem;
-}
-
-.positive {
-    color: var(--profit);
-}
-
-.negative {
-    color: var(--loss);
-}
-
-/* ---------- Quick links ---------- */
-.links {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: var(--space-3);
-}
-
-.linkHint {
-    font-size: 0.75rem;
-}
-
 /* ---------- Account ---------- */
 .identity {
     display: flex;
@@ -132,15 +70,9 @@
     gap: var(--space-2);
 }
 
-@media (max-width: 900px) {
-    .overview {
-        grid-template-columns: 1fr;
-    }
-}
-
 @media (max-width: 600px) {
-    .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .container {
+        gap: var(--space-5);
     }
 
     .identity {
@@ -153,70 +85,5 @@
 
     .identityActions > * {
         flex: 1 1 auto;
-    }
-}
-
-/* A phone gets the links as small tiles, four to a row, in place of a long list. */
-@media (max-width: 600px) {
-    .container {
-        gap: var(--space-5);
-    }
-
-    .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-2);
-    }
-
-    .grid > :last-child:nth-child(odd) {
-        grid-column: 1 / -1;
-    }
-
-    .links {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--space-2);
-    }
-
-    .link {
-        --uir-tile-pad: var(--space-2) var(--space-1);
-    }
-
-    .link svg {
-        width: 1.25rem;
-        height: 1.25rem;
-    }
-
-    .linkBody {
-        flex-direction: column;
-        align-items: center;
-        gap: var(--space-2);
-        text-align: center;
-    }
-
-    .linkText {
-        flex: 0 1 auto;
-        max-width: 100%;
-    }
-
-    .linkLabel {
-        font-size: var(--text-xs);
-        line-height: 1.25;
-        overflow-wrap: anywhere;
-    }
-
-    .linkHint,
-    .linkArrow {
-        display: none;
-    }
-}
-
-@media (max-width: 600px) {
-    .tileValue {
-        font-size: var(--text-base);
-    }
-}
-
-@media (max-width: 360px) {
-    .tileValue {
-        font-size: var(--text-sm);
     }
 }

@@ -18,6 +18,9 @@ import { MAX_ROI, MIN_ROI } from "@/constants/calculator";
 import { sanitizeROI } from "@/helpers/numbers";
 import { useCurrency } from "@/contexts/currency";
 
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import CalendarIcon from "uireload/icons/CalendarMonthOutlined";
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 import styles from "./AmortisationMonthDialog.module.css";
 
 type Props = {
@@ -67,8 +70,7 @@ const toInput = (value: number): string =>
   Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 
 /** A rate always carries two decimals, so 7.2 is shown as 7.20. */
-const rateToInput = (value: number): string =>
-  Number.isFinite(value) ? value.toFixed(2) : "";
+const rateToInput = (value: number): string => (Number.isFinite(value) ? value.toFixed(2) : "");
 
 /**
  * Edits one month of the schedule.
@@ -107,7 +109,7 @@ const AmortisationMonthDialog = ({
       disbursement: month ? toInput(round(month.disbursements)) : "",
       roi: month ? rateToInput(month.interestRate) : "",
     }),
-    [month]
+    [month],
   );
 
   const initialRef = useRef<FormValues>(inForce);
@@ -122,7 +124,7 @@ const AmortisationMonthDialog = ({
 
     const movedOn = monthIndexRef.current !== month.monthIndex;
     const valuesMoved = FIELDS.some(
-      (field) => initialRef.current[field.name] !== inForce[field.name]
+      (field) => initialRef.current[field.name] !== inForce[field.name],
     );
 
     if (movedOn || valuesMoved) {
@@ -148,9 +150,7 @@ const AmortisationMonthDialog = ({
     if (parse(values.prepayment) !== parse(initialRef.current.prepayment)) {
       change.prepayment = parse(values.prepayment);
     }
-    if (
-      parse(values.disbursement) !== parse(initialRef.current.disbursement)
-    ) {
+    if (parse(values.disbursement) !== parse(initialRef.current.disbursement)) {
       change.disbursement = parse(values.disbursement);
     }
     if (parse(values.roi) !== parse(initialRef.current.roi)) {
@@ -162,10 +162,8 @@ const AmortisationMonthDialog = ({
 
   const isDirty = useMemo(
     () =>
-      FIELDS.some(
-        (field) => parse(values[field.name]) !== parse(initialRef.current[field.name])
-      ),
-    [initialRef, parse, values]
+      FIELDS.some((field) => parse(values[field.name]) !== parse(initialRef.current[field.name])),
+    [initialRef, parse, values],
   );
 
   const handleChange = useCallback((name: FieldName, value: string) => {
@@ -240,7 +238,7 @@ const AmortisationMonthDialog = ({
 
     entries.push(
       { label: "Total payment", value: formatAmount(month.totalPaid) },
-      { label: "Closing balance", value: formatAmount(month.balance) }
+      { label: "Closing balance", value: formatAmount(month.balance) },
     );
 
     return entries;
@@ -259,56 +257,59 @@ const AmortisationMonthDialog = ({
       <DialogTitle>Edit {monthLabel}</DialogTitle>
 
       <DialogContent>
-        <div className={styles.readOnly} data-testid="amortisation-month-info">
-          <div className={styles.readOnlyGrid}>
-            {readOnlyEntries.map((entry) => (
-              <div key={entry.label}>
-                <div className={styles.readOnlyLabel}>{entry.label}</div>
-                <div className={styles.readOnlyValue}>{entry.value}</div>
-              </div>
-            ))}
+        <div className={formStyles.stack}>
+          <DialogPreview
+            testId="amortisation-month-info"
+            icon={<CalendarIcon size="1.5rem" aria-hidden="true" />}
+            title={monthLabel}
+            subtitle="As it stands now"
+            facts={readOnlyEntries}
+          />
+
+          <p className={formStyles.hint}>
+            An EMI or rate change applies from this month to the end of the tenure. A prepayment or
+            additional disbursement applies to this month only.
+          </p>
+
+          <div className={formStyles.pair}>
+            {FIELDS.map((field, index) => {
+              const error = errors[field.name];
+
+              return (
+                <div
+                  key={field.name}
+                  // The first two are short enough to share a row on a phone.
+                  className={index > 1 ? formStyles.wide : undefined}
+                >
+                  <TextField
+                    id={`amortisation-${field.name}`}
+                    label={field.label}
+                    type="number"
+                    fullWidth
+                    value={values[field.name]}
+                    onChange={(event) => handleChange(field.name, event.target.value)}
+                    error={!!error}
+                    helperText={error || field.hint}
+                    data-testid={`amortisation-${field.name}`}
+                    {...(field.kind === "rate"
+                      ? { step: "0.01", min: MIN_ROI, max: MAX_ROI }
+                      : { step: "1", min: 0 })}
+                    startAdornment={
+                      field.kind === "money" ? <CurrencyRupeeIcon size="1.25rem" /> : undefined
+                    }
+                    // A rate is a percentage, so it reads with a trailing %.
+                    endAdornment={field.kind === "money" ? undefined : "%"}
+                    classNames={{
+                      helper: classnames(styles.message, {
+                        [styles.error]: !!error,
+                      }),
+                    }}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
-
-        <p className={styles.hint}>
-          An EMI or rate change applies from this month to the end of the tenure. A prepayment
-          or additional disbursement applies to this month only.
-        </p>
-
-        {FIELDS.map((field) => {
-          const error = errors[field.name];
-
-          return (
-            <div className={styles.field} key={field.name}>
-              <TextField
-                id={`amortisation-${field.name}`}
-                label={field.label}
-                type="number"
-                fullWidth
-                value={values[field.name]}
-                onChange={(event) => handleChange(field.name, event.target.value)}
-                error={!!error}
-                helperText={error || field.hint}
-                data-testid={`amortisation-${field.name}`}
-                {...(field.kind === "rate"
-                  ? { step: "0.01", min: MIN_ROI, max: MAX_ROI }
-                  : { step: "1", min: 0 })}
-                startAdornment={
-                  field.kind === "money" ? (
-                    <CurrencyRupeeIcon size="1.25rem" />
-                  ) : undefined
-                }
-                // A rate is a percentage, so it reads with a trailing %.
-                endAdornment={field.kind === "money" ? undefined : "%"}
-                classNames={{
-                  helper: classnames(styles.message, {
-                    [styles.error]: !!error,
-                  }),
-                }}
-              />
-            </div>
-          );
-        })}
       </DialogContent>
 
       <DialogActions className={styles.actions}>
@@ -321,11 +322,7 @@ const AmortisationMonthDialog = ({
         >
           Reset
         </ActionButton>
-        <ActionButton
-          variant="outline"
-          onClick={onClose}
-          data-testid="amortisation-cancel"
-        >
+        <ActionButton variant="outline" onClick={onClose} data-testid="amortisation-cancel">
           Cancel
         </ActionButton>
         <ActionButton

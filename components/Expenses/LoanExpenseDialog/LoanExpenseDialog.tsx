@@ -1,6 +1,5 @@
 "use client";
 
-import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActionButton,
@@ -15,6 +14,9 @@ import {
 import dayjs from "dayjs";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import BankIcon from "uireload/icons/BankOutlined";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import MoreOptions from "@/components/Common/AppDialog/MoreOptions";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
@@ -33,6 +35,7 @@ import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigure
 import { ExpenseCategory, InstallmentStatus, RecurrenceFrequency } from "@/types/FinanceTypes";
 import type { Bank, Expense, Loan, PaymentMode } from "@/types/FinanceTypes";
 
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 import styles from "./LoanExpenseDialog.module.css";
 
 type Props = {
@@ -74,7 +77,9 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   const [installmentStatus, setInstallmentStatus] = useState<string>("");
 
   const { figuresFor } = useImportedLoanFigures(loans, 0);
-  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) => listBanks(req, { limit: 100 }));
+  const { items: bankAccounts } = useCachedList<Bank>("banks", (req) =>
+    listBanks(req, { limit: 100 }),
+  );
 
   // Reopened, or opened on a different expense, so it must not carry the last one's answers.
   useEffect(() => {
@@ -138,8 +143,8 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           new Set(
             monthExpenses.items
               .filter((item) => item.id !== expense.id && typeof item.loanId === "string")
-              .map((item) => item.loanId as string)
-          )
+              .map((item) => item.loanId as string),
+          ),
         );
       } catch (thrown) {
         if (!cancelled) {
@@ -160,7 +165,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   }, [authorisedRequest, expense.id, open]);
 
   /**
- * Loans worth offering: ones with an instalment, and ones not already recorded this month.
+   * Loans worth offering: ones with an instalment, and ones not already recorded this month.
    *
    * A loan already on this month's list is left out rather than disabled, so the user is not
    * offered something that would create a duplicate. Nothing is said about what was left out —
@@ -189,7 +194,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
 
   const selectedLoan = useMemo(
     () => selectable.find((loan) => loan.id === selectedId) ?? null,
-    [selectable, selectedId]
+    [selectable, selectedId],
   );
 
   /**
@@ -219,23 +224,24 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
         ? loanStart
         : today;
 
-    return { amount: emiAmount, date: month.format("YYYY-MM-DD"), month: month.format("MMMM YYYY") };
+    return {
+      amount: emiAmount,
+      date: month.format("YYYY-MM-DD"),
+      month: month.format("MMMM YYYY"),
+    };
   }, [figuresFor, selectedLoan]);
 
-  const handleChange = useCallback(
-    (field: TypedField, value: string | boolean) => {
-      setValues((current) => ({ ...current, [field]: value }));
-      setErrors((current) => {
-        if (!current[field]) {
-          return current;
-        }
-        const { [field]: _cleared, ...rest } = current;
+  const handleChange = useCallback((field: TypedField, value: string | boolean) => {
+    setValues((current) => ({ ...current, [field]: value }));
+    setErrors((current) => {
+      if (!current[field]) {
+        return current;
+      }
+      const { [field]: _cleared, ...rest } = current;
 
-        return rest;
-      });
-    },
-    []
-  );
+      return rest;
+    });
+  }, []);
 
   const handleSave = useCallback(async () => {
     const nextErrors: Partial<Record<TypedField, string>> = {};
@@ -333,7 +339,17 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
     } finally {
       setIsSaving(false);
     }
-  }, [authorisedRequest, derived, expense, installmentStatus, loans, onClose, onSaved, selectedId, values]);
+  }, [
+    authorisedRequest,
+    derived,
+    expense,
+    installmentStatus,
+    loans,
+    onClose,
+    onSaved,
+    selectedId,
+    values,
+  ]);
 
   return (
     <AppDialog open={open} onClose={onClose} testId="loan-expense-dialog">
@@ -342,21 +358,33 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
       <DialogContent>
         <DialogBanner message={banner} testId="loan-expense-banner" />
 
-        <RadioGroup
-          label="Status"
-          orientation="horizontal"
-          columns={3}
-          value={installmentStatus}
-          onValueChange={setInstallmentStatus}
-          disabled={isSaving}
-          options={[
-            { value: "", label: "Due" },
-            { value: InstallmentStatus.COMPLETED, label: "Completed" },
-            { value: InstallmentStatus.NOT_REQUIRED, label: "Not required" },
-          ]}
-        />
+        <div className={formStyles.stack}>
+          {/* What the loan says this costs. The month is stored; the figure is read from the loan. */}
+          {derived && (
+            <DialogPreview
+              testId="expense-derived"
+              icon={<BankIcon size="1.5rem" aria-hidden="true" />}
+              title={selectedLoan?.title}
+              subtitle={labelForEnumValue(ExpenseCategory.INSTALLMENT)}
+              amount={formatPaise(derived.amount)}
+              facts={[{ label: "Month", value: derived.month }]}
+            />
+          )}
 
-        <div className={styles.field}>
+          <RadioGroup
+            label="Status"
+            orientation="horizontal"
+            columns={3}
+            value={installmentStatus}
+            onValueChange={setInstallmentStatus}
+            disabled={isSaving}
+            options={[
+              { value: "", label: "Due" },
+              { value: InstallmentStatus.COMPLETED, label: "Completed" },
+              { value: InstallmentStatus.NOT_REQUIRED, label: "Not required" },
+            ]}
+          />
+
           <div>
             {/*
   The loan's **title**, not its lender. One bank issues many loans, so the
@@ -377,9 +405,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
               options={selectable.map((loan) => ({
                 value: loan.id,
                 textValue: loan.title,
-                label: (
-                  <CellStack primary={loan.title} secondary={loan.lender} />
-                ),
+                label: <CellStack primary={loan.title} secondary={loan.lender} />,
               }))}
             />
             {listError && (
@@ -388,109 +414,98 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
               </p>
             )}
             {!isLoadingLoans && !listError && selectable.length === 0 && (
-              <p className={styles.helper} data-testid="expense-no-loans">
+              <p className={formStyles.hint} data-testid="expense-no-loans">
                 {alreadyDone.length > 0
                   ? "Every loan with an instalment is already recorded for this month."
                   : "No loans with a monthly instalment. Record this payment as an ordinary expense instead."}
               </p>
             )}
           </div>
-        </div>
 
-        {/*
-          * What the loan says this costs. A panel, not disabled inputs: these are not locked
-          * against being changed, they simply are not this form's to set — the month below is
-          * stored, and the figure comes back from the loan on every read.
-          */}
-        {derived && (
-          <div className={styles.derived} data-testid="expense-derived">
-            <p className={styles.derivedTitle}>From {selectedLoan?.title}</p>
-            <FactGrid facts={[{ label: "Instalment", value: formatPaise(derived.amount) }, { label: "Filed as", value: labelForEnumValue(ExpenseCategory.INSTALLMENT) }, { label: "Month", value: derived.month }]} />
+          {/*
+           * Title and payment mode share a row. Title used to be rendered a second time on its
+           * own above this grid — two inputs bound to one value, under one `data-testid`, so
+           * typing in either updated both and neither could be addressed unambiguously. One
+           * field, in the grid beside the mode it belongs with.
+           */}
+          <div className={formStyles.stack}>
+            <TextField
+              fullWidth
+              required
+              label="Title"
+              value={String(values.title)}
+              onChange={(event) => handleChange("title", event.target.value)}
+              error={!!errors.title}
+              helperText={errors.title}
+              reserveHelperSpace
+              disabled={isSaving}
+              data-testid="expense-title"
+            />
+
+            <SelectField
+              fullWidth
+              required
+              label="Payment mode"
+              value={String(values.paymentMode)}
+              onValueChange={(value) => handleChange("paymentMode", value)}
+              error={!!errors.paymentMode}
+              helperText={errors.paymentMode}
+              reserveHelperSpace
+              disabled={isSaving}
+              data-testid="expense-mode"
+              options={PAYMENT_FORM_OPTIONS}
+            />
+
+            {values.paymentMode === "upi" && (
+              <SelectField
+                fullWidth
+                clearable={values.upiApp !== ""}
+                label="UPI app"
+                value={String(values.upiApp)}
+                onValueChange={(value) => handleChange("upiApp", value)}
+                disabled={isSaving}
+                data-testid="expense-upi-app"
+                options={UPI_APP_OPTIONS}
+              />
+            )}
+
+            {isBankMode(String(values.paymentMode)) && (
+              <SelectField
+                fullWidth
+                clearable={values.bankId !== ""}
+                label="Bank account"
+                value={String(values.bankId)}
+                onValueChange={(value) => handleChange("bankId", value)}
+                disabled={isSaving}
+                data-testid="expense-bank"
+                options={bankAccounts.map((bank) => ({
+                  value: bank.id,
+                  label: `${bank.name} •••• ${bank.accountLast4}`,
+                }))}
+              />
+            )}
           </div>
-        )}
 
-        {/*
-          * Title and payment mode share a row. Title used to be rendered a second time on its
-          * own above this grid — two inputs bound to one value, under one `data-testid`, so
-          * typing in either updated both and neither could be addressed unambiguously. One
-          * field, in the grid beside the mode it belongs with.
-          */}
-        <div className={styles.grid}>
-          <TextField
-            fullWidth
-            required
-            label="Title"
-            value={String(values.title)}
-            onChange={(event) => handleChange("title", event.target.value)}
-            error={!!errors.title}
-            helperText={errors.title}
-            reserveHelperSpace
+          <Checkbox
+            checked={values.isEssential === true}
+            onCheckedChange={(checked) => handleChange("isEssential", checked)}
             disabled={isSaving}
-            data-testid="expense-title"
+            label="Essential"
           />
 
-          <SelectField
-            fullWidth
-            required
-            label="Payment mode"
-            value={String(values.paymentMode)}
-            onValueChange={(value) => handleChange("paymentMode", value)}
-            error={!!errors.paymentMode}
-            helperText={errors.paymentMode}
-            reserveHelperSpace
-            disabled={isSaving}
-            data-testid="expense-mode"
-            options={PAYMENT_FORM_OPTIONS}
-          />
-
-          {values.paymentMode === "upi" && (
-            <SelectField
+          <MoreOptions label="Notes" hasError={!!errors.notes}>
+            <TextField
               fullWidth
-              clearable={values.upiApp !== ""}
-              label="UPI app"
-              value={String(values.upiApp)}
-              onValueChange={(value) => handleChange("upiApp", value)}
+              multiline
+              minRows={2}
+              label="Notes"
+              value={String(values.notes)}
+              onChange={(event) => handleChange("notes", event.target.value)}
               disabled={isSaving}
-              data-testid="expense-upi-app"
-              options={UPI_APP_OPTIONS}
+              data-testid="expense-notes"
             />
-          )}
-
-          {isBankMode(String(values.paymentMode)) && (
-            <SelectField
-              fullWidth
-              clearable={values.bankId !== ""}
-              label="Bank account"
-              value={String(values.bankId)}
-              onValueChange={(value) => handleChange("bankId", value)}
-              disabled={isSaving}
-              data-testid="expense-bank"
-              options={bankAccounts.map((bank) => ({
-                value: bank.id,
-                label: `${bank.name} •••• ${bank.accountLast4}`,
-              }))}
-            />
-          )}
+          </MoreOptions>
         </div>
-
-        <Checkbox
-          checked={values.isEssential === true}
-          onCheckedChange={(checked) => handleChange("isEssential", checked)}
-          disabled={isSaving}
-          label="Essential"
-        />
-
-        <TextField
-          fullWidth
-          multiline
-          minRows={2}
-          label="Notes"
-          value={String(values.notes)}
-          onChange={(event) => handleChange("notes", event.target.value)}
-          disabled={isSaving}
-          className={styles.spaced}
-          data-testid="expense-notes"
-        />
       </DialogContent>
 
       <DialogActions className={styles.actions}>

@@ -7,7 +7,8 @@ import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
 import RecordPhoneList from "@/components/Records/RecordPhoneList/RecordPhoneList";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
-import { FieldGroup } from "@/components/Records/Field/Field";
+import RecordForm from "@/components/Records/RecordForm/RecordForm";
+import { depositPreview } from "@/components/Records/recordPreviews";
 import SummaryTiles from "@/components/Records/SummaryTiles/SummaryTiles";
 import type { SummaryTile } from "@/components/Records/SummaryTiles/SummaryTiles";
 import AddButton from "@/components/Common/AddButton/AddButton";
@@ -213,8 +214,6 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
   const {
     mode,
     values,
-    visibleFields,
-    errors,
     banner,
     isSubmitting,
     isDialogOpen,
@@ -381,22 +380,13 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
           void screen.submit();
         }}
       >
-        <form
-          id="record-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void screen.submit();
-          }}
-        >
-          <FieldGroup
-            fields={visibleFields}
-            values={values}
-            errors={errors}
-            onChange={screen.handleChange}
-            onBlur={screen.handleBlur}
-          />
-          <DueSettingsSection form={dues} isEvent={kind === "fd"} disabled={isSubmitting} />
-        </form>
+        <RecordForm
+          screen={screen}
+          preview={depositPreview(values, bankById.get(String(values.bankId))?.name)}
+          extra={<DueSettingsSection form={dues} isEvent={kind === "fd"} disabled={isSubmitting} />}
+          extraLabels={["colour", "alerts"]}
+          hasExtraError={Object.keys(dues.errors).length > 0}
+        />
       </RecordDialog>
 
       <DueSettingsNotice form={dues} />

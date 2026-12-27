@@ -29,10 +29,10 @@ export const GOAL_FIELDS: FieldConfig[] = [
   { kind: "date", name: "targetDate", label: "target date", required: true },
   { kind: "money", name: "monthlyContribution", label: "monthly contribution" },
   { kind: "select", name: "category", label: "category", options: GOAL_CATEGORY_OPTIONS },
-  { kind: "select", name: "priority", label: "priority", options: GOAL_PRIORITY_OPTIONS },
-  { kind: "select", name: "status", label: "status", options: GOAL_STATUS_OPTIONS },
-  { kind: "text", name: "description", label: "description", maxLength: 1000, multiline: true },
-  { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
+  { kind: "select", name: "priority", isExtra: true, label: "priority", options: GOAL_PRIORITY_OPTIONS },
+  { kind: "select", name: "status", isExtra: true, label: "status", options: GOAL_STATUS_OPTIONS },
+  { kind: "text", name: "description", isExtra: true, label: "description", maxLength: 1000, multiline: true },
+  { kind: "text", name: "notes", isExtra: true, label: "notes", maxLength: 2000, multiline: true },
 ];
 
 export const GOAL_COLUMNS: TableColumn<Goal>[] = [

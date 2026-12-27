@@ -15,6 +15,8 @@ import {
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import MoreOptions from "@/components/Common/AppDialog/MoreOptions";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import {
   DUE_COLORS,
@@ -26,8 +28,8 @@ import {
 } from "@/constants/dues";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
-import { isDateOnly } from "@/helpers/dates";
-import { validateMoneyInput } from "@/helpers/money";
+import { formatDateOnly, isDateOnly } from "@/helpers/dates";
+import { formatPaise, validateMoneyInput } from "@/helpers/money";
 import { createReminder, saveDueSettings, updateReminder } from "@/services/finance/dues";
 import type {
   RecurrenceFrequency,
@@ -72,6 +74,12 @@ const DEFAULTS: Record<
 const YEARLY: ReminderCategory[] = ["birthday", "anniversary"];
 
 const SWATCHES = Object.values(DUE_COLORS);
+
+const TITLE_NEW: Record<ReminderKind, string> = {
+  bill: "New bill",
+  event: "New event",
+  task: "New task",
+};
 
 /** Adds or edits a bill, an event or a task of the user's own. */
 const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Props) => {
@@ -172,6 +180,9 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
     }
   };
 
+  const { icon: Icon } = REMINDER_CATEGORY_INFO[category];
+  const typedAmount = validateMoneyInput(amount).paise;
+
   return (
     <AppDialog
       open
@@ -183,6 +194,25 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
       <DialogContent>
         <DialogBanner message={banner} />
         <div className={styles.stack}>
+          <DialogPreview
+            icon={<Icon size="1.5rem" aria-hidden="true" />}
+            title={title.trim() || TITLE_NEW[kind]}
+            subtitle={[
+              REMINDER_CATEGORY_INFO[category].label,
+              frequency && REPEAT_OPTIONS.find((option) => option.value === frequency)?.label,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            amount={kind === "bill" && typedAmount ? formatPaise(typedAmount) : undefined}
+            facts={[
+              ...(isDateOnly(date)
+                ? [{ label: kind === "bill" ? "Due" : "On", value: formatDateOnly(date) }]
+                : []),
+              ...(frequency && isDateOnly(until)
+                ? [{ label: "Until", value: formatDateOnly(until) }]
+                : []),
+            ]}
+          />
           <SegmentedTabs
             fullWidth
             ariaLabel="What to add"
@@ -236,11 +266,11 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
               <TextField
                 fullWidth
                 type="number"
-                label="Amount (optional)"
+                label="Amount"
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
                 error={!!errors.amount}
-                helperText={errors.amount}
+                helperText={errors.amount ?? "Optional"}
                 disabled={isSaving}
                 startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
                 step="0.01"
@@ -273,33 +303,38 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
               </div>
             )}
           </div>
-          <AlertsField
-            value={drafts}
-            onChange={setDrafts}
-            errors={alertErrors}
-            hasTime={time !== null}
-            disabled={isSaving}
-          />
-          <div className={styles.colors}>
-            <span className={styles.colorsLabel}>Colour</span>
-            <ColorPicker
-              inline
-              swatchesOnly
-              swatches={SWATCHES}
-              value={DUE_COLORS[color ?? REMINDER_CATEGORY_INFO[category].color].value}
-              onValueChange={(value) => setColor(colorNamed(value))}
+          <MoreOptions
+            label="Alerts, colour and notes"
+            hasError={Object.keys(alertErrors).length > 0}
+          >
+            <AlertsField
+              value={drafts}
+              onChange={setDrafts}
+              errors={alertErrors}
+              hasTime={time !== null}
               disabled={isSaving}
             />
-          </div>
-          <TextField
-            fullWidth
-            multiline
-            minRows={2}
-            label="Notes"
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            disabled={isSaving}
-          />
+            <div className={styles.colors}>
+              <span className={styles.colorsLabel}>Colour</span>
+              <ColorPicker
+                inline
+                swatchesOnly
+                swatches={SWATCHES}
+                value={DUE_COLORS[color ?? REMINDER_CATEGORY_INFO[category].color].value}
+                onValueChange={(value) => setColor(colorNamed(value))}
+                disabled={isSaving}
+              />
+            </div>
+            <TextField
+              fullWidth
+              multiline
+              minRows={2}
+              label="Notes"
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              disabled={isSaving}
+            />
+          </MoreOptions>
         </div>
       </DialogContent>
       <DialogActions>

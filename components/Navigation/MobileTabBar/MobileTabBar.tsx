@@ -20,16 +20,11 @@ import styles from "./MobileTabBar.module.css";
 
 /** The destinations a phone gets one tap away. Every other page opens by swiping the bar up. */
 const MOBILE_TAB_PATHS: string[] = [
-  PATHS.PROFILE,
-  PATHS.DUES,
+  PATHS.OVERVIEW,
+  PATHS.TASKS,
   PATHS.EXPENSES,
   PATHS.INVESTMENTS,
 ];
-
-/** Names for the tabs, where the page's own name differs or is too long for a tab. */
-const TAB_LABELS: Record<string, string> = {
-  [PATHS.PROFILE]: "Overview",
-};
 
 /** How far up the bar a swipe must travel to open every page. */
 const SWIPE_UP_PX = 40;
@@ -43,7 +38,7 @@ const SWIPE_DOWN_PX = 60;
  */
 const SHEET_GROUPS = [
   ...groupNavPages(
-    APP_NAV_PAGES.filter((page) => page.to !== PATHS.PROFILE),
+    APP_NAV_PAGES.filter((page) => page.to !== PATHS.OVERVIEW),
   ).map(({ group, pages }) => ({
     group: group as string,
     pages: pages.map(({ to, label, icon }) => ({ to, label, icon })),
@@ -147,7 +142,7 @@ const MobileTabBar = () => {
         items={[
           ...MOBILE_TABS.map(({ to, label, icon: Icon }) => ({
             id: to,
-            label: TAB_LABELS[to] ?? label,
+            label: label,
             href: to,
             icon: <Icon />,
           })),

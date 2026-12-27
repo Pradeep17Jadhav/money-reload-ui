@@ -1,37 +1,18 @@
 "use client";
 
-import { Tooltip } from "uireload";
+import { Snackbar, Tooltip } from "uireload";
 import { useMemo, useState } from "react";
 import type { Tone } from "uireload";
-import {
-  ActionButton,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  SelectField,
-  TextField,
-} from "@/components/Elements";
+import { IconButton } from "@/components/Elements";
+import RecurringItemForm from "@/components/Recurring/RecurringItemForm/RecurringItemForm";
 import { useAuth } from "@/contexts/authContext";
-import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
-import { reminderAlerts } from "@/components/Dues/dueAlerts";
-import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import {
   listRecurringItems,
-  createRecurringItem,
   updateRecurringItem,
   removeRecurringItem,
 } from "@/services/finance/recurring";
-import type {
-  RecurringItem,
-  CreateRecurringItemPayload,
-} from "@/types/FinanceTypes";
-import {
-  AmountMode,
-  RecurrenceFrequency,
-  ReminderOffset,
-} from "@/types/FinanceTypes";
+import type { RecurringItem } from "@/types/FinanceTypes";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import {
@@ -51,14 +32,10 @@ import {
   monthlyEquivalent,
   yearlyEquivalent,
 } from "@/sdk/finance/recurring";
-import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import PauseOutlinedIcon from "uireload/icons/PauseOutlined";
 import PlayOutlinedIcon from "uireload/icons/PlayOutlined";
 import StopOutlinedIcon from "uireload/icons/StopOutlined";
-import {
-  SUBSCRIPTION_PRESETS,
-  getSubscriptionPreset,
-} from "@/constants/subscriptions";
+import { getSubscriptionPreset } from "@/constants/subscriptions";
 import { formatPaise } from "@/helpers/money";
 import styles from "./SubscriptionsRoutePage.module.css";
 
@@ -68,162 +45,18 @@ const STATUS_TONE = {
   stopped: "neutral",
 } satisfies Record<string, Tone>;
 
-/** Picks "none of these": the name is then typed by hand. */
-const CUSTOM_PRESET = "__custom__";
-
-const PRESET_OPTIONS = [
-  { value: "", label: "Select a subscription" },
-  ...SUBSCRIPTION_PRESETS.map((preset) => ({
-    value: preset.name,
-    textValue: preset.name,
-    label: (
-      <span className={styles.option}>
-        {preset.iconUrl && (
-          <img
-            src={preset.iconUrl}
-            alt=""
-            width={18}
-            height={18}
-            className={styles.optionIcon}
-          />
-        )}
-        {preset.name}
-      </span>
-    ),
-  })),
-  { value: CUSTOM_PRESET, label: "Other (custom)" },
-];
-
-type FormState = {
-  title: string;
-  amount: string;
-  frequency: RecurrenceFrequency;
-  frequencyDay: string;
-  anchorDate: string;
-  dueReminder: ReminderOffset;
-  stopReminder: ReminderOffset;
-};
-
-const today = () => new Date().toISOString().slice(0, 10);
-
-const emptyForm = (): FormState => ({
-  title: "",
-  amount: "",
-  frequency: RecurrenceFrequency.MONTHLY,
-  frequencyDay: String(new Date().getDate()),
-  anchorDate: today(),
-  dueReminder: ReminderOffset.NEVER,
-  stopReminder: ReminderOffset.NEVER,
-});
-
 const SubscriptionsPage = () => {
   const { authorisedRequest } = useAuth();
   const { items, loading, error, setItems, setError, reload } =
     useCachedList<RecurringItem>("recurringItems", listRecurringItems);
-  const dues = useDueSettings("recurring");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<RecurringItem | null>(null);
-  const [form, setForm] = useState<FormState>(emptyForm());
-  const [customMode, setCustomMode] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // "new" adds a subscription; an item edits it; null leaves the form closed.
+  const [form, setForm] = useState<RecurringItem | "new" | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const subscriptions = useMemo(
     () => items.filter((i) => i.tagId === "subscriptions"),
     [items],
   );
-
-  const openCreate = () => {
-    setEditing(null);
-    setForm(emptyForm());
-    void dues.open(null);
-    setCustomMode(false);
-    setDialogOpen(true);
-  };
-  const openEdit = (item: RecurringItem) => {
-    setEditing(item);
-    void dues.open(item.id, reminderAlerts(item.dueReminder));
-    const preset = getSubscriptionPreset(item.title);
-    setCustomMode(!preset);
-    setForm({
-      title: item.title,
-      amount: item.fixedAmount !== null ? String(item.fixedAmount / 100) : "",
-      frequency: item.frequency,
-      frequencyDay: item.frequencyDay
-        ? String(item.frequencyDay)
-        : String(new Date(item.anchorDate || today()).getDate()),
-      anchorDate: item.anchorDate?.slice(0, 10) || today(),
-      dueReminder: item.dueReminder,
-      stopReminder: item.stopReminder,
-    });
-    setDialogOpen(true);
-  };
-
-  const save = async () => {
-    setError(null);
-    const title = form.title.trim();
-    const amount = Number(form.amount);
-    if (!title) {
-      setError("Title is required.");
-      return;
-    }
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError("Amount must be greater than 0.");
-      return;
-    }
-    const monthBased = [
-      "monthly",
-      "bimonthly",
-      "quarterly",
-      "half_yearly",
-      "yearly",
-    ].includes(form.frequency);
-    const weekBased = ["weekly", "biweekly"].includes(form.frequency);
-    const frequencyDay =
-      monthBased || weekBased ? Number(form.frequencyDay) : undefined;
-    if (
-      (monthBased || weekBased) &&
-      (!Number.isFinite(frequencyDay) || !frequencyDay)
-    ) {
-      setError("Frequency day is required.");
-      return;
-    }
-
-    if (!dues.validate()) return;
-
-    setSaving(true);
-    try {
-      const preset = getSubscriptionPreset(title);
-      const payload: CreateRecurringItemPayload = {
-        title,
-        anchorDate: form.anchorDate,
-        frequency: form.frequency,
-        ...(frequencyDay ? { frequencyDay } : {}),
-        // Only a month-based item can keep the bill date it was given on Recurring items.
-        ...(editing && !monthBased ? { billDay: null } : {}),
-        amountMode: AmountMode.FIXED,
-        fixedAmount: Math.round(amount * 100),
-        tagId: "subscriptions",
-        subtagId: preset?.subtagId,
-        // The older single reminder counts only while there are no alerts, so none clears it.
-        dueReminder:
-          dues.status === "ready" && dues.draft.drafts.length === 0
-            ? ReminderOffset.NEVER
-            : form.dueReminder,
-        stopReminder: form.stopReminder,
-        status: editing?.status ?? "active",
-      } as CreateRecurringItemPayload;
-      const saved = editing
-        ? await updateRecurringItem(authorisedRequest, editing.id, payload)
-        : await createRecurringItem(authorisedRequest, payload);
-      await dues.save(saved.id);
-      setDialogOpen(false);
-      reload();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Save failed");
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const setStatus = async (
     item: RecurringItem,
@@ -288,7 +121,7 @@ const SubscriptionsPage = () => {
     <WorkspacePage
       title="Subscriptions"
       subtitle="Streaming, software and memberships, and what they add up to."
-      actions={<AddButton onClick={openCreate}>Add subscription</AddButton>}
+      actions={<AddButton onClick={() => setForm("new")}>Add subscription</AddButton>}
     >
       {error && <ErrorBanner>{error}</ErrorBanner>}
       {!loading && (
@@ -361,7 +194,7 @@ const SubscriptionsPage = () => {
                         : "—",
                   },
                 ]}
-                onEdit={() => openEdit(item)}
+                onEdit={() => setForm(item)}
                 onDelete={() => deletion.ask(item)}
                 extraActions={
                   <>
@@ -406,156 +239,22 @@ const SubscriptionsPage = () => {
         </CardGrid>
       )}
 
-      <AppDialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
-        <DialogTitle>
-          {editing ? "Edit subscription" : "Add subscription"}
-        </DialogTitle>
-        <DialogContent className={styles.form}>
-          <SelectField
-            size="medium"
-            label="Subscription"
-            value={
-              customMode
-                ? CUSTOM_PRESET
-                : SUBSCRIPTION_PRESETS.find((p) => p.name === form.title)
-                    ?.name || ""
-            }
-            onValueChange={(value) => {
-              setCustomMode(value === CUSTOM_PRESET);
-              setForm((f) => ({
-                ...f,
-                title: value === CUSTOM_PRESET ? "" : value,
-              }));
-            }}
-            fullWidth
-            options={PRESET_OPTIONS}
-          />
-          {customMode && (
-            <TextField
-              label="Subscription name"
-              value={form.title}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, title: e.target.value }))
-              }
-              fullWidth
-              required
-              size="medium"
-            />
-          )}
-          <TextField
-            label="Amount (₹)"
-            type="number"
-            value={form.amount}
-            onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-            fullWidth
-            required
-            size="medium"
-          />
-          <SelectField
-            label="Frequency"
-            value={form.frequency}
-            onValueChange={(value) => {
-              const frequency = value as RecurrenceFrequency;
-              const weekBased = ["weekly", "biweekly"].includes(frequency);
-              setForm((f) => ({
-                ...f,
-                frequency,
-                frequencyDay: weekBased
-                  ? "1"
-                  : String(new Date(f.anchorDate || today()).getDate() || 1),
-              }));
-            }}
-            fullWidth
-            size="medium"
-            options={Object.values(RecurrenceFrequency).map((f) => ({
-              value: f,
-              label: f.replace("_", " "),
-            }))}
-          />
-          {[
-            "monthly",
-            "bimonthly",
-            "quarterly",
-            "half_yearly",
-            "yearly",
-          ].includes(form.frequency) && (
-            <TextField
-              label="Day of month"
-              type="number"
-              min={1}
-              max={31}
-              value={form.frequencyDay}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, frequencyDay: e.target.value }))
-              }
-              fullWidth
-              required
-              size="medium"
-            />
-          )}
-          {["weekly", "biweekly"].includes(form.frequency) && (
-            <SelectField
-              label="Day of week"
-              value={form.frequencyDay}
-              onValueChange={(value) =>
-                setForm((f) => ({ ...f, frequencyDay: value }))
-              }
-              fullWidth
-              required
-              size="medium"
-              options={[
-                ["1", "Sunday"],
-                ["2", "Monday"],
-                ["3", "Tuesday"],
-                ["4", "Wednesday"],
-                ["5", "Thursday"],
-                ["6", "Friday"],
-                ["7", "Saturday"],
-              ].map(([v, l]) => ({ value: v, label: l }))}
-            />
-          )}
-          <TextField
-            label="Start date"
-            type="date"
-            value={form.anchorDate}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, anchorDate: e.target.value }))
-            }
-            fullWidth
-            size="medium"
-          />
-          <SelectField
-            label="Stop reminder"
-            value={form.stopReminder}
-            onValueChange={(value) =>
-              setForm((f) => ({
-                ...f,
-                stopReminder: value as ReminderOffset,
-              }))
-            }
-            fullWidth
-            size="medium"
-            options={Object.values(ReminderOffset).map((r) => ({
-              value: r,
-              label: r.replace(/_/g, " "),
-            }))}
-          />
-          <DueSettingsSection form={dues} disabled={saving} />
-        </DialogContent>
-        <DialogActions>
-          <ActionButton variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>
-            Cancel
-          </ActionButton>
-          <ActionButton
-            onClick={() => void save()}
-            variant="solid"
-            disabled={saving || !form.title.trim() || !form.amount}
-          >
-            {saving ? "Saving…" : "Save"}
-          </ActionButton>
-        </DialogActions>
-      </AppDialog>
-      <DueSettingsNotice form={dues} />
+      {form !== null && (
+        <RecurringItemForm
+          key={form === "new" ? "new" : form.id}
+          isSubscription
+          item={form === "new" ? undefined : form}
+          onClose={() => setForm(null)}
+          onSaved={(_saved, problem) => {
+            setForm(null);
+            setNotice(problem);
+            reload();
+          }}
+        />
+      )}
+      <Snackbar open={notice !== null} onClose={() => setNotice(null)} placement="bottom-center">
+        {notice ?? ""}
+      </Snackbar>
       <ConfirmDialog
         open={deletion.isOpen}
         title="Delete subscription"

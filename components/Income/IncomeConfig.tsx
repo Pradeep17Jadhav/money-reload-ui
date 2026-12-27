@@ -23,9 +23,9 @@ export const INCOME_FIELDS: FieldConfig[] = [
   { kind: "date", name: "date", label: "date", required: true },
   { kind: "select", name: "category", label: "category", required: true, options: INCOME_CATEGORY_OPTIONS },
   { kind: "select", name: "paymentMode", label: "payment mode", required: true, options: PAYMENT_MODE_OPTIONS },
-  { kind: "text", name: "payer", label: "payer", maxLength: 120 },
-  { kind: "select", name: "destination", label: "destination", options: DESTINATION_OPTIONS },
-  { kind: "money", name: "taxPaid", label: "tax paid", allowZero: true },
+  { kind: "text", name: "payer", isExtra: true, label: "payer", maxLength: 120 },
+  { kind: "select", name: "destination", isExtra: true, label: "destination", options: DESTINATION_OPTIONS },
+  { kind: "money", name: "taxPaid", isExtra: true, label: "tax paid", allowZero: true },
   { kind: "switch", name: "isRecurring", label: "This is a recurring income" },
   {
     kind: "select",
@@ -35,9 +35,9 @@ export const INCOME_FIELDS: FieldConfig[] = [
     options: RECURRENCE_OPTIONS,
     visibleWhen: { name: "isRecurring", equals: true },
   },
-  { kind: "text", name: "reference", label: "reference", maxLength: 60 },
-  { kind: "text", name: "reason", label: "reason", maxLength: 300 },
-  { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
+  { kind: "text", name: "reference", isExtra: true, label: "reference", maxLength: 60 },
+  { kind: "text", name: "reason", isExtra: true, label: "reason", maxLength: 300 },
+  { kind: "text", name: "notes", isExtra: true, label: "notes", maxLength: 2000, multiline: true },
 ];
 
 /**

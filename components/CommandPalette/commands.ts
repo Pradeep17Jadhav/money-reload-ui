@@ -1,5 +1,6 @@
 import type { ElementType } from "react";
-import { APP_NAV_PAGES, NAVIGATION_PAGES } from "@/constants/path";
+import PersonOutlinedIcon from "uireload/icons/PersonOutlined";
+import { APP_NAV_PAGES, NAVIGATION_PAGES, PATHS } from "@/constants/path";
 import type { ToolLink } from "@/constants/tools";
 
 export type CommandItem = {
@@ -28,7 +29,14 @@ export const buildCommandItems = ({
         section: "Workspace",
         icon: page.icon,
         keywords: page.group,
-      }))
+      })).concat({
+        to: PATHS.PROFILE,
+        label: "Profile",
+        hint: "Your account, alerts and appearance",
+        section: "Workspace",
+        icon: PersonOutlinedIcon,
+        keywords: "account settings password telegram theme",
+      })
     : []),
   ...tools.map<CommandItem>((tool) => ({
     to: tool.to,

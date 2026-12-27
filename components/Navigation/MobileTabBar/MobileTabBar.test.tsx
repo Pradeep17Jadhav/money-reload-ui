@@ -33,7 +33,7 @@ describe("MobileTabBar", () => {
     const user = userEvent.setup();
     render(<MobileTabBar />);
 
-    await user.click(screen.getByRole("link", { name: "Dues" }));
+    await user.click(screen.getByRole("link", { name: "Tasks" }));
     expect(scrollTo).not.toHaveBeenCalled();
     await user.click(screen.getByRole("link", { name: "Expenses" }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
@@ -51,8 +51,8 @@ describe("MobileTabBar", () => {
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
     ).toEqual([
-      "/profile",
-      "/dues",
+      "/overview",
+      "/tasks",
       "/expenses",
       "/investments",
       "/calculators",

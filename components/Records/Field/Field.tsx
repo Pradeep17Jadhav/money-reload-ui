@@ -169,6 +169,16 @@ const Field = ({ field, value, error, hint, disabled = false, onChange, onBlur }
   );
 };
 
+/** The longest label that fits in half of a phone. */
+const MAX_SHORT_LABEL = 16;
+
+/** A date, a figure or a short choice, which has room beside another one on a phone. */
+const isShort = (field: FieldConfig): boolean =>
+  // What a list of the user's own records is called can be long.
+  !["text", "switch"].includes(field.kind) &&
+  !field.name.endsWith("Id") &&
+  field.label.length <= MAX_SHORT_LABEL;
+
 /** Splits fields into rows of two, leaving wide controls on a row of their own. */
 const toRows = (fields: FieldConfig[]): FieldConfig[][] => {
   const rows: FieldConfig[][] = [];
@@ -232,7 +242,7 @@ const FieldGroup = ({
               : row.length === 3
                 ? styles.row3
                 : row.length > 1
-                  ? styles.row
+                  ? classnames(styles.row, { [styles.short]: row.every(isShort) })
                   : undefined
           }
           key={`row-${rowIndex}`}

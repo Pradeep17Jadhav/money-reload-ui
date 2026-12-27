@@ -8,7 +8,7 @@ import AddButton from "@/components/Common/AddButton/AddButton";
 import ListRow, { ListRows } from "@/components/Common/ListRow/ListRow";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import DueRow, { DuePicture } from "@/components/Dues/DueRow";
-import { amountText, dueLook, duesWindow, needsDetails } from "@/components/Dues/dueHelpers";
+import { amountText, dueLook, duesWindow } from "@/components/Dues/dueHelpers";
 import { ActionButton } from "@/components/Elements";
 import RecurringDetailDialog from "@/components/Recurring/RecurringDetailDialog/RecurringDetailDialog";
 import type { RecurringAction } from "@/components/Recurring/RecurringDetailDialog/RecurringDetailDialog";
@@ -28,10 +28,11 @@ import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { todayAsDateOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
+import { replaceAddress } from "@/hooks/Common/useBackToClose";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { formatFrequency } from "@/sdk/finance/recurring";
-import { completeDue, listDues, reopenDue, skipDue } from "@/services/finance/dues";
+import { listDues } from "@/services/finance/dues";
 import type { Undo } from "@/services/finance/dues";
 import {
   listRecurringItems,
@@ -41,7 +42,6 @@ import {
 import type { AuthedRequest } from "@/services/finance/records";
 import { RecurringStatus } from "@/types/FinanceTypes";
 import type { RecurringItem } from "@/types/FinanceTypes";
-import type { DueEntry } from "@/types/DueTypes";
 
 import styles from "@/components/Recurring/RecurringPages.module.css";
 
@@ -55,7 +55,7 @@ const TABS: { value: RecurringTab; label: string }[] = [
 
 const EMPTY_COPY: Record<RecurringTab, { title: string; message: string }> = {
   active: { title: "Nothing repeats yet", message: "Add your rent, bills and anything else that comes back." },
-  paused: { title: "Nothing is paused", message: "Pause an item to take it off Dues for a while." },
+  paused: { title: "Nothing is paused", message: "Pause an item to take it off Tasks for a while." },
   stopped: { title: "Nothing is stopped", message: "What has ended is kept here, with its payments." },
 };
 
@@ -86,7 +86,7 @@ const RecurringItemsPage = () => {
     "recurringItems",
     listRecurringItems,
   );
-  // The same answer as on Dues, which knows what is overdue, paid and skipped, and the colours.
+  // The same answer as on Tasks, which knows what is overdue, paid and skipped, and the colours.
   const loadDues = useCallback(
     (request: AuthedRequest) => listDues(request, duesWindow(month, today)),
     [month, today],
@@ -120,20 +120,12 @@ const RecurringItemsPage = () => {
   const finishForm = () => {
     setForm(null);
     // The "New" link opens the form with ?new=1; closing it leaves the address clean.
-    if (search.get("new")) window.history.replaceState(null, "", PATHS.RECURRING_ITEMS);
+    if (search.get("new")) replaceAddress(PATHS.RECURRING_ITEMS);
   };
 
   const open = (id: string) => {
     setActionError(null);
     setOpenedId(id);
-  };
-
-  const complete = async (entry: DueEntry, details: { amount?: number; paidOn?: string } = {}) => {
-    const worked = await run(
-      () => completeDue(authorisedRequest, entry, { today, ...details }),
-      `${entry.title} marked as paid.`,
-    );
-    if (worked) setOpenedId(null);
   };
 
   const setStatus = (item: RecurringItem, status: RecurringTab): Promise<Undo> => {
@@ -144,19 +136,9 @@ const RecurringItemsPage = () => {
   };
 
   const handleAction = async (item: RecurringItem, action: RecurringAction) => {
-    const entry = entryFor(item);
     let worked = true;
 
     switch (action.type) {
-      case "complete":
-        await complete(entry, { amount: action.amount, paidOn: action.paidOn });
-        return;
-      case "skip":
-        worked = await run(() => skipDue(authorisedRequest, entry), `${item.title} skipped.`);
-        break;
-      case "reopen":
-        worked = await run(() => reopenDue(authorisedRequest, entry), null);
-        break;
       case "status":
         worked = await run(
           () => setStatus(item, action.status),
@@ -216,11 +198,7 @@ const RecurringItemsPage = () => {
               key={entry.sourceId}
               entry={entry}
               today={today}
-              busy={isBusy}
               onOpen={() => open(entry.sourceId)}
-              onComplete={() =>
-                needsDetails(entry) ? open(entry.sourceId) : void complete(entry)
-              }
             />
           ))}
         </ListRows>

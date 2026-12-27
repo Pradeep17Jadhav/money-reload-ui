@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { todayAsDateOnly } from "@/helpers/dates";
 import type { Config } from "@/types/ConfigTypes";
+import { incomePreview } from "@/components/Records/recordPreviews";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import ImportIncomeTaxDialog from "@/components/Income/ImportIncomeTaxDialog/ImportIncomeTaxDialog";
 import {
@@ -138,6 +139,7 @@ const IncomePage = ({ incomeTaxConfig }: { incomeTaxConfig: Config["incomeTax"] 
         isSummaryLoading={isLoading}
         collection={collection}
         screen={screen}
+        formPreview={incomePreview}
         onRowEdit={onRowEdit}
         monthYearFilter={{
           month: selectedMonth,

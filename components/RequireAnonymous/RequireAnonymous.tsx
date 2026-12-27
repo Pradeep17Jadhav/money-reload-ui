@@ -28,7 +28,7 @@ const RequireAnonymous = ({ children }: Props) => {
 
     hasRedirected.current = true;
     setIsRedirecting(true);
-    router.replace(PATHS.PROFILE);
+    router.replace(PATHS.OVERVIEW);
   }, [router, status]);
 
   // Held until the navigation lands, so the form is never shown to someone who

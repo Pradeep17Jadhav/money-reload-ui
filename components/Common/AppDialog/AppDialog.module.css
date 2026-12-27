@@ -7,6 +7,16 @@
     max-block-size: calc(100dvh - var(--space-6));
 }
 
+/* Some forms write their labels in lower case. */
+.surface :is(
+    :global(.uir-textbox__label),
+    :global(.uir-select__label),
+    :global(.uir-date-field__label),
+    :global(.uir-dialog__actions) button > span
+)::first-letter {
+    text-transform: uppercase;
+}
+
 /* Title on top, buttons at the bottom, and only the fields between them scroll. */
 .fullScreen {
     display: flex;

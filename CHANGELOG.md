@@ -4,6 +4,15 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-27
 
+- Overview (`/overview`) is a page of its own: this month's balance, tasks, six months of income and expenses, spending by category,
+  investments, cards, loans, goals and recurring items, with charts. Profile (`/profile`) holds the account only.
+- Dues is now called Tasks, at `/tasks`. The old address `/dues` is gone.
+- Recurring items: the page lists and sets up the items and shows what was paid and skipped. Marking one as paid is done on Tasks.
+- On a phone, going back closes the open dialog first, on Android, on iOS and in the browser, instead of leaving the page.
+- Every add, edit, import and details dialog has the look of the recurring one: a preview on top that fills in as you type,
+  short fields two to a row on a phone, and the fields few people use behind one line.
+- Adding a subscription uses the form of recurring items, with the known services to pick from and a bill date of its own.
+- Bank accounts, contacts and merchants: a failed save is shown in the dialog, not on the page behind it.
 - Recurring items look like Dues: the totals on top, the list in a sheet by what is due first, and the same rows and dialogs.
   What is overdue shows as overdue here too, and an item can be skipped.
 - Adding or editing a recurring item takes one step, with a preview, common items to pick from, and any next due date.

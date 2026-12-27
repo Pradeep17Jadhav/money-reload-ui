@@ -32,7 +32,7 @@ describe("SignedInRedirect", () => {
 
   it("opens the dashboard for someone signed in", () => {
     renderAs("authenticated");
-    expect(router.replace).toHaveBeenCalledWith("/profile");
+    expect(router.replace).toHaveBeenCalledWith("/overview");
     expect(screen.queryByText("Landing page")).not.toBeInTheDocument();
   });
 

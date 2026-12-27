@@ -83,7 +83,7 @@
 }
 
 /*
- * The sheet's own gutter is the one that counts, and the spacing matches Dues: the handle sits
+ * The sheet's own gutter is the one that counts, and the spacing matches Tasks: the handle sits
  * straight on the controls, a space of var(--space-3) separates them from the list, and no rule
  * draws a line between them.
  */

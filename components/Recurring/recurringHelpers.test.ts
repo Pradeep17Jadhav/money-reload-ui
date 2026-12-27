@@ -43,7 +43,7 @@ describe("entryOf", () => {
     expect(entryOf(item(), [statement, next], TODAY)).toBe(next);
   });
 
-  it("comes from the item when Dues does not look that far, or the item is paused", () => {
+  it("comes from the item when Tasks does not look that far, or the item is paused", () => {
     const far = entryOf(item({ nextDueDate: "2027-06-05" }), [], TODAY);
     expect(far).toMatchObject({ date: "2027-06-05", occurrence: "2027-06-05", amount: 100_000 });
 

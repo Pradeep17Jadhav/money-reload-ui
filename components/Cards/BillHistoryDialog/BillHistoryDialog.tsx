@@ -11,6 +11,8 @@ import {
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import CreditCardIcon from "uireload/icons/CreditCardOutlined";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatDateOnly, formatMonthOnly } from "@/helpers/dates";
@@ -61,11 +63,7 @@ const BILL_COLUMNS: TableColumn<CardBill>[] = [
     render: (bill) => (
       <CellStack
         primary={formatPaise(bill.amount)}
-        secondary={
-          bill.minimumDue !== null
-            ? `Minimum ${formatPaise(bill.minimumDue)}`
-            : undefined
-        }
+        secondary={bill.minimumDue !== null ? `Minimum ${formatPaise(bill.minimumDue)}` : undefined}
       />
     ),
   },
@@ -221,36 +219,40 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
   return (
     <>
       <AppDialog open={open} onClose={onClose} size="md" testId="card-bills-dialog">
-        <DialogTitle>
-          <span className={styles.titleRow}>
-            {card ? <BankLogo bankName={card.bankName} size={26} /> : null}
-            {card ? `${card.title} · ${card.maskedNumber}` : "Card bills"}
-          </span>
-        </DialogTitle>
+        <DialogTitle>{card ? `${card.title} · ${card.maskedNumber}` : "Card bills"}</DialogTitle>
 
         <DialogContent>
-          <div className={styles.pendingPanel} data-testid="card-bills-pending">
-            <div>
-              <span className={styles.pendingLabel}>Pending due</span>
-              <span className={styles.pendingValue}>
-                {pending ? formatPaise(pending.outstandingAmount) : "-"}
-              </span>
-              <span className={styles.pendingMeta}>
-                {pending === null
+          <div className={styles.pending}>
+            <DialogPreview
+              testId="card-bills-pending"
+              isApart
+              icon={
+                card ? (
+                  <BankLogo bankName={card.bankName} size={30} />
+                ) : (
+                  <CreditCardIcon size="1.5rem" aria-hidden="true" />
+                )
+              }
+              title="Pending due"
+              subtitle={
+                pending === null
                   ? "Reading this card's unpaid bills…"
                   : pending.pendingBills > 0
-                    ? `${pending.pendingBills} bill${pending.pendingBills === 1 ? "" : "s"} · next due ${formatDateOnly(pending.nextDueDate)}`
+                    ? `${pending.pendingBills} bill${pending.pendingBills === 1 ? "" : "s"}`
                     : pending.outstandingAmount > 0
                       ? "Left after the minimum payment. It will be on your next bill."
-                      : "No pending bills"}
-              </span>
-            </div>
-
-            {pending && pending.overdueAmount > 0 && (
-              <span className={styles.pendingOverdue}>
-                Overdue {formatPaise(pending.overdueAmount)}
-              </span>
-            )}
+                      : "No pending bills"
+              }
+              amount={pending ? formatPaise(pending.outstandingAmount) : "-"}
+              facts={[
+                ...(pending && pending.pendingBills > 0
+                  ? [{ label: "Next due", value: formatDateOnly(pending.nextDueDate) }]
+                  : []),
+                ...(pending && pending.overdueAmount > 0
+                  ? [{ label: "Overdue", value: formatPaise(pending.overdueAmount) }]
+                  : []),
+              ]}
+            />
           </div>
 
           <DialogBanner message={error} testId="card-bills-error" />
@@ -299,11 +301,7 @@ const BillHistoryDialog = ({ open, card, pending, onClose, onChanged }: Props) =
         </DialogContent>
 
         <DialogActions className={styles.actions}>
-          <ActionButton
-            variant="outline"
-            onClick={onClose}
-            data-testid="card-bills-close"
-          >
+          <ActionButton variant="outline" onClick={onClose} data-testid="card-bills-close">
             Close
           </ActionButton>
           <ActionButton

@@ -34,7 +34,7 @@ const AppBar = () => {
 
   const isAuthenticated = status === "authenticated";
 
-  const brandHref = isAuthenticated ? PATHS.PROFILE : PATHS.HOME_PAGE;
+  const brandHref = isAuthenticated ? PATHS.OVERVIEW : PATHS.HOME_PAGE;
 
   const toolPages = useToolLinks();
 
@@ -62,7 +62,7 @@ const AppBar = () => {
           {isAuthenticated ? (
             <div className={styles.linkStrip}>
               <Link
-                href={PATHS.PROFILE}
+                href={PATHS.OVERVIEW}
                 className={classnames(styles.navLink, {
                   [styles.activeNavLink]: isAppRoute(pathname),
                 })}

@@ -16,8 +16,9 @@ export const listTransactions = (
   return request<{ items: Transaction[]; meta: unknown }>(`/transactions${qs ? `?${qs}` : ""}`);
 };
 
-export const getTransactionsSummary = (request: AuthedRequest, params: { from?: string; to?: string } = {}) => {
+export const getTransactionsSummary = (request: AuthedRequest, params: { from?: string; to?: string; type?: "expense" | "income" } = {}) => {
   const search = new URLSearchParams();
+  if (params.type) search.set("type", params.type);
   if (params.from) search.set("from", params.from);
   if (params.to) search.set("to", params.to);
   const qs = search.toString();

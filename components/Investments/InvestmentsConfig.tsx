@@ -79,7 +79,7 @@ export const buildInvestmentFields = (
     required: true,
     options: INVESTMENT_TYPE_OPTIONS,
   },
-  { kind: "text", name: "reference", label: "account / folio number", maxLength: 60 },
+  { kind: "text", name: "reference", isExtra: true, label: "account / folio number", maxLength: 60 },
   {
     kind: "date",
     name: "startDate",
@@ -159,14 +159,14 @@ export const buildInvestmentFields = (
   },
   {
     kind: "select",
-    name: "compoundingsPerYear",
+    name: "compoundingsPerYear", isExtra: true,
     label: "compounding frequency",
     options: COMPOUNDING_OPTIONS,
     numeric: true,
     visibleWhen: { name: "type", equals: FIXED_RETURN_TYPES },
     rowGroup: "compounding",
   },
-  { kind: "select", name: "status", label: "status", options: INVESTMENT_STATUS_OPTIONS, rowGroup: "compounding" },
+  { kind: "select", name: "status", isExtra: true, label: "status", options: INVESTMENT_STATUS_OPTIONS, rowGroup: "compounding" },
   {
     kind: "percent",
     name: "stepUpPercent",
@@ -180,7 +180,7 @@ export const buildInvestmentFields = (
     maxLength: 120,
     visibleWhen: { name: "type", equals: INSTITUTION_TYPES },
   },
-  { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
+  { kind: "text", name: "notes", isExtra: true, label: "notes", maxLength: 2000, multiline: true },
 ];
 
 export const INVESTMENT_FIELDS: FieldConfig[] = buildInvestmentFields();

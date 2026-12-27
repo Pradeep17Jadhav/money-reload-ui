@@ -292,6 +292,7 @@ describe("editing an imported loan", () => {
     mockUpdateLoan.mockResolvedValue(importedLoan());
 
     const { user, onSaved } = renderDialog(importedLoan());
+    await user.click(screen.getByRole("button", { name: /notes and alerts/i }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Add alert" })).toBeEnabled());
     await user.click(screen.getByRole("button", { name: "Add alert" }));
     await user.click(screen.getByTestId("import-save"));

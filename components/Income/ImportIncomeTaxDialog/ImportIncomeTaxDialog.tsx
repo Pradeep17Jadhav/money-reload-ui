@@ -1,9 +1,9 @@
 "use client";
 
-import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActionButton,
+  DateField,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -11,8 +11,11 @@ import {
   Spinner,
   TextField,
 } from "@/components/Elements";
+import BanknotesIcon from "uireload/icons/BanknotesOutlined";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
+import MoreOptions from "@/components/Common/AppDialog/MoreOptions";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
@@ -31,6 +34,7 @@ import { IncomeCategory, PaymentMode } from "@/types/FinanceTypes";
 import type { Budget } from "@/types/ConfigTypes";
 import type { Income } from "@/types/FinanceTypes";
 
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 import styles from "./ImportIncomeTaxDialog.module.css";
 
 /**
@@ -45,14 +49,7 @@ import styles from "./ImportIncomeTaxDialog.module.css";
  * Everything here is the income's *own* history: who paid it, how it arrived, and when. No
  * calculator can answer any of it.
  */
-type TypedField =
-  | "source"
-  | "date"
-  | "category"
-  | "paymentMode"
-  | "payer"
-  | "reference"
-  | "notes";
+type TypedField = "source" | "date" | "category" | "paymentMode" | "payer" | "reference" | "notes";
 
 type Props = {
   open: boolean;
@@ -118,7 +115,7 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
             reference: income.reference ?? "",
             notes: income.notes ?? "",
           }
-        : DEFAULT_VALUES
+        : DEFAULT_VALUES,
     );
     setErrors({});
     setBanner(null);
@@ -146,7 +143,7 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
           const result = Object.values(
             await getIncomeTaxCalculationsByIds(authorisedRequest, [
               income?.incomeTaxCalculationId ?? "",
-            ])
+            ]),
           );
 
           if (cancelled) {
@@ -174,10 +171,10 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
               .filter(
                 (item) =>
                   typeof item.incomeTaxCalculationId === "string" &&
-                  item.incomeTaxCalculationId.length > 0
+                  item.incomeTaxCalculationId.length > 0,
               )
-              .map((item) => item.incomeTaxCalculationId as string)
-          )
+              .map((item) => item.incomeTaxCalculationId as string),
+          ),
         );
       } catch (thrown) {
         if (!cancelled) {
@@ -205,15 +202,15 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
    */
   const available = useMemo(
     () => scenarios.filter((entry) => !importedIds.has(entry.id)),
-    [importedIds, scenarios]
+    [importedIds, scenarios],
   );
 
   const selected = useMemo(
     () =>
       isEditing
-        ? scenarios[0] ?? null
-        : available.find((entry) => entry.id === selectedId) ?? null,
-    [available, isEditing, scenarios, selectedId]
+        ? (scenarios[0] ?? null)
+        : (available.find((entry) => entry.id === selectedId) ?? null),
+    [available, isEditing, scenarios, selectedId],
   );
 
   /**
@@ -225,7 +222,7 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
    */
   const derived = useMemo(
     () => (selected ? projectIncomeTaxScenario(selected, budgets) : null),
-    [budgets, selected]
+    [budgets, selected],
   );
 
   const handleChange = useCallback((field: TypedField, value: string) => {
@@ -312,43 +309,28 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
        * this, the save fails with nothing on screen to explain why.
        */
       const hasVisibleFieldError = Object.keys(copy.fields).some(
-        (field) => field in DEFAULT_VALUES
+        (field) => field in DEFAULT_VALUES,
       );
       setBanner(
-        copy.banner ?? (hasVisibleFieldError ? null : Object.values(copy.fields)[0] ?? null)
+        copy.banner ?? (hasVisibleFieldError ? null : (Object.values(copy.fields)[0] ?? null)),
       );
     } finally {
       setIsSaving(false);
     }
-  }, [
-    authorisedRequest,
-    derived,
-    income,
-    isEditing,
-    onClose,
-    onSaved,
-    selected,
-    values,
-  ]);
+  }, [authorisedRequest, derived, income, isEditing, onClose, onSaved, selected, values]);
 
   return (
-    <AppDialog
-      open={open}
-      onClose={onClose}
-      testId="import-income-tax-dialog"
-      busy={isSaving}
-    >
+    <AppDialog open={open} onClose={onClose} testId="import-income-tax-dialog" busy={isSaving}>
       <DialogTitle>
         {isEditing ? "Edit imported income" : "Import income from a saved calculation"}
       </DialogTitle>
 
       <DialogContent>
         <DialogBanner message={banner} testId="import-income-tax-banner" />
-
-        {/* The same reasoning as the loan dialog: swapping the scenario would silently re-point
+        <div className={formStyles.stack}>
+          {/* The same reasoning as the loan dialog: swapping the scenario would silently re-point
             both the amount and the tax, which is not something to do while renaming a record. */}
-        {!isEditing && (
-          <div className={styles.field}>
+          {!isEditing && (
             <div>
               <SelectField
                 id="import-income-tax"
@@ -370,45 +352,45 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
                 </p>
               )}
               {!isLoadingList && !listError && available.length === 0 && (
-                <p
-                  className={styles.helper}
-                  data-testid="import-income-tax-no-scenarios"
-                >
+                <p className={formStyles.hint} data-testid="import-income-tax-no-scenarios">
                   {scenarios.length > 0
                     ? "Every saved calculation has already been imported as an income."
                     : "No saved income tax calculations yet. Save one from the income tax calculator first."}
                 </p>
               )}
             </div>
-          </div>
-        )}
+          )}
 
-        {isLoadingList && (
-          <p className={styles.helper} role="status">
-            <Spinner size={14} /> Loading saved calculations
-          </p>
-        )}
-
-        {derived && (
-          <div className={styles.derived} data-testid="import-income-tax-derived">
-            <p className={styles.derivedTitle}>
-              From the calculation, for AY {derived.assessmentYear}
+          {isLoadingList && (
+            <p className={formStyles.hint} role="status">
+              <Spinner size={14} /> Loading saved calculations
             </p>
-            <FactGrid facts={[{ label: "Annual income", value: formatPaise(derived.annualIncome) }, { label: "Tax for the year", value: formatPaise(derived.tax) }]} />
-          </div>
-        )}
+          )}
 
-        {/* Said plainly rather than left as an absent panel: the income still works, its own
+          {derived && (
+            <DialogPreview
+              testId="import-income-tax-derived"
+              isApart
+              icon={<BanknotesIcon size="1.5rem" aria-hidden="true" />}
+              title={values.source.trim() || "Imported income"}
+              subtitle={`From the calculation, for AY ${derived.assessmentYear}`}
+              facts={[
+                { label: "Annual income", value: formatPaise(derived.annualIncome) },
+                { label: "Tax for the year", value: formatPaise(derived.tax) },
+              ]}
+            />
+          )}
+
+          {/* Said plainly rather than left as an absent panel: the income still works, its own
             fields are editable, and saving them does not touch the link. */}
-        {isEditing && !isLoadingList && !listError && !derived && (
-          <DialogBanner
-            severity="warning"
-            testId="import-income-tax-missing"
-            message="The saved calculation behind this income could not be read, so its figures are not shown. You can still edit the details below."
-          />
-        )}
+          {isEditing && !isLoadingList && !listError && !derived && (
+            <DialogBanner
+              severity="warning"
+              testId="import-income-tax-missing"
+              message="The saved calculation behind this income could not be read, so its figures are not shown. You can still edit the details below."
+            />
+          )}
 
-        <div className={styles.grid}>
           <TextField
             fullWidth
             required
@@ -421,21 +403,32 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
             disabled={isSaving}
             data-testid="import-income-source"
           />
-
-          <TextField
-            fullWidth
-            required
-            type="date"
-            label="Date"
-            value={values.date}
-            onChange={(event) => handleChange("date", event.target.value)}
-            error={!!errors.date}
-            helperText={errors.date}
-            reserveHelperSpace
-            disabled={isSaving}
-            data-testid="import-income-date"
-          />
-
+          <div className={formStyles.pair}>
+            <DateField
+              fullWidth
+              required
+              label="Date"
+              value={values.date}
+              onValueChange={(value) => handleChange("date", value)}
+              error={!!errors.date}
+              helperText={errors.date}
+              disabled={isSaving}
+              data-testid="import-income-date"
+            />
+            <SelectField
+              fullWidth
+              required
+              label="Payment mode"
+              value={values.paymentMode}
+              onValueChange={(value) => handleChange("paymentMode", value)}
+              error={!!errors.paymentMode}
+              helperText={errors.paymentMode}
+              reserveHelperSpace
+              disabled={isSaving}
+              data-testid="import-income-mode"
+              options={PAYMENT_MODE_OPTIONS}
+            />
+          </div>
           <SelectField
             fullWidth
             label="Category"
@@ -445,51 +438,35 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
             data-testid="import-income-category"
             options={INCOME_CATEGORY_OPTIONS}
           />
-
-          <SelectField
-            fullWidth
-            required
-            label="Payment mode"
-            value={values.paymentMode}
-            onValueChange={(value) => handleChange("paymentMode", value)}
-            error={!!errors.paymentMode}
-            helperText={errors.paymentMode}
-            reserveHelperSpace
-            disabled={isSaving}
-            data-testid="import-income-mode"
-            options={PAYMENT_MODE_OPTIONS}
-          />
-
-          <TextField
-            fullWidth
-            label="Payer"
-            value={values.payer}
-            onChange={(event) => handleChange("payer", event.target.value)}
-            disabled={isSaving}
-            data-testid="import-income-payer"
-          />
-
-          <TextField
-            fullWidth
-            label="Reference"
-            value={values.reference}
-            onChange={(event) => handleChange("reference", event.target.value)}
-            disabled={isSaving}
-            data-testid="import-income-reference"
-          />
+          <MoreOptions label="Payer, reference and notes">
+            <TextField
+              fullWidth
+              label="Payer"
+              value={values.payer}
+              onChange={(event) => handleChange("payer", event.target.value)}
+              disabled={isSaving}
+              data-testid="import-income-payer"
+            />
+            <TextField
+              fullWidth
+              label="Reference"
+              value={values.reference}
+              onChange={(event) => handleChange("reference", event.target.value)}
+              disabled={isSaving}
+              data-testid="import-income-reference"
+            />
+            <TextField
+              fullWidth
+              multiline
+              minRows={2}
+              label="Notes"
+              value={values.notes}
+              onChange={(event) => handleChange("notes", event.target.value)}
+              disabled={isSaving}
+              data-testid="import-income-notes"
+            />
+          </MoreOptions>
         </div>
-
-        <TextField
-          fullWidth
-          multiline
-          minRows={2}
-          label="Notes"
-          value={values.notes}
-          onChange={(event) => handleChange("notes", event.target.value)}
-          disabled={isSaving}
-          className={styles.spaced}
-          data-testid="import-income-notes"
-        />
       </DialogContent>
 
       <DialogActions className={styles.actions}>

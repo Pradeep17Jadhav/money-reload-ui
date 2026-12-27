@@ -8,7 +8,7 @@ import styles from "./BrandMark.module.css";
 type Props = {
   className?: string;
   /** Where it leads: the home page, or the dashboard for someone signed in. */
-  href?: PATHS.HOME_PAGE | PATHS.PROFILE;
+  href?: PATHS.HOME_PAGE | PATHS.OVERVIEW;
   /** Called after the home link is followed, e.g. to close a menu. */
   onClick?: () => void;
   size?: "md" | "lg";
@@ -36,7 +36,7 @@ const BrandMark = ({
     )}
     href={href}
     onClick={onClick}
-    aria-label={href === PATHS.PROFILE ? "MoneyReload dashboard" : "MoneyReload home"}
+    aria-label={href === PATHS.OVERVIEW ? "MoneyReload dashboard" : "MoneyReload home"}
   >
     <Logo className={styles.logo} />
     {!iconOnly && (
