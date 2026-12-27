@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
-import { formatDateOnly, formatMonthOnly } from "@/helpers/dates";
+import { formatDateOnly, formatMonthOnly, todayAsDateOnly } from "@/helpers/dates";
+import { DUE_COLORS } from "@/constants/dues";
+import type { ReminderColor } from "@/types/contracts/enums.generated";
+import type { PhoneRecord } from "@/components/Records/RecordPhoneList/RecordPhoneList";
 import { isBankMode, paymentLabel } from "@/helpers/paymentAccounts";
 import { statementMonthOf } from "@/components/Cards/cardBillDates";
 import { formatPaise } from "@/helpers/money";
@@ -22,7 +25,7 @@ import type { FieldConfig, FormValues } from "@/types/RecordFormTypes";
 import type { Card, Expense } from "@/types/FinanceTypes";
 import type { ResolvedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
 import { isLinkedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
-import { CategoryTag, SourcedTitle } from "@/components/Expenses/ExpenseSource/ExpenseSource";
+import { CATEGORY_ICONS, CategoryTag, SourcedTitle } from "@/components/Expenses/ExpenseSource/ExpenseSource";
 import type { ExpenseSource } from "@/components/Expenses/ExpenseSource/ExpenseSource";
 import { InstallmentStatus } from "@/types/FinanceTypes";
 
@@ -206,6 +209,66 @@ export const expenseColumns = (
   },
   { key: "paymentMode", phone: "hidden", header: "Mode", render: (expense) => paymentLabel(expense.paymentMode, expense.upiApp) },
 ];
+
+const CATEGORY_COLORS: Record<string, ReminderColor> = {
+  food: "orange",
+  transport: "gray",
+  housing: "purple",
+  utilities: "amber",
+  healthcare: "red",
+  education: "blue",
+  shopping: "pink",
+  entertainment: "indigo",
+  travel: "blue",
+  insurance: "green",
+  investment: "indigo",
+  loan_repayment: "orange",
+  credit_card_bill: "amber",
+  installment: "teal",
+  gift: "pink",
+  donation: "red",
+  fees: "gray",
+  taxes: "gray",
+};
+
+/** An expense as a row on a phone. What it was for gives the picture and the colour. */
+export const expensePhoneRecord =
+  (
+    figuresFor: (expense: Expense) => ResolvedExpense,
+    sourceOf: (expense: Expense) => ExpenseSource = () => ({ kind: "none" }),
+  ) =>
+  (expense: Expense): Omit<PhoneRecord, "details"> => {
+    const { amount, category, lender } = figuresFor(expense);
+    const Icon = CATEGORY_ICONS[category ?? "other"] ?? CATEGORY_ICONS.other;
+    const isNotRequired = expense.installmentStatus === InstallmentStatus.NOT_REQUIRED;
+    const isUnpaid =
+      isLinkedExpense(expense) &&
+      !isNotRequired &&
+      expense.installmentStatus !== InstallmentStatus.COMPLETED;
+    const source = sourceOf(expense);
+    const date = expense.date.slice(0, 10);
+    const categoryLabel = category === null ? "Expense" : labelForEnumValue(category);
+
+    return {
+      icon: <Icon size="1.25rem" aria-hidden={true} />,
+      color: DUE_COLORS[CATEGORY_COLORS[category ?? ""] ?? "teal"].value,
+      title: expense.title,
+      subtitle: lender ?? (source.kind === "none" ? categoryLabel : source.tooltip),
+      // A not-required instalment stays in the list, struck through, and counts nowhere.
+      amount:
+        amount === null ? null : isNotRequired ? <s>{formatPaise(amount)}</s> : formatPaise(amount),
+      status: isUnpaid
+        ? "Due"
+        : isNotRequired
+          ? "Not required"
+          : paymentLabel(expense.paymentMode, expense.upiApp),
+      what: [categoryLabel, expense.isRecurring && expense.recurrenceFrequency]
+        .filter(Boolean)
+        .join(" · "),
+      date,
+      tone: isUnpaid && date < todayAsDateOnly() ? "late" : isNotRequired ? "faded" : undefined,
+    };
+  };
 
 /**
  * The columns used before anything has been resolved — a page of ordinary expenses draws in

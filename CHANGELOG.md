@@ -4,7 +4,7 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-27
 
-- Colour scheme: choose System default, Light or Dark under Profile > Appearance. Signed-in users' choice is saved to
+- Colour scheme: choose System default, Light or Dark from the navbar button or under Profile > Appearance. Signed-in users' choice is saved to
   their account and applied on every refresh; guests keep it in this browser.
 - A signed-in visitor no longer waits for the session check: a refresh or a new window opens the page at once with what
   was last loaded (kept in the browser for a day, until sign-out) and confirms the login in the background.
@@ -16,6 +16,12 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 - Up to 5 Telegram alerts on every item, each some hours, days or weeks before it is due.
 - Colour and alerts, and a category for EMIs, SIPs and deposits, can be set where the item is edited: loans, RDs and FDs,
   mutual funds, subscriptions, recurring items and recurring expenses. Alerts replace the single due reminder.
+- The currency can be chosen on the profile page. The top bar shows it on desktops only; visitors who are not signed in find
+  it in the menu.
+- On a phone, a swipe up lifts the list on Dues over the calendar to fill the screen, and a swipe down brings the calendar back.
+- Dues has no heading any more, and its calendar on a phone is one solid colour. Pressing the chosen day again brings back
+  the full list.
+- On a phone, fixed deposits, recurring deposits and expenses are listed like Dues. A row opens the details, with Edit and Delete.
 - A card's bill date that has passed says "Bill generated".
 - Recurring items can be edited.
 - The weekday of a weekly subscription is the day it is due. It was a day early.

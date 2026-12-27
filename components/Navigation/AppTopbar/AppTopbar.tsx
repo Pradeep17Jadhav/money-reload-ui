@@ -7,6 +7,7 @@ import MenuIcon from "uireload/icons/Menu";
 import { Drawer, IconButton } from "@/components/Elements";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
+import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
 import AuthMenu from "@/components/AuthMenu/AuthMenu";
 import SearchTrigger from "@/components/CommandPalette/SearchTrigger";
 import ToolsMenu from "@/components/ToolsMenu/ToolsMenu";
@@ -20,7 +21,8 @@ import styles from "./AppTopbar.module.css";
 /**
  * The signed-in top bar: search (the command palette) front and centre, a row of quick
  * links to the busiest pages, then currency and the account menu. On phones and tablets it
- * also carries the logo and the menu button that slides the full sidebar in.
+ * also carries the logo and the menu button that slides the full sidebar in, and the currency is
+ * on the profile page only.
  */
 const AppTopbar = () => {
   const pathname = usePathname();
@@ -63,7 +65,10 @@ const AppTopbar = () => {
       <QuickLinks className={styles.quickLinks} />
 
       <div className={styles.actions}>
-        <CurrencySelector />
+        <ThemeToggle appearance="toggle" />
+        <div className={styles.currency}>
+          <CurrencySelector />
+        </div>
         <AuthMenu variant="bar" />
       </div>
 

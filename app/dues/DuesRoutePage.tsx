@@ -19,7 +19,7 @@ import {
 } from "@/components/Dues/dueHelpers";
 import { deliveryText } from "@/components/Dues/dueAlerts";
 import type { DueTab } from "@/components/Dues/dueHelpers";
-import { ActionButton } from "@/components/Elements";
+import { ActionButton, IconButton } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import {
   ConfirmDialog,
@@ -32,6 +32,7 @@ import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatDateOnly, todayAsDateOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
+import { useExpandingSheet } from "@/hooks/Common/useExpandingSheet";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import {
   completeDue,
@@ -63,6 +64,10 @@ const EMPTY_COPY: Record<DueTab, { title: string; message: string }> = {
 const DuesPage = () => {
   const { authorisedRequest } = useAuth();
   const isPhone = useMediaQuery("(max-width: 767px)");
+  /** The list is beside the calendar, not under it. */
+  const isWide = useMediaQuery("(min-width: 1180px)");
+  /** On a phone the first swipe up lifts the list over the calendar. */
+  const { slotRef, sheetRef, isFull, toggle } = useExpandingSheet(isPhone);
   const today = todayAsDateOnly();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -252,22 +257,29 @@ const DuesPage = () => {
     { label: "Paid", value: overview.totals.done, tone: "up" },
   ];
 
+  const addButton = (
+    <AddButton
+      className={styles.add}
+      onClick={() => setEditing({ reminder: null, alerts: null, date: selectedDay ?? today })}
+    >
+      Add reminder
+    </AddButton>
+  );
+
   return (
     <WorkspacePage
       title="Dues"
-      subtitle="Card dates, bills, subscriptions, events and tasks on one calendar."
-      actions={
-        <AddButton onClick={() => setEditing({ reminder: null, alerts: null, date: selectedDay ?? today })}>
-          Add reminder
-        </AddButton>
-      }
+      isTitleHidden
       className={styles.page}
     >
       {error && <ErrorBanner>{error}</ErrorBanner>}
       {actionError && opened === null && <ErrorBanner>{actionError}</ErrorBanner>}
 
+      {/* It floats on a phone, so it is outside of the list that slides. */}
+      {isPhone && <div data-page-actions="">{addButton}</div>}
+
       <div className={styles.layout} data-testid="dues-page">
-        <section className={styles.calendar} aria-label="Calendar">
+        <section className={styles.calendar} aria-label="Calendar" inert={isFull}>
           <div className={styles.summary}>
             <p className={styles.cleared}>
               Cleared{" "}
@@ -283,43 +295,61 @@ const DuesPage = () => {
                 </div>
               ))}
             </dl>
+            {!isPhone && !isWide && addButton}
           </div>
           <DueCalendar
             entries={overview.month}
             view={isPhone ? "dots" : "board"}
             selectedDay={selectedDay}
-            onSelectDay={(day) => setSelectedDay((current) => (current === day ? null : day))}
+            onSelectDay={setSelectedDay}
             onMonthChange={changeMonth}
           />
         </section>
 
-        <section className={styles.sheet} aria-label="List">
-          <div className={styles.sheetHead}>
-            {selectedDay === null ? (
-              <SegmentedTabs
-                fullWidth
-                ariaLabel="Which dues to list"
-                options={[
-                  { value: "upcoming", label: "Upcoming" },
-                  { value: "overdue", label: "Overdue", count: overview.lists.overdue.length || undefined },
-                  { value: "done", label: "Done" },
-                ]}
-                value={tab}
-                onChange={(value) => setTab(value as DueTab)}
-              />
-            ) : (
-              <Chip
-                intent="remove"
-                removeLabel="Show every day"
-                onRemove={() => setSelectedDay(null)}
-                size="lg"
-              >
-                {formatDateOnly(selectedDay)}
-              </Chip>
-            )}
-          </div>
-          {list()}
-        </section>
+        <div className={styles.slot} ref={slotRef}>
+          <section className={styles.sheet} aria-label="List" ref={sheetRef} data-testid="dues-sheet">
+            {isWide && addButton}
+            <div className={styles.sheetHead}>
+              {isPhone && (
+                <IconButton
+                  size="sm"
+                  className={styles.handle}
+                  onClick={toggle}
+                  aria-label={isFull ? "Show the calendar" : "Show the list on the full screen"}
+                  aria-expanded={isFull}
+                >
+                  <span className={styles.grip} />
+                </IconButton>
+              )}
+              {selectedDay === null ? (
+                <SegmentedTabs
+                  fullWidth
+                  ariaLabel="Which dues to list"
+                  options={[
+                    { value: "upcoming", label: "Upcoming" },
+                    { value: "overdue", label: "Overdue", count: overview.lists.overdue.length || undefined },
+                    { value: "done", label: "Done" },
+                  ]}
+                  value={tab}
+                  onChange={(value) => {
+                    setTab(value as DueTab);
+                    sheetRef.current?.scrollTo?.({ top: 0, behavior: "instant" });
+                  }}
+                />
+              ) : (
+                <Chip
+                  intent="remove"
+                  removeLabel="Show every day"
+                  onRemove={() => setSelectedDay(null)}
+                  size="lg"
+                >
+                  {formatDateOnly(selectedDay)}
+                </Chip>
+              )}
+            </div>
+            {list()}
+          </section>
+        </div>
       </div>
 
       {opened && (

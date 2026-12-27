@@ -95,6 +95,15 @@ describe("AppBar", () => {
       );
     });
 
+    it("has the currency in the menu, for screens whose bar has no room for it", () => {
+      render(<AppBar />);
+      fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+
+      expect(
+        within(screen.getByRole("region", { name: "Currency" })).getByLabelText("Currency"),
+      ).toBeInTheDocument();
+    });
+
     it("offers a single sign-in action, with no separate registration one", () => {
       render(<AppBar />);
 

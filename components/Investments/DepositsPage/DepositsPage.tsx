@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import dayjs from "dayjs";
 import { useMediaQuery } from "uireload";
 import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
-import DepositDetailDialog from "@/components/Investments/DepositsPage/DepositDetailDialog";
-import DepositPhoneCard from "@/components/Investments/DepositsPage/DepositPhoneCard";
+import RecordPhoneList from "@/components/Records/RecordPhoneList/RecordPhoneList";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import { FieldGroup } from "@/components/Records/Field/Field";
@@ -47,7 +46,8 @@ import {
   syncTerminateOnChange,
 } from "@/components/Investments/helpers/tenureSync";
 import { projectInvestment } from "@/components/Investments/helpers/investmentProjection";
-import { formatDateOnly } from "@/helpers/dates";
+import { DUE_COLORS } from "@/constants/dues";
+import { formatDateOnly, humaniseEnumValue } from "@/helpers/dates";
 import { formatPaise, formatPercent } from "@/helpers/money";
 import styles from "./DepositsPage.module.css";
 
@@ -65,9 +65,6 @@ type KindConfig = {
 };
 
 const dash = "-";
-
-/** The figures a deposit card shows on a phone. Everything else is in the detail dialog. */
-const PHONE_FIGURES = ["Invested", "Total paid", "Rate", "Maturity"];
 
 const CONFIG: Record<DepositKind, KindConfig> = {
   fd: {
@@ -234,8 +231,6 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
 
   /** Totals across the active deposits, all in integer paise. */
   const isPhone = useMediaQuery("(max-width: 600px)");
-  const [detailId, setDetailId] = useState<string | null>(null);
-  const detail = rows.find(({ item }) => item.id === detailId) ?? null;
 
   const tiles = useMemo<SummaryTile[]>(() => {
     const active = rows.filter(({ item }) => item.status === "active");
@@ -292,6 +287,41 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
               <AddButton onClick={screen.openCreate}>{addLabel}</AddButton>
             }
           />
+        ) : isPhone ? (
+          <RecordPhoneList
+            items={rows}
+            getId={({ item }) => item.id}
+            label={config.title}
+            hasSurface
+            testId={`${kind}-card`}
+            onEdit={({ item }) => screen.openEdit(item)}
+            onDelete={({ item }) => screen.askDelete(item)}
+            toRecord={({ item, projection }) => {
+              const bank = item.bankId ? bankById.get(item.bankId) : undefined;
+              const bankName = bank?.name ?? item.institution ?? "";
+              const maturity = projection
+                ? `${formatPaise(projection.maturityValue)} at maturity`
+                : null;
+
+              return {
+                icon: <BankLogo bankName={bankName} size={26} />,
+                color: DUE_COLORS[kind === "rd" ? "indigo" : "teal"].value,
+                title: item.title,
+                amount: formatPaise(kind === "rd" ? (projection?.invested ?? null) : item.amount),
+                status: item.rate === null ? null : `at ${formatPercent(item.rate)}`,
+                what:
+                  item.status === "active" ? (maturity ?? "Active") : humaniseEnumValue(item.status),
+                date: projection?.maturityDate ?? null,
+                isFarDate: true,
+                tone: item.status === "active" ? undefined : "faded",
+                trailing: (
+                  <TenurePie percent={tenureProgress(item.startDate, projection?.maturityDate)} />
+                ),
+                subtitle: bank ? `${bank.name} •••• ${bank.accountLast4}` : bankName || "No bank linked",
+                details: config.stats(item, projection),
+              };
+            }}
+          />
         ) : (
           <CardGrid>
             {rows.map(({ item, projection }) => {
@@ -300,38 +330,6 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
                 item.startDate,
                 projection?.maturityDate,
               );
-              if (isPhone) {
-                const stats = config.stats(item, projection);
-                const subtitle = bank
-                  ? `${bank.name} •••• ${bank.accountLast4}`
-                  : item.institution || "No bank linked";
-                return (
-                  <DepositPhoneCard
-                    key={item.id}
-                    testId={`${kind}-card`}
-                    title={item.title}
-                    subtitle={subtitle}
-                    leading={
-                      <BankLogo
-                        bankName={bank?.name ?? item.institution ?? ""}
-                        size={28}
-                      />
-                    }
-                    trailing={
-                      <>
-                        {item.status !== "active" && (
-                          <StatusPill>{item.status}</StatusPill>
-                        )}
-                        <TenurePie percent={progress} />
-                      </>
-                    }
-                    figures={stats
-                      .filter((s) => PHONE_FIGURES.includes(s.label))
-                      .map((s) => ({ label: s.label, value: s.value }))}
-                    onOpen={() => setDetailId(item.id)}
-                  />
-                );
-              }
               return (
                 <RecordCard
                   key={item.id}
@@ -367,28 +365,6 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
           </CardGrid>
         )}
       </WorkspacePage>
-
-      {detail && (
-        <DepositDetailDialog
-          open
-          onClose={() => setDetailId(null)}
-          title={detail.item.title}
-          subtitle={
-            detail.item.institution ||
-            bankById.get(detail.item.bankId ?? "")?.name ||
-            "No bank linked"
-          }
-          stats={config.stats(detail.item, detail.projection)}
-          onEdit={() => {
-            setDetailId(null);
-            screen.openEdit(detail.item);
-          }}
-          onDelete={() => {
-            setDetailId(null);
-            screen.askDelete(detail.item);
-          }}
-        />
-      )}
 
       <RecordDialog
         open={isDialogOpen}

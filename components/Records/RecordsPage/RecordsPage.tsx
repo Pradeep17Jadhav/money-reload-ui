@@ -1,7 +1,10 @@
+import { useMediaQuery } from "uireload";
 import { Pagination, Spinner } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordTable from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
+import RecordPhoneList from "@/components/Records/RecordPhoneList/RecordPhoneList";
+import type { PhoneRecord } from "@/components/Records/RecordPhoneList/RecordPhoneList";
 import RecordToolbar from "@/components/Records/RecordToolbar/RecordToolbar";
 import type { MultiFilter } from "@/components/Records/RecordToolbar/RecordToolbar";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
@@ -47,6 +50,8 @@ export type RecordsPageProps<TItem> = {
    * one kind of holding and another. Omitted for every other resource, so nothing moves.
    */
   tableHeader?: React.ReactNode;
+  /** Lists the records as rows on a phone, instead of the narrow table. Its details add the columns. */
+  phoneRecord?: (item: TItem) => Omit<PhoneRecord, "details">;
   /** Rendered after the fields of the create and edit form. */
   formExtra?: React.ReactNode;
   monthYearFilter?: {
@@ -89,6 +94,7 @@ const RecordsPage = <TItem,>({
   secondaryAction,
   onRowEdit,
   tableHeader,
+  phoneRecord,
   formExtra,
   monthYearFilter,
   submitLabel,
@@ -118,6 +124,13 @@ const RecordsPage = <TItem,>({
     isDialogOpen,
     isDeleteOpen,
   } = screen;
+
+  const isPhone = useMediaQuery("(max-width: 600px)");
+  // A row the screen claims for itself; every other row falls through to the generic dialog.
+  // Returning `false` is how a screen says "not this one".
+  const editRow = (item: TItem) => {
+    if (!onRowEdit?.(item)) screen.openEdit(item);
+  };
 
   const hasActiveFilters = Boolean(
     query.search ||
@@ -192,25 +205,34 @@ const RecordsPage = <TItem,>({
               />
             ) : (
               <div data-testid="records-table-region">
-                <RecordTable
-                  columns={columns}
-                  items={items}
-                  getId={screen.getId}
-                  onEdit={
-                    // A row the screen claims for itself; every other row falls through to the
-                    // generic dialog. Returning `false` is how a screen says "not this one".
-                    onRowEdit
-                      ? (item: TItem) => {
-                          if (!onRowEdit(item)) {
-                            screen.openEdit(item);
-                          }
-                        }
-                      : screen.openEdit
-                  }
-                  onDelete={screen.askDelete}
-                  emptyMessage={emptyMessage}
-                  caption={caption}
-                />
+                {phoneRecord && isPhone && items.length > 0 ? (
+                  <RecordPhoneList
+                    items={items}
+                    getId={screen.getId}
+                    label={title}
+                    testId="records-phone-row"
+                    onEdit={editRow}
+                    onDelete={screen.askDelete}
+                    toRecord={(item) => ({
+                      ...phoneRecord(item),
+                      // The first column is the name, which is the title of the details.
+                      details: columns
+                        .slice(1)
+                        .map((column) => ({ label: column.header, value: column.render(item) }))
+                        .filter(({ value }) => value !== "-"),
+                    })}
+                  />
+                ) : (
+                  <RecordTable
+                    columns={columns}
+                    items={items}
+                    getId={screen.getId}
+                    onEdit={editRow}
+                    onDelete={screen.askDelete}
+                    emptyMessage={emptyMessage}
+                    caption={caption}
+                  />
+                )}
 
                 {meta && meta.totalPages > 1 && (
                   <div className={styles.footer}>

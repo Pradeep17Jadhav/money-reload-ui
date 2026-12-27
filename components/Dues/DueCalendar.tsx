@@ -13,7 +13,8 @@ type Props = {
   /** `board` writes the entries on each day; `dots` only marks the days. */
   view: "board" | "dots";
   selectedDay: string | null;
-  onSelectDay: (day: string) => void;
+  /** `null` when the chosen day is pressed again. */
+  onSelectDay: (day: string | null) => void;
   onMonthChange: (month: string) => void;
 };
 
@@ -79,11 +80,13 @@ const DueCalendar = ({ entries, view, selectedDay, onSelectDay, onMonthChange }:
       layout={view === "board" ? "board" : "compact"}
       locale="en-IN"
       onMonthChange={(first) => onMonthChange(first.slice(0, 7))}
-      onValueChange={onSelectDay}
+      // With one day at most: `single` says nothing when the chosen day is pressed again.
+      selectionMode="multiple"
+      dates={selectedDay === null ? [] : [selectedDay]}
+      onDatesChange={(days) => onSelectDay(days.find((day) => day !== selectedDay) ?? null)}
       renderDay={renderDay}
       showOutsideDays={false}
       showToday
-      value={selectedDay}
       weekStartsOn={0}
     />
   );

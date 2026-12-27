@@ -159,10 +159,46 @@ iframe {
 }
 
 /*
- * The dark palette applies when the page carries data-theme="dark". The theme script in
- * app/layout.tsx sets that attribute before first paint, resolving "system" from the device.
+ * Dark tokens. A scheme chosen in the app sets data-uir-scheme on <html> (see ThemeToggle); with no
+ * choice the device setting decides. The two blocks hold the same values.
  */
-:root[data-theme="dark"] {
+@media (prefers-color-scheme: dark) {
+:root:where(:not([data-uir-scheme])) {
+    --primary-soft: #0d2a1f;
+    --on-primary: #ffffff;
+
+    --background: #070c0a;
+    --background-secondary: #0f1714;
+    --background-ternary: #15201b;
+    --foreground: #e8efec;
+    --foreground-secondary: #9fb0a8;
+    --foreground-caption: #6a7c74;
+    --foreground-strongest: #ffffff;
+
+    --ink: #050a08;
+    --ink-raised: #0d1612;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 16px 36px -12px rgba(0, 0, 0, 0.65), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 36px 72px -24px rgba(0, 0, 0, 0.8), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+    --ring: 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+    --banner-shadow: #000000ee;
+
+    --border-color: #1e2b25;
+    --border-subtle: #18231e;
+    --border-strong: #2b3a33;
+
+    --surface-input: #15201b;
+    --accent-soft: color-mix(in srgb, var(--primary) 16%, transparent);
+    --accent-border: color-mix(in srgb, var(--primary) 42%, transparent);
+    --surface-glass: color-mix(in srgb, var(--background) 76%, transparent);
+    --chart-2: #9fb0a8;
+}
+}
+
+[data-uir-scheme="dark"] {
     --primary-soft: #0d2a1f;
     --on-primary: #ffffff;
 
@@ -196,7 +232,7 @@ iframe {
     --chart-2: #9fb0a8;
 }
 
-:root[data-theme="dark"] iframe {
+[data-uir-scheme="dark"] iframe {
   color-scheme: light !important;
 }
 
@@ -204,8 +240,14 @@ html {
   color-scheme: light;
 }
 
-html[data-theme="dark"] {
+html[data-uir-scheme="dark"] {
   color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:where(:not([data-uir-scheme])) {
+    color-scheme: dark;
+  }
 }
 
 html,

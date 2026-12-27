@@ -21,7 +21,8 @@ import { NO_FILTERS, useRecordSummary } from "@/hooks/Finance/useRecordSummary";
 import EditProfileDialog from "@/components/Profile/EditProfileDialog/EditProfileDialog";
 import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/ChangePasswordDialog";
 import TelegramPanel from "@/components/Profile/TelegramPanel/TelegramPanel";
-import AppearancePanel from "@/components/Profile/AppearancePanel/AppearancePanel";
+import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
+import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
 import type { LoanTotals } from "@/components/Loans/useLoanTotals";
 import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
@@ -403,7 +404,17 @@ const ProfilePage = () => {
 
           <section className={styles.section}>
             <SectionHeader size="sm" title="Appearance" />
-            <AppearancePanel />
+            <ThemeToggle appearance="segmented" />
+          </section>
+
+          <section className={styles.section}>
+            <SectionHeader size="sm" title="Currency" />
+            <div data-testid="profile-currency">
+              <CurrencySelector />
+            </div>
+            <p className={styles.sectionSubtitle}>
+              Used by the calculators. Your own records stay in rupees.
+            </p>
           </section>
 
           <section className={styles.section}>

@@ -13,6 +13,8 @@ type Props = {
   actions?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** Keeps the title for screen readers only. The page then places its actions itself. */
+  isTitleHidden?: boolean;
   /** Rendered as a `main` landmark unless the page already provides one. */
   as?: "main" | "div";
 };
@@ -54,12 +56,17 @@ const WorkspacePage = ({
   actions,
   children,
   className,
+  isTitleHidden = false,
   as = "main",
 }: Props) => {
   const Tag = as;
   return (
     <Tag className={classnames(styles.page, className)}>
-      <PageHeader title={title} subtitle={subtitle} actions={actions} />
+      {isTitleHidden ? (
+        <h1 className={styles.srOnly}>{title}</h1>
+      ) : (
+        <PageHeader title={title} subtitle={subtitle} actions={actions} />
+      )}
       {children}
     </Tag>
   );

@@ -10,6 +10,7 @@ import MenuIcon from "uireload/icons/Menu";
 import { Drawer, IconButton } from "@/components/Elements";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
+import ThemeToggle from "@/components/ThemeToggle/ThemeToggle";
 import AuthMenu from "@/components/AuthMenu/AuthMenu";
 import ToolsMenu from "@/components/ToolsMenu/ToolsMenu";
 import NavList from "@/components/Navigation/NavList/NavList";
@@ -76,7 +77,10 @@ const AppBar = () => {
 
         <div className={styles.actions}>
           <SearchTrigger variant="icon" />
-          <CurrencySelector />
+          <ThemeToggle appearance="toggle" />
+          <div className={styles.desktopOnly}>
+            <CurrencySelector />
+          </div>
           <div className={styles.desktopOnly}>
             <AuthMenu variant="bar" />
           </div>
@@ -149,6 +153,11 @@ const AppBar = () => {
               />
             </section>
           ) : null}
+
+          <section aria-label="Currency" className={styles.sheetSection}>
+            <h2 className={styles.sheetSectionTitle}>Currency</h2>
+            <CurrencySelector />
+          </section>
         </div>
 
         <div className={styles.sheetFooter}>

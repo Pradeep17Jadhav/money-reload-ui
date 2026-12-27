@@ -8,8 +8,9 @@ import { CommandPaletteProvider } from "@/components/CommandPalette/CommandPalet
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import { CurrencyProvider } from "@/contexts/currency";
 import { AuthProvider } from "@/contexts/authContext";
-import { ThemeProvider } from "@/contexts/themeContext";
-import { THEME_INIT_SCRIPT } from "@/helpers/theme";
+import AccountThemeSync from "@/components/ThemeToggle/AccountThemeSync";
+import { colorSchemeScript } from "uireload/color-scheme-script";
+import { COLOUR_SCHEME_STORAGE_KEY } from "@/components/ThemeToggle/theme";
 import CanonicalTag from "@/components/System/CanonicalTag/CanonicalTag";
 import { inter, manrope } from "./fonts";
 
@@ -66,6 +67,7 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       className={`${inter.className} ${manrope.variable}`}
+      suppressHydrationWarning
     >
       <head>
         {/* Google Analytics */}
@@ -87,7 +89,11 @@ export default function RootLayout({
         />
 
         {/* Colour scheme: set before first paint, from the saved choice or the device */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: colorSchemeScript({ storageKey: COLOUR_SCHEME_STORAGE_KEY }),
+          }}
+        />
 
         {/* Canonical URL */}
         <CanonicalTag />
@@ -138,12 +144,11 @@ export default function RootLayout({
       <body>
         <CurrencyProvider>
           <AuthProvider>
-            <ThemeProvider>
-              <CommandPaletteProvider>
-                <SiteFrame>{children}</SiteFrame>
-                <ScrollToTop />
-              </CommandPaletteProvider>
-            </ThemeProvider>
+            <AccountThemeSync />
+            <CommandPaletteProvider>
+              <SiteFrame>{children}</SiteFrame>
+              <ScrollToTop />
+            </CommandPaletteProvider>
           </AuthProvider>
         </CurrencyProvider>
       </body>

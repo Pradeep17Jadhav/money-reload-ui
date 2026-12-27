@@ -14,10 +14,11 @@ const declarations = (block: string) =>
     ]),
   );
 
-// The dark palette sits under `:root[data-theme="dark"]`, which the theme script sets on <html>.
-const darkStart = globals.indexOf(':root[data-theme="dark"] {');
+const darkStart = globals.indexOf("@media (prefers-color-scheme: dark)");
 const light = declarations(globals.slice(0, darkStart));
-const dark = declarations(globals.slice(darkStart, globals.indexOf("iframe", darkStart)));
+const dark = declarations(
+  globals.slice(darkStart, globals.indexOf("iframe", darkStart)),
+);
 
 describe("global design tokens", () => {
   it("keeps the brand green and defines the v2 light/dark surfaces", () => {

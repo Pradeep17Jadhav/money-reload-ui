@@ -85,6 +85,16 @@
   }
 }
 
+.currency {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .currency {
+    display: block;
+  }
+}
+
 .quickLinks {
   display: none;
 }

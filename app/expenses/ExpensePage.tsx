@@ -29,6 +29,7 @@ import {
   EXPENSE_FILTERS,
   EXPENSE_SORT_OPTIONS,
   expenseColumns,
+  expensePhoneRecord,
   expenseSummaryTiles,
 } from "@/components/Expenses/ExpenseConfig";
 import { asUpiChoice } from "@/helpers/paymentAccounts";
@@ -217,6 +218,7 @@ const ExpensePage = () => {
         caption="expense"
         deleteMessage="This expense will be removed from your records and from every total. It cannot be undone from here."
         columns={expenseColumns(figuresFor, sourceOf)}
+        phoneRecord={expensePhoneRecord(figuresFor, sourceOf)}
         sortOptions={EXPENSE_SORT_OPTIONS}
         filters={EXPENSE_FILTERS}
         summaryTiles={expenseSummaryTiles(totals)}

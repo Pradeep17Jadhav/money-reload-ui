@@ -73,3 +73,4 @@ when it looks a little different. Which component to pick is in `node_modules/ui
 | `localCache`, currency and sign-in storage | values expire, or are stored as plain text that `useStoredState` cannot read |
 | Headings and text of the articles, legal pages and blog | plain HTML in Server Components, already styled by the page |
 | `SearchTrigger`, menu buttons of the frame | their look or the element they are drawn as is part of the layout they sit in |
+| `ListRow` (Dues, and deposits and expenses on a phone) | the whole row is one button, with a picture, a figure and a calendar leaf in it |

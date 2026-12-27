@@ -6,7 +6,7 @@ import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import type { RecordStat } from "@/components/Workspace/RecordCard";
 import { useBackToClose } from "@/hooks/Common/useBackToClose";
 
-import styles from "./DepositDetailDialog.module.css";
+import styles from "./RecordDetailDialog.module.css";
 
 type Props = {
   open: boolean;
@@ -19,14 +19,14 @@ type Props = {
 };
 
 /**
- * Every figure of one deposit, full screen on a phone. Each figure sits under its label, and
+ * Every figure of one record, full screen on a phone. Each figure sits under its label, and
  * Edit and Delete stay pinned at the bottom.
  */
-const DepositDetailDialog = ({ open, onClose, title, subtitle, stats, onEdit, onDelete }: Props) => {
+const RecordDetailDialog = ({ open, onClose, title, subtitle, stats, onEdit, onDelete }: Props) => {
   useBackToClose(open, onClose);
 
   return (
-    <AppDialog open={open} onClose={onClose} testId="deposit-detail-dialog" showCloseButton title={title}>
+    <AppDialog open={open} onClose={onClose} testId="record-detail-dialog" showCloseButton title={title}>
       <DialogContent className={styles.content}>
         <p className={styles.subtitle}>{subtitle}</p>
         <dl className={styles.list}>
@@ -39,10 +39,10 @@ const DepositDetailDialog = ({ open, onClose, title, subtitle, stats, onEdit, on
         </dl>
       </DialogContent>
       <DialogActions className={styles.footer}>
-        <ActionButton variant="outline" onClick={onDelete} tone="danger" data-testid="deposit-detail-delete">
+        <ActionButton variant="outline" onClick={onDelete} tone="danger" data-testid="record-detail-delete">
           Delete
         </ActionButton>
-        <ActionButton variant="solid" onClick={onEdit} data-testid="deposit-detail-edit">
+        <ActionButton variant="solid" onClick={onEdit} data-testid="record-detail-edit">
           Edit
         </ActionButton>
       </DialogActions>
@@ -50,4 +50,4 @@ const DepositDetailDialog = ({ open, onClose, title, subtitle, stats, onEdit, on
   );
 };
 
-export default DepositDetailDialog;
+export default RecordDetailDialog;
