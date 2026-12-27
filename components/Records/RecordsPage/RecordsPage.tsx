@@ -65,6 +65,8 @@ export type RecordsPageProps<TItem> = {
     year: number;
     onMonthChange: (month: number) => void;
     onYearChange: (year: number) => void;
+    /** One month picker with a calendar popup, in place of the month and year selects. */
+    picker?: boolean;
   };
   submitLabel: string;
   editSubmitLabel: string;

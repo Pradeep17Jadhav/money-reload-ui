@@ -1,6 +1,7 @@
 import { useCallback, useId, useState } from "react";
 import AddIcon from "uireload/icons/Add";
 import FilterListIcon from "uireload/icons/FilterList";
+import { MonthPicker } from "uireload";
 import {
   ActionButton,
   IconButton,
@@ -52,6 +53,8 @@ type Props = {
     year: number;
     onMonthChange: (month: number) => void;
     onYearChange: (year: number) => void;
+    /** One month picker with a calendar popup, in place of the month and year selects. */
+    picker?: boolean;
   };
 };
 
@@ -178,7 +181,26 @@ const RecordToolbar = ({
         )}
       </IconButton>
 
-      {monthYearFilter && (
+      {monthYearFilter?.picker && (
+        <div className={styles.monthYearGroup}>
+          <MonthPicker
+            size="sm"
+            value={`${monthYearFilter.year}-${String(monthYearFilter.month).padStart(2, "0")}`}
+            onValueChange={(value) => {
+              if (!value) return;
+              const [year, month] = value.split("-");
+              monthYearFilter.onMonthChange(Number(month));
+              monthYearFilter.onYearChange(Number(year));
+            }}
+            classNames={{ root: styles.monthPicker }}
+            format="MMMM YYYY"
+            min="2000-01"
+            max="2100-12"
+          />
+        </div>
+      )}
+
+      {monthYearFilter && !monthYearFilter.picker && (
         <div className={styles.monthYearGroup}>
           <SelectField
             value={String(monthYearFilter.month)}

@@ -204,6 +204,10 @@
     min-width: 80px;
 }
 
+.monthPicker {
+    min-width: 160px;
+}
+
 @media (max-width: 480px) {
     .toolbar {
         gap: var(--space-2);
