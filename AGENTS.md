@@ -238,7 +238,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `Authorization: Bearer …`, `credentials: "omit"`, unwraps `{success:true,data}`, and maps errors
   to `ApiError` with a stable `code`. Base URL comes from `NEXT_PUBLIC_API_URL` (default
   `http://localhost:3600`).
-- `services/auth/tokenStorage.ts` stores `{accessToken, refreshToken, expiresIn, expiresAt}` in
+- `services/auth/tokenStorage.ts` stores `{accessToken, refreshToken, expiresIn, expiresAt, user}` in
   `localStorage` under `moneyreload.auth`; all access is SSR-guarded.
 - `services/auth/auth.service.ts` implements register/login/refresh/logout/`fetchCurrentUser`;
   refresh is single-flight in a tab and, through a web lock, across tabs, because a refresh token is
@@ -248,6 +248,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `contexts/authContext.tsx` (mounted in `app/layout.tsx`) owns the auth state machine, proactive
   refresh (60s early), reactive refresh on `token_expired`, cross-tab `storage` sync, and exposes
   **`authorisedRequest`**. Services receive that function as a parameter and never import React.
+- A returning visitor is `authenticated` at once from the stored `user`, and the server confirms it in the background
+  (`isConfirmed`); a refusal signs them out. `SiteFrame` mounts a workspace page only once the session is known.
 - **Registration is closed.** `constants/registration.ts` reads `NEXT_PUBLIC_REGISTRATION_OPEN`; unless it is
   exactly `true`, `/register` shows `components/RegistrationClosed` and the sign-up links are hidden. The API
   decides for itself with its own `REGISTRATION_OPEN` (`403 registration_closed`), so reopening needs both.

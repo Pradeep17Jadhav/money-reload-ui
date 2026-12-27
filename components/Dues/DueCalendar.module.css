@@ -1,0 +1,110 @@
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On the ink panel of a phone, in both colour schemes. */
+.compact {
+  --uir-text: #ffffff;
+  --uir-text-muted: var(--ink-text);
+  --uir-text-disabled: var(--ink-muted);
+  --uir-neutral-soft: rgba(255, 255, 255, 0.1);
+  --uir-neutral-wash: rgba(255, 255, 255, 0.1);
+  --uir-primary-text: var(--ink-active);
+  --uir-calendar-today: var(--ink-active);
+  --uir-calendar-selected: #ffffff;
+  --uir-calendar-on-selected: var(--ink);
+  --uir-calendar-cell-size: 44px;
+
+  width: 100%;
+  padding: 0;
+}
+
+.compact :global(.uir-calendar__day[data-today]) {
+  box-shadow: inset 0 0 0 1.5px var(--ink-active);
+}
+
+/* The ring says it; the dot under the number would read as an entry. */
+:is(.compact, .board) :global(.uir-calendar__day[data-today])::after {
+  display: none;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  height: 6px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--due-color);
+}
+
+.dot[data-status="overdue"] {
+  background: var(--loss);
+}
+
+.dot[data-status="done"] {
+  background: var(--profit);
+}
+
+.dot:is([data-status="skipped"], [data-status="past"]) {
+  opacity: 0.45;
+}
+
+.board {
+  --uir-calendar-board-height: 116px;
+
+  padding: 0;
+}
+
+.board :global(.uir-calendar__day[data-today]) {
+  border-color: var(--primary);
+}
+
+.chips {
+  display: grid;
+  gap: 3px;
+}
+
+.chip {
+  overflow: hidden;
+  padding: 2px 6px;
+  border-inline-start: 3px solid var(--due-color);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--due-color) 15%, transparent);
+  color: var(--foreground);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip[data-status="overdue"] {
+  border-color: var(--loss);
+  background: var(--danger-soft);
+  color: var(--loss);
+}
+
+.chip[data-status="done"] {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.chip:is([data-status="skipped"], [data-status="past"]) {
+  opacity: 0.5;
+}
+
+.more {
+  padding-inline: 6px;
+  color: var(--foreground-secondary);
+  font-size: 0.6875rem;
+}

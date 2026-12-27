@@ -1,0 +1,237 @@
+import type { ElementType } from "react";
+import {
+  CONTRIBUTION_INFO,
+  DUE_COLORS,
+  DUE_SOURCE_INFO,
+  REMINDER_CATEGORY_INFO,
+  SUBSCRIPTION_ICON,
+} from "@/constants/dues";
+import { daysBetweenDateOnly, formatDateOnly, toDateOnly } from "@/helpers/dates";
+import { formatPaise } from "@/helpers/money";
+import type { DuesQuery } from "@/services/finance/dues";
+import type { ReminderCategory } from "@/types/contracts/enums.generated";
+import type { DueEntry } from "@/types/DueTypes";
+
+/** How long an unpaid entry of an earlier month is still brought up. */
+const OVERDUE_DAYS = 60;
+/** How far past today the current month looks, so the end of a month does not look empty. */
+const AHEAD_DAYS = 30;
+
+export type DueTab = "upcoming" | "overdue" | "done";
+
+const addDays = (date: string, days: number): string => {
+  const [year, month, day] = date.split("-").map(Number);
+
+  return toDateOnly(new Date(year, month - 1, day + days));
+};
+
+export const monthEnd = (month: string): string => {
+  const [year, number] = month.split("-").map(Number);
+
+  return `${month}-${String(new Date(year, number, 0).getDate()).padStart(2, "0")}`;
+};
+
+/** What to ask for: the month, and around today what is still open or about to come. */
+export const duesWindow = (month: string, today: string): DuesQuery => {
+  const from = `${month}-01`;
+  const to = monthEnd(month);
+
+  if (month !== today.slice(0, 7)) return { from, to, today };
+
+  const ahead = addDays(today, AHEAD_DAYS);
+
+  return { from: addDays(today, -OVERDUE_DAYS), to: ahead > to ? ahead : to, today };
+};
+
+const tabOf = (entry: DueEntry): DueTab =>
+  entry.status === "upcoming" || entry.status === "overdue" ? entry.status : "done";
+
+const FREQUENT: (string | null)[] = ["daily", "weekly", "biweekly"];
+
+/** What comes round within weeks is listed once, for its next day; the calendar shows the rest. */
+const nextOnly = (entries: DueEntry[]): DueEntry[] => {
+  const seen = new Set<string>();
+
+  return entries.filter((entry) => {
+    if (!FREQUENT.includes(entry.frequency)) return true;
+    const key = `${entry.source}:${entry.sourceId}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+
+    return true;
+  });
+};
+
+const sum = (entries: DueEntry[]): number =>
+  entries.reduce(
+    // A statement day carries the same bill as its due day, so only bills count.
+    (total, entry) =>
+      entry.kind === "bill" ? total + (entry.paidAmount ?? entry.amount ?? 0) : total,
+    0,
+  );
+
+export type DuesOverview = {
+  /** The entries of the month on screen, for the calendar. */
+  month: DueEntry[];
+  lists: Record<DueTab, DueEntry[]>;
+  totals: Record<DueTab, number>;
+  cleared: number;
+  countable: number;
+};
+
+export const buildOverview = (entries: DueEntry[], month: string): DuesOverview => {
+  const ofMonth = entries.filter((entry) => entry.date.startsWith(month));
+  const inTab = (from: DueEntry[], tab: DueTab) => from.filter((entry) => tabOf(entry) === tab);
+  const overdue = inTab(entries, "overdue");
+  const done = inTab(ofMonth, "done").reverse();
+  // Events pass by themselves and a skipped entry asks for nothing, so neither is progress.
+  const countable = ofMonth.filter(
+    (entry) => entry.status !== "past" && entry.status !== "skipped" && entry.kind !== "event",
+  );
+
+  return {
+    month: ofMonth,
+    lists: { upcoming: nextOnly(inTab(entries, "upcoming")), overdue, done },
+    totals: {
+      upcoming: sum(inTab(ofMonth, "upcoming")),
+      overdue: sum(overdue),
+      done: sum(done.filter((entry) => entry.status === "done")),
+    },
+    cleared: countable.filter((entry) => entry.status === "done").length,
+    countable: countable.length,
+  };
+};
+
+export const groupByDate = (entries: DueEntry[]): Map<string, DueEntry[]> => {
+  const byDate = new Map<string, DueEntry[]>();
+  for (const entry of entries) {
+    byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry]);
+  }
+
+  return byDate;
+};
+
+/** The upcoming list in the order it matters: today, this week, the rest. */
+export const upcomingSections = (
+  entries: DueEntry[],
+  today: string,
+): { title: string; entries: DueEntry[] }[] => {
+  const sections = [
+    { title: "Today", entries: [] as DueEntry[] },
+    { title: "Next 7 days", entries: [] as DueEntry[] },
+    { title: "Later", entries: [] as DueEntry[] },
+  ];
+  for (const entry of entries) {
+    const days = daysBetweenDateOnly(today, entry.date);
+    sections[days <= 0 ? 0 : days <= 7 ? 1 : 2].entries.push(entry);
+  }
+
+  return sections.filter((section) => section.entries.length > 0);
+};
+
+/** "Due in 3 days", "2 days late", "Paid on 5 Mar 2026". */
+export const dueText = (entry: DueEntry, today: string): string => {
+  const isBill = entry.kind === "bill";
+
+  switch (entry.status) {
+    case "done": {
+      if (entry.source === "card_statement") return "Bill received";
+      const verb = isBill ? "Paid" : "Done";
+
+      return entry.doneOn ? `${verb} on ${formatDateOnly(entry.doneOn)}` : verb;
+    }
+    case "skipped":
+      return "Skipped";
+    case "past":
+      if (entry.source === "card_statement") return "Bill date passed";
+
+      return isBill ? "Not tracked" : "Past";
+    default: {
+      const days = daysBetweenDateOnly(today, entry.date);
+      if (days < 0) return days === -1 ? "1 day late" : `${-days} days late`;
+      const lead = entry.source === "card_statement" ? "Bill comes" : isBill ? "Due" : "";
+      const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+      const text = lead ? `${lead} ${when}` : when;
+
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+  }
+};
+
+/** "18:30" as "6:30 PM". */
+export const formatTime = (time: string): string => {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
+};
+
+export const amountText = (entry: DueEntry): string | null => {
+  const amount = entry.paidAmount ?? entry.amount;
+
+  return amount === null ? null : formatPaise(amount);
+};
+
+export const dueLook = (
+  entry: DueEntry,
+): { icon: ElementType; color: string; label: string } => {
+  const source = DUE_SOURCE_INFO[entry.source];
+
+  if (entry.source === "reminder") {
+    const category =
+      REMINDER_CATEGORY_INFO[entry.category as ReminderCategory] ?? REMINDER_CATEGORY_INFO.other;
+
+    return {
+      icon: category.icon,
+      color: DUE_COLORS[entry.color ?? category.color].value,
+      label: category.label,
+    };
+  }
+
+  if (entry.source === "investment") {
+    const look = entry.kind === "bill" ? CONTRIBUTION_INFO[entry.category ?? ""] : undefined;
+    const { icon, color, label } = look ?? { ...source, label: "Investment matures" };
+
+    return { icon, color: DUE_COLORS[color].value, label };
+  }
+
+  const isSubscription = entry.source === "recurring" && entry.category === "subscriptions";
+
+  return {
+    icon: isSubscription ? SUBSCRIPTION_ICON : source.icon,
+    color: DUE_COLORS[source.color].value,
+    label: isSubscription ? "Subscription" : source.label,
+  };
+};
+
+/** The title on a day of the calendar, where the two dates of a card have to be told apart. */
+export const shortTitle = (entry: DueEntry): string => {
+  if (entry.source === "card_statement") return `Bill: ${entry.title}`;
+
+  if (entry.source === "card_due") return `Due: ${entry.title}`;
+
+  return entry.source === "fund_sip" ? `SIP: ${entry.title}` : entry.title;
+};
+
+/** Whether it can still be marked. An event only passes; a missed bill date can be ticked late. */
+export const canComplete = (entry: DueEntry): boolean =>
+  entry.status !== "done" &&
+  entry.status !== "skipped" &&
+  (entry.kind !== "event" || entry.source === "card_statement");
+
+/**
+ * Whether it can be marked paid or done now. A fund SIP is paid by buying units, at a price that
+ * is only known from its day on.
+ */
+export const canCompleteNow = (entry: DueEntry, today: string): boolean =>
+  canComplete(entry) && (entry.source !== "fund_sip" || entry.date <= today);
+
+/** What the button that settles an entry says. */
+export const doneLabel = (entry: DueEntry): string => {
+  if (entry.source === "card_statement") return "Mark bill received";
+
+  return entry.kind === "bill" ? "Mark paid" : "Mark done";
+};
+
+/** A card payment has a choice to make, and a changing amount has to be entered first. */
+export const needsDetails = (entry: DueEntry): boolean =>
+  entry.source === "card_due" || (entry.source === "recurring" && entry.amount === null);

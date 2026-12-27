@@ -13,7 +13,7 @@ export {
   getAccessTokenExpiry,
   clearSession,
 } from "./auth.service";
-export { getStoredSession, saveStoredSession, clearStoredSession } from "./tokenStorage";
+export { getStoredSession, getStoredUser, saveStoredSession, clearStoredSession } from "./tokenStorage";
 export {
   createTelegramPairingCode,
   listTelegramLinks,

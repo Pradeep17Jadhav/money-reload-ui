@@ -28,6 +28,7 @@ import {
   fetchCurrentUser,
   getAccessTokenExpiry,
   getStoredTokens,
+  getStoredUser,
   isApiError,
   isRenewable,
   isSessionOver,
@@ -43,6 +44,12 @@ import { getSessionRestoreMessage } from "@/helpers/apiErrors";
 import { setCacheOwner } from "@/helpers/localCache";
 import { PATHS } from "@/constants/path";
 
+/** Whether the stored access token has run out, so that sending it can only be refused. */
+const hasLapsed = (): boolean => {
+  const expiresAt = getAccessTokenExpiry();
+  return expiresAt !== null && expiresAt <= Date.now();
+};
+
 /** Renew a little before the access token actually lapses. */
 const REFRESH_SKEW_MS = 60_000;
 const REFRESH_JITTER_MS = 20_000;
@@ -53,9 +60,16 @@ const RETRY_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
 const retryDelay = (attempt: number): number =>
   RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)];
 
-/** Reads the user behind the stored session, renewing the access token when it is refused. */
+/**
+ * Reads the user behind the stored session, renewing the access token when it is refused. One that
+ * has already lapsed is renewed straight away: asking `/auth/me` first would only add a wait.
+ */
 const loadUser = async (): Promise<AuthUser> => {
   const usedToken = getStoredTokens()?.accessToken;
+  if (hasLapsed()) {
+    return (await refreshSession(usedToken)).user;
+  }
+
   try {
     return await fetchCurrentUser();
   } catch (error) {
@@ -78,6 +92,11 @@ type AuthState = {
   sessionAt: number;
   /** A stored session is waiting for the server to answer. */
   isReconnecting: boolean;
+  /**
+   * False while a remembered session is shown before the server has confirmed it. The restore
+   * that is under way renews it if needed, so no refresh is scheduled until then.
+   */
+  isConfirmed: boolean;
 };
 
 const INITIAL_STATE: AuthState = {
@@ -86,6 +105,7 @@ const INITIAL_STATE: AuthState = {
   sessionRestoreMessage: null,
   sessionAt: 0,
   isReconnecting: false,
+  isConfirmed: false,
 };
 
 type AuthContextValue = {
@@ -149,14 +169,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     retryCountRef.current = 0;
     clearSession();
     setCacheOwner(null);
-    setState({ ...INITIAL_STATE, status: "unauthenticated", sessionRestoreMessage: message });
+    // Several requests can report the same ended session; the explanation outlives the others.
+    setState((previous) => ({
+      ...INITIAL_STATE,
+      status: "unauthenticated",
+      sessionRestoreMessage:
+        message ??
+        (previous.status === "unauthenticated" ? previous.sessionRestoreMessage : null),
+    }));
     const current = pathnameRef.current;
     if (current !== PATHS.LOGIN && current !== PATHS.REGISTER) {
       router.replace(PATHS.LOGIN);
     }
   }, [clearRefreshTimer, router]);
 
-  const adoptSession = useCallback((user: AuthUser) => {
+  const adoptSession = useCallback((user: AuthUser, isConfirmed = true) => {
     // Before the state change, so the pages it mounts read this user's data and no one else's.
     setCacheOwner(user.id);
     retryCountRef.current = 0;
@@ -166,6 +193,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       sessionRestoreMessage: null,
       sessionAt: Date.now(),
       isReconnecting: false,
+      isConfirmed,
     });
   }, []);
 
@@ -193,11 +221,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Restore a session stored by a previous visit. Nothing is sent when there is
   // nothing stored, so an anonymous visitor makes no request at all.
+  //
+  // The user kept with the tokens is shown at once and confirmed in the background, so a returning
+  // visitor does not wait for the server. Every request still carries the token, and a session the
+  // server refuses is ended as soon as it says so.
   useEffect(() => {
     if (!getStoredTokens()) {
       setCacheOwner(null);
       setState({ ...INITIAL_STATE, status: "unauthenticated" });
       return;
+    }
+
+    const remembered = getStoredUser();
+    if (remembered) {
+      adoptSession(remembered, false);
     }
 
     let cancelled = false;
@@ -279,7 +316,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Schedule the next refresh from the current token pair's own expiry.
   useEffect(() => {
-    if (state.status !== "authenticated") {
+    if (state.status !== "authenticated" || !state.isConfirmed) {
       clearRefreshTimer();
       return;
     }
@@ -306,7 +343,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, Math.max(0, expiresAt - Date.now() - REFRESH_SKEW_MS - jitter));
 
     return clearRefreshTimer;
-  }, [state.status, state.sessionAt, clearRefreshTimer, refreshNow]);
+  }, [state.status, state.isConfirmed, state.sessionAt, clearRefreshTimer, refreshNow]);
 
   useEffect(() => clearRefreshTimer, [clearRefreshTimer]);
 
@@ -334,6 +371,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const refreshUser = useCallback(async () => {
     adoptSession(await loadUser());
   }, [adoptSession]);
+
+  /** Exchanges a refused or lapsed access token for a new one. Ends the session if that is refused. */
+  const renewToken = useCallback(
+    async (staleToken: string): Promise<string> => {
+      try {
+        const renewed = await refreshSession(staleToken);
+        adoptSession(renewed.user);
+        return renewed.accessToken;
+      } catch (error) {
+        // A renewal that fails without ending the session leaves it alone: the user is offline,
+        // or the server is.
+        if (isSessionOver(error)) {
+          signOutLocally();
+        }
+        throw error;
+      }
+    },
+    [adoptSession, signOutLocally]
+  );
 
   const authorisedRequest = useCallback(
     async <TData,>(
@@ -368,21 +424,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           }
 
           // A refused access token is renewable: exchange the refresh token once and replay the
-          // original request exactly once. A renewal that fails without ending the session
-          // leaves it alone: the user is offline, or the server is.
+          // original request exactly once.
           if (isRenewable(error)) {
-            let renewed: AuthResult;
-            try {
-              renewed = await refreshSession(token);
-            } catch (refreshError) {
-              if (isSessionOver(refreshError)) {
-                signOutLocally();
-              }
-              throw refreshError;
-            }
-
-            adoptSession(renewed.user);
-            return authRequest<TData>(path, { ...options, token: renewed.accessToken });
+            return authRequest<TData>(path, { ...options, token: await renewToken(token) });
           }
 
           if (isSessionOver(error)) {
@@ -393,9 +437,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       };
 
-      return attempt(tokens.accessToken, 2);
+      const token = hasLapsed() ? await renewToken(tokens.accessToken) : tokens.accessToken;
+      return attempt(token, 2);
     },
-    [adoptSession, signOutLocally]
+    [renewToken, signOutLocally]
   );
 
   // Telegram pairing uses the same authenticated transport as every other

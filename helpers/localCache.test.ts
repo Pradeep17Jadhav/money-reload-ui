@@ -86,6 +86,29 @@ describe("localCache", () => {
     expect(getCached("loans")).toEqual([1]);
   });
 
+  it("shows a stored copy in a new window for a day, then removes it", () => {
+    jest.useFakeTimers();
+    const store = () => {
+      setCacheOwner("a");
+      setCached("loans", [1]);
+      return { ...localStorage };
+    };
+    const openNewWindow = (stored: Record<string, string>) => {
+      setCacheOwner(null);
+      Object.entries(stored).forEach(([key, value]) => localStorage.setItem(key, value));
+      setCacheOwner("a");
+    };
+
+    const stored = store();
+    jest.advanceTimersByTime(23 * 60 * 60 * 1000);
+    openNewWindow(stored);
+    expect(getCached("loans")).toEqual([1]);
+
+    jest.advanceTimersByTime(2 * 60 * 60 * 1000);
+    openNewWindow(stored);
+    expect(storedKeys()).toEqual([]);
+  });
+
   it("forgets one entry", () => {
     setCacheOwner("a");
     setCached("loans", [1]);

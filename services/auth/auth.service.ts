@@ -1,7 +1,7 @@
 import { AuthErrorCode } from "@/types/AuthTypes";
 import type { AuthResult, AuthTokens, AuthUser, LoginPayload, RegisterPayload, UpdateProfilePayload } from "@/types/AuthTypes";
 import { ApiError, authRequest, isApiError } from "@/services/apiClient";
-import { clearStoredSession, getStoredSession, saveStoredSession } from "./tokenStorage";
+import { clearStoredSession, getStoredSession, rememberUser, saveStoredSession } from "./tokenStorage";
 import type { StoredSession } from "./tokenStorage";
 
 /**
@@ -9,12 +9,13 @@ import type { StoredSession } from "./tokenStorage";
  * refresh so that a rotated refresh token is stored the instant it arrives and
  * the previous one is never presented again.
  */
-const persistTokens = ({ accessToken, refreshToken, expiresIn }: AuthTokens): void => {
+const persistTokens = ({ user, accessToken, refreshToken, expiresIn }: AuthResult): void => {
   saveStoredSession({
     accessToken,
     refreshToken,
     expiresIn,
     expiresAt: Date.now() + expiresIn * 1000,
+    user,
   });
 };
 
@@ -232,6 +233,7 @@ export const fetchCurrentUser = async (): Promise<AuthUser> => {
       token: stored.accessToken,
     });
 
+    rememberUser(user, stored.accessToken);
     return user;
   } catch (error) {
     throw toApiError(error);

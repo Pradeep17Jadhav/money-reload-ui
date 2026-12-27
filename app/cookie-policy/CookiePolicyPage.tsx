@@ -11,7 +11,9 @@ const CookiePolicyPage = async () => (
       <ul>
         <li>
           <strong>Sign-in</strong> (<code>moneyreload.auth</code>): keeps you signed
-          in. It is removed when you sign out.
+          in. It includes your profile (name, username, email address, country and
+          gender), so that the site opens without waiting. It is removed when you sign
+          out.
         </li>
         <li>
           <strong>Currency</strong> (<code>currency</code>): the currency you chose,
@@ -27,8 +29,8 @@ const CookiePolicyPage = async () => (
           which columns the stocks table shows.
         </li>
         <li>
-          <strong>Short-lived copies</strong> of your lists and totals, so that
-          pages open faster. They are removed when you sign out.
+          <strong>Copies of your lists and totals</strong>, so that pages open faster.
+          They are used for up to a day and removed when you sign out.
         </li>
       </ul>
     </LegalSection>

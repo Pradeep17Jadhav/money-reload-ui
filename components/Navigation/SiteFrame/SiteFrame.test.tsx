@@ -6,6 +6,7 @@ let mockPathname = "/";
 
 jest.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
+  useRouter: () => ({ replace: jest.fn() }),
 }));
 
 jest.mock("@/contexts/authContext", () => ({
@@ -88,13 +89,13 @@ describe("SiteFrame", () => {
   });
 
   it.each(["unauthenticated", "initialising"])(
-    "shows the public navbar and no footer on a workspace route while %s",
+    "shows the public navbar on a workspace route and does not mount the page while %s",
     (status) => {
       renderAt("/expenses", status);
       expect(screen.queryByTestId("app-shell")).not.toBeInTheDocument();
       expect(screen.getByTestId("public-navbar")).toBeInTheDocument();
       expect(screen.queryByTestId("footer")).not.toBeInTheDocument();
-      expect(screen.getByText("page")).toBeInTheDocument();
+      expect(screen.queryByText("page")).not.toBeInTheDocument();
     },
   );
 });

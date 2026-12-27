@@ -2,13 +2,13 @@
  * What the account pages last loaded, so that coming back to a page shows it at once while a
  * fresh request runs in the background.
  *
- * Kept in memory for as long as the tab is open, and in `localStorage` for a few minutes so a
- * reload is quick too. Everything belongs to one signed-in user: nothing is kept without one, and
+ * Kept in memory for as long as the tab is open, and in `localStorage` for a day so that a
+ * reload or a new window is quick too. Everything belongs to one signed-in user: nothing is kept without one, and
  * a sign-out or another user removes it.
  */
 
 const PREFIX = "moneyreload.cache.";
-const STORAGE_TTL_MS = 5 * 60 * 1000;
+const STORAGE_TTL_MS = 24 * 60 * 60 * 1000;
 
 type StoredEntry = { owner: string; value: unknown; expiresAt: number };
 
@@ -27,13 +27,16 @@ const readStored = (storageKey: string): StoredEntry | null => {
   }
 };
 
-/** Drops every stored entry that is not `keep`'s, including any without an owner. */
+/** Drops every stored entry that is not `keep`'s, including any without an owner, and old ones. */
 const clearStored = (keep: string | null): void => {
   if (!isBrowser()) return;
   try {
     Object.keys(localStorage)
       .filter((key) => key.startsWith(PREFIX))
-      .filter((key) => keep === null || readStored(key)?.owner !== keep)
+      .filter((key) => {
+        const entry = readStored(key);
+        return keep === null || entry?.owner !== keep || !(entry.expiresAt > Date.now());
+      })
       .forEach((key) => localStorage.removeItem(key));
   } catch {
     // Storage can be unavailable; then there is nothing in it either.

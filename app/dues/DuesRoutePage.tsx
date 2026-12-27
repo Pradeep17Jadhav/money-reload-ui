@@ -1,0 +1,398 @@
+"use client";
+
+import { useCallback, useMemo, useState } from "react";
+import { Chip, Snackbar, useMediaQuery } from "uireload";
+import CalendarMonthOutlinedIcon from "uireload/icons/CalendarMonthOutlined";
+import CardBillDialog from "@/components/Cards/CardBillDialog/CardBillDialog";
+import AddButton from "@/components/Common/AddButton/AddButton";
+import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
+import DueCalendar from "@/components/Dues/DueCalendar";
+import DueDetailsDialog from "@/components/Dues/DueDetailsDialog";
+import type { DueAction } from "@/components/Dues/DueDetailsDialog";
+import DueRow from "@/components/Dues/DueRow";
+import ReminderDialog from "@/components/Dues/ReminderDialog";
+import {
+  buildOverview,
+  duesWindow,
+  needsDetails,
+  upcomingSections,
+} from "@/components/Dues/dueHelpers";
+import type { DueTab } from "@/components/Dues/dueHelpers";
+import { ActionButton } from "@/components/Elements";
+import RequireAuth from "@/components/RequireAuth/RequireAuth";
+import {
+  ConfirmDialog,
+  EmptyState,
+  ErrorBanner,
+  LoadingState,
+  WorkspacePage,
+} from "@/components/Workspace";
+import { useAuth } from "@/contexts/authContext";
+import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { formatDateOnly, todayAsDateOnly } from "@/helpers/dates";
+import { formatPaise } from "@/helpers/money";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import {
+  completeDue,
+  getCardAndBill,
+  getReminder,
+  listDues,
+  removeReminder,
+  reopenDue,
+  skipDue,
+} from "@/services/finance/dues";
+import type { Undo } from "@/services/finance/dues";
+import type { AuthedRequest } from "@/services/finance/records";
+import type { DueEntry, Reminder } from "@/types/DueTypes";
+import type { Card, CardBill } from "@/types/FinanceTypes";
+
+import styles from "./Dues.module.css";
+
+type Editing = { reminder: Reminder | null; date: string };
+type Paying = { card: Card; bill: CardBill | null; month: string; paid: boolean };
+type Notice = { message: string; undo: Undo | null };
+
+const EMPTY_COPY: Record<DueTab, { title: string; message: string }> = {
+  upcoming: { title: "Nothing coming up", message: "What is due next will be listed here." },
+  overdue: { title: "Nothing is late", message: "You are on top of everything." },
+  done: { title: "Nothing done yet", message: "What you pay or finish this month shows here." },
+};
+
+const DuesPage = () => {
+  const { authorisedRequest } = useAuth();
+  const isPhone = useMediaQuery("(max-width: 767px)");
+  const today = todayAsDateOnly();
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [tab, setTab] = useState<DueTab>("upcoming");
+  const [opened, setOpened] = useState<DueEntry | null>(null);
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [paying, setPaying] = useState<Paying | null>(null);
+  const [deleting, setDeleting] = useState<DueEntry | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const load = useCallback(
+    (request: AuthedRequest) => listDues(request, duesWindow(month, today)),
+    [month, today],
+  );
+  const { data, error, isLoading, refetch } = useCachedRequest(`dues::${month}::${today}`, load);
+  const overview = useMemo(() => buildOverview(data ?? [], month), [data, month]);
+
+  /** Runs one change, then reads the list again. Resolves to whether it worked. */
+  const run = async (change: () => Promise<Undo | void>, message: string | null) => {
+    setIsBusy(true);
+    setActionError(null);
+    try {
+      const undo = await change();
+      if (message !== null) setNotice({ message, undo: undo ?? null });
+      refetch();
+      return true;
+    } catch (thrown) {
+      setActionError(getAuthErrorCopy(thrown).banner);
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const openBill = async (entry: DueEntry, paid: boolean) => {
+    setIsBusy(true);
+    setActionError(null);
+    try {
+      const found = await getCardAndBill(authorisedRequest, entry);
+      setPaying({ ...found, month: entry.occurrence, paid });
+      setOpened(null);
+    } catch (thrown) {
+      setActionError(getAuthErrorCopy(thrown).banner);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const openEntry = (entry: DueEntry) => {
+    setActionError(null);
+    setOpened(entry);
+  };
+
+  const complete = async (entry: DueEntry, details: { amount?: number; paidOn?: string } = {}) => {
+    const done =
+      entry.source === "card_statement"
+        ? "bill received"
+        : entry.kind === "bill"
+          ? "marked as paid"
+          : "done";
+    const worked = await run(
+      () => completeDue(authorisedRequest, entry, { today, ...details }),
+      `${entry.title} ${done}.`,
+    );
+    if (worked) setOpened(null);
+  };
+
+  /** The tick of a row. It asks first only when there is something to choose or to enter. */
+  const quickComplete = (entry: DueEntry) => {
+    if (entry.source === "card_due" && entry.recordId !== null) void openBill(entry, true);
+    else if (needsDetails(entry)) openEntry(entry);
+    else void complete(entry);
+  };
+
+  const handleAction = async (action: DueAction) => {
+    const entry = opened;
+    if (entry === null) return;
+
+    switch (action.type) {
+      case "complete":
+        await complete(entry, { amount: action.amount, paidOn: action.paidOn });
+        break;
+      case "skip":
+        if (await run(() => skipDue(authorisedRequest, entry), `${entry.title} skipped.`)) {
+          setOpened(null);
+        }
+        break;
+      case "reopen":
+        if (await run(() => reopenDue(authorisedRequest, entry), null)) setOpened(null);
+        break;
+      case "bill":
+        await openBill(entry, action.paid);
+        break;
+      case "edit":
+        await run(async () => {
+          const reminder = await getReminder(authorisedRequest, entry.sourceId);
+          setEditing({ reminder, date: entry.date });
+          setOpened(null);
+        }, null);
+        break;
+      case "delete":
+        setDeleting(entry);
+        setOpened(null);
+        break;
+    }
+  };
+
+  const changeMonth = (next: string) => {
+    setMonth(next);
+    setSelectedDay(null);
+  };
+
+  const ofDay =
+    selectedDay === null ? null : overview.month.filter((entry) => entry.date === selectedDay);
+  const listed = overview.lists[tab];
+
+  const rows = (entries: DueEntry[]) => (
+    <ul className={styles.list}>
+      {entries.map((entry) => (
+        <DueRow
+          key={entry.id}
+          entry={entry}
+          today={today}
+          busy={isBusy}
+          onOpen={openEntry}
+          onComplete={quickComplete}
+        />
+      ))}
+    </ul>
+  );
+
+  const list = () => {
+    if (isLoading) return <LoadingState label="Loading dues" />;
+
+    if (ofDay !== null) {
+      return ofDay.length > 0 ? (
+        rows(ofDay)
+      ) : (
+        <EmptyState
+          title="A free day"
+          message="Nothing is due on this day."
+          icon={<CalendarMonthOutlinedIcon size="1.5rem" />}
+          action={
+            <ActionButton
+              variant="outline"
+              onClick={() => setEditing({ reminder: null, date: selectedDay ?? today })}
+            >
+              Add something
+            </ActionButton>
+          }
+        />
+      );
+    }
+
+    if (listed.length === 0) {
+      return (
+        <EmptyState {...EMPTY_COPY[tab]} icon={<CalendarMonthOutlinedIcon size="1.5rem" />} />
+      );
+    }
+
+    return tab === "upcoming"
+      ? upcomingSections(listed, today).map((section) => (
+          <section key={section.title} aria-label={section.title}>
+            <h3 className={styles.sectionTitle}>{section.title}</h3>
+            {rows(section.entries)}
+          </section>
+        ))
+      : rows(listed);
+  };
+
+  const totals = [
+    { label: "Upcoming", value: overview.totals.upcoming, tone: "neutral" },
+    { label: "Overdue", value: overview.totals.overdue, tone: "down" },
+    { label: "Paid", value: overview.totals.done, tone: "up" },
+  ];
+
+  return (
+    <WorkspacePage
+      title="Dues"
+      subtitle="Card dates, bills, subscriptions, events and tasks on one calendar."
+      actions={
+        <AddButton onClick={() => setEditing({ reminder: null, date: selectedDay ?? today })}>
+          Add reminder
+        </AddButton>
+      }
+      className={styles.page}
+    >
+      {error && <ErrorBanner>{error}</ErrorBanner>}
+      {actionError && opened === null && <ErrorBanner>{actionError}</ErrorBanner>}
+
+      <div className={styles.layout} data-testid="dues-page">
+        <section className={styles.calendar} aria-label="Calendar">
+          <div className={styles.summary}>
+            <p className={styles.cleared}>
+              Cleared{" "}
+              <b>
+                {overview.cleared} / {overview.countable}
+              </b>
+            </p>
+            <dl className={styles.totals}>
+              {totals.map(({ label, value, tone }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd data-tone={value > 0 ? tone : undefined}>{formatPaise(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <DueCalendar
+            entries={overview.month}
+            view={isPhone ? "dots" : "board"}
+            selectedDay={selectedDay}
+            onSelectDay={(day) => setSelectedDay((current) => (current === day ? null : day))}
+            onMonthChange={changeMonth}
+          />
+        </section>
+
+        <section className={styles.sheet} aria-label="List">
+          <div className={styles.sheetHead}>
+            {selectedDay === null ? (
+              <SegmentedTabs
+                fullWidth
+                ariaLabel="Which dues to list"
+                options={[
+                  { value: "upcoming", label: "Upcoming" },
+                  { value: "overdue", label: "Overdue", count: overview.lists.overdue.length || undefined },
+                  { value: "done", label: "Done" },
+                ]}
+                value={tab}
+                onChange={(value) => setTab(value as DueTab)}
+              />
+            ) : (
+              <Chip
+                intent="remove"
+                removeLabel="Show every day"
+                onRemove={() => setSelectedDay(null)}
+                size="lg"
+              >
+                {formatDateOnly(selectedDay)}
+              </Chip>
+            )}
+          </div>
+          {list()}
+        </section>
+      </div>
+
+      {opened && (
+        <DueDetailsDialog
+          key={opened.id}
+          entry={opened}
+          today={today}
+          busy={isBusy}
+          error={actionError}
+          onClose={() => setOpened(null)}
+          onAction={(action) => void handleAction(action)}
+        />
+      )}
+      {editing && (
+        <ReminderDialog
+          key={editing.reminder?.id ?? "new"}
+          reminder={editing.reminder}
+          initialDate={editing.date}
+          onClose={() => setEditing(null)}
+          onSaved={(saved) => {
+            setEditing(null);
+            setNotice({ message: `${saved.title} saved.`, undo: null });
+            refetch();
+          }}
+        />
+      )}
+      <CardBillDialog
+        open={paying !== null}
+        card={paying?.card ?? null}
+        bill={paying?.bill ?? null}
+        initialMonth={paying?.month}
+        startPaid={paying?.paid}
+        onClose={() => setPaying(null)}
+        onSaved={() => {
+          setNotice({ message: "Card bill saved.", undo: null });
+          refetch();
+        }}
+      />
+      <ConfirmDialog
+        open={deleting !== null}
+        title={`Delete ${deleting?.title ?? "this"}?`}
+        message={
+          deleting?.frequency
+            ? "It is removed from every date, past and future. To leave out one date, use Skip this one."
+            : "It is removed from your calendar."
+        }
+        busy={isBusy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          if (deleting === null) return;
+          void run(
+            () => removeReminder(authorisedRequest, deleting.sourceId),
+            `${deleting.title} deleted.`,
+          ).then(() => setDeleting(null));
+        }}
+      />
+      <Snackbar
+        open={notice !== null}
+        onClose={() => setNotice(null)}
+        placement="bottom-center"
+        tone="success"
+        action={
+          notice?.undo ? (
+            <ActionButton
+              size="sm"
+              onClick={() => {
+                const { undo } = notice;
+                setNotice(null);
+                if (undo) void run(async () => void (await undo()), null);
+              }}
+            >
+              Undo
+            </ActionButton>
+          ) : undefined
+        }
+      >
+        {notice?.message ?? ""}
+      </Snackbar>
+    </WorkspacePage>
+  );
+};
+
+const DuesRoutePage = () => (
+  <RequireAuth>
+    <DuesPage />
+  </RequireAuth>
+);
+
+export default DuesRoutePage;

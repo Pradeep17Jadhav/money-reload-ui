@@ -33,6 +33,7 @@ export {
   TableRow,
 } from "./Table/Table";
 export { default as TextField } from "./TextField/TextField";
+export { default as TimeField } from "./TimeField/TimeField";
 export { default as Toast } from "./Toast/Toast";
 export {
   Avatar,

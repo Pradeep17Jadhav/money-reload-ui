@@ -277,6 +277,89 @@ export const ReminderOffset = {
 } as const;
 export type ReminderOffset = (typeof ReminderOffset)[keyof typeof ReminderOffset];
 
+export const ReminderKind = {
+  BILL: "bill",
+  EVENT: "event",
+  TASK: "task"
+} as const;
+export type ReminderKind = (typeof ReminderKind)[keyof typeof ReminderKind];
+
+export const ReminderCategory = {
+  ELECTRICITY: "electricity",
+  WATER: "water",
+  GAS: "gas",
+  INTERNET_PHONE: "internet_phone",
+  RENT: "rent",
+  MAINTENANCE: "maintenance",
+  INSURANCE: "insurance",
+  EDUCATION: "education",
+  TAX: "tax",
+  OTHER_BILL: "other_bill",
+  BIRTHDAY: "birthday",
+  ANNIVERSARY: "anniversary",
+  CEREMONY: "ceremony",
+  FESTIVAL: "festival",
+  MEETING: "meeting",
+  APPOINTMENT: "appointment",
+  TRAVEL: "travel",
+  LAUNDRY: "laundry",
+  VEHICLE: "vehicle",
+  HOUSEHOLD: "household",
+  SHOPPING: "shopping",
+  HEALTH: "health",
+  PERSONAL: "personal",
+  OTHER: "other"
+} as const;
+export type ReminderCategory = (typeof ReminderCategory)[keyof typeof ReminderCategory];
+
+export const ReminderColor = {
+  RED: "red",
+  ORANGE: "orange",
+  AMBER: "amber",
+  GREEN: "green",
+  TEAL: "teal",
+  BLUE: "blue",
+  INDIGO: "indigo",
+  PURPLE: "purple",
+  PINK: "pink",
+  GRAY: "gray"
+} as const;
+export type ReminderColor = (typeof ReminderColor)[keyof typeof ReminderColor];
+
+export const DueSource = {
+  CARD_STATEMENT: "card_statement",
+  CARD_DUE: "card_due",
+  RECURRING: "recurring",
+  LOAN_EMI: "loan_emi",
+  EXPENSE: "expense",
+  INVESTMENT: "investment",
+  FUND_SIP: "fund_sip",
+  REMINDER: "reminder"
+} as const;
+export type DueSource = (typeof DueSource)[keyof typeof DueSource];
+
+export const DueAlertUnit = {
+  HOURS: "hours",
+  DAYS: "days",
+  WEEKS: "weeks"
+} as const;
+export type DueAlertUnit = (typeof DueAlertUnit)[keyof typeof DueAlertUnit];
+
+export const DueStatus = {
+  UPCOMING: "upcoming",
+  OVERDUE: "overdue",
+  DONE: "done",
+  SKIPPED: "skipped",
+  PAST: "past"
+} as const;
+export type DueStatus = (typeof DueStatus)[keyof typeof DueStatus];
+
+export const DueMarkStatus = {
+  DONE: "done",
+  SKIPPED: "skipped"
+} as const;
+export type DueMarkStatus = (typeof DueMarkStatus)[keyof typeof DueMarkStatus];
+
 export const CounterpartyKind = {
   MERCHANT: "merchant",
   CONTACT: "contact",
@@ -565,6 +648,82 @@ export const REMINDER_OFFSETS = [
   "7_days",
   "10_days",
   "14_days"
+] as const;
+
+export const REMINDER_KINDS = [
+  "bill",
+  "event",
+  "task"
+] as const;
+
+export const REMINDER_CATEGORIES = [
+  "electricity",
+  "water",
+  "gas",
+  "internet_phone",
+  "rent",
+  "maintenance",
+  "insurance",
+  "education",
+  "tax",
+  "other_bill",
+  "birthday",
+  "anniversary",
+  "ceremony",
+  "festival",
+  "meeting",
+  "appointment",
+  "travel",
+  "laundry",
+  "vehicle",
+  "household",
+  "shopping",
+  "health",
+  "personal",
+  "other"
+] as const;
+
+export const REMINDER_COLORS = [
+  "red",
+  "orange",
+  "amber",
+  "green",
+  "teal",
+  "blue",
+  "indigo",
+  "purple",
+  "pink",
+  "gray"
+] as const;
+
+export const DUE_SOURCES = [
+  "card_statement",
+  "card_due",
+  "recurring",
+  "loan_emi",
+  "expense",
+  "investment",
+  "fund_sip",
+  "reminder"
+] as const;
+
+export const DUE_ALERT_UNITS = [
+  "hours",
+  "days",
+  "weeks"
+] as const;
+
+export const DUE_STATUSES = [
+  "upcoming",
+  "overdue",
+  "done",
+  "skipped",
+  "past"
+] as const;
+
+export const DUE_MARK_STATUSES = [
+  "done",
+  "skipped"
 ] as const;
 
 export const COUNTERPARTY_KINDS = [

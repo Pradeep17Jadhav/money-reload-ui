@@ -8,7 +8,6 @@ import { BottomNav } from "uireload";
 import CloseIcon from "uireload/icons/Close";
 import { Drawer, IconButton } from "@/components/Elements";
 import CalculateIcon from "uireload/icons/CalculatorOutlined";
-import DuesIcon from "uireload/icons/CalendarMonthOutlined";
 import {
   APP_NAV_PAGES,
   NAVIGATION_PAGES,
@@ -30,7 +29,6 @@ const MOBILE_TAB_PATHS: string[] = [
 /** Names for the tabs, where the page's own name differs or is too long for a tab. */
 const TAB_LABELS: Record<string, string> = {
   [PATHS.PROFILE]: "Overview",
-  [PATHS.DUES]: "Dues",
 };
 
 /** How far up the bar a swipe must travel to open every page. */
@@ -62,7 +60,6 @@ const SHEET_GROUPS = [
 
 /** Pages that are not in the navigation lists yet, so they carry their own label and icon. */
 const EXTRA_TABS = [
-  { to: PATHS.DUES, label: "Dues", icon: DuesIcon },
   { to: "/calculators", label: "Calculators", icon: CalculateIcon },
 ];
 

@@ -2,6 +2,17 @@
 
 What changed on the MoneyReload website, newest first. Each push to `main` goes live, so entries are grouped by date.
 
+## 2026-12-27
+
+- A signed-in visitor no longer waits for the session check: a refresh or a new window opens the page at once with what
+  was last loaded (kept in the browser for a day, until sign-out) and confirms the login in the background.
+- An expired access token is renewed at once, without first asking the server about it.
+- Loading screens appear only when a page takes longer than a moment.
+- Dues page: one calendar with the bill date and due date of every credit card, subscriptions, recurring items, loan EMIs,
+  SIPs, RDs and recurring expenses, each with a tick to mark it paid or done and an undo.
+- Add your own bills, events and tasks to it, with a category, colour, repeat and Telegram alert.
+- Dues is in the sidebar and the search as well as the phone tab bar.
+
 ## 2026-12-26
 
 - "Total paid" on recurring deposits, SIPs, EPF and NPS counts only the instalments due up to today, not the

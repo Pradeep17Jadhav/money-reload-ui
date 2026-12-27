@@ -7,6 +7,14 @@
     min-height: 320px;
     padding: 48px 24px;
     color: var(--foreground-secondary);
+    /* A quick start should show no loader at all, so it waits a moment before it appears. */
+    animation: pending-appear 0.2s ease-out 0.4s backwards;
+}
+
+@keyframes pending-appear {
+    from {
+        opacity: 0;
+    }
 }
 
 .pendingText {

@@ -35,6 +35,8 @@ export enum AuthErrorCode {
   MUTUAL_FUND_HOLDING_NOT_FOUND = "mutual_fund_holding_not_found",
   HOLDING_ENTRY_NOT_FOUND = "holding_entry_not_found",
   FUND_SCHEME_NOT_FOUND = "fund_scheme_not_found",
+  REMINDER_NOT_FOUND = "reminder_not_found",
+  DUE_NOT_FOUND = "due_not_found",
   SALE_EXCEEDS_HOLDING = "sale_exceeds_holding",
   FUND_NAV_UNAVAILABLE = "fund_nav_unavailable",
   /**

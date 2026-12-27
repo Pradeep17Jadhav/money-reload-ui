@@ -1,4 +1,4 @@
-import type { AuthTokens } from "@/types/AuthTypes";
+import type { AuthTokens, AuthUser } from "@/types/AuthTypes";
 
 export const AUTH_STORAGE_KEY = "moneyreload.auth";
 
@@ -7,6 +7,8 @@ const STORAGE_KEY = AUTH_STORAGE_KEY;
 export type StoredSession = AuthTokens & {
   /** Epoch milliseconds at which the access token stops being accepted. */
   expiresAt: number;
+  /** Whose session it is, so that the next visit can open before the server has confirmed it. */
+  user?: AuthUser;
 };
 
 /**
@@ -53,6 +55,27 @@ export const saveStoredSession = (session: StoredSession): void => {
   } catch {
     // Storage can be unavailable (private mode, quota). An in-memory session
     // still works for this tab, so this is deliberately non-fatal.
+  }
+};
+
+/** The user kept with the stored tokens. Null for a session saved before they were kept. */
+export const getStoredUser = (): AuthUser | null => {
+  const user = getStoredSession()?.user;
+  return typeof user?.id === "string" && typeof user.firstName === "string" ? user : null;
+};
+
+/**
+ * Keeps `user` with the session they were read with. Dropped when the tokens have changed since:
+ * another tab may have signed in as someone else.
+ */
+export const rememberUser = (user: AuthUser, accessToken: string): void => {
+  const stored = getStoredSession();
+  if (stored?.accessToken !== accessToken) {
+    return;
+  }
+  // Every write wakes the other tabs, so only a real change is written.
+  if (JSON.stringify(stored.user) !== JSON.stringify(user)) {
+    saveStoredSession({ ...stored, user });
   }
 };
 

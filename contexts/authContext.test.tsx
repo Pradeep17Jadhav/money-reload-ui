@@ -15,7 +15,7 @@ import {
 } from "@/tests/factories/authFactories";
 import { getCached, setCached } from "@/helpers/localCache";
 import { AuthErrorCode } from "@/types/AuthTypes";
-import type { AuthResult } from "@/types/AuthTypes";
+import type { AuthResult, AuthUser } from "@/types/AuthTypes";
 
 jest.mock("next/navigation", () => {
   // A stable object, like the real App Router instance.
@@ -53,13 +53,14 @@ const mockAuthRequest = authRequest as jest.Mock;
 
 /** Seed the real storage module the provider reads, without a network call. */
 const seedSession = (
-  overrides: Partial<{ accessToken: string; refreshToken: string; expiresAt: number }> = {}
+  overrides: Partial<{ accessToken: string; refreshToken: string; expiresAt: number; user: AuthUser }> = {}
 ) => {
   saveStoredSession({
     accessToken: overrides.accessToken ?? "access-token-1",
     refreshToken: overrides.refreshToken ?? "refresh-token-1",
     expiresIn: 900,
     expiresAt: overrides.expiresAt ?? Date.now() + 900_000,
+    user: overrides.user,
   });
 };
 
@@ -206,6 +207,105 @@ describe("auth state machine", () => {
     expect(result.current.status).toBe("authenticated");
     expect(result.current.isReconnecting).toBe(false);
     expect(result.current.user).toEqual(user);
+  });
+
+  it("opens a remembered login at once, and keeps it while the server cannot confirm it", async () => {
+    jest.useFakeTimers();
+    const user = createAuthUser();
+    const fresh = createAuthUser({ firstName: "Renamed" });
+    seedSession({ user });
+    mockFetchCurrentUser
+      .mockRejectedValueOnce(createApiError(AuthErrorCode.NETWORK_ERROR))
+      .mockResolvedValueOnce(fresh);
+
+    const { result } = renderAuth();
+    expect(result.current.status).toBe("authenticated");
+    expect(result.current.user).toEqual(user);
+
+    await flush();
+    expect(result.current.status).toBe("authenticated");
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(1_000);
+    });
+    expect(result.current.user).toEqual(fresh);
+  });
+
+  it("ends a remembered login the server refuses, and keeps the reason", async () => {
+    seedSession({ user: createAuthUser(), expiresAt: Date.now() - 1 });
+    mockAuthRequest.mockRejectedValue(createApiError(AuthErrorCode.SESSION_REVOKED));
+
+    const { result } = renderAuth();
+    expect(result.current.status).toBe("authenticated");
+    // A page asks for its data before the refusal arrives.
+    const request = result.current.authorisedRequest("/loans").catch((error) => error);
+    await act(async () => {
+      await request;
+    });
+    await flush();
+
+    expect(result.current.status).toBe("unauthenticated");
+    expect(result.current.sessionRestoreMessage).not.toBeNull();
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+    expect(mockAuthRequest.mock.calls.map(([path]) => path)).toEqual(["/auth/refresh"]);
+  });
+
+  it("renews a lapsed token once before the first requests of a page", async () => {
+    seedSession({ user: createAuthUser(), expiresAt: Date.now() - 1 });
+    mockAuthRequest.mockImplementation(async (path: string, options?: { token?: string }) =>
+      path === "/auth/refresh"
+        ? createAuthResult({ accessToken: "access-token-2", refreshToken: "refresh-token-2" })
+        : { path, token: options?.token }
+    );
+
+    const { result } = renderAuth();
+    let answers: unknown;
+    await act(async () => {
+      answers = await Promise.all([
+        result.current.authorisedRequest("/loans"),
+        result.current.authorisedRequest("/goals"),
+      ]);
+    });
+
+    expect(answers).toEqual([
+      { path: "/loans", token: "access-token-2" },
+      { path: "/goals", token: "access-token-2" },
+    ]);
+    expect(mockAuthRequest.mock.calls.filter(([path]) => path === "/auth/refresh")).toHaveLength(1);
+  });
+
+  it("renews a lapsed token on load without asking /auth/me first", async () => {
+    seedSession({ expiresAt: Date.now() - 1 });
+    const user = createAuthUser();
+    mockAuthRequest.mockResolvedValue(
+      createAuthResult({ user, accessToken: "access-token-2", refreshToken: "refresh-token-2" })
+    );
+
+    const { result } = renderAuth();
+    await flush();
+    await flush();
+
+    expect(result.current.status).toBe("authenticated");
+    expect(result.current.user).toEqual(user);
+    expect(mockFetchCurrentUser).not.toHaveBeenCalled();
+    expect(mockAuthRequest.mock.calls.map(([path]) => path)).toEqual(["/auth/refresh"]);
+  });
+
+  it("keeps a lapsed login while the server is down, and renews it once it answers", async () => {
+    jest.useFakeTimers();
+    seedSession({ expiresAt: Date.now() - 1 });
+    mockRefreshSession
+      .mockRejectedValueOnce(createApiError(AuthErrorCode.NETWORK_ERROR))
+      .mockResolvedValueOnce(createAuthResult({ user: createAuthUser() }));
+
+    const { result } = renderAuth();
+    await flush();
+    expect(result.current.isReconnecting).toBe(true);
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).not.toBeNull();
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(1_000);
+    });
+    expect(result.current.status).toBe("authenticated");
   });
 
   it("renews a login whose token was retired, and ends it only when the renewal is refused", async () => {

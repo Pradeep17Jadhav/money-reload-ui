@@ -41,6 +41,10 @@ type Props = {
   card: Card | null;
   /** The bill being edited, or `null` to add one. */
   bill: CardBill | null;
+  /** The month a new bill starts on, `YYYY-MM`. The current one by default. */
+  initialMonth?: string;
+  /** Opens with a full payment chosen, for a bill that is being marked as paid. */
+  startPaid?: boolean;
   onClose: () => void;
   /** Called once the bill is saved, so the history and the page totals re-read it. */
   onSaved: () => void;
@@ -67,7 +71,15 @@ const paiseToInput = (paise: number): string => {
  * payment is one of the three a card accepts, each with its own amount. The dates themselves are
  * never sent — the API owns them.
  */
-const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
+const CardBillDialog = ({
+  open,
+  card,
+  bill,
+  initialMonth,
+  startPaid = false,
+  onClose,
+  onSaved,
+}: Props) => {
   const { authorisedRequest } = useAuth();
   const isEditing = bill !== null;
   // Paid by a later bill's total outstanding payment, so there is no payment to edit here.
@@ -97,14 +109,16 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
       return;
     }
 
-    setMonth(bill?.month ?? todayAsMonth());
+    const payment = bill?.paymentType ?? (startPaid ? CardBillPaymentType.FULL_BILL : NOT_PAID);
+
+    setMonth(bill?.month ?? initialMonth ?? todayAsMonth());
     setAmount(bill ? paiseToInput(bill.amount) : "");
     setMinimumDue(bill?.minimumDue ? paiseToInput(bill.minimumDue) : "");
-    setPaymentType(bill?.paymentType ?? NOT_PAID);
+    setPaymentType(payment);
     setTotalOutstanding(
       bill?.totalOutstanding ? paiseToInput(bill.totalOutstanding) : ""
     );
-    setPaymentDate(bill?.paymentDate ?? "");
+    setPaymentDate(bill?.paymentDate ?? (payment === NOT_PAID ? "" : todayAsDateOnly()));
     const stored = asUpiChoice(bill?.paymentSource ?? "", bill?.upiApp);
     setPaymentSource(stored.mode);
     setUpiApp(stored.upiApp);
@@ -112,7 +126,7 @@ const CardBillDialog = ({ open, card, bill, onClose, onSaved }: Props) => {
     setNotes(bill?.notes ?? "");
     setErrors({});
     setBanner(null);
-  }, [bill, open]);
+  }, [bill, initialMonth, open, startPaid]);
 
   const derived = useMemo(
     () => (card ? deriveBillDates(month, card.billGenerationDay, card.billDueDay) : null),

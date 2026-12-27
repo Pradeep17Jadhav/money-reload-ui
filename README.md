@@ -73,7 +73,7 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 - **Private routes**, which require a session and redirect to `/login` without one:
   `/profile`, `/loans`, `/income`, `/expenses`, `/goals`, `/cards`, `/investments`, `/portfolio`,
   `/stocks`, `/mutual-funds`, `/subscriptions`, plus
-  `/recurringDues`, `/recurringItems`, `/recurringItems/new`, `/recurring/[recurrenceId]`,
+  `/dues`, `/recurringDues`, `/recurringItems`, `/recurringItems/new`, `/recurring/[recurrenceId]`,
   `/merchants`, `/contacts`, `/bankAccounts`, `/transactions`, `/fd`, `/rd`, `/creditCards`, `/debitCards`
 
 Tokens are stored in `localStorage` under `moneyreload.auth` and sent as `Authorization: Bearer`.

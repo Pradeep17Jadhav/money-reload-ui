@@ -1,6 +1,7 @@
 import type { ElementType } from "react";
 import ArticleOutlinedIcon from "uireload/icons/ArticleOutlined";
 import BankOutlinedIcon from "uireload/icons/BankOutlined";
+import CalendarMonthOutlinedIcon from "uireload/icons/CalendarMonthOutlined";
 import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
 import CreditCardOutlinedIcon from "uireload/icons/CreditCardOutlined";
 import DashboardOutlinedIcon from "uireload/icons/DashboardOutlined";
@@ -190,6 +191,13 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     tooltip: "All transactions by date",
     group: "Money",
     icon: SwapHorizIcon,
+  },
+  {
+    to: PATHS.DUES,
+    label: "Dues",
+    tooltip: "Bills, card dates, events and tasks on one calendar",
+    group: "Recurring",
+    icon: CalendarMonthOutlinedIcon,
   },
   {
     to: PATHS.RECURRING_DUES,

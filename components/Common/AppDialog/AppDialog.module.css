@@ -67,3 +67,20 @@
         display: none;
     }
 }
+
+/* The header with a close button has padding of its own, and a long title wraps beside the button. */
+.surface :global(.uir-dialog__header) {
+    padding: 16px 24px;
+}
+
+.surface :global(.uir-dialog__header .uir-dialog__title) {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    padding: 0;
+}
+
+@media (max-width: 600px) {
+    .fullScreen :global(.uir-dialog__header) {
+        padding: var(--space-3) var(--space-4);
+    }
+}
