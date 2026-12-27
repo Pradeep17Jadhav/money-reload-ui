@@ -277,6 +277,8 @@ export type Card = RecordTimestamps & {
   billGenerationDay: number | null;
   /** Day of the month the bill falls due, 1–31, for a credit card. `null` on a debit card. */
   billDueDay: number | null;
+  /** Whether a UPI payment can be made on this credit card. */
+  upiEnabled: boolean;
   /** Integer paise, when the user chooses to record it. */
   creditLimit: number | null;
   status: CardStatus;
@@ -876,12 +878,6 @@ export type CreateRecurringPaymentPayload = {
   paymentDate?: string;
   paymentSource?: PaymentSource;
   notes?: string;
-};
-
-export type RecurringDuesResponse = {
-  items: RecurringItem[];
-  cleared: number;
-  month: string;
 };
 
 export type Transaction = {

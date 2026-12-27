@@ -73,6 +73,12 @@ export const buildCardFields = (
     visibleWhen: { name: "cardType", equals: CardType.CREDIT },
   },
   { kind: "money", name: "creditLimit", label: "credit limit" },
+  {
+    kind: "switch",
+    name: "upiEnabled",
+    label: "UPI enabled",
+    visibleWhen: { name: "cardType", equals: CardType.CREDIT },
+  },
   { kind: "select", name: "status", label: "status", options: CARD_STATUS_OPTIONS },
   { kind: "text", name: "notes", label: "notes", maxLength: 2000, multiline: true },
 ];

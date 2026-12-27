@@ -67,7 +67,7 @@ const SOURCE_PAGES: Partial<Record<DueSource, { href: string; label: string }>> 
 
 const sourcePage = (entry: DueEntry) => {
   if (entry.source === "recurring") {
-    return { href: `/recurring/${entry.sourceId}`, label: "Open recurring item" };
+    return { href: PATHS.RECURRING_ITEMS, label: "Open recurring items" };
   }
 
   return entry.source === "fund_sip"

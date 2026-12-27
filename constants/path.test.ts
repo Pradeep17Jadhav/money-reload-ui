@@ -14,8 +14,7 @@ describe("isAppRoute", () => {
     PATHS.EXPENSES,
     PATHS.FD,
     PATHS.CREDIT_CARDS,
-    PATHS.RECURRING_ITEMS_NEW,
-    "/recurring/abc123",
+    PATHS.RECURRING_ITEMS,
     "/cards",
   ])("treats %s as part of the workspace", (path) => {
     expect(isAppRoute(path)).toBe(true);
@@ -46,7 +45,7 @@ describe("isAppRoute", () => {
 
 describe("isActivePath", () => {
   it("matches the route and its sub-routes only", () => {
-    expect(isActivePath("/recurringItems/new", "/recurringItems")).toBe(true);
+    expect(isActivePath("/recurringItems", "/recurringItems")).toBe(true);
     expect(isActivePath("/recurringItems", "/recurring")).toBe(false);
     expect(isActivePath("/fd-calculator", "/fd")).toBe(false);
   });

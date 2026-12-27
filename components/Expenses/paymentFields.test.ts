@@ -1,7 +1,7 @@
 import { buildExpenseFields } from "@/components/Expenses/ExpenseConfig";
 import { statementMonthOf } from "@/components/Cards/cardBillDates";
 import { asUpiChoice } from "@/helpers/paymentAccounts";
-import { buildUpdatePayload, getVisibleFields } from "@/helpers/recordForm";
+import { buildUpdatePayload, getVisibleFields, withOptions } from "@/helpers/recordForm";
 import type { Card } from "@/types/FinanceTypes";
 
 const cards = [
@@ -51,5 +51,23 @@ describe("payment fields of an expense", () => {
     ["2026-02-28", 31, "2026-02"],
   ])("puts %s on a cycle of the %i on %s", (date, day, month) => {
     expect(statementMonthOf(date, day)).toBe(month);
+  });
+});
+
+describe("accounts a UPI payment can name", () => {
+  const upiCards = [
+    { id: "upi-card", title: "Regalia", last4: "1234", cardType: "credit", upiEnabled: true },
+    { id: "plain-card", title: "Old", last4: "9999", cardType: "credit", upiEnabled: false },
+  ] as Card[];
+  const withUpi = buildExpenseFields([{ value: "bank-1", label: "HDFC" }], [], undefined, upiCards);
+  const accountField = withUpi.find((field) => field.name === "bankId");
+
+  it.each([
+    [{ paymentMode: "upi" }, ["bank-1", "upi-card"]],
+    [{ paymentMode: "neft" }, ["bank-1"]],
+  ])("lists the accounts for %o", (values, expected) => {
+    const field = withOptions(accountField!, values);
+
+    expect(field.kind === "select" ? field.options.map((option) => option.value) : []).toEqual(expected);
   });
 });

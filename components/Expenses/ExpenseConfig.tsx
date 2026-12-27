@@ -31,6 +31,13 @@ import { InstallmentStatus } from "@/types/FinanceTypes";
 
 export const CARD_PAYMENT_MODES = ["card"] as const;
 
+/** A category's icon in the category dropdown, beside its name. */
+const categoryIcon = (value: string) => {
+  const Icon = CATEGORY_ICONS[value];
+
+  return Icon ? <Icon size="1rem" aria-hidden={true} /> : null;
+};
+
 export const buildExpenseFields = (
   bankAccountOptions: { value: string; label: string }[] = [],
   cardOptions: { value: string; label: string }[] = [],
@@ -38,6 +45,11 @@ export const buildExpenseFields = (
   cards: Card[] = []
 ): FieldConfig[] => {
   const cardOf = (values: FormValues) => cards.find((card) => card.id === values.cardId);
+  // A UPI payment can be made from a bank account or on a credit card the user enabled for UPI.
+  const upiCardOptions = cards
+    .filter((card) => card.cardType === "credit" && card.upiEnabled)
+    .map((card) => ({ value: card.id, label: `${card.title} •••• ${card.last4} (credit card)` }));
+  const upiAccountOptions = [...bankAccountOptions, ...upiCardOptions];
 
   return [
   { kind: "text", name: "title", label: "title", required: true, minLength: 1, maxLength: 150 },
@@ -49,6 +61,7 @@ export const buildExpenseFields = (
     label: "category",
     required: true,
     options: EXPENSE_CATEGORY_OPTIONS,
+    optionIcon: categoryIcon,
   },
   {
     kind: "select",
@@ -89,6 +102,7 @@ export const buildExpenseFields = (
     label: "bank account",
     clearable: true,
     options: bankAccountOptions,
+    optionsFor: (values) => (values.paymentMode === "upi" ? upiAccountOptions : bankAccountOptions),
     ...(optionIcon ? { optionIcon } : {}),
     // Only money that leaves an account names one: a bank mode, or a debit card.
     isVisible: (values) =>

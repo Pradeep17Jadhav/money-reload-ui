@@ -18,6 +18,7 @@ const card = (overrides: Partial<Card> = {}): Card => ({
   expiry: "08/29",
   billGenerationDay: 25,
   billDueDay: 5,
+  upiEnabled: false,
   creditLimit: 500_000,
   status: CardStatus.ACTIVE,
   notes: null,

@@ -38,7 +38,7 @@ const QuickLinks = ({ className }: { className?: string }) => {
           </Link>
         );
       })}
-      <Link href={PATHS.RECURRING_ITEMS_NEW} className={styles.add}>
+      <Link href={`${PATHS.RECURRING_ITEMS}?new=1`} className={styles.add}>
         <AddIcon size="1.25rem" aria-hidden="true" />
         New recurring
       </Link>
