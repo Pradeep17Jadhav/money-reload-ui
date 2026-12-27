@@ -52,6 +52,12 @@ export const DUE_COLORS: Record<ReminderColor, { value: string; label: string }>
   gray: { value: "#78868c", label: "Gray" },
 };
 
+/** The name of a colour as the colour picker gives it. */
+export const colorNamed = (value: string | null): ReminderColor | null =>
+  (Object.keys(DUE_COLORS) as ReminderColor[]).find(
+    (name) => DUE_COLORS[name].value === value?.toLowerCase(),
+  ) ?? null;
+
 type CategoryInfo = {
   label: string;
   kind: ReminderKind | null;
@@ -130,15 +136,25 @@ export const categoryOptionsFor = (kind: ReminderKind) =>
     .filter(([, info]) => info.kind === kind || (info.kind === null && kind !== "bill"))
     .map(([value, info]) => ({ value, label: info.label }));
 
-export const REMIND_OPTIONS = [
-  { value: "", label: "No alert" },
-  { value: "0", label: "On the day" },
-  { value: "1", label: "1 day before" },
-  { value: "2", label: "2 days before" },
-  { value: "3", label: "3 days before" },
-  { value: "5", label: "5 days before" },
-  { value: "7", label: "1 week before" },
-  { value: "14", label: "2 weeks before" },
+/** What can be filed under a category: items whose own type says only "loan" or "SIP". */
+export const CATEGORISED_SOURCES: DueSource[] = ["loan_emi", "investment", "fund_sip"];
+
+const ITEM_CATEGORIES: ReminderCategory[] = [
+  "household",
+  "vehicle",
+  "education",
+  "health",
+  "insurance",
+  "tax",
+  "travel",
+  "ceremony",
+  "personal",
+  "other",
+];
+
+export const ITEM_CATEGORY_OPTIONS = [
+  { value: "", label: "None" },
+  ...ITEM_CATEGORIES.map((value) => ({ value, label: REMINDER_CATEGORY_INFO[value].label })),
 ];
 
 export const REPEAT_OPTIONS = [

@@ -1,4 +1,5 @@
 import type {
+  DueAlertUnit,
   DueMarkStatus,
   DueSource,
   DueStatus,
@@ -7,6 +8,22 @@ import type {
   ReminderColor,
   ReminderKind,
 } from "@/types/contracts/enums.generated";
+
+/** How long before the due time an alert is sent. A value of 0 is the due time itself. */
+export type DueAlert = { value: number; unit: DueAlertUnit };
+
+/** Whether the alerts of an item would reach the user, and if not, what is missing. */
+export type AlertDelivery = "ready" | "telegram_missing" | "timezone_missing" | "turned_off";
+
+/** What the user chose for an item, on all of its dates. `null` leaves what is automatic. */
+export type DueSettings = {
+  alerts: DueAlert[] | null;
+  color: ReminderColor | null;
+  category: ReminderCategory | null;
+};
+
+/** The settings to change. No alerts goes back to the automatic ones. */
+export type DueSettingsPatch = Partial<Omit<DueSettings, "alerts"> & { alerts: DueAlert[] }>;
 
 /** One entry of the dues calendar, as `GET /dues` returns it. Amounts are integer paise. */
 export type DueEntry = {
@@ -21,6 +38,8 @@ export type DueEntry = {
   subtitle: string | null;
   kind: ReminderKind;
   category: string | null;
+  /** The category the user filed an EMI, investment or SIP under. */
+  ownCategory: ReminderCategory | null;
   color: ReminderColor | null;
   amount: number | null;
   paidAmount: number | null;
@@ -32,6 +51,8 @@ export type DueEntry = {
   frequency: RecurrenceFrequency | null;
   notes: string | null;
   loanCalculationId: string | null;
+  /** The Telegram alerts chosen for this item, longest first. `null` leaves the automatic ones. */
+  alerts: DueAlert[] | null;
 };
 
 export type DueMarkPayload = {
@@ -54,7 +75,6 @@ export type Reminder = {
   frequency: RecurrenceFrequency | null;
   until: string | null;
   amount: number | null;
-  remindDaysBefore: number | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;

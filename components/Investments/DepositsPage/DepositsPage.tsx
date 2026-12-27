@@ -27,6 +27,8 @@ import {
   WorkspacePage,
 } from "@/components/Workspace";
 import type { RecordStat } from "@/components/Workspace";
+import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
+import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
@@ -188,7 +190,9 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
     baseQuery,
     cacheKey: kind,
   });
+  const dues = useDueSettings("investment");
   const screen = useRecordsScreen<Investment>({
+    linked: dues,
     fields,
     createDefaults: {
       type: config.type,
@@ -415,8 +419,11 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
             onChange={screen.handleChange}
             onBlur={screen.handleBlur}
           />
+          <DueSettingsSection form={dues} isEvent={kind === "fd"} disabled={isSubmitting} />
         </form>
       </RecordDialog>
+
+      <DueSettingsNotice form={dues} />
 
       <ConfirmDialog
         open={isDeleteOpen}

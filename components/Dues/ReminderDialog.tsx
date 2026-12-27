@@ -20,32 +20,37 @@ import {
   DUE_COLORS,
   REMINDER_CATEGORY_INFO,
   REMINDER_KIND_OPTIONS,
-  REMIND_OPTIONS,
   REPEAT_OPTIONS,
   categoryOptionsFor,
+  colorNamed,
 } from "@/constants/dues";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { isDateOnly } from "@/helpers/dates";
 import { validateMoneyInput } from "@/helpers/money";
-import { createReminder, updateReminder } from "@/services/finance/dues";
+import { createReminder, saveDueSettings, updateReminder } from "@/services/finance/dues";
 import type {
   RecurrenceFrequency,
   ReminderCategory,
   ReminderColor,
   ReminderKind,
 } from "@/types/contracts/enums.generated";
-import type { Reminder } from "@/types/DueTypes";
+import type { AlertDelivery, DueAlert, Reminder } from "@/types/DueTypes";
+import AlertsField from "./AlertsField";
+import { draftOf, readAlerts } from "./dueAlerts";
 
 import styles from "./DueDialogs.module.css";
 
 type Props = {
   /** The reminder being edited, or `null` to add one. */
   reminder: Reminder | null;
+  /** The Telegram alerts of the one being edited. */
+  alerts: DueAlert[] | null;
   /** The day a new one starts on. */
   initialDate: string;
   onClose: () => void;
-  onSaved: (reminder: Reminder) => void;
+  /** `failed` means the reminder is saved, and its alerts are not. */
+  onSaved: (reminder: Reminder, delivery: AlertDelivery | "failed") => void;
 };
 
 const TITLE_HINTS: Record<ReminderKind, string> = {
@@ -57,24 +62,19 @@ const TITLE_HINTS: Record<ReminderKind, string> = {
 /** What each kind usually is, until the user says otherwise. */
 const DEFAULTS: Record<
   ReminderKind,
-  { category: ReminderCategory; frequency: string; remind: string }
+  { category: ReminderCategory; frequency: string; alert: DueAlert }
 > = {
-  bill: { category: "electricity", frequency: "monthly", remind: "3" },
-  event: { category: "birthday", frequency: "yearly", remind: "1" },
-  task: { category: "personal", frequency: "", remind: "0" },
+  bill: { category: "electricity", frequency: "monthly", alert: { value: 3, unit: "days" } },
+  event: { category: "birthday", frequency: "yearly", alert: { value: 1, unit: "days" } },
+  task: { category: "personal", frequency: "", alert: { value: 0, unit: "hours" } },
 };
 
 const YEARLY: ReminderCategory[] = ["birthday", "anniversary"];
 
 const SWATCHES = Object.values(DUE_COLORS);
 
-const colorNamed = (value: string | null): ReminderColor | null =>
-  (Object.keys(DUE_COLORS) as ReminderColor[]).find(
-    (name) => DUE_COLORS[name].value === value?.toLowerCase(),
-  ) ?? null;
-
 /** Adds or edits a bill, an event or a task of the user's own. */
-const ReminderDialog = ({ reminder, initialDate, onClose, onSaved }: Props) => {
+const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Props) => {
   const { authorisedRequest } = useAuth();
   const [kind, setKind] = useState<ReminderKind>(reminder?.kind ?? "bill");
   const [title, setTitle] = useState(reminder?.title ?? "");
@@ -90,9 +90,10 @@ const ReminderDialog = ({ reminder, initialDate, onClose, onSaved }: Props) => {
   );
   const [until, setUntil] = useState(reminder?.until ?? "");
   const [amount, setAmount] = useState(reminder?.amount ? String(reminder.amount / 100) : "");
-  const [remind, setRemind] = useState(
-    reminder ? String(reminder.remindDaysBefore ?? "") : DEFAULTS.bill.remind,
+  const [drafts, setDrafts] = useState(() =>
+    (reminder ? (alerts ?? []) : [DEFAULTS.bill.alert]).map(draftOf),
   );
+  const [alertErrors, setAlertErrors] = useState<Record<number, string>>({});
   const [notes, setNotes] = useState(reminder?.notes ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
@@ -106,7 +107,8 @@ const ReminderDialog = ({ reminder, initialDate, onClose, onSaved }: Props) => {
     // What was saved before is the user's choice; a new one starts from what is usual.
     if (!reminder) {
       setFrequency(DEFAULTS[next].frequency);
-      setRemind(DEFAULTS[next].remind);
+      setDrafts([draftOf(DEFAULTS[next].alert)]);
+      setAlertErrors({});
     }
   };
 
@@ -127,9 +129,11 @@ const ReminderDialog = ({ reminder, initialDate, onClose, onSaved }: Props) => {
       if (!isDateOnly(until)) next.until = "Choose a date.";
       else if (until < date) next.until = "This cannot be before the first date.";
     }
+    const chosen = readAlerts(drafts);
     setErrors(next);
+    setAlertErrors(chosen.errors);
     setBanner(null);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0 || Object.keys(chosen.errors).length > 0) return;
 
     const payload = {
       title: title.trim(),
@@ -141,17 +145,25 @@ const ReminderDialog = ({ reminder, initialDate, onClose, onSaved }: Props) => {
       frequency: (frequency || null) as RecurrenceFrequency | null,
       until: frequency && until ? until : null,
       amount: money.paise ?? null,
-      remindDaysBefore: remind === "" ? null : Number(remind),
       notes: notes.trim() || null,
     };
 
     setIsSaving(true);
     try {
-      onSaved(
-        reminder
-          ? await updateReminder(authorisedRequest, reminder.id, payload)
-          : await createReminder(authorisedRequest, payload),
-      );
+      const saved = reminder
+        ? await updateReminder(authorisedRequest, reminder.id, payload)
+        : await createReminder(authorisedRequest, payload);
+      const had = reminder ? (alerts ?? []) : [];
+      const isSame = JSON.stringify(had) === JSON.stringify(chosen.alerts);
+      // The reminder exists by now, so a failure here must not invite adding it again.
+      const delivery = isSame
+        ? "ready"
+        : await saveDueSettings(
+            authorisedRequest,
+            { source: "reminder", sourceId: saved.id },
+            { alerts: chosen.alerts },
+          ).catch(() => "failed" as const);
+      onSaved(saved, delivery);
     } catch (thrown) {
       const copy = getAuthErrorCopy(thrown);
       setBanner(copy.banner);
@@ -247,26 +259,27 @@ const ReminderDialog = ({ reminder, initialDate, onClose, onSaved }: Props) => {
                 disabled={isSaving}
               />
             )}
-            <SelectField
-              fullWidth
-              label="Telegram alert"
-              value={remind}
-              onValueChange={setRemind}
-              options={REMIND_OPTIONS}
-              disabled={isSaving}
-            />
             {frequency && (
-              <DateField
-                fullWidth
-                label="Repeat until (optional)"
-                value={until}
-                onValueChange={setUntil}
-                error={!!errors.until}
-                helperText={errors.until}
-                disabled={isSaving}
-              />
+              <div className={styles.wide}>
+                <DateField
+                  fullWidth
+                  label="Repeat until (optional)"
+                  value={until}
+                  onValueChange={setUntil}
+                  error={!!errors.until}
+                  helperText={errors.until}
+                  disabled={isSaving}
+                />
+              </div>
             )}
           </div>
+          <AlertsField
+            value={drafts}
+            onChange={setDrafts}
+            errors={alertErrors}
+            hasTime={time !== null}
+            disabled={isSaving}
+          />
           <div className={styles.colors}>
             <span className={styles.colorsLabel}>Colour</span>
             <ColorPicker

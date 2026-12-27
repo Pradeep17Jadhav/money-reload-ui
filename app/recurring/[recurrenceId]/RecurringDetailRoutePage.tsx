@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback } from "react";
 import { ActionButton } from "@/components/Elements";
 import { useParams, useRouter } from "next/navigation";
@@ -88,6 +89,9 @@ const RecurringDetailPage = () => {
               onClick={() => deletion.ask(item.id)}
             >
               Delete
+            </ActionButton>
+            <ActionButton variant="outline" as={Link} href={`/recurring/${item.id}/edit`}>
+              Edit
             </ActionButton>
             <ActionButton variant="solid" onClick={() => void markPaid()}>
               Mark paid

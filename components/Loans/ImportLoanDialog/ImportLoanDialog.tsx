@@ -13,6 +13,8 @@ import {
 } from "@/components/Elements";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
+import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
+import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPercent } from "@/helpers/money";
@@ -143,6 +145,8 @@ const takenCalculationIds = (loans: Loan[]): Set<string> =>
 const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
   const { authorisedRequest } = useAuth();
   const isEditing = loan !== null;
+  const dues = useDueSettings("loan_emi");
+  const openDues = dues.open;
 
   const [calculations, setCalculations] = useState<SavedLoanCalculation[]>([]);
   const [importedIds, setImportedIds] = useState<Set<string>>(new Set());
@@ -188,7 +192,8 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
     );
     setErrors({});
     setBanner(null);
-  }, [loan, open]);
+    void openDues(loan?.id ?? null);
+  }, [loan, open, openDues]);
 
   useEffect(() => {
     if (!open) {
@@ -339,7 +344,9 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
       }
     }
 
-    if (Object.keys(nextErrors).length > 0) {
+    const areDuesValid = dues.validate();
+
+    if (Object.keys(nextErrors).length > 0 || !areDuesValid) {
       setErrors(nextErrors);
       return;
     }
@@ -389,13 +396,15 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
 
       if (isEditing && loan) {
         await updateLoan(authorisedRequest, loan.id, fields);
+        await dues.save(loan.id);
       } else {
-        await createLoan(authorisedRequest, {
+        const created = await createLoan(authorisedRequest, {
           ...fields,
           interestType: InterestType.REDUCING_BALANCE,
           startDate: (projection as LoanProjection).startMonth.format("YYYY-MM-01"),
           loanCalculationId: (selected as SavedLoanCalculation).id,
         });
+        await dues.save(created.id);
       }
 
       onClose();
@@ -407,9 +416,11 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
     } finally {
       setIsSaving(false);
     }
-  }, [authorisedRequest, isEditing, loan, onClose, onSaved, projection, selected, values]);
+  }, [authorisedRequest, dues, isEditing, loan, onClose, onSaved, projection, selected, values]);
 
   return (
+    <>
+    <DueSettingsNotice form={dues} />
     <AppDialog
       open={open}
       onClose={onClose}
@@ -599,6 +610,12 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
           className={styles.spaced}
           data-testid="import-notes"
         />
+
+        <DueSettingsSection
+          form={dues}
+          disabled={isSaving}
+          hint={values.emiDay ? undefined : "The EMI is on Dues once this loan has an EMI date."}
+        />
       </DialogContent>
 
       <DialogActions className={styles.actions}>
@@ -628,6 +645,7 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
         </ActionButton>
       </DialogActions>
     </AppDialog>
+    </>
   );
 };
 

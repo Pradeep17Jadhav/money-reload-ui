@@ -9,7 +9,8 @@ import {
 import { daysBetweenDateOnly, formatDateOnly, toDateOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
 import type { DuesQuery } from "@/services/finance/dues";
-import type { ReminderCategory } from "@/types/contracts/enums.generated";
+import type { ReminderCategory, ReminderColor } from "@/types/contracts/enums.generated";
+import { TAG_CATALOG } from "@/types/contracts/tagCatalog.generated";
 import type { DueEntry } from "@/types/DueTypes";
 
 /** How long an unpaid entry of an earlier month is still brought up. */
@@ -143,9 +144,9 @@ export const dueText = (entry: DueEntry, today: string): string => {
     case "skipped":
       return "Skipped";
     case "past":
-      if (entry.source === "card_statement") return "Bill date passed";
+      if (entry.source === "card_statement") return "Bill generated";
 
-      return isBill ? "Not tracked" : "Past";
+      return isBill ? "Before you added it" : "Past";
     default: {
       const days = daysBetweenDateOnly(today, entry.date);
       if (days < 0) return days === -1 ? "1 day late" : `${-days} days late`;
@@ -187,20 +188,34 @@ export const dueLook = (
     };
   }
 
+  const withOwn = (look: { icon: ElementType; color: ReminderColor; label: string }) => {
+    const own = entry.ownCategory && REMINDER_CATEGORY_INFO[entry.ownCategory];
+
+    return {
+      icon: own ? own.icon : look.icon,
+      color: DUE_COLORS[entry.color ?? look.color].value,
+      label: own ? `${look.label} · ${own.label}` : look.label,
+    };
+  };
+
   if (entry.source === "investment") {
     const look = entry.kind === "bill" ? CONTRIBUTION_INFO[entry.category ?? ""] : undefined;
-    const { icon, color, label } = look ?? { ...source, label: "Investment matures" };
 
-    return { icon, color: DUE_COLORS[color].value, label };
+    return withOwn(look ?? { ...source, label: "Investment matures" });
   }
 
-  const isSubscription = entry.source === "recurring" && entry.category === "subscriptions";
+  if (entry.source === "recurring" && entry.category !== null) {
+    const isSubscription = entry.category === "subscriptions";
+    const tag = TAG_CATALOG.find(({ id }) => id === entry.category);
 
-  return {
-    icon: isSubscription ? SUBSCRIPTION_ICON : source.icon,
-    color: DUE_COLORS[source.color].value,
-    label: isSubscription ? "Subscription" : source.label,
-  };
+    return withOwn({
+      icon: isSubscription ? SUBSCRIPTION_ICON : source.icon,
+      color: source.color,
+      label: isSubscription ? "Subscription" : tag ? `${source.label} · ${tag.label}` : source.label,
+    });
+  }
+
+  return withOwn(source);
 };
 
 /** The title on a day of the calendar, where the two dates of a card have to be told apart. */

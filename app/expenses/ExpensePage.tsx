@@ -4,6 +4,8 @@ import { useCallback, useMemo, useState } from "react";
 import { todayAsDateOnly } from "@/helpers/dates";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import LoanExpenseDialog from "@/components/Expenses/LoanExpenseDialog/LoanExpenseDialog";
+import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
+import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
@@ -20,6 +22,7 @@ import {
   updateExpense,
 } from "@/services/finance/records";
 import type { Bank, Card, Expense } from "@/types/FinanceTypes";
+import type { FormValues } from "@/types/RecordFormTypes";
 import type { ExpenseSource } from "@/components/Expenses/ExpenseSource/ExpenseSource";
 import {
   buildExpenseFields,
@@ -73,7 +76,19 @@ const ExpensePage = () => {
     cacheKey: "expenses",
   });
 
+  const dues = useDueSettings("expense");
+  // Only a recurring expense has a next date, and so a place on Dues.
+  const linkedDues = useMemo(
+    () => ({
+      ...dues,
+      save: async (id: string, values: FormValues) => {
+        if (values.isRecurring === true) await dues.save(id);
+      },
+    }),
+    [dues],
+  );
   const screen = useRecordsScreen<Expense>({
+    linked: linkedDues,
     fields,
     // Local calendar date, not `toISOString`, which shifts the day west of UTC.
     createDefaults: { date: todayAsDateOnly() },
@@ -212,6 +227,11 @@ const ExpensePage = () => {
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
+        formExtra={
+          screen.values.isRecurring === true ? (
+            <DueSettingsSection form={dues} disabled={screen.isSubmitting} />
+          ) : null
+        }
         monthYearFilter={{
           month: selectedMonth,
           year: selectedYear,
@@ -219,6 +239,8 @@ const ExpensePage = () => {
           onYearChange: setSelectedYear,
         }}
       />
+
+      <DueSettingsNotice form={dues} />
 
       {loanDialog.expense && (
         <LoanExpenseDialog

@@ -20,7 +20,11 @@ import { formatDateOnly, isDateOnly } from "@/helpers/dates";
 import { validateMoneyInput } from "@/helpers/money";
 import { canReopen } from "@/services/finance/dues";
 import type { DueSource } from "@/types/contracts/enums.generated";
-import type { DueEntry } from "@/types/DueTypes";
+import type { DueEntry, DueSettingsPatch } from "@/types/DueTypes";
+import AlertsField from "./AlertsField";
+import { alertsText, automaticAlertsText, draftOf, readAlerts } from "./dueAlerts";
+import DueSettingsFields from "./DueSettingsFields";
+import type { DueSettingsDraft } from "./DueSettingsFields";
 import {
   amountText,
   canComplete,
@@ -39,6 +43,7 @@ export type DueAction =
   | { type: "skip" }
   | { type: "reopen" }
   | { type: "bill"; paid: boolean }
+  | { type: "settings"; patch: DueSettingsPatch }
   | { type: "edit" }
   | { type: "delete" };
 
@@ -78,6 +83,27 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
   const [paidOn, setPaidOn] = useState(today);
   const [errors, setErrors] = useState<{ amount?: string; paidOn?: string }>({});
 
+  /** Set while the colour, category and alerts are being changed. */
+  const [draft, setDraft] = useState<DueSettingsDraft | null>(null);
+  const [alertErrors, setAlertErrors] = useState<Record<number, string>>({});
+
+  const saveSettings = () => {
+    if (draft === null) return;
+    const chosen = readAlerts(draft.drafts);
+    setAlertErrors(chosen.errors);
+    if (Object.keys(chosen.errors).length > 0) return;
+
+    // Only what changed: alerts sent again would count as chosen just now.
+    const isSame = JSON.stringify(chosen.alerts) === JSON.stringify(entry.alerts ?? []);
+    const patch: DueSettingsPatch = {
+      ...(isSame ? {} : { alerts: chosen.alerts }),
+      ...(draft.color === entry.color ? {} : { color: draft.color }),
+      ...(draft.category === entry.ownCategory ? {} : { category: draft.category }),
+    };
+    if (Object.keys(patch).length === 0) setDraft(null);
+    else onAction({ type: "settings", patch });
+  };
+
   const isCard = entry.source === "card_due" || entry.source === "card_statement";
   const isReminder = entry.source === "reminder";
   const isSettled = entry.status === "done" || entry.status === "skipped";
@@ -87,6 +113,9 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
     isOpen &&
     entry.kind === "bill" &&
     (entry.source === "recurring" || entry.source === "investment" || isReminder);
+  const canSkip = isOpen && !(isCard && entry.recordId !== null);
+  /** Paying, ticking off or taking that back, which goes in the footer. */
+  const hasMainAction = isPayable || canReopen(entry);
   const page = sourcePage(entry);
 
   const complete = () => {
@@ -168,7 +197,7 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
             </p>
           )}
 
-          {takesPayment && (
+          {takesPayment && draft === null && (
             <div className={styles.pair}>
               <TextField
                 fullWidth
@@ -195,7 +224,55 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
             </div>
           )}
 
-          <div className={styles.more}>
+          {draft === null ? (
+            <div className={styles.alertsNow} data-testid="alerts-now">
+              <div>
+                <span className={styles.colorsLabel}>Telegram alerts</span>
+                <p>
+                  {entry.alerts
+                    ? alertsText(entry.alerts)
+                    : `Automatic: ${automaticAlertsText(entry.source, entry.kind !== "bill")}`}
+                </p>
+              </div>
+              <ActionButton
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() =>
+                  setDraft({
+                    category: entry.ownCategory,
+                    color: entry.color,
+                    drafts: (entry.alerts ?? []).map(draftOf),
+                  })
+                }
+              >
+                {isReminder ? "Set alerts" : "Customise"}
+              </ActionButton>
+            </div>
+          ) : (
+            <div className={styles.stack}>
+              {isReminder ? (
+                <AlertsField
+                  value={draft.drafts}
+                  onChange={(drafts) => setDraft({ ...draft, drafts })}
+                  errors={alertErrors}
+                  hasTime={entry.time !== null}
+                  disabled={busy}
+                />
+              ) : (
+                <DueSettingsFields
+                  source={entry.source}
+                  value={draft}
+                  onChange={setDraft}
+                  errors={alertErrors}
+                  isEvent={entry.kind !== "bill"}
+                  disabled={busy}
+                />
+              )}
+            </div>
+          )}
+
+          {draft === null && <div className={styles.more}>
             {isCard && entry.recordId === null && !isSettled && entry.source === "card_statement" && (
               <ActionButton
                 variant="outline"
@@ -226,7 +303,7 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
                 Edit bill
               </ActionButton>
             )}
-            {isOpen && !(isCard && entry.recordId !== null) && (
+            {canSkip && !hasMainAction && (
               <ActionButton
                 variant="outline"
                 size="sm"
@@ -236,7 +313,7 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
                 Skip this one
               </ActionButton>
             )}
-            {isReminder && (
+            {isReminder && hasMainAction && (
               <>
                 <ActionButton
                   variant="outline"
@@ -262,12 +339,61 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
                 {page.label}
               </ActionButton>
             )}
-          </div>
+          </div>}
         </div>
       </DialogContent>
 
-      {(isPayable || canReopen(entry)) && (
+      {draft !== null && (
         <DialogActions>
+          <ActionButton
+            variant="outline"
+            disabled={busy}
+            onClick={() => {
+              setDraft(null);
+              setAlertErrors({});
+            }}
+          >
+            Cancel
+          </ActionButton>
+          <ActionButton
+            variant="solid"
+            loading={busy}
+            disabled={busy}
+            onClick={saveSettings}
+            data-testid="alerts-save"
+          >
+            Save changes
+          </ActionButton>
+        </DialogActions>
+      )}
+
+      {draft === null && !hasMainAction && isReminder && (
+        <DialogActions>
+          <ActionButton
+            variant="outline"
+            tone="danger"
+            disabled={busy}
+            onClick={() => onAction({ type: "delete" })}
+          >
+            Delete
+          </ActionButton>
+          <ActionButton variant="solid" disabled={busy} onClick={() => onAction({ type: "edit" })}>
+            Edit
+          </ActionButton>
+        </DialogActions>
+      )}
+
+      {draft === null && hasMainAction && (
+        <DialogActions>
+          {canSkip && isPayable && (
+            <ActionButton
+              variant="outline"
+              disabled={busy}
+              onClick={() => onAction({ type: "skip" })}
+            >
+              Skip this one
+            </ActionButton>
+          )}
           {isSettled ? (
             <ActionButton
               variant="outline"

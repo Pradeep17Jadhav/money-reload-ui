@@ -17,6 +17,7 @@ import {
   needsDetails,
   upcomingSections,
 } from "@/components/Dues/dueHelpers";
+import { deliveryText } from "@/components/Dues/dueAlerts";
 import type { DueTab } from "@/components/Dues/dueHelpers";
 import { ActionButton } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
@@ -39,16 +40,17 @@ import {
   listDues,
   removeReminder,
   reopenDue,
+  saveDueSettings,
   skipDue,
 } from "@/services/finance/dues";
 import type { Undo } from "@/services/finance/dues";
 import type { AuthedRequest } from "@/services/finance/records";
-import type { DueEntry, Reminder } from "@/types/DueTypes";
+import type { DueAlert, DueEntry, Reminder } from "@/types/DueTypes";
 import type { Card, CardBill } from "@/types/FinanceTypes";
 
 import styles from "./Dues.module.css";
 
-type Editing = { reminder: Reminder | null; date: string };
+type Editing = { reminder: Reminder | null; alerts: DueAlert[] | null; date: string };
 type Paying = { card: Card; bill: CardBill | null; month: string; paid: boolean };
 type Notice = { message: string; undo: Undo | null };
 
@@ -156,10 +158,21 @@ const DuesPage = () => {
       case "bill":
         await openBill(entry, action.paid);
         break;
+      case "settings": {
+        let problem: string | null = null;
+        const worked = await run(async () => {
+          problem = deliveryText(await saveDueSettings(authorisedRequest, entry, action.patch));
+        }, null);
+        if (worked) {
+          setNotice({ message: `Saved for every date of ${entry.title}. ${problem ?? ""}`.trim(), undo: null });
+          setOpened(null);
+        }
+        break;
+      }
       case "edit":
         await run(async () => {
           const reminder = await getReminder(authorisedRequest, entry.sourceId);
-          setEditing({ reminder, date: entry.date });
+          setEditing({ reminder, alerts: entry.alerts, date: entry.date });
           setOpened(null);
         }, null);
         break;
@@ -208,7 +221,7 @@ const DuesPage = () => {
           action={
             <ActionButton
               variant="outline"
-              onClick={() => setEditing({ reminder: null, date: selectedDay ?? today })}
+              onClick={() => setEditing({ reminder: null, alerts: null, date: selectedDay ?? today })}
             >
               Add something
             </ActionButton>
@@ -244,7 +257,7 @@ const DuesPage = () => {
       title="Dues"
       subtitle="Card dates, bills, subscriptions, events and tasks on one calendar."
       actions={
-        <AddButton onClick={() => setEditing({ reminder: null, date: selectedDay ?? today })}>
+        <AddButton onClick={() => setEditing({ reminder: null, alerts: null, date: selectedDay ?? today })}>
           Add reminder
         </AddButton>
       }
@@ -324,11 +337,16 @@ const DuesPage = () => {
         <ReminderDialog
           key={editing.reminder?.id ?? "new"}
           reminder={editing.reminder}
+          alerts={editing.alerts}
           initialDate={editing.date}
           onClose={() => setEditing(null)}
-          onSaved={(saved) => {
+          onSaved={(saved, delivery) => {
             setEditing(null);
-            setNotice({ message: `${saved.title} saved.`, undo: null });
+            const problem =
+              delivery === "failed"
+                ? "Its alerts were not. Open it to set them again."
+                : deliveryText(delivery);
+            setNotice({ message: `${saved.title} saved. ${problem ?? ""}`.trim(), undo: null });
             refetch();
           }}
         />

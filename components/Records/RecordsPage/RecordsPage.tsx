@@ -47,6 +47,8 @@ export type RecordsPageProps<TItem> = {
    * one kind of holding and another. Omitted for every other resource, so nothing moves.
    */
   tableHeader?: React.ReactNode;
+  /** Rendered after the fields of the create and edit form. */
+  formExtra?: React.ReactNode;
   monthYearFilter?: {
     month: number;
     year: number;
@@ -87,6 +89,7 @@ const RecordsPage = <TItem,>({
   secondaryAction,
   onRowEdit,
   tableHeader,
+  formExtra,
   monthYearFilter,
   submitLabel,
   editSubmitLabel,
@@ -255,6 +258,7 @@ const RecordsPage = <TItem,>({
             onChange={screen.handleChange}
             onBlur={screen.handleBlur}
           />
+          {formExtra}
         </form>
       </RecordDialog>
 

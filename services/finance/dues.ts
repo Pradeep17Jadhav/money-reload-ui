@@ -10,7 +10,15 @@ import {
 import { createRecurringPayment, removeRecurringPayment } from "@/services/finance/recurring";
 import { deleteExpense, listCardBills, updateExpense } from "@/services/finance/records";
 import type { AuthedRequest } from "@/services/finance/records";
-import type { DueEntry, DueMarkPayload, Reminder, ReminderPayload } from "@/types/DueTypes";
+import type {
+  AlertDelivery,
+  DueEntry,
+  DueMarkPayload,
+  DueSettings,
+  DueSettingsPatch,
+  Reminder,
+  ReminderPayload,
+} from "@/types/DueTypes";
 import type { Card, CardBill, Expense, Loan } from "@/types/FinanceTypes";
 
 export type DuesQuery = { from: string; to: string; today: string };
@@ -258,6 +266,39 @@ export const getCardAndBill = async (
   ]);
 
   return { card, bill: bills?.items.find((bill) => bill.id === entry.recordId) ?? null };
+};
+
+type DueItem = Pick<DueEntry, "source" | "sourceId">;
+
+export const getDueSettings = async (
+  request: AuthedRequest,
+  { source, sourceId }: DueItem,
+): Promise<DueSettings> => {
+  const search = new URLSearchParams({ source, sourceId });
+
+  return (await request<{ settings: DueSettings }>(`/dues/settings?${search.toString()}`)).settings;
+};
+
+/**
+ * Changes the alerts, colour or category of an item, on all of its dates. The browser's time zone
+ * is used for alerts when the user never chose one.
+ */
+export const saveDueSettings = async (
+  request: AuthedRequest,
+  { source, sourceId }: DueItem,
+  patch: DueSettingsPatch,
+): Promise<AlertDelivery> => {
+  const { delivery } = await request<{ delivery: AlertDelivery }>("/dues/settings", {
+    method: "PATCH",
+    body: {
+      source,
+      sourceId,
+      ...patch,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    },
+  });
+
+  return delivery;
 };
 
 export const getReminder = async (request: AuthedRequest, id: string) =>

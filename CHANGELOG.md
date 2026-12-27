@@ -12,7 +12,13 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 - Loading screens appear only when a page takes longer than a moment.
 - Dues page: one calendar with the bill date and due date of every credit card, subscriptions, recurring items, loan EMIs,
   SIPs, RDs and recurring expenses, each with a tick to mark it paid or done and an undo.
-- Add your own bills, events and tasks to it, with a category, colour, repeat and Telegram alert.
+- Add your own bills, events and tasks to it, with a category, colour and repeat.
+- Up to 5 Telegram alerts on every item, each some hours, days or weeks before it is due.
+- Colour and alerts, and a category for EMIs, SIPs and deposits, can be set where the item is edited: loans, RDs and FDs,
+  mutual funds, subscriptions, recurring items and recurring expenses. Alerts replace the single due reminder.
+- A card's bill date that has passed says "Bill generated".
+- Recurring items can be edited.
+- The weekday of a weekly subscription is the day it is due. It was a day early.
 - Dues is in the sidebar and the search as well as the phone tab bar.
 
 ## 2026-12-26

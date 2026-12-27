@@ -34,6 +34,10 @@ import {
 } from "@/components/Stocks/Figures";
 import TransactionDialog from "@/components/Stocks/TransactionDialog/TransactionDialog";
 import type { TransactionValues } from "@/components/Stocks/TransactionDialog/TransactionDialog";
+import DueSettingsDialog from "@/components/Dues/DueSettingsDialog";
+import { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
+import { useDueSettings } from "@/hooks/Finance/useDueSettings";
+import CalendarMonthOutlinedIcon from "uireload/icons/CalendarMonthOutlined";
 import { useAuth } from "@/contexts/authContext";
 import { forgetCached } from "@/helpers/localCache";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
@@ -66,7 +70,7 @@ const StatList = ({ stats, testId }: { stats: Stat[]; testId?: string }) => (
   <FactGrid facts={stats} testId={testId} />
 );
 
-type DialogKind = "buy" | "sip" | "redeem" | "dividend" | "delete" | null;
+type DialogKind = "buy" | "sip" | "dues" | "redeem" | "dividend" | "delete" | null;
 type Removal = {
   kind: "purchase" | "redemption" | "dividend";
   id: string;
@@ -91,6 +95,7 @@ const FundDetailRoutePage = () => {
     error,
     setError,
   } = useCachedRequest<FundHolding>(`funds.holding::${id}`, load);
+  const dues = useDueSettings("fund_sip");
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [busy, setBusy] = useState(false);
@@ -193,6 +198,16 @@ const FundDetailRoutePage = () => {
                   onSelect: () => setDialog("sip"),
                   primary: true,
                 },
+                ...(fund.purchases.some((purchase) => purchase.isSip)
+                  ? [
+                      {
+                        id: "dues",
+                        label: "SIP alerts",
+                        icon: <CalendarMonthOutlinedIcon size="1.25rem" />,
+                        onSelect: () => setDialog("dues"),
+                      },
+                    ]
+                  : []),
                 {
                   id: "redeem",
                   label: "Redeem",
@@ -703,6 +718,15 @@ const FundDetailRoutePage = () => {
             });
             done(result.holding);
           }}
+        />
+      ) : null}
+      <DueSettingsNotice form={dues} />
+      {fund && dialog === "dues" ? (
+        <DueSettingsDialog
+          title="SIP category, colour and alerts"
+          form={dues}
+          sourceId={id}
+          onClose={() => setDialog(null)}
         />
       ) : null}
       {fund && dialog === "redeem" ? (

@@ -13,6 +13,9 @@ import {
   TextField,
 } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
+import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
+import { reminderAlerts } from "@/components/Dues/dueAlerts";
+import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import {
   listRecurringItems,
@@ -117,6 +120,7 @@ const SubscriptionsPage = () => {
   const { authorisedRequest } = useAuth();
   const { items, loading, error, setItems, setError, reload } =
     useCachedList<RecurringItem>("recurringItems", listRecurringItems);
+  const dues = useDueSettings("recurring");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<RecurringItem | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm());
@@ -131,11 +135,13 @@ const SubscriptionsPage = () => {
   const openCreate = () => {
     setEditing(null);
     setForm(emptyForm());
+    void dues.open(null);
     setCustomMode(false);
     setDialogOpen(true);
   };
   const openEdit = (item: RecurringItem) => {
     setEditing(item);
+    void dues.open(item.id, reminderAlerts(item.dueReminder));
     const preset = getSubscriptionPreset(item.title);
     setCustomMode(!preset);
     setForm({
@@ -182,6 +188,8 @@ const SubscriptionsPage = () => {
       return;
     }
 
+    if (!dues.validate()) return;
+
     setSaving(true);
     try {
       const preset = getSubscriptionPreset(title);
@@ -194,13 +202,18 @@ const SubscriptionsPage = () => {
         fixedAmount: Math.round(amount * 100),
         tagId: "subscriptions",
         subtagId: preset?.subtagId,
-        dueReminder: form.dueReminder,
+        // The older single reminder counts only while there are no alerts, so none clears it.
+        dueReminder:
+          dues.status === "ready" && dues.draft.drafts.length === 0
+            ? ReminderOffset.NEVER
+            : form.dueReminder,
         stopReminder: form.stopReminder,
         status: editing?.status ?? "active",
       } as CreateRecurringItemPayload;
-      if (editing)
-        await updateRecurringItem(authorisedRequest, editing.id, payload);
-      else await createRecurringItem(authorisedRequest, payload);
+      const saved = editing
+        ? await updateRecurringItem(authorisedRequest, editing.id, payload)
+        : await createRecurringItem(authorisedRequest, payload);
+      await dues.save(saved.id);
       setDialogOpen(false);
       reload();
     } catch (e) {
@@ -489,13 +502,13 @@ const SubscriptionsPage = () => {
               required
               size="medium"
               options={[
-                ["1", "Monday"],
-                ["2", "Tuesday"],
-                ["3", "Wednesday"],
-                ["4", "Thursday"],
-                ["5", "Friday"],
-                ["6", "Saturday"],
-                ["7", "Sunday"],
+                ["1", "Sunday"],
+                ["2", "Monday"],
+                ["3", "Tuesday"],
+                ["4", "Wednesday"],
+                ["5", "Thursday"],
+                ["6", "Friday"],
+                ["7", "Saturday"],
               ].map(([v, l]) => ({ value: v, label: l }))}
             />
           )}
@@ -508,22 +521,6 @@ const SubscriptionsPage = () => {
             }
             fullWidth
             size="medium"
-          />
-          <SelectField
-            label="Due reminder"
-            value={form.dueReminder}
-            onValueChange={(value) =>
-              setForm((f) => ({
-                ...f,
-                dueReminder: value as ReminderOffset,
-              }))
-            }
-            fullWidth
-            size="medium"
-            options={Object.values(ReminderOffset).map((r) => ({
-              value: r,
-              label: r.replace(/_/g, " "),
-            }))}
           />
           <SelectField
             label="Stop reminder"
@@ -541,9 +538,10 @@ const SubscriptionsPage = () => {
               label: r.replace(/_/g, " "),
             }))}
           />
+          <DueSettingsSection form={dues} disabled={saving} />
         </DialogContent>
         <DialogActions>
-          <ActionButton onClick={() => setDialogOpen(false)} disabled={saving}>
+          <ActionButton variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>
             Cancel
           </ActionButton>
           <ActionButton
@@ -555,6 +553,7 @@ const SubscriptionsPage = () => {
           </ActionButton>
         </DialogActions>
       </AppDialog>
+      <DueSettingsNotice form={dues} />
       <ConfirmDialog
         open={deletion.isOpen}
         title="Delete subscription"

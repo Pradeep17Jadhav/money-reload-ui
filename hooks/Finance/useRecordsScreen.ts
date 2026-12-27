@@ -15,6 +15,15 @@ import {
 import type { AuthedRequest } from "@/services/finance/records";
 import type { CrossFieldRule, FieldConfig, FormValues } from "@/types/RecordFormTypes";
 
+/** A second record edited in the same form, such as the Dues settings of a loan. */
+export type LinkedForm = {
+  /** The form opened on a record, or on a new one with `null`. */
+  open: (id: string | null) => void;
+  validate: () => boolean;
+  /** Runs once the record itself is saved. Must not throw: there is nothing left to retry. */
+  save: (id: string, values: FormValues) => Promise<unknown>;
+};
+
 type Mode = "create" | "edit" | null;
 
 export type RecordsScreen<TItem> = {
@@ -87,6 +96,7 @@ export const useRecordsScreen = <TItem,>(config: {
   ) => Promise<TItem>;
   remove: (request: AuthedRequest, id: string) => Promise<void>;
   onMutated: () => void;
+  linked?: LinkedForm;
 }) => {
   const { authorisedRequest } = useAuth();
   const {
@@ -101,6 +111,7 @@ export const useRecordsScreen = <TItem,>(config: {
     update,
     remove,
     onMutated,
+    linked,
   } = config;
 
   const [mode, setMode] = useState<Mode>(null);
@@ -163,7 +174,8 @@ export const useRecordsScreen = <TItem,>(config: {
     setBanner(null);
     setEditingId(null);
     setMode("create");
-  }, [createDefaults, fields]);
+    linked?.open(null);
+  }, [createDefaults, fields, linked]);
 
   const openEdit = useCallback(
     (item: TItem) => {
@@ -178,8 +190,9 @@ export const useRecordsScreen = <TItem,>(config: {
       setBanner(null);
       setEditingId(getId(item));
       setMode("edit");
+      linked?.open(getId(item));
     },
-    [deriveEditValues, fields, getId, recordToValues]
+    [deriveEditValues, fields, getId, linked, recordToValues]
   );
 
   const close = useCallback(() => {
@@ -220,7 +233,8 @@ export const useRecordsScreen = <TItem,>(config: {
     setBanner(null);
 
     const validation = validateForm(fields, values, crossFieldRules);
-    if (hasFormErrors(validation)) {
+    const isLinkedValid = linked?.validate() ?? true;
+    if (hasFormErrors(validation) || !isLinkedValid) {
       return;
     }
 
@@ -230,14 +244,19 @@ export const useRecordsScreen = <TItem,>(config: {
     try {
       if (mode === "edit" && editingId) {
         const payload = buildUpdatePayload(fields, originalValues, values);
-        // Nothing changed, so there is no request to make.
-        if (Object.keys(payload).length === 0) {
+        const isChanged = Object.keys(payload).length > 0;
+        if (isChanged) {
+          await update(authorisedRequest, editingId, payload);
+        }
+        await linked?.save(editingId, values);
+        // Nothing changed in the record, so the list has nothing to read again.
+        if (!isChanged) {
           reset();
           return;
         }
-        await update(authorisedRequest, editingId, payload);
       } else {
-        await create(authorisedRequest, buildPayload(fields, values));
+        const created = await create(authorisedRequest, buildPayload(fields, values));
+        await linked?.save(getId(created), values);
       }
 
       reset();
@@ -255,6 +274,8 @@ export const useRecordsScreen = <TItem,>(config: {
     crossFieldRules,
     editingId,
     fields,
+    getId,
+    linked,
     mode,
     onMutated,
     originalValues,

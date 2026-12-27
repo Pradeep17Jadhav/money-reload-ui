@@ -3,6 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import ImportLoanDialog from "@/components/Loans/ImportLoanDialog/ImportLoanDialog";
+import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
+import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
@@ -66,7 +68,9 @@ const LoansPage = () => {
     [bankById]
   );
 
+  const dues = useDueSettings("loan_emi");
   const screen = useRecordsScreen<Loan>({
+    linked: dues,
     fields,
     crossFieldRules: LOAN_RULES,
     recordToValues: (loan) => loan as unknown as Record<string, unknown>,
@@ -145,7 +149,20 @@ const LoansPage = () => {
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
+        formExtra={
+          <DueSettingsSection
+            form={dues}
+            disabled={screen.isSubmitting}
+            hint={
+              screen.values.emiDay && screen.values.emiAmount
+                ? undefined
+                : "The EMI is on Dues once this loan has an EMI amount and an EMI day."
+            }
+          />
+        }
       />
+
+      <DueSettingsNotice form={dues} />
 
       <ImportLoanDialog
         open={loanDialog.isOpen}

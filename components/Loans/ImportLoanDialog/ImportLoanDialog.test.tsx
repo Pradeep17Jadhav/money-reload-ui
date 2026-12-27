@@ -281,6 +281,34 @@ describe("editing an imported loan", () => {
     });
   });
 
+  it("saves changed alerts after the loan, and keeps the colour and category as they are", async () => {
+    const authorisedRequest = jest.fn(async (_path: string, options?: { method?: string }) =>
+      options?.method === "PATCH"
+        ? { delivery: "ready" }
+        : { settings: { alerts: null, color: "pink", category: "education" } },
+    );
+    mockUseAuth.mockReturnValue({ authorisedRequest });
+    mockGetCalculationsByIds.mockResolvedValue({ [CALCULATION_ID]: calculation() });
+    mockUpdateLoan.mockResolvedValue(importedLoan());
+
+    const { user, onSaved } = renderDialog(importedLoan());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add alert" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Add alert" }));
+    await user.click(screen.getByTestId("import-save"));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(mockUpdateLoan).toHaveBeenCalledTimes(1);
+    expect(authorisedRequest).toHaveBeenLastCalledWith("/dues/settings", {
+      method: "PATCH",
+      body: {
+        source: "loan_emi",
+        sourceId: "loan-1",
+        alerts: [{ value: 1, unit: "days" }],
+        timezone: expect.any(String),
+      },
+    });
+  });
+
   it("still insists on a title and a lender", async () => {
     const { user, onSaved } = renderDialog(importedLoan({ title: "", lender: "" }));
 
