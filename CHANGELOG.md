@@ -4,6 +4,11 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-27
 
+- Dues page: when the list is swiped up over the calendar on a phone, its top corners are square. The calendar keeps them.
+- On a phone, swiping down the "All pages" drawer from its header or its list closes it.
+- Dues page: on a bill generation day, the reminder's main button is "Add bill" instead of "Mark bill received".
+- Investments: new icon in the navigation. On a phone, "By type" shows each type as a smaller card, two to a row, without the bar.
+- Overview: on a phone, the "Jump to" links are smaller and four fit in a row.
 - Colour scheme: choose System default, Light or Dark from the navbar button or under Profile > Appearance. Signed-in users' choice is saved to
   their account and applied on every refresh; guests keep it in this browser.
 - A signed-in visitor no longer waits for the session check: a refresh or a new window opens the page at once with what

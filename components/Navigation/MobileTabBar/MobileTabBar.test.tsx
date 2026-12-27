@@ -77,4 +77,18 @@ describe("MobileTabBar", () => {
       within(sheet).getByRole("link", { name: /Subscriptions/ }),
     ).toBeInTheDocument();
   });
+
+  it("closes All pages on a swipe down from its header or its list", () => {
+    render(<MobileTabBar />);
+    const bar = screen.getByRole("navigation", { name: "Mobile navigation" });
+    fireEvent.touchStart(bar, { touches: [{ clientY: 300 }] });
+    fireEvent.touchEnd(bar, { changedTouches: [{ clientY: 200 }] });
+
+    const sheet = screen.getByRole("dialog", { name: "All pages" });
+    const list = within(sheet).getByRole("navigation", { name: "Workspace pages" });
+    fireEvent.touchStart(list, { touches: [{ clientY: 200 }] });
+    fireEvent.touchEnd(list, { changedTouches: [{ clientY: 280 }] });
+
+    expect(screen.queryByRole("dialog", { name: "All pages" })).not.toBeInTheDocument();
+  });
 });

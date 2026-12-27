@@ -12,7 +12,7 @@ import FlagOutlinedIcon from "uireload/icons/FlagOutlined";
 import GavelOutlinedIcon from "uireload/icons/GavelOutlined";
 import InfoOutlinedIcon from "uireload/icons/InfoOutlined";
 import InsightsOutlinedIcon from "uireload/icons/InsightsOutlined";
-import LineChartIcon from "uireload/icons/LineChart";
+import CoinsOutlinedIcon from "uireload/icons/CoinsOutlined";
 import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
 import ReceiptLongOutlinedIcon from "uireload/icons/ReceiptLongOutlined";
 import RepeatIcon from "uireload/icons/Repeat";
@@ -120,7 +120,7 @@ export const PRIVATE_PAGES: PrivatePage[] = [
     label: "Investments",
     tooltip: "Savings and investments you hold",
     group: "Investments",
-    icon: LineChartIcon,
+    icon: CoinsOutlinedIcon,
   },
   {
     to: PATHS.GOALS,

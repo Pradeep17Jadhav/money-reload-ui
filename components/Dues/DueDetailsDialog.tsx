@@ -403,6 +403,16 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
             >
               {entry.status === "skipped" ? "Undo skip" : "Mark as not done"}
             </ActionButton>
+          ) : entry.source === "card_statement" ? (
+            <ActionButton
+              variant="solid"
+              loading={busy}
+              disabled={busy}
+              onClick={() => onAction({ type: "bill", paid: false })}
+              data-testid="due-complete"
+            >
+              Add bill
+            </ActionButton>
           ) : (
             <ActionButton
               variant="solid"

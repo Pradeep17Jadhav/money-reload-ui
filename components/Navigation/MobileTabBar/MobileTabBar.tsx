@@ -33,6 +33,8 @@ const TAB_LABELS: Record<string, string> = {
 
 /** How far up the bar a swipe must travel to open every page. */
 const SWIPE_UP_PX = 40;
+/** How far down the "All pages" drawer a swipe must travel to close it. */
+const SWIPE_DOWN_PX = 60;
 
 /**
  * Every page, by group, the way to the calculators, which have no group of their own, and the links of
@@ -95,6 +97,31 @@ const MobileTabBar = () => {
     [openMore],
   );
 
+  /** A swipe down closes "All pages", from its header or from its list while the list is at the top. */
+  const listRef = useRef<HTMLElement>(null);
+  const sheetSwipe = useRef<{ y: number; canClose: boolean } | null>(null);
+  const onSheetTouchStart = useCallback(
+    (event: React.TouchEvent, isHeader: boolean) => {
+      const list = listRef.current;
+      sheetSwipe.current = {
+        y: event.touches[0]?.clientY ?? 0,
+        canClose: isHeader || (list?.scrollTop ?? 0) <= 0,
+      };
+    },
+    [],
+  );
+  const onSheetTouchEnd = useCallback(
+    (event: React.TouchEvent) => {
+      const start = sheetSwipe.current;
+      const end = event.changedTouches[0]?.clientY;
+      sheetSwipe.current = null;
+      if (start?.canClose && end !== undefined && end - start.y >= SWIPE_DOWN_PX) {
+        closeMore();
+      }
+    },
+    [closeMore],
+  );
+
   /** Pressing the tab of the page that is open goes back to its top. */
   const scrollUpIfHere = useCallback(
     (to: string) => {
@@ -135,13 +162,23 @@ const MobileTabBar = () => {
         onClose={closeMore}
         className={styles.sheet}
       >
-        <div className={styles.sheetHeader}>
+        <div
+          className={styles.sheetHeader}
+          onTouchStart={(event) => onSheetTouchStart(event, true)}
+          onTouchEnd={onSheetTouchEnd}
+        >
           <h2 className={styles.sheetTitle}>All pages</h2>
           <IconButton size="sm" onClick={closeMore} aria-label="Close">
             <CloseIcon size="1.25rem" />
           </IconButton>
         </div>
-        <nav className={styles.sheetList} aria-label="Workspace pages">
+        <nav
+          ref={listRef}
+          className={styles.sheetList}
+          aria-label="Workspace pages"
+          onTouchStart={(event) => onSheetTouchStart(event, false)}
+          onTouchEnd={onSheetTouchEnd}
+        >
           {SHEET_GROUPS.map(({ group, pages }) => (
             <section key={group} className={styles.group} aria-label={group}>
               <h3 className={styles.groupTitle}>{group}</h3>

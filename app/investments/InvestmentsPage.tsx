@@ -94,7 +94,6 @@ const InvestmentsPage = () => {
                       data-testid="investment-type-card"
                       items={[
                         { label: "Invested", value: formatPaise(bucket.totalInvested) },
-                        { label: "Worth now", value: formatPaise(bucket.totalCurrentValue) },
                         {
                           label: "Profit / Loss",
                           value: (
@@ -114,13 +113,15 @@ const InvestmentsPage = () => {
                       size="sm"
                       value={formatPaise(bucket.totalCurrentValue)}
                     >
-                      <Meter
-                        aria-hidden="true"
-                        label="Invested, next to the largest type"
-                        showLabel={false}
-                        showValue={false}
-                        value={width}
-                      />
+                      <div className={styles.meter}>
+                        <Meter
+                          aria-hidden="true"
+                          label="Invested, next to the largest type"
+                          showLabel={false}
+                          showValue={false}
+                          value={width}
+                        />
+                      </div>
                     </MetricPanel>
                   );
                 })}

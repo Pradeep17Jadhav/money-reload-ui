@@ -307,7 +307,13 @@ const DuesPage = () => {
         </section>
 
         <div className={styles.slot} ref={slotRef}>
-          <section className={styles.sheet} aria-label="List" ref={sheetRef} data-testid="dues-sheet">
+          <section
+            className={styles.sheet}
+            aria-label="List"
+            ref={sheetRef}
+            data-testid="dues-sheet"
+            data-full={isFull ? "" : undefined}
+          >
             {isWide && addButton}
             <div className={styles.sheetHead}>
               {isPhone && (

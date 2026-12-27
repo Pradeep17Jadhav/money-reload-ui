@@ -44,15 +44,33 @@
   font-size: var(--text-xs, 12px);
 }
 
+.meter {
+  display: contents;
+}
+
 @media (max-width: 600px) {
   .page {
     gap: var(--space-5);
   }
 
   .tiles,
-  .breakdown,
   .shortcuts {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
+  }
+
+  /* A phone gets each type as a small card, two to a row, with the bar left out. */
+  .breakdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .typeCard {
+    --uir-metric-panel-item-min: 0px;
+    --uir-metric-panel-value-size: var(--text-lg);
+  }
+
+  .meter {
+    display: none;
   }
 }
