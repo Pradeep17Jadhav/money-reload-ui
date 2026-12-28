@@ -41,8 +41,8 @@ const entry = (overrides: Partial<DueEntry> = {}): DueEntry => ({
 describe("duesWindow", () => {
   it("looks back and ahead around today, and only at the month otherwise", () => {
     expect(duesWindow("2026-12", TODAY)).toEqual({
-      from: "2026-10-28",
-      to: "2027-01-26",
+      from: "2026-11-29",
+      to: "2027-01-24",
       today: TODAY,
     });
     expect(duesWindow("2027-02", TODAY)).toEqual({
@@ -74,6 +74,27 @@ describe("buildOverview", () => {
     expect(overview.month).toHaveLength(4);
   });
 
+  it("lists 28 days ahead, and 28 days back for overdue and done", () => {
+    const overview = buildOverview(
+      [
+        entry({ date: "2026-11-28", status: "overdue", amount: 1_000 }),
+        entry({ date: "2026-11-29", status: "overdue", amount: 2_000 }),
+        entry({ date: "2026-11-30", status: "done", paidAmount: 4_000 }),
+        entry({ date: "2026-12-20", status: "done", paidAmount: 3_000 }),
+        entry({ date: "2027-01-24" }),
+        entry({ date: "2027-01-25" }),
+      ],
+      "2026-12",
+      TODAY,
+    );
+
+    expect(overview.lists.overdue.map(({ date }) => date)).toEqual(["2026-11-29"]);
+    expect(overview.lists.done.map(({ date }) => date)).toEqual(["2026-12-20", "2026-11-30"]);
+    expect(overview.lists.upcoming.map(({ date }) => date)).toEqual(["2027-01-24"]);
+    // Totals still cover every overdue entry.
+    expect(overview.totals.overdue).toBe(3_000);
+  });
+
   it("lists a weekly entry once and keeps every day of it on the calendar", () => {
     const weekly = ["2026-12-28", "2026-12-31"].map((date) => entry({ date, frequency: "weekly" }));
     const overview = buildOverview(weekly, "2026-12");
@@ -91,8 +112,9 @@ it("groups what is coming by how soon it is", () => {
 
   expect(sections.map(({ title, entries }) => [title, entries.length])).toEqual([
     ["Today", 1],
-    ["Next 7 days", 2],
-    ["Later", 1],
+    ["Tomorrow", 1],
+    ["In 7 days", 1],
+    ["Next week", 1],
   ]);
 });
 

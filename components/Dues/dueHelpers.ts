@@ -13,10 +13,10 @@ import type { ReminderCategory, ReminderColor } from "@/types/contracts/enums.ge
 import { TAG_CATALOG } from "@/types/contracts/tagCatalog.generated";
 import type { DueEntry } from "@/types/DueTypes";
 
-/** How long an unpaid entry of an earlier month is still brought up. */
-const OVERDUE_DAYS = 60;
-/** How far past today the current month looks, so the end of a month does not look empty. */
-const AHEAD_DAYS = 30;
+/** How far back the overdue and done lists look from today. */
+const LOOK_BACK_DAYS = 28;
+/** How far past today the upcoming list and the current month look. */
+const LOOK_AHEAD_DAYS = 28;
 
 export type DueTab = "upcoming" | "overdue" | "done";
 
@@ -39,9 +39,9 @@ export const duesWindow = (month: string, today: string): DuesQuery => {
 
   if (month !== today.slice(0, 7)) return { from, to, today };
 
-  const ahead = addDays(today, AHEAD_DAYS);
+  const ahead = addDays(today, LOOK_AHEAD_DAYS);
 
-  return { from: addDays(today, -OVERDUE_DAYS), to: ahead > to ? ahead : to, today };
+  return { from: addDays(today, -LOOK_BACK_DAYS), to: ahead > to ? ahead : to, today };
 };
 
 const tabOf = (entry: DueEntry): DueTab =>
@@ -84,23 +84,48 @@ export type DuesOverview = {
   countable: number;
 };
 
-export const buildOverview = (entries: DueEntry[], month: string): DuesOverview => {
+/**
+ * With `today`, the lists cover 28 days: upcoming up to 28 days ahead, overdue and done back 28 days.
+ * The totals stay on the month, and overdue counts every overdue entry.
+ */
+export const buildOverview = (
+  entries: DueEntry[],
+  month: string,
+  today?: string,
+): DuesOverview => {
   const ofMonth = entries.filter((entry) => entry.date.startsWith(month));
   const inTab = (from: DueEntry[], tab: DueTab) => from.filter((entry) => tabOf(entry) === tab);
   const overdue = inTab(entries, "overdue");
-  const done = inTab(ofMonth, "done").reverse();
+  const doneOfMonth = inTab(ofMonth, "done").reverse();
   // Events pass by themselves and a skipped entry asks for nothing, so neither is progress.
   const countable = ofMonth.filter(
     (entry) => entry.status !== "past" && entry.status !== "skipped" && entry.kind !== "event",
   );
 
+  const upcomingAll = nextOnly(inTab(entries, "upcoming"));
+  const lists: Record<DueTab, DueEntry[]> =
+    today === undefined
+      ? { upcoming: upcomingAll, overdue, done: doneOfMonth }
+      : {
+          upcoming: upcomingAll.filter(
+            (entry) => entry.date <= addDays(today, LOOK_AHEAD_DAYS),
+          ),
+          overdue: overdue.filter((entry) => entry.date >= addDays(today, -LOOK_BACK_DAYS)),
+          done: inTab(entries, "done")
+            .filter(
+              (entry) =>
+                entry.date >= addDays(today, -LOOK_BACK_DAYS) && entry.date <= today,
+            )
+            .reverse(),
+        };
+
   return {
     month: ofMonth,
-    lists: { upcoming: nextOnly(inTab(entries, "upcoming")), overdue, done },
+    lists,
     totals: {
       upcoming: sum(inTab(ofMonth, "upcoming")),
       overdue: sum(overdue),
-      done: sum(done.filter((entry) => entry.status === "done")),
+      done: sum(doneOfMonth.filter((entry) => entry.status === "done")),
     },
     cleared: countable.filter((entry) => entry.status === "done").length,
     countable: countable.length,
@@ -116,22 +141,30 @@ export const groupByDate = (entries: DueEntry[]): Map<string, DueEntry[]> => {
   return byDate;
 };
 
-/** The upcoming list in the order it matters: today, this week, the rest. */
+/** The heading of an upcoming day, counted from today. */
+export const upcomingTitle = (days: number): string => {
+  if (days <= 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days === 2) return "Day after tomorrow";
+  if (days <= 7) return `In ${days} days`;
+  if (days <= 14) return "Next week";
+
+  return "Later";
+};
+
+/** The upcoming list, sorted by date and grouped under day headings in the order they first appear. */
 export const upcomingSections = (
   entries: DueEntry[],
   today: string,
 ): { title: string; entries: DueEntry[] }[] => {
-  const sections = [
-    { title: "Today", entries: [] as DueEntry[] },
-    { title: "Next 7 days", entries: [] as DueEntry[] },
-    { title: "Later", entries: [] as DueEntry[] },
-  ];
-  for (const entry of entries) {
-    const days = daysBetweenDateOnly(today, entry.date);
-    sections[days <= 0 ? 0 : days <= 7 ? 1 : 2].entries.push(entry);
+  const sections = new Map<string, DueEntry[]>();
+  const sorted = [...entries].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  for (const entry of sorted) {
+    const title = upcomingTitle(daysBetweenDateOnly(today, entry.date));
+    sections.set(title, [...(sections.get(title) ?? []), entry]);
   }
 
-  return sections.filter((section) => section.entries.length > 0);
+  return [...sections].map(([title, sectionEntries]) => ({ title, entries: sectionEntries }));
 };
 
 /** The headings of a day's list, in the order they are shown. */

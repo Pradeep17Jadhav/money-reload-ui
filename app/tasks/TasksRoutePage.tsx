@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import type { TouchEvent } from "react";
 import { Chip, Snackbar, useMediaQuery } from "uireload";
 import CalendarMonthOutlinedIcon from "uireload/icons/CalendarMonthOutlined";
 import CardBillDialog from "@/components/Cards/CardBillDialog/CardBillDialog";
@@ -86,7 +87,7 @@ const TasksPage = () => {
     [month, today],
   );
   const { data, error, isLoading, refetch } = useCachedRequest(`dues::${month}::${today}`, load);
-  const overview = useMemo(() => buildOverview(data ?? [], month), [data, month]);
+  const overview = useMemo(() => buildOverview(data ?? [], month, today), [data, month, today]);
 
   /** Runs one change, then reads the list again. Resolves to whether it worked. */
   const run = async (change: () => Promise<Undo | void>, message: string | null) => {
@@ -195,6 +196,34 @@ const TasksPage = () => {
     setSelectedDay(null);
   };
 
+  /** The calendar's own nav buttons move its month and report it, so a swipe does the same as a tap. */
+  const calendarRef = useRef<HTMLElement>(null);
+
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+
+  const onCalendarTouchStart = (event: TouchEvent<HTMLElement>) => {
+    const touch = event.touches[0];
+    swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+
+  const onCalendarTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    const touch = event.changedTouches[0];
+    if (!isPhone || !start || !touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    // Pick the calendar's own button, so the swipe moves the month the same way a tap does.
+    const buttons = [
+      ...(calendarRef.current?.querySelectorAll<HTMLButtonElement>(".uir-calendar__nav-button") ?? []),
+    ];
+    const wanted = dx < 0 ? /next/i : /prev/i;
+    const labelled = buttons.find((button) => wanted.test(button.getAttribute("aria-label") ?? ""));
+    (labelled ?? (dx < 0 ? buttons.at(-1) : buttons[0]))?.click();
+  };
+
   const ofDay =
     selectedDay === null ? null : overview.month.filter((entry) => entry.date === selectedDay);
   const listed = overview.lists[tab];
@@ -288,7 +317,14 @@ const TasksPage = () => {
       {isPhone && <div data-page-actions="">{addButton}</div>}
 
       <div className={styles.layout} data-testid="dues-page">
-        <section className={styles.calendar} aria-label="Calendar" inert={isFull}>
+        <section
+          ref={calendarRef}
+          className={styles.calendar}
+          aria-label="Calendar"
+          inert={isFull}
+          onTouchStart={onCalendarTouchStart}
+          onTouchEnd={onCalendarTouchEnd}
+        >
           <div className={styles.summary}>
             <p className={styles.cleared}>
               Cleared{" "}
