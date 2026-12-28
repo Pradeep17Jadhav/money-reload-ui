@@ -1,0 +1,12 @@
+.chart {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.single {
+  margin: 0;
+  color: var(--foreground-caption);
+}

@@ -4,6 +4,7 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-28
 
+- Each mutual fund's page has a NAV history chart, with 30D, 6M, 1Y and All ranges. Days with no NAV are left out of the line. A fund with a single stored NAV shows its latest NAV instead of a chart.
 - Stock and fund prices are no longer refreshed automatically while the page is open. Pages show the last saved price with the time it was fetched.
 - A "Refresh prices" button appears on the stocks and mutual funds pages, and on each stock and fund page, only when the server allows a new fetch (at most once an hour, and not for a price fetched after the market closes until the next market open). When the wait is not over, the page says from when prices can be refreshed, and the button appears on its own once that time passes.
 - Overview and Investments read the saved prices and have no refresh button; refresh them from the stocks or funds page.

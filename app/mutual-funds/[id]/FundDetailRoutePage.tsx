@@ -59,6 +59,7 @@ import {
   updateFundHolding,
 } from "@/services/finance/mutualFunds";
 import PriceRefresh from "@/components/Prices/PriceRefresh/PriceRefresh";
+import NavHistoryPanel from "@/components/MutualFunds/NavHistory/NavHistoryPanel";
 import type { PriceStatus } from "@/types/PriceTypes";
 import { PATHS } from "@/constants/path";
 import type { FundHolding, FundTaxClass } from "@/types/MutualFundTypes";
@@ -76,7 +77,8 @@ const StatList = ({ stats, testId }: { stats: Stat[]; testId?: string }) => (
   <FactGrid facts={stats} testId={testId} />
 );
 
-type DialogKind = "buy" | "sip" | "dues" | "redeem" | "dividend" | "delete" | null;
+type DialogKind =
+  "buy" | "sip" | "dues" | "redeem" | "dividend" | "delete" | null;
 type Removal = {
   kind: "purchase" | "redemption" | "dividend";
   id: string;
@@ -306,6 +308,7 @@ const FundDetailRoutePage = () => {
                   ]}
                 />
               </section>
+              <NavHistoryPanel schemeCode={fund.schemeCode} />
               <section className={shared.panel}>
                 <PanelHead
                   title="NAV and returns"

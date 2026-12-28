@@ -149,3 +149,18 @@ export type FundImportResult = {
   rows: number;
   unresolved: number[];
 };
+
+/** One day's NAV as the server stores it. `date` is `YYYY-MM-DD`, oldest first in the series. */
+export interface SchemeSeriesPoint {
+  date: string;
+  nav: number;
+}
+
+/** A scheme's whole stored NAV history, and when the provider was last asked for it. */
+export interface SchemeSeries {
+  schemeCode: string;
+  name: string | null;
+  category: string | null;
+  fetchedAt: string | null;
+  points: SchemeSeriesPoint[];
+}

@@ -10,6 +10,7 @@ import type {
   SchemeMatch,
   SchemeNav,
   SipInput,
+  SchemeSeries,
 } from "@/types/MutualFundTypes";
 import type { DividendInput } from "@/types/StockTypes";
 import type { PriceStatus } from "@/types/PriceTypes";
@@ -41,6 +42,12 @@ export const getSchemeNav = (
     `/mutual-funds/schemes/${encodeURIComponent(schemeCode)}/nav${
       date ? `?date=${encodeURIComponent(date)}` : ""
     }`,
+  );
+
+/** A scheme's whole stored NAV history for the chart. The server may ask the provider for missing days. */
+export const getSchemeSeries = (request: AuthedRequest, schemeCode: string) =>
+  request<SchemeSeries>(
+    `/mutual-funds/schemes/${encodeURIComponent(schemeCode)}/series`,
   );
 
 export const getFundHolding = (request: AuthedRequest, id: string) =>
