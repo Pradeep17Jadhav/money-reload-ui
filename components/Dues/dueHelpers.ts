@@ -134,6 +134,46 @@ export const upcomingSections = (
   return sections.filter((section) => section.entries.length > 0);
 };
 
+/** The headings of a day's list, in the order they are shown. */
+export const TYPE_TITLES = [
+  "Loan EMIs",
+  "RD / SIP installments",
+  "Card bills",
+  "Recurring",
+  "Bills",
+  "Tasks",
+  "Events",
+] as const;
+
+/** The heading an entry is listed under on a day: what kind of thing it is. */
+export const typeTitle = (entry: DueEntry): (typeof TYPE_TITLES)[number] => {
+  switch (entry.source) {
+    case "loan_emi":
+      return "Loan EMIs";
+    case "investment":
+    case "fund_sip":
+      return "RD / SIP installments";
+    case "card_statement":
+    case "card_due":
+      return "Card bills";
+    case "recurring":
+    case "recurring_statement":
+    case "expense":
+      return "Recurring";
+    case "reminder":
+      if (entry.kind === "event") return "Events";
+
+      return entry.kind === "bill" ? "Bills" : "Tasks";
+  }
+};
+
+/** A day's entries under their type headings. Types with nothing on the day are left out. */
+export const groupByType = (entries: DueEntry[]): { title: string; entries: DueEntry[] }[] =>
+  TYPE_TITLES.map((title) => ({
+    title,
+    entries: entries.filter((entry) => typeTitle(entry) === title),
+  })).filter((section) => section.entries.length > 0);
+
 /** "Due in 3 days", "2 days late", "Paid on 5 Mar 2026". */
 export const dueText = (entry: DueEntry, today: string): string => {
   const isBill = entry.kind === "bill";

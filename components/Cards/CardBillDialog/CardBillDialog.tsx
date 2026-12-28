@@ -172,7 +172,7 @@ const CardBillDialog = ({
       nextErrors.month = "Choose the statement month.";
     }
 
-    const { paise, error } = validateMoneyInput(amount);
+    const { paise, error } = validateMoneyInput(amount, { allowZero: true });
 
     if (error) {
       nextErrors.amount = error;

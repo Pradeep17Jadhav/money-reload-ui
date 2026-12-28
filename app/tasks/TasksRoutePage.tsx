@@ -14,6 +14,7 @@ import ReminderDialog from "@/components/Dues/ReminderDialog";
 import {
   buildOverview,
   duesWindow,
+  groupByType,
   needsDetails,
   upcomingSections,
 } from "@/components/Dues/dueHelpers";
@@ -217,23 +218,30 @@ const TasksPage = () => {
     if (isLoading) return <LoadingState label="Loading tasks" />;
 
     if (ofDay !== null) {
-      return ofDay.length > 0 ? (
-        rows(ofDay)
-      ) : (
-        <EmptyState
-          title="A free day"
-          message="Nothing is due on this day."
-          icon={<CalendarMonthOutlinedIcon size="1.5rem" />}
-          action={
-            <ActionButton
-              variant="outline"
-              onClick={() => setEditing({ reminder: null, alerts: null, date: selectedDay ?? today })}
-            >
-              Add something
-            </ActionButton>
-          }
-        />
-      );
+      if (ofDay.length === 0) {
+        return (
+          <EmptyState
+            title="A free day"
+            message="Nothing is due on this day."
+            icon={<CalendarMonthOutlinedIcon size="1.5rem" />}
+            action={
+              <ActionButton
+                variant="outline"
+                onClick={() => setEditing({ reminder: null, alerts: null, date: selectedDay ?? today })}
+              >
+                Add something
+              </ActionButton>
+            }
+          />
+        );
+      }
+
+      return groupByType(ofDay).map((section) => (
+        <section key={section.title} aria-label={section.title}>
+          <h3 className={styles.sectionTitle}>{section.title}</h3>
+          {rows(section.entries)}
+        </section>
+      ));
     }
 
     if (listed.length === 0) {
@@ -263,7 +271,7 @@ const TasksPage = () => {
       className={styles.add}
       onClick={() => setEditing({ reminder: null, alerts: null, date: selectedDay ?? today })}
     >
-      Add reminder
+      Add task
     </AddButton>
   );
 
