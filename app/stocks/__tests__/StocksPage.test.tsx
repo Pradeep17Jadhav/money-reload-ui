@@ -86,7 +86,10 @@ const summary: PortfolioSummary = {
   totalReturn: 30_000,
   xirrPercent: 12.3,
   quotesAsOf: "2026-12-16T05:00:00.000Z",
-  stale: false,
+  prices: {
+    fetchedAt: "2026-12-16T05:00:00.000Z",
+    refresh: { allowed: false, nextAllowedAt: "2026-12-16T06:00:00.000Z" },
+  },
 };
 
 beforeEach(() => {
@@ -102,7 +105,6 @@ beforeEach(() => {
         changePercent: -0.08,
         marketTime: null,
         fetchedAt: "2026-12-16T05:00:00.000Z",
-        stale: false,
       },
     ],
   });

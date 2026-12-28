@@ -1,13 +1,15 @@
 "use client";
 
-import { useInterval } from "uireload";
+import { useCallback } from "react";
+import { useAuth } from "@/contexts/authContext";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import type { AuthedRequest } from "@/services/finance/records";
-import { getMarketIndices, getStockPortfolio } from "@/services/finance/stocks";
+import {
+  getMarketIndices,
+  getStockPortfolio,
+  refreshStockPrices,
+} from "@/services/finance/stocks";
 import type { MarketIndex } from "@/types/StockTypes";
-
-/** How often an open stocks page asks for fresh prices. The server caches for about as long. */
-export const STOCK_REFRESH_MS = 60_000;
 
 const NO_INDICES: MarketIndex[] = [];
 
@@ -21,24 +23,23 @@ const loadPortfolio = async (request: AuthedRequest) => {
 };
 
 /**
- * The signed-in user's holdings, valued at live prices, plus the index levels.
+ * The signed-in user's holdings at their last stored prices, plus the index levels.
  *
- * Refreshes itself every {@link STOCK_REFRESH_MS} while the tab is visible, so the page
- * behaves like a live ticker without the user reloading. A failed background refresh keeps
- * the figures already on screen and only reports the error.
+ * Nothing polls. A page load reads what the server has stored, and `refreshPrices` asks for
+ * fresh prices; the server decides whether that is allowed (`portfolio.summary.prices`), and
+ * the page then reloads what it shows.
  */
-export const useStockPortfolio = ({ live = true }: { live?: boolean } = {}) => {
+export const useStockPortfolio = () => {
+  const { authorisedRequest } = useAuth();
   const { data, isLoading, isFetching, error, refetch } = useCachedRequest(
     "stocks.portfolio",
     loadPortfolio,
   );
 
-  useInterval(
-    () => {
-      if (document.visibilityState === "visible") refetch();
-    },
-    live ? STOCK_REFRESH_MS : null,
-  );
+  const refreshPrices = useCallback(async () => {
+    await refreshStockPrices(authorisedRequest);
+    refetch();
+  }, [authorisedRequest, refetch]);
 
   return {
     portfolio: data?.portfolio ?? null,
@@ -47,5 +48,6 @@ export const useStockPortfolio = ({ live = true }: { live?: boolean } = {}) => {
     isRefreshing: isFetching,
     error,
     refetch,
+    refreshPrices,
   };
 };

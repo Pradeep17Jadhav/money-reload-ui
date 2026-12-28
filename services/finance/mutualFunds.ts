@@ -12,14 +12,20 @@ import type {
   SipInput,
 } from "@/types/MutualFundTypes";
 import type { DividendInput } from "@/types/StockTypes";
+import type { PriceStatus } from "@/types/PriceTypes";
 
 /** Transport for `/mutual-funds`; receives `authorisedRequest` like the other services. */
 
 const path = (id: string) => `/mutual-funds/${encodeURIComponent(id)}`;
 type HoldingReply = { holding: FundHolding };
 
-export const getFundPortfolio = (request: AuthedRequest, refresh = true) =>
-  request<FundPortfolio>(`/mutual-funds${refresh ? "" : "?refresh=false"}`);
+/** Reads what is stored, with how old it is. No provider call. */
+export const getFundPortfolio = (request: AuthedRequest) =>
+  request<FundPortfolio>("/mutual-funds");
+
+/** Fetches fresh NAVs where the server's rules allow it, and returns the portfolio. */
+export const refreshFundPrices = (request: AuthedRequest) =>
+  request<FundPortfolio>("/mutual-funds/refresh", { method: "POST" });
 
 export const searchSchemes = (request: AuthedRequest, query: string) =>
   request<{ items: SchemeMatch[] }>(
@@ -38,7 +44,7 @@ export const getSchemeNav = (
   );
 
 export const getFundHolding = (request: AuthedRequest, id: string) =>
-  request<HoldingReply>(path(id));
+  request<HoldingReply & { prices: PriceStatus }>(path(id));
 
 export const addFundPurchase = (
   request: AuthedRequest,

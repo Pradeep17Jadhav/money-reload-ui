@@ -214,7 +214,6 @@ describe("holdingsToCsv", () => {
           yearLow: 100,
           marketTime: null,
           fetchedAt: "2026-12-16T00:00:00.000Z",
-          stale: false,
         },
       }),
     ).toBe(50);

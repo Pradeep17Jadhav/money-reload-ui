@@ -1,4 +1,5 @@
 import type { AuthedRequest } from "@/services/finance/records";
+import type { PriceStatus } from "@/types/PriceTypes";
 import type {
   AddStockPurchasePayload,
   DividendInput,
@@ -19,10 +20,13 @@ import type {
  * instead of importing React, so it stays trivially testable.
  */
 
-const refreshQuery = (refresh: boolean) => (refresh ? "" : "?refresh=false");
+/** Reads what is stored, with how old it is. No provider call. */
+export const getStockPortfolio = (request: AuthedRequest) =>
+  request<StockPortfolio>("/stocks");
 
-export const getStockPortfolio = (request: AuthedRequest, refresh = true) =>
-  request<StockPortfolio>(`/stocks${refreshQuery(refresh)}`);
+/** Fetches fresh prices where the server's rules allow it, and returns the portfolio. */
+export const refreshStockPrices = (request: AuthedRequest) =>
+  request<StockPortfolio>("/stocks/refresh", { method: "POST" });
 
 export const getMarketIndices = (request: AuthedRequest) =>
   request<{ items: MarketIndex[] }>("/stocks/indices");
@@ -33,7 +37,9 @@ export const searchStockSymbols = (request: AuthedRequest, query: string) =>
   );
 
 export const getStockHolding = (request: AuthedRequest, id: string) =>
-  request<{ holding: StockHolding }>(`/stocks/${encodeURIComponent(id)}`);
+  request<{ holding: StockHolding; prices: PriceStatus }>(
+    `/stocks/${encodeURIComponent(id)}`,
+  );
 
 export const addStockPurchase = (
   request: AuthedRequest,

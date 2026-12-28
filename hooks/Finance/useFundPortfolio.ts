@@ -1,18 +1,29 @@
 "use client";
 
+import { useCallback } from "react";
+import { useAuth } from "@/contexts/authContext";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
-import { getFundPortfolio } from "@/services/finance/mutualFunds";
+import {
+  getFundPortfolio,
+  refreshFundPrices,
+} from "@/services/finance/mutualFunds";
 import type { FundPortfolio } from "@/types/MutualFundTypes";
 
 /**
- * The signed-in user's mutual funds at the latest NAV. NAVs change once a business day, so
- * unlike stocks this does not poll; `refetch` reloads after a change.
+ * The signed-in user's mutual funds at their last stored NAV. Nothing polls; `refreshPrices`
+ * asks the server for the latest NAVs where its rules allow, then reloads.
  */
 export const useFundPortfolio = () => {
+  const { authorisedRequest } = useAuth();
   const { data, isLoading, error, refetch } = useCachedRequest<FundPortfolio>(
     "funds.portfolio",
     getFundPortfolio,
   );
 
-  return { portfolio: data, isLoading, error, refetch };
+  const refreshPrices = useCallback(async () => {
+    await refreshFundPrices(authorisedRequest);
+    refetch();
+  }, [authorisedRequest, refetch]);
+
+  return { portfolio: data, isLoading, error, refetch, refreshPrices };
 };

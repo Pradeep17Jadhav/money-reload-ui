@@ -26,7 +26,7 @@ const PortfolioHero = ({ summary, asOfLabel = "Prices" }: Props) => {
       <HeroPanel
         caption={
           summary.quotesAsOf
-            ? `${asOfLabel} as of ${formatTimestamp(summary.quotesAsOf)}${summary.stale ? " · some could not be refreshed" : ""}`
+            ? `${asOfLabel} as of ${formatTimestamp(summary.quotesAsOf)}`
             : `No live ${asOfLabel.toLowerCase()} yet`
         }
         items={[

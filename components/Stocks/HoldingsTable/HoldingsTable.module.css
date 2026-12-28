@@ -15,9 +15,6 @@
   white-space: nowrap;
 }
 
-.stale {
-  opacity: 0.6;
-}
 
 .chooser {
   display: flex;

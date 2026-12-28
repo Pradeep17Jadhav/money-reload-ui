@@ -39,7 +39,6 @@ export type FundNav = {
   navDate: string;
   previousNav: number | null;
   fetchedAt: string;
-  stale: boolean;
 };
 
 export type FundFigures = {

@@ -12,7 +12,6 @@ import {
   TableRow,
 } from "@/components/Elements";
 import { useParams, useRouter } from "next/navigation";
-import { useInterval } from "uireload";
 import BanknotesOutlinedIcon from "uireload/icons/BanknotesOutlined";
 import DeleteOutlinedIcon from "uireload/icons/DeleteOutlined";
 import EditOutlinedIcon from "uireload/icons/EditOutlined";
@@ -50,8 +49,10 @@ import {
   deleteStockHolding,
   deleteStockSale,
   getStockHolding,
+  refreshStockPrices,
 } from "@/services/finance/stocks";
-import { STOCK_REFRESH_MS } from "@/hooks/Finance/useStockPortfolio";
+import PriceRefresh from "@/components/Prices/PriceRefresh/PriceRefresh";
+import type { PriceStatus } from "@/types/PriceTypes";
 import { PATHS } from "@/constants/path";
 import type { StockHolding } from "@/types/StockTypes";
 
@@ -60,6 +61,9 @@ import compact from "@/components/Records/CompactRows/CompactRows.module.css";
 import styles from "./StockDetailRoutePage.module.css";
 
 type Stat = { label: string; value: React.ReactNode };
+
+/** The holding as the server returns it, with how old its stored price is. */
+type HoldingView = { holding: StockHolding; prices: PriceStatus };
 
 const StatList = ({ stats, testId }: { stats: Stat[]; testId?: string }) => (
   <FactGrid facts={stats} testId={testId} />
@@ -72,18 +76,29 @@ const StockDetailRoutePage = () => {
   const router = useRouter();
   const id = String(params?.id ?? "");
   const load = useCallback(
-    async (request: AuthedRequest) =>
-      (await getStockHolding(request, id)).holding,
+    (request: AuthedRequest) => getStockHolding(request, id),
     [id],
   );
   const {
-    data: holding,
-    setData: setHolding,
+    data: view,
+    setData: setView,
     isLoading: loading,
     error,
     setError,
     refetch,
-  } = useCachedRequest<StockHolding>(`stocks.holding::${id}`, load);
+  } = useCachedRequest<HoldingView>(`stocks.holding::${id}`, load);
+  const holding = view?.holding ?? null;
+  const prices = view?.prices;
+  const setHolding = useCallback(
+    (next: StockHolding) => {
+      if (view) setView({ holding: next, prices: view.prices });
+    },
+    [view, setView],
+  );
+  const refreshPrices = async () => {
+    await refreshStockPrices(authorisedRequest);
+    refetch();
+  };
   const [dialog, setDialog] = useState<
     "edit" | "split" | "delete" | "sell" | "dividend" | null
   >(null);
@@ -93,10 +108,6 @@ const StockDetailRoutePage = () => {
     label: string;
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  useInterval(() => {
-    if (document.visibilityState === "visible") refetch();
-  }, STOCK_REFRESH_MS);
 
   const remove = async () => {
     setDeleting(true);
@@ -240,9 +251,14 @@ const StockDetailRoutePage = () => {
                   title="Today"
                   hint={
                     quote
-                      ? `Updated ${formatTimestamp(quote.fetchedAt)}${quote.stale ? " · could not refresh" : ""}`
+                      ? `Updated ${formatTimestamp(quote.fetchedAt)}`
                       : "No market price available"
                   }
+                />
+                <PriceRefresh
+                  status={prices}
+                  onRefresh={refreshPrices}
+                  testId="stock-price-refresh"
                 />
                 <StatList
                   testId="stock-quote"

@@ -42,7 +42,6 @@ const fund = (
     navDate: "2026-12-15",
     previousNav: 80,
     fetchedAt: "2026-12-16T05:00:00.000Z",
-    stale: false,
   },
   figures: {
     units: 100,
@@ -95,7 +94,10 @@ const summary: FundPortfolioSummary = {
   totalReturn: 311_234,
   xirrPercent: 18.4,
   navAsOf: "2026-12-16T05:00:00.000Z",
-  stale: false,
+  prices: {
+    fetchedAt: "2026-12-16T05:00:00.000Z",
+    refresh: { allowed: false, nextAllowedAt: "2026-12-16T06:00:00.000Z" },
+  },
   byCategory: [
     {
       category: "Equity",

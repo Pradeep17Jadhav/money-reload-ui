@@ -1,3 +1,4 @@
+import type { PriceStatus } from "@/types/PriceTypes";
 /**
  * Wire shapes for `/stocks`. Every money figure is integer paise; percentages are plain
  * numbers with two decimals. Everything under `figures` is computed by the server and is
@@ -63,8 +64,6 @@ export type StockQuote = {
   yearLow: number | null;
   marketTime: string | null;
   fetchedAt: string;
-  /** The feed could not refresh this price; it is the last one known. */
-  stale: boolean;
 };
 
 export type StockHoldingFigures = {
@@ -149,7 +148,8 @@ export type PortfolioSummary = {
   totalReturn: number;
   xirrPercent: number | null;
   quotesAsOf: string | null;
-  stale: boolean;
+  /** How old the stored prices are, and whether a refresh is allowed now. */
+  prices: PriceStatus;
 };
 
 export type StockPortfolio = {
@@ -166,7 +166,6 @@ export type MarketIndex = {
   changePercent: number | null;
   marketTime: string | null;
   fetchedAt: string;
-  stale: boolean;
 };
 
 export type SymbolMatch = {
@@ -242,7 +241,6 @@ export type WatchlistItem = {
     yearHigh: number | null;
     yearLow: number | null;
     fetchedAt: string;
-    stale: boolean;
   } | null;
   createdAt: string;
 };

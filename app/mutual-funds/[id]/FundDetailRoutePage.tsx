@@ -55,10 +55,16 @@ import {
   deleteFundHolding,
   deleteRedemption,
   getFundHolding,
+  refreshFundPrices,
   updateFundHolding,
 } from "@/services/finance/mutualFunds";
+import PriceRefresh from "@/components/Prices/PriceRefresh/PriceRefresh";
+import type { PriceStatus } from "@/types/PriceTypes";
 import { PATHS } from "@/constants/path";
 import type { FundHolding, FundTaxClass } from "@/types/MutualFundTypes";
+
+/** The fund as the server returns it, with how old its stored NAV is. */
+type FundView = { holding: FundHolding; prices: PriceStatus };
 
 import shared from "@/components/Stocks/Stocks.module.css";
 import compact from "@/components/Records/CompactRows/CompactRows.module.css";
@@ -84,17 +90,29 @@ const FundDetailRoutePage = () => {
   const router = useRouter();
   const id = String(params?.id ?? "");
   const load = useCallback(
-    async (request: AuthedRequest) =>
-      (await getFundHolding(request, id)).holding,
+    (request: AuthedRequest) => getFundHolding(request, id),
     [id],
   );
   const {
-    data: fund,
-    setData: setFund,
+    data: view,
+    setData: setView,
     isLoading: loading,
     error,
     setError,
-  } = useCachedRequest<FundHolding>(`funds.holding::${id}`, load);
+    refetch,
+  } = useCachedRequest<FundView>(`funds.holding::${id}`, load);
+  const fund = view?.holding ?? null;
+  const prices = view?.prices;
+  const setFund = useCallback(
+    (next: FundHolding) => {
+      if (view) setView({ holding: next, prices: view.prices });
+    },
+    [view, setView],
+  );
+  const refreshPrices = async () => {
+    await refreshFundPrices(authorisedRequest);
+    refetch();
+  };
   const dues = useDueSettings("fund_sip");
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [removing, setRemoving] = useState<Removal | null>(null);
@@ -293,9 +311,14 @@ const FundDetailRoutePage = () => {
                   title="NAV and returns"
                   hint={
                     fund.nav
-                      ? `NAV of ${formatDateOnly(fund.nav.navDate)} · checked ${formatTimestamp(fund.nav.fetchedAt)}${fund.nav.stale ? " · could not refresh" : ""}`
+                      ? `NAV of ${formatDateOnly(fund.nav.navDate)} · checked ${formatTimestamp(fund.nav.fetchedAt)}`
                       : "No NAV available"
                   }
+                />
+                <PriceRefresh
+                  status={prices}
+                  onRefresh={refreshPrices}
+                  testId="fund-price-refresh"
                 />
                 <StatList
                   testId="fund-returns"

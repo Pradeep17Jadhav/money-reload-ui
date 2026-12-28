@@ -19,6 +19,7 @@ import PortfolioHero from "@/components/Stocks/PortfolioHero/PortfolioHero";
 import FundsTable from "@/components/MutualFunds/FundsTable";
 import CategoryBars from "@/components/MutualFunds/CategoryBars";
 import FundImportDialog from "@/components/MutualFunds/FundImportDialog";
+import PriceRefresh from "@/components/Prices/PriceRefresh/PriceRefresh";
 import { useFundPortfolio } from "@/hooks/Finance/useFundPortfolio";
 import { PATHS } from "@/constants/path";
 
@@ -27,7 +28,8 @@ import styles from "@/app/stocks/StocksPage.module.css";
 
 /** `/mutual-funds`: funds and SIPs at the latest NAV, with the split by category. */
 const MutualFundsPage = () => {
-  const { portfolio, isLoading, error, refetch } = useFundPortfolio();
+  const { portfolio, isLoading, error, refetch, refreshPrices } =
+    useFundPortfolio();
   const [importOpen, setImportOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [showRedeemed, setShowRedeemed] = useState(false);
@@ -43,6 +45,10 @@ const MutualFundsPage = () => {
         subtitle="Your funds and SIPs at the latest NAV: what you put in, what it is worth and how each is compounding."
         actions={
           <>
+            <PriceRefresh
+              status={portfolio?.summary.prices}
+              onRefresh={refreshPrices}
+            />
             <ActionButton
               size="sm"
               variant="outline"
@@ -75,7 +81,7 @@ const MutualFundsPage = () => {
               <PortfolioHero
                 summary={{
                   ...portfolio.summary,
-                  quotesAsOf: portfolio.summary.navAsOf,
+                  quotesAsOf: portfolio.summary.prices.fetchedAt,
                 }}
                 asOfLabel="NAVs"
               />

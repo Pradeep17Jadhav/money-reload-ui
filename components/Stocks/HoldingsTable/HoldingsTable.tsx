@@ -1,8 +1,8 @@
 "use client";
 
+import classnames from "classnames";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import classnames from "classnames";
 import { DataTable, useStoredState } from "uireload";
 import type { DataTableColumn, DataTableSort } from "uireload";
 import ViewColumnOutlinedIcon from "uireload/icons/ViewColumnOutlined";
@@ -71,9 +71,7 @@ const COLUMNS: Column[] = [
       h.figures.lastPrice === null ? (
         <span className={shared.muted}>No price</span>
       ) : (
-        <span className={classnames({ [styles.stale]: h.quote?.stale })}>
-          <Money paise={h.figures.lastPrice} />
-        </span>
+        <Money paise={h.figures.lastPrice} />
       ),
   },
   {

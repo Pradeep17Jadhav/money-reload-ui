@@ -1,3 +1,4 @@
+import type { PriceStatus } from "@/types/PriceTypes";
 /** Wire shapes for `/portfolio`: views across stocks and mutual funds. Money is paise. */
 
 export type TermTotals = { gain: number; proceeds: number; cost: number };
@@ -57,6 +58,8 @@ export type AllocationSlice = {
 };
 
 export type PortfolioOverview = {
+  /** How old the stored prices are, and whether each group can be refreshed now. */
+  prices: { stocks: PriceStatus; funds: PriceStatus };
   invested: number;
   currentValue: number;
   pnl: number;

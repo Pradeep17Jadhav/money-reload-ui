@@ -6,7 +6,6 @@ import Link from "next/link";
 import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
 import DownloadIcon from "uireload/icons/Download";
 import FileUploadOutlinedIcon from "uireload/icons/FileUploadOutlined";
-import RefreshIcon from "uireload/icons/Refresh";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
@@ -27,6 +26,7 @@ import Watchlist from "@/components/Stocks/Watchlist/Watchlist";
 import { downloadText } from "@/helpers/download";
 import { todayAsDateOnly } from "@/helpers/dates";
 import { holdingsToCsv } from "@/sdk/finance/stocks";
+import PriceRefresh from "@/components/Prices/PriceRefresh/PriceRefresh";
 import { useStockPortfolio } from "@/hooks/Finance/useStockPortfolio";
 import { PATHS } from "@/constants/path";
 
@@ -41,7 +41,7 @@ const VIEWS = [
 
 /** `/stocks`: the share portfolio at live prices, with today's movers and purchase history. */
 const StocksPage = () => {
-  const { portfolio, indices, isLoading, isRefreshing, error, refetch } =
+  const { portfolio, indices, isLoading, error, refetch, refreshPrices } =
     useStockPortfolio();
   const [view, setView] = useState("holdings");
   const [importOpen, setImportOpen] = useState(false);
@@ -63,16 +63,10 @@ const StocksPage = () => {
         subtitle="Your shares at live market prices: what you put in, what it is worth and how today went."
         actions={
           <>
-            <ActionButton
-              size="sm"
-              variant="outline"
-              onClick={() => refetch()}
-              disabled={isRefreshing}
-              aria-label="Refresh prices"
-              startIcon={<RefreshIcon />}
-            >
-              <span>{isRefreshing ? "Refreshing…" : "Refresh"}</span>
-            </ActionButton>
+            <PriceRefresh
+              status={portfolio?.summary.prices}
+              onRefresh={refreshPrices}
+            />
             {allHoldings.length > 0 ? (
               <ActionButton
                 size="sm"
