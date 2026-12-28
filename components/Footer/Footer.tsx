@@ -11,7 +11,7 @@ import styles from "./Footer.module.css";
 type Props = {
   /**
    * `full` is the site map on the ink surface, for the pages people browse from; `compact` is
-   * a single line, for every page with a job of its own and for the signed-in app.
+   * a single line, for every public page with a job of its own. Signed-in pages get no footer.
    */
   variant?: "full" | "compact";
 };

@@ -4,7 +4,6 @@ import React, { createContext, useContext } from "react";
 import SideDrawer from "../SideDrawer/SideDrawer";
 import AppTopbar from "../AppTopbar/AppTopbar";
 import MobileTabBar from "../MobileTabBar/MobileTabBar";
-import Footer from "@/components/Footer/Footer";
 
 import styles from "./AppShell.module.css";
 
@@ -15,9 +14,9 @@ type Props = {
 };
 
 /**
- * The signed-in frame: a fixed ink sidebar, a top bar with search, the page, and a compact
- * footer. Below the desktop width the tab bar replaces the sidebar and the footer; its "More"
- * sheet has the footer's links. Content is fluid, so wide monitors use their
+ * The signed-in frame: a fixed ink sidebar, a top bar with search, and the page. Signed-in
+ * pages have no footer; below the desktop width the tab bar replaces the sidebar, and its
+ * "More" sheet keeps the footer's links. Content is fluid, so wide monitors use their
  * width instead of a centred column.
  */
 const AppShell = ({ children }: Props) => {
@@ -32,9 +31,6 @@ const AppShell = ({ children }: Props) => {
           <AppTopbar />
           <div className={styles.content} id="content">
             {children}
-          </div>
-          <div className={styles.footer}>
-            <Footer variant="compact" />
           </div>
         </div>
         <MobileTabBar />

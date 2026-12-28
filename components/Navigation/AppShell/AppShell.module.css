@@ -37,12 +37,6 @@
   }
 }
 
-@media (max-width: 1023px) {
-  .footer {
-    display: none;
-  }
-}
-
 /* A page fades in when it opens, so that a change of tab does not flash. */
 @media (max-width: 1023px) {
   .content > * {
