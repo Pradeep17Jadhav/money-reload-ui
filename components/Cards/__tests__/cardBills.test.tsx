@@ -124,4 +124,31 @@ describe("card bills", () => {
     ).toBeInTheDocument();
     expect(sent).toHaveLength(0);
   });
+
+  it("says no payment is required for a zero bill, and disables the three payments", async () => {
+    await openForm();
+    const dialog = within(screen.getByTestId("card-bill-dialog"));
+    fireEvent.change(input("card-bill-amount"), { target: { value: "0" } });
+
+    expect(dialog.getByRole("radio", { name: /no payment required/i })).toBeEnabled();
+    expect(dialog.queryByRole("radio", { name: /not paid yet/i })).toBeNull();
+    expect(dialog.getByRole("radio", { name: /minimum amount/i })).toBeDisabled();
+    expect(dialog.getByRole("radio", { name: /full bill amount/i })).toBeDisabled();
+    expect(dialog.getByRole("radio", { name: /total outstanding/i })).toBeDisabled();
+  });
+
+  it("saves a zero bill as unpaid, with no payment date or source", async () => {
+    await openForm();
+    fireEvent.change(input("card-bill-amount"), { target: { value: "0" } });
+    expect(screen.queryByTestId("card-bill-payment-source")).toBeNull();
+    fireEvent.click(screen.getByTestId("card-bill-save"));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].body).toMatchObject({
+      amount: 0,
+      paymentType: null,
+      paymentDate: null,
+      paymentSource: null,
+    });
+  });
 });

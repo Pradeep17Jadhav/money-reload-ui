@@ -101,7 +101,10 @@ const CardBillDialog = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const isPaid = paymentType !== NOT_PAID;
+  // A bill of zero needs no payment, so none of the three payments applies and nothing is marked paid.
+  const noPaymentDue = validateMoneyInput(amount, { allowZero: true }).paise === 0;
+  const effectivePaymentType = noPaymentDue ? NOT_PAID : paymentType;
+  const isPaid = effectivePaymentType !== NOT_PAID;
 
   // Reopened, or opened on a different bill, so it must not carry the last one's answers.
   useEffect(() => {
@@ -184,12 +187,12 @@ const CardBillDialog = ({
       nextErrors.minimumDue = minimum.error;
     } else if (minimum?.paise && paise && minimum.paise > paise) {
       nextErrors.minimumDue = "This cannot be more than the bill amount.";
-    } else if (!minimum && paymentType === CardBillPaymentType.MINIMUM_DUE) {
+    } else if (!minimum && effectivePaymentType === CardBillPaymentType.MINIMUM_DUE) {
       nextErrors.minimumDue = "Enter the minimum amount due you paid.";
     }
 
     const outstanding =
-      paymentType === CardBillPaymentType.TOTAL_OUTSTANDING
+      effectivePaymentType === CardBillPaymentType.TOTAL_OUTSTANDING
         ? validateMoneyInput(totalOutstanding)
         : null;
 
@@ -231,7 +234,7 @@ const CardBillDialog = ({
       ...(isSettled
         ? {}
         : {
-            paymentType: isPaid ? paymentType : null,
+            paymentType: isPaid ? effectivePaymentType : null,
             totalOutstanding: outstanding?.paise ?? null,
             paymentDate: isPaid ? paymentDate : null,
             paymentSource: isPaid ? paymentSource : null,
@@ -272,7 +275,7 @@ const CardBillDialog = ({
     onSaved,
     paymentDate,
     paymentSource,
-    paymentType,
+    effectivePaymentType,
     takesBank,
     totalOutstanding,
     upiApp,
@@ -286,25 +289,29 @@ const CardBillDialog = ({
       return paise ? formatPaise(paise) : undefined;
     };
 
+    // With a zero bill the only choice left is "no payment required"; the three payments are off.
     return [
-      { value: NOT_PAID, label: "Not paid yet" },
+      { value: NOT_PAID, label: noPaymentDue ? "No payment required" : "Not paid yet" },
       {
         value: CardBillPaymentType.MINIMUM_DUE,
         label: "Minimum amount",
         description: amountHint(minimumDue),
+        disabled: noPaymentDue,
       },
       {
         value: CardBillPaymentType.FULL_BILL,
         label: "Full bill amount",
         description: amountHint(amount),
+        disabled: noPaymentDue,
       },
       {
         value: CardBillPaymentType.TOTAL_OUTSTANDING,
         label: "Total outstanding",
         description: amountHint(totalOutstanding),
+        disabled: noPaymentDue,
       },
     ];
-  }, [amount, minimumDue, totalOutstanding]);
+  }, [amount, minimumDue, noPaymentDue, totalOutstanding]);
 
   return (
     <AppDialog
@@ -403,7 +410,7 @@ const CardBillDialog = ({
                   label="Payment"
                   variant="card"
                   columns={2}
-                  value={paymentType}
+                  value={effectivePaymentType}
                   onValueChange={handlePaymentType}
                   disabled={isSaving}
                   options={paymentOptions}
