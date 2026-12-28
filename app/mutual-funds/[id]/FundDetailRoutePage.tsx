@@ -128,7 +128,7 @@ const FundDetailRoutePage = () => {
     setBusy(true);
     try {
       await deleteFundHolding(authorisedRequest, id);
-      forgetCached("funds.portfolio");
+      forgetCached("funds.portfolio.v2");
       router.push(PATHS.MUTUAL_FUNDS);
     } catch (thrown) {
       setError(getAuthErrorCopy(thrown).banner);

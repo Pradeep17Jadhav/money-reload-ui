@@ -145,6 +145,21 @@ describe("MutualFundsPage", () => {
     expect(screen.getByTestId("funds-table")).toHaveTextContent("Old Liquid");
   });
 
+  it("still shows the page when a saved answer predates the price status", async () => {
+    // A portfolio cached before `summary.prices` existed must not crash the page.
+    const { prices: _prices, ...oldSummary } = summary;
+    mockPortfolio.mockResolvedValue({
+      items: [fund("a", "Flexi Cap Fund - Direct Growth", {})],
+      summary: oldSummary,
+    });
+    render(<MutualFundsPage />);
+
+    expect(await screen.findByTestId("funds-table")).toHaveTextContent(
+      "Flexi Cap Fund",
+    );
+    expect(screen.queryByTestId("price-refresh-next")).toBeNull();
+  });
+
   it("invites the user to add a fund when there are none", async () => {
     mockPortfolio.mockResolvedValue({
       items: [],

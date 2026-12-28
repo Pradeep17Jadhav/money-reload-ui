@@ -7,6 +7,7 @@ import {
   getFundPortfolio,
   refreshFundPrices,
 } from "@/services/finance/mutualFunds";
+import { withPriceStatus } from "@/helpers/priceStatus";
 import type { FundPortfolio } from "@/types/MutualFundTypes";
 
 /**
@@ -16,7 +17,7 @@ import type { FundPortfolio } from "@/types/MutualFundTypes";
 export const useFundPortfolio = () => {
   const { authorisedRequest } = useAuth();
   const { data, isLoading, error, refetch } = useCachedRequest<FundPortfolio>(
-    "funds.portfolio",
+    "funds.portfolio.v2",
     getFundPortfolio,
   );
 
@@ -25,5 +26,11 @@ export const useFundPortfolio = () => {
     refetch();
   }, [authorisedRequest, refetch]);
 
-  return { portfolio: data, isLoading, error, refetch, refreshPrices };
+  return {
+    portfolio: data ? withPriceStatus(data) : null,
+    isLoading,
+    error,
+    refetch,
+    refreshPrices,
+  };
 };

@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useAuth } from "@/contexts/authContext";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
+import { withPriceStatus } from "@/helpers/priceStatus";
 import type { AuthedRequest } from "@/services/finance/records";
 import {
   getMarketIndices,
@@ -32,7 +33,7 @@ const loadPortfolio = async (request: AuthedRequest) => {
 export const useStockPortfolio = () => {
   const { authorisedRequest } = useAuth();
   const { data, isLoading, isFetching, error, refetch } = useCachedRequest(
-    "stocks.portfolio",
+    "stocks.portfolio.v2",
     loadPortfolio,
   );
 
@@ -42,7 +43,7 @@ export const useStockPortfolio = () => {
   }, [authorisedRequest, refetch]);
 
   return {
-    portfolio: data?.portfolio ?? null,
+    portfolio: data?.portfolio ? withPriceStatus(data.portfolio) : null,
     indices: data?.indices ?? NO_INDICES,
     isLoading,
     isRefreshing: isFetching,

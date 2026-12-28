@@ -113,7 +113,7 @@ const StockDetailRoutePage = () => {
     setDeleting(true);
     try {
       await deleteStockHolding(authorisedRequest, id);
-      forgetCached("stocks.portfolio");
+      forgetCached("stocks.portfolio.v2");
       router.push(PATHS.STOCKS);
     } catch (thrown) {
       setError(getAuthErrorCopy(thrown).banner);

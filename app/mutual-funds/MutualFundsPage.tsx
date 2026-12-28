@@ -81,7 +81,7 @@ const MutualFundsPage = () => {
               <PortfolioHero
                 summary={{
                   ...portfolio.summary,
-                  quotesAsOf: portfolio.summary.prices.fetchedAt,
+                  quotesAsOf: portfolio.summary.prices?.fetchedAt ?? null,
                 }}
                 asOfLabel="NAVs"
               />
