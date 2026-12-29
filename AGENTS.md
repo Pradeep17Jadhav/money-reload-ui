@@ -56,7 +56,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - Add what a visitor or another repository would notice to `CHANGELOG.md`, under the date it goes live.
 - Next **16.2.1** (App Router, `output: "standalone"`, Turbopack dev), React **19.2.4**,
   TypeScript **5.7** with `strict: true`, Jest 29 + jsdom, Testing Library,
-  uireload 0.10.0 for every control, icon and chart, dayjs.
+  uireload 0.11.0 for every control, icon and chart, dayjs.
 - **2 spaces and double quotes** in production code; Prettier defaults apply (`.prettierrc` only
   overrides MDX `printWidth: 1000`). Legacy `app/**/__tests__/*.tsx` files use tabs; do not copy
   that style into new code.

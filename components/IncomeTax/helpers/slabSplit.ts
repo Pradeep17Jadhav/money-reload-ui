@@ -37,7 +37,7 @@ export type SlabSplit = {
 export const splitTaxAcrossSlabs = (
   slabs: TaxSlab[],
   mainIncome: number,
-  additionalIncome: number
+  additionalIncome: number,
 ): SlabSplit => {
   let remainingMain = Math.max(mainIncome, 0);
   let remainingAdditional = Math.max(additionalIncome, 0);
@@ -45,20 +45,26 @@ export const splitTaxAcrossSlabs = (
   let additionalTax = 0;
   const rows: CalculatedTaxSlab[] = [];
 
+  let previousTop = 0;
   for (const { incomeFrom, incomeTo, taxInPercent } of slabs) {
     if (remainingMain <= 0 && remainingAdditional <= 0) {
       break;
     }
 
+    // A band holds the rupees from the previous band's top up to its own top. Taking the width
+    // from `incomeFrom` lost a rupee at every band written inclusively (400001 to 800000).
     const bandWidth =
-      incomeTo === -1 ? Number.POSITIVE_INFINITY : incomeTo - incomeFrom;
+      incomeTo === -1 ? Number.POSITIVE_INFINITY : incomeTo - previousTop;
+    if (incomeTo !== -1) {
+      previousTop = incomeTo;
+    }
 
     // The main income is charged first, up to the width of the band...
     const toMain = Math.min(remainingMain, bandWidth);
     // ...and whatever the band still has room for then goes to the additional income.
     const toAdditional = Math.min(
       remainingAdditional,
-      Math.max(bandWidth - toMain, 0)
+      Math.max(bandWidth - toMain, 0),
     );
 
     if (toMain <= 0 && toAdditional <= 0) {
@@ -75,8 +81,7 @@ export const splitTaxAcrossSlabs = (
       incomeFrom,
       // The open-ended band has no upper figure of its own, so it is reported as far as it
       // actually reached — otherwise the summary would show a band ending nowhere.
-      incomeTo:
-        incomeTo === -1 ? incomeFrom + toMain + toAdditional : incomeTo,
+      incomeTo: incomeTo === -1 ? incomeFrom + toMain + toAdditional : incomeTo,
       taxInPercent,
       // The band's tax as a whole, which is what the summary has always shown.
       applicableTax: ((toMain + toAdditional) * taxInPercent) / 100,

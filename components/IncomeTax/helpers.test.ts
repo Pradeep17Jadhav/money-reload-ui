@@ -3,9 +3,11 @@ import {
   getApplicableTaxSlabs,
   getTotalTaxFromApplicableTaxSlabs,
   getTotalTaxFromOtherTaxes,
+  NEW_REGIME_MAX_SURCHARGE_PERCENT,
 } from "@/components/IncomeTax/helpers";
 import { projectIncomeTaxScenario } from "@/components/IncomeTax/helpers/incomeTaxScenario";
-import type { Budget, TaxType } from "@/types/ConfigTypes";
+import { splitTaxAcrossSlabs } from "@/components/IncomeTax/helpers/slabSplit";
+import type { Budget, TaxSlab, TaxType } from "@/types/ConfigTypes";
 import type { SavedIncomeTaxCalculation } from "@/types/IncomeTax/CalculationTypes";
 
 const SLABS = [
@@ -20,14 +22,41 @@ describe("getApplicableTaxSlabs", () => {
     [500_000, []],
     [
       750_000,
-      [{ incomeFrom: 500_000, incomeTo: 750_000, taxInPercent: 10, applicableTax: 25_000 }],
+      [
+        {
+          incomeFrom: 500_000,
+          incomeTo: 750_000,
+          taxInPercent: 10,
+          applicableTax: 25_000,
+        },
+      ],
     ],
-    [1_000_000, [{ incomeFrom: 500_000, incomeTo: 1_000_000, taxInPercent: 10, applicableTax: 50_000 }]],
+    [
+      1_000_000,
+      [
+        {
+          incomeFrom: 500_000,
+          incomeTo: 1_000_000,
+          taxInPercent: 10,
+          applicableTax: 50_000,
+        },
+      ],
+    ],
     [
       1_500_000,
       [
-        { incomeFrom: 500_000, incomeTo: 1_000_000, taxInPercent: 10, applicableTax: 50_000 },
-        { incomeFrom: 1_000_000, incomeTo: 1_500_000, taxInPercent: 20, applicableTax: 100_000 },
+        {
+          incomeFrom: 500_000,
+          incomeTo: 1_000_000,
+          taxInPercent: 10,
+          applicableTax: 50_000,
+        },
+        {
+          incomeFrom: 1_000_000,
+          incomeTo: 1_500_000,
+          taxInPercent: 20,
+          applicableTax: 100_000,
+        },
       ],
     ],
   ])("walks the bands for an income of %i", (income, expected) => {
@@ -66,9 +95,11 @@ describe("getApplicableTaxSlabs", () => {
 
 describe("getTotalTaxFromApplicableTaxSlabs", () => {
   it("sums the tax in each applicable band", () => {
-    expect(getTotalTaxFromApplicableTaxSlabs(getApplicableTaxSlabs(1_500_000, SLABS))).toBe(
-      150_000
-    );
+    expect(
+      getTotalTaxFromApplicableTaxSlabs(
+        getApplicableTaxSlabs(1_500_000, SLABS),
+      ),
+    ).toBe(150_000);
   });
 
   it("is zero when no band was applicable", () => {
@@ -84,8 +115,16 @@ describe("calculateOtherTaxes", () => {
     ];
 
     expect(calculateOtherTaxes(100_000, taxes)).toEqual([
-      { name: "Health and education cess", taxPercent: 4, applicableTax: 4_000 },
-      { name: "Secondary higher education cess", taxPercent: 1, applicableTax: 1_000 },
+      {
+        name: "Health and education cess",
+        taxPercent: 4,
+        applicableTax: 4_000,
+      },
+      {
+        name: "Secondary higher education cess",
+        taxPercent: 1,
+        applicableTax: 1_000,
+      },
     ]);
   });
 
@@ -101,28 +140,122 @@ describe("calculateOtherTaxes", () => {
     ]);
   });
 
-  it("produces nothing for a slab-based tax, as the implementation currently stands", () => {
-    /*
-     * Characterisation rather than an endorsement: the `slabs` branch in the source is empty,
-     * so a tax declared with slabs contributes nothing at all — including a zero `taxPercent`
-     * entry — where a reader might reasonably expect a charge.
-     */
-    const taxes: TaxType[] = [
-      {
-        name: "Surcharge",
-        type: "slabs",
-        value: 10,
-        slabs: [{ incomeFrom: 0, incomeTo: 1_000_000, taxInPercent: 5 }],
-      },
+  describe("surcharge and cess above 50 lakh", () => {
+    // The new regime's slabs and surcharge tiers, as the budget config writes them.
+    const NEW_SLABS: TaxSlab[] = [
+      { incomeFrom: 0, incomeTo: 400_000, taxInPercent: 0 },
+      { incomeFrom: 400_001, incomeTo: 800_000, taxInPercent: 5 },
+      { incomeFrom: 800_001, incomeTo: 1_200_000, taxInPercent: 10 },
+      { incomeFrom: 1_200_001, incomeTo: 1_600_000, taxInPercent: 15 },
+      { incomeFrom: 1_600_001, incomeTo: 2_000_000, taxInPercent: 20 },
+      { incomeFrom: 2_000_001, incomeTo: 2_400_000, taxInPercent: 25 },
+      { incomeFrom: 2_400_001, incomeTo: -1, taxInPercent: 30 },
     ];
+    const SURCHARGE: TaxType = {
+      name: "Surcharge",
+      type: "slabs",
+      slabs: [
+        { incomeFrom: 0, incomeTo: 5_000_000, taxInPercent: 0 },
+        { incomeFrom: 5_000_001, incomeTo: 10_000_000, taxInPercent: 10 },
+        { incomeFrom: 10_000_001, incomeTo: 20_000_000, taxInPercent: 15 },
+        { incomeFrom: 20_000_001, incomeTo: 50_000_000, taxInPercent: 25 },
+        { incomeFrom: 50_000_001, incomeTo: -1, taxInPercent: 37 },
+      ],
+    };
+    // The config lists cess before the surcharge, so the order here matches it.
+    const TAXES: TaxType[] = [
+      { name: "Cess", type: "percent", value: 4 },
+      SURCHARGE,
+    ];
+    const taxAt = (income: number) =>
+      splitTaxAcrossSlabs(NEW_SLABS, income, 0).mainTax;
+    const newRegime = (income: number) => ({
+      income,
+      taxAt,
+      maxSurchargePercent: NEW_REGIME_MAX_SURCHARGE_PERCENT,
+    });
+    const find = (rows: ReturnType<typeof calculateOtherTaxes>, name: string) =>
+      rows.find((row) => row.name === name);
 
-    expect(calculateOtherTaxes(100_000, taxes)).toEqual([]);
+    it("charges no surcharge up to 50 lakh, only the cess", () => {
+      const income = 5_000_000;
+      const rows = calculateOtherTaxes(taxAt(income), TAXES, newRegime(income));
+
+      expect(rows.map((row) => row.name)).toEqual(["Cess"]);
+      expect(find(rows, "Cess")?.applicableTax).toBeCloseTo(
+        0.04 * taxAt(income),
+        6,
+      );
+    });
+
+    it("limits the surcharge just above 50 lakh to the income that crossed it", () => {
+      // One rupee above 50 lakh adds 30 paise of tax, so the surcharge may only add 70 paise.
+      const income = 5_000_001;
+      const base = taxAt(income);
+      const surcharge = find(
+        calculateOtherTaxes(base, TAXES, newRegime(income)),
+        "Surcharge",
+      );
+
+      expect(surcharge?.taxPercent).toBe(10);
+      expect(surcharge?.applicableTax).toBeCloseTo(0.7, 6);
+    });
+
+    it("charges the full tier rate once the excess over the threshold is large", () => {
+      const income = 5_500_000;
+      const base = taxAt(income);
+      const rows = calculateOtherTaxes(base, TAXES, newRegime(income));
+
+      expect(find(rows, "Surcharge")?.applicableTax).toBeCloseTo(0.1 * base, 6);
+      // Cess is on the tax plus the surcharge, not on the tax alone.
+      expect(find(rows, "Cess")?.applicableTax).toBeCloseTo(
+        0.04 * 1.1 * base,
+        6,
+      );
+    });
+
+    it("caps the new regime's surcharge at 25% above 5 crore", () => {
+      const income = 50_000_001;
+      const base = taxAt(income);
+      const surcharge = find(
+        calculateOtherTaxes(base, TAXES, newRegime(income)),
+        "Surcharge",
+      );
+
+      expect(surcharge?.taxPercent).toBe(25);
+      expect(surcharge?.applicableTax).toBeCloseTo(0.25 * base, 6);
+    });
+
+    it("keeps the old regime's 37% top rate, with relief just above 5 crore", () => {
+      const income = 50_000_001;
+      const base = taxAt(income);
+      const surcharge = find(
+        calculateOtherTaxes(base, TAXES, { income, taxAt }),
+        "Surcharge",
+      );
+
+      // The 25% tier's tax at 5 crore, plus the one rupee that crossed it, less the tax now.
+      const limited = taxAt(50_000_000) * 1.25 + 1 - base;
+      expect(surcharge?.taxPercent).toBe(37);
+      expect(surcharge?.applicableTax).toBeCloseTo(limited, 6);
+      expect(surcharge?.applicableTax).toBeLessThan(0.37 * base);
+    });
+
+    it("adds no surcharge when no income is given", () => {
+      const rows = calculateOtherTaxes(100_000, TAXES);
+
+      expect(rows).toEqual([
+        { name: "Cess", taxPercent: 4, applicableTax: 4_000 },
+      ]);
+    });
   });
 
   it("leaves an unknown tax type out", () => {
-    expect(calculateOtherTaxes(100_000, [{ name: "Flat fee", type: "fixed", value: 500 }])).toEqual(
-      []
-    );
+    expect(
+      calculateOtherTaxes(100_000, [
+        { name: "Flat fee", type: "fixed", value: 500 },
+      ]),
+    ).toEqual([]);
   });
 });
 
@@ -132,7 +265,7 @@ describe("getTotalTaxFromOtherTaxes", () => {
       getTotalTaxFromOtherTaxes([
         { name: "Cess", taxPercent: 4, applicableTax: 4_000 },
         { name: "Surcharge", taxPercent: 10, applicableTax: 10_000 },
-      ])
+      ]),
     ).toBe(14_000);
     expect(getTotalTaxFromOtherTaxes([])).toBe(0);
   });
@@ -149,12 +282,15 @@ const budget = (overrides: Partial<Budget> = {}): Budget => ({
   rebate: { amount: 0, type: "up to" },
   standardDeduction: { amount: 75_000, type: "salaried" },
   taxes: [],
-  slabs: SLABS.map((slab) => ({ ...slab, taxInPercent: slab.taxInPercent === 10 ? 5 : slab.taxInPercent })),
+  slabs: SLABS.map((slab) => ({
+    ...slab,
+    taxInPercent: slab.taxInPercent === 10 ? 5 : slab.taxInPercent,
+  })),
   ...overrides,
 });
 
 const scenario = (
-  overrides: Partial<SavedIncomeTaxCalculation> = {}
+  overrides: Partial<SavedIncomeTaxCalculation> = {},
 ): SavedIncomeTaxCalculation => ({
   id: "scenario-1",
   name: "FY25-26 salaried",
@@ -185,8 +321,14 @@ describe("two regimes against genuinely different slabs", () => {
   });
 
   it("quotes each scenario against its own regime's bands", () => {
-    const oldTax = projectIncomeTaxScenario(scenario({ regime: "OLD" }), [oldBudget, newBudget]);
-    const newTax = projectIncomeTaxScenario(scenario({ regime: "NEW" }), [oldBudget, newBudget]);
+    const oldTax = projectIncomeTaxScenario(scenario({ regime: "OLD" }), [
+      oldBudget,
+      newBudget,
+    ]);
+    const newTax = projectIncomeTaxScenario(scenario({ regime: "NEW" }), [
+      oldBudget,
+      newBudget,
+    ]);
 
     // Both get the same Rs 75,000 deduction from the same Rs 15,00,000 income. Old bands give
     // Rs 1,10,000; the wider nil band and lower middle rates of the new regime give Rs 93,750.
@@ -196,7 +338,9 @@ describe("two regimes against genuinely different slabs", () => {
   });
 
   it("does not claim an answer when only the other regime's budget is configured", () => {
-    expect(projectIncomeTaxScenario(scenario({ regime: "NEW" }), [oldBudget])).toBeNull();
+    expect(
+      projectIncomeTaxScenario(scenario({ regime: "NEW" }), [oldBudget]),
+    ).toBeNull();
   });
 });
 
@@ -220,33 +364,48 @@ describe("the marginal-relief boundary", () => {
 
   it("rebates the whole liability at the rebate ceiling", () => {
     // Rs 15,000 in the 5% band plus Rs 10,000 in the 10% band, all rebated at Rs 7,00,000.
-    expect(projectIncomeTaxScenario(incomeAt(700_000), [reliefBudget])?.tax).toBe(0);
+    expect(
+      projectIncomeTaxScenario(incomeAt(700_000), [reliefBudget])?.tax,
+    ).toBe(0);
   });
 
   it("caps the tax at the income over the ceiling immediately above it", () => {
     // Slab tax is Rs 26,000 but only Rs 10,000 is over the ceiling, so relief is Rs 16,000.
-    const projection = projectIncomeTaxScenario(incomeAt(710_000), [reliefBudget]);
+    const projection = projectIncomeTaxScenario(incomeAt(710_000), [
+      reliefBudget,
+    ]);
 
     expect(projection?.tax).toBe(1_000_000);
   });
 
   it("gives no relief once the slab tax falls below the income over the ceiling", () => {
     // Rs 45,000 of slab tax against Rs 2,00,000 over the ceiling: the tax stands.
-    expect(projectIncomeTaxScenario(incomeAt(900_000), [reliefBudget])?.tax).toBe(4_500_000);
+    expect(
+      projectIncomeTaxScenario(incomeAt(900_000), [reliefBudget])?.tax,
+    ).toBe(4_500_000);
   });
 
   it("charges the full slab tax when relief is switched off", () => {
-    const withoutRelief = budget({ ...reliefBudget, applyMarginalRelief: false });
+    const withoutRelief = budget({
+      ...reliefBudget,
+      applyMarginalRelief: false,
+    });
 
-    expect(projectIncomeTaxScenario(incomeAt(710_000), [withoutRelief])?.tax).toBe(2_600_000);
+    expect(
+      projectIncomeTaxScenario(incomeAt(710_000), [withoutRelief])?.tax,
+    ).toBe(2_600_000);
   });
 
   it("treats additional income as part of the same taxable figure for relief", () => {
     const withSideIncome = incomeAt(700_000);
-    withSideIncome.additionalIncome = [{ source: "Freelance", amount: 1_000_000 }];
+    withSideIncome.additionalIncome = [
+      { source: "Freelance", amount: 1_000_000 },
+    ];
 
     // Rs 10,000 of side income pushes the combined taxable income past the ceiling; relief can
     // only bring the tax back down to that Rs 10,000, not to zero.
-    expect(projectIncomeTaxScenario(withSideIncome, [reliefBudget])?.tax).toBe(1_000_000);
+    expect(projectIncomeTaxScenario(withSideIncome, [reliefBudget])?.tax).toBe(
+      1_000_000,
+    );
   });
 });

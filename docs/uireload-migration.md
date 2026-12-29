@@ -1,6 +1,6 @@
 # uireload in MoneyReload
 
-The move from MUI to `uireload` is finished (December 2026, now on 0.10.0): MUI, emotion, framer-motion and
+The move from MUI to `uireload` is finished (December 2026, now on 0.11.0): MUI, emotion, framer-motion and
 Recharts are gone. The
 look, the theme and the behaviour stay MoneyReload's own. Where uireload has a fitting component it is used, also
 when it looks a little different. Which component to pick is in `node_modules/uireload/dist/docs/llms.txt`.

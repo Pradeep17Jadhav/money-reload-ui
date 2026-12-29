@@ -135,7 +135,7 @@ const getLoanAmountScaleHKD = (value: number) => {
   if (value <= 80) return value * 25000; // 25k steps up to ₹20 lakh
   if (value <= 100) return 2000000 + (value - 80) * 50000; // 50k steps up to 30 lakh
   if (value <= 170) return 3000000 + (value - 100) * 100000; // 1L steps up to 1 Cr
-  if (value <= 190) return 10000000 + (value - 130) * 500000; // 5L steps up to ₹2 Cr
+  if (value <= 190) return 10000000 + (value - 170) * 500000; // 5L steps up to ₹2 Cr
   return 20000000 + (value - 190) * 10000000; // ₹1 crore steps beyond
 };
 
@@ -163,7 +163,7 @@ const getLoanAmountInverseScaleINR = (value: number) => {
   return 144 + (value - 100000000) / 100000000;
 };
 
-const getLoanAmountScaleCNY = getLoanAmountInverseScaleINR;
+const getLoanAmountScaleCNY = getLoanAmountScaleINR;
 const getLoanAmountInverseScaleCNY = getLoanAmountInverseScaleINR;
 
 export const getLoanAmountInverseScaleByCurrency = (currency: Currency) => {
@@ -256,7 +256,7 @@ export const getMaxLoanAmountByCurrency = (currency: Currency) => {
 
 export const getLoanMax = (
   maxLoanAmount: number,
-  getLoanAmountScale: (value: number) => number
+  getLoanAmountScale: (value: number) => number,
 ) => {
   let value = 0;
   while (true) {

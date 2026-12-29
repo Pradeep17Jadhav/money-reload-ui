@@ -192,6 +192,37 @@ export const sipValue = ({
   return maturity + initialMaturity;
 };
 
+/**
+ * Everything a SIP has paid in: the instalments, rising at each anniversary by the step-up, plus
+ * any amount already held. Matches the instalment schedule `sipValue` compounds.
+ */
+export const sipInvested = ({
+  monthlyAmount,
+  initialAmount = 0,
+  tenure,
+  stepUpPercent = 0,
+}: Omit<SipInput, "rate">): number => {
+  const totalMonths = monthsIn(tenure);
+  if (stepUpPercent <= 0) {
+    return Math.round(initialAmount + monthlyAmount * totalMonths);
+  }
+
+  const wholeMonths = Math.floor(totalMonths);
+  let current = monthlyAmount;
+  let invested = 0;
+
+  for (let month = 1; month <= wholeMonths; month += 1) {
+    invested += current;
+    if (month % 12 === 0) {
+      current *= 1 + stepUpPercent / 100;
+    }
+  }
+  // A part month, if the tenure has days in it, is paid at the instalment then in force.
+  invested += current * (totalMonths - wholeMonths);
+
+  return Math.round(initialAmount + invested);
+};
+
 /** Everything deposited, for any of the above. What the return is measured against. */
 export const totalInvested = (input: {
   monthlyAmount: number;

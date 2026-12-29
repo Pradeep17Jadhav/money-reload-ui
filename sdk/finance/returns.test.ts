@@ -3,6 +3,7 @@ import {
   lumpsumValue,
   monthsIn,
   recurringDepositValue,
+  sipInvested,
   sipValue,
   summariseReturns,
 } from "@/sdk/finance/returns";
@@ -242,5 +243,30 @@ describe("summarising a return", () => {
     // Dividing would give NaN into a table cell, which reads as a broken page rather than as
     // an honest "there is nothing here yet".
     expect(summariseReturns(0, 0).timesMultiplied).toBe(0);
+  });
+});
+
+describe("sipInvested", () => {
+  const twoYears = { years: 2, months: 0, days: 0 };
+
+  it("is the instalment times the months when there is no step-up", () => {
+    expect(sipInvested({ monthlyAmount: 1000, tenure: twoYears })).toBe(24000);
+  });
+
+  it("raises the instalment at each anniversary, so 10% a year pays 25,200 over two years", () => {
+    expect(
+      sipInvested({ monthlyAmount: 1000, tenure: twoYears, stepUpPercent: 10 }),
+    ).toBe(25200);
+  });
+
+  it("adds an amount already held, and agrees with what sipValue compounds", () => {
+    expect(
+      sipInvested({
+        monthlyAmount: 1000,
+        initialAmount: 5000,
+        tenure: twoYears,
+        stepUpPercent: 10,
+      }),
+    ).toBe(30200);
   });
 });

@@ -8,6 +8,11 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 - Credit card payoff: a payment too small to clear the balance within 50 years now says so. Before, it said the payment did not cover the interest, which was wrong when it did.
 - Loan eligibility has a chart of how much you could borrow over 5 to 30 years, at the same EMI budget and rate.
 - Prepay or invest has a chart of net worth by year for each path: what it holds, less the loan still owed. Its last point is the comparison shown above.
+- Loan calculators in Chinese yuan and Hong Kong dollars: the amount slider now moves through the right amounts. Before, the yuan slider used the inverse steps, and the Hong Kong slider jumped by about ₹2 crore after ₹1 crore.
+- Income tax calculator: the surcharge on income above ₹50 lakh is now charged, which it was not before. The new regime's surcharge is capped at 25%, and just above each threshold it is limited to the income that crossed it. Cess is charged on the tax plus the surcharge.
+- Income tax calculator: the budget for FY 2026-27 (AY 2027-28) is the default. Its slabs are the same as FY 2025-26, which stays available for calculations saved against it.
+- Income tax calculator: each tax band now holds the full rupees it is written for. Before, one rupee at each band edge was taxed at the next band's rate, which moved the bill by a few paise.
+- SIP calculator: with the annual step-up on, "Total Investment", the profit and the times-multiplied figure now count the rising instalments. Before, they counted the first instalment for every month, which overstated the profit.
 - Rent vs buy says in which year buying first comes out ahead, or that it does not within the period.
 - The gratuity calculator has a chart of the gratuity for 5 to 30 years of service, at the same salary and rule.
 - The retirement calculator has a chart of your savings and new SIPs, year by year, against the corpus you need. Its last point is the corpus the calculator quotes.

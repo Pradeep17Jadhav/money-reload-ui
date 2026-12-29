@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   calculateOtherTaxes,
   getTotalTaxFromOtherTaxes,
+  NEW_REGIME_MAX_SURCHARGE_PERCENT,
 } from "@/components/IncomeTax/helpers";
 import { splitTaxAcrossSlabs } from "@/components/IncomeTax/helpers/slabSplit";
 import { convertPriceToInt, isInputStringAValidNumber } from "@/helpers/price";
@@ -10,7 +11,7 @@ import { MAX_INCOME } from "@/constants/calculator";
 
 export const useIncomeTax = (budget: Budget, additionalIncomeTotal = 0) => {
   const [resultsReady, setResultsReady] = useState(false);
-  const { standardDeduction, slabs, rebate, taxes } = budget;
+  const { standardDeduction, slabs, rebate, taxes, regime } = budget;
   const { applyMarginalRelief } = budget;
   const [isValidForm, setIsValidForm] = useState(false);
   const [income, setIncome] = useState(0);
@@ -84,7 +85,13 @@ export const useIncomeTax = (budget: Budget, additionalIncomeTotal = 0) => {
 
       const taxBeforeOtherTaxes =
         applicableTax - applicableRebate - marginalRelief;
-      const otherTaxes = calculateOtherTaxes(taxBeforeOtherTaxes, taxes);
+      // The surcharge is read against the total income, and capped for the new regime only.
+      const otherTaxes = calculateOtherTaxes(taxBeforeOtherTaxes, taxes, {
+        income: taxableIncome,
+        taxAt: (value) => splitTaxAcrossSlabs(slabs, value, 0).mainTax,
+        maxSurchargePercent:
+          regime === "New" ? NEW_REGIME_MAX_SURCHARGE_PERCENT : undefined,
+      });
       const otherTaxesSum = getTotalTaxFromOtherTaxes(otherTaxes);
       setOtherTaxes(otherTaxes);
       setTotalIncomeTax(taxBeforeOtherTaxes + otherTaxesSum);
@@ -93,6 +100,7 @@ export const useIncomeTax = (budget: Budget, additionalIncomeTotal = 0) => {
     [
       additionalIncomeTotal,
       applyMarginalRelief,
+      regime,
       rebate.amount,
       slabs,
       standardDeduction.amount,

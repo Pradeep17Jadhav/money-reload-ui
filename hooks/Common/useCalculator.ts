@@ -26,6 +26,7 @@ import {
   lumpsumValue,
   monthsIn,
   recurringDepositValue,
+  sipInvested,
   sipValue,
 } from "@/sdk/finance/returns";
 
@@ -57,15 +58,32 @@ export const useCalculator = ({ calculatorType }: Props) => {
     if (!investment) {
       return;
     }
+    const stepUp = parseFloat(stepUpPercentage);
+    // A SIP's instalments rise with the step-up, so what it pays in is not amount x months.
     // The month conversion is the shared one, so a three-year tenure plus a fortnight is the
     // same length of time here as it is in `/investments`.
-    let totalInvested = investment * monthsIn(tenure);
-    totalInvested += haveInitialInvestment ? initialInvestment : 0;
+    const totalInvested =
+      calculatorType === CalculatorType.SIP
+        ? sipInvested({
+            monthlyAmount: investment,
+            initialAmount: haveInitialInvestment ? initialInvestment : 0,
+            tenure,
+            stepUpPercent: haveStepUp && stepUp > 0 ? stepUp : 0,
+          })
+        : investment * monthsIn(tenure) +
+          (haveInitialInvestment ? initialInvestment : 0);
     setTotalInvestment(totalInvested);
-  }, [haveInitialInvestment, initialInvestment, investment, tenure]);
+  }, [
+    calculatorType,
+    haveInitialInvestment,
+    haveStepUp,
+    initialInvestment,
+    investment,
+    stepUpPercentage,
+    tenure,
+  ]);
 
   const calculateSIP = useCallback(() => {
-    const totalMonths = monthsIn(tenure);
     const stepUp = parseFloat(stepUpPercentage);
 
     // Delegated, so this screen and the investments list cannot quote different SIP figures.
@@ -79,9 +97,12 @@ export const useCalculator = ({ calculatorType }: Props) => {
 
     // The opening amount only counts while its checkbox is ticked — the maturity above already
     // leaves it out otherwise, so counting it here would report a loss that does not exist.
-    const totalInvested =
-      (haveInitialInvestment ? initialInvestment : 0) +
-      investment * totalMonths;
+    const totalInvested = sipInvested({
+      monthlyAmount: investment,
+      initialAmount: haveInitialInvestment ? initialInvestment : 0,
+      tenure,
+      stepUpPercent: haveStepUp && stepUp > 0 ? stepUp : 0,
+    });
     const updatedProfit = combinedMaturityValue - totalInvested;
 
     calculateTotalInvestment();
