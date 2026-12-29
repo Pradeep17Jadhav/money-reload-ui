@@ -72,4 +72,22 @@ describe("CalculatorsPage component", () => {
       screen.getByRole("link", { name: /PPF Calculator/ }),
     ).toHaveAttribute("href", "/ppf-calculator");
   });
+
+  it("still lists the built-in calculators when the remote config cannot be loaded", async () => {
+    mockGetConfig.mockRejectedValue(new Error("Failed to load config"));
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    render(await CalculatorsPage());
+
+    expect(
+      screen.getByRole("heading", { name: /our finance calculators/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /PPF Calculator/ }),
+    ).toHaveAttribute("href", "/ppf-calculator");
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
 });

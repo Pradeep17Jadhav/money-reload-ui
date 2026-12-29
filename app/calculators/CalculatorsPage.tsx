@@ -6,7 +6,17 @@ import CalculatorsHub from "./CalculatorsHub";
 import styles from "./CalculatorsPage.module.css";
 
 const CalculatorsPage = async () => {
-  const config: Config = await getConfig();
+  // The remote config only supplies tile labels and copy. The hub lists every built-in
+  // calculator without it, so a failed fetch must not fail the static build of /calculators.
+  let config: Partial<Config> = {};
+  try {
+    config = await getConfig();
+  } catch (error) {
+    console.error(
+      "Calculators: remote config unavailable, using built-in calculator list.",
+      error,
+    );
+  }
   const { homePage } = config;
   const configTiles = (homePage?.calculatorTiles || []).map((tile) => ({
     path: tile.path,
