@@ -2,6 +2,11 @@
 
 What changed on the MoneyReload website, newest first. Each push to `main` goes live, so entries are grouped by date.
 
+## 2026-12-29
+
+- A credit card bill of zero is marked as paid automatically, when it is added or edited. Nothing else is asked for, and it has no payment source.
+- Changing a zero bill to an amount above zero marks it as not paid again, and its payment details are cleared.
+
 ## 2026-12-28
 
 - Each mutual fund's page has a NAV history chart, with 30D, 6M, 1Y and All ranges. Days with no NAV are left out of the line. A fund with a single stored NAV shows its latest NAV instead of a chart.

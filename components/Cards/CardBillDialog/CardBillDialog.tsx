@@ -101,10 +101,12 @@ const CardBillDialog = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  // A zero bill offers no new payment: the three payments are disabled and "No payment required"
-  // stands for unpaid. A payment already chosen (such as Mark as paid) is kept.
+  // A bill of zero is paid by its amount alone, so it is always paid in full and never asks for
+  // a payment date or source. The stored choice only applies to a bill that is not zero.
   const noPaymentDue = validateMoneyInput(amount, { allowZero: true }).paise === 0;
-  const isPaid = paymentType !== NOT_PAID;
+  const effectivePaymentType = noPaymentDue ? CardBillPaymentType.FULL_BILL : paymentType;
+  const isPaid = effectivePaymentType !== NOT_PAID;
+  const showPaymentFields = isPaid && !isSettled && !noPaymentDue;
 
   // Reopened, or opened on a different bill, so it must not carry the last one's answers.
   useEffect(() => {
@@ -187,12 +189,12 @@ const CardBillDialog = ({
       nextErrors.minimumDue = minimum.error;
     } else if (minimum?.paise && paise && minimum.paise > paise) {
       nextErrors.minimumDue = "This cannot be more than the bill amount.";
-    } else if (!minimum && paymentType === CardBillPaymentType.MINIMUM_DUE) {
+    } else if (!minimum && effectivePaymentType === CardBillPaymentType.MINIMUM_DUE) {
       nextErrors.minimumDue = "Enter the minimum amount due you paid.";
     }
 
     const outstanding =
-      paymentType === CardBillPaymentType.TOTAL_OUTSTANDING
+      effectivePaymentType === CardBillPaymentType.TOTAL_OUTSTANDING
         ? validateMoneyInput(totalOutstanding)
         : null;
 
@@ -202,7 +204,7 @@ const CardBillDialog = ({
       nextErrors.totalOutstanding = "This cannot be less than the bill amount.";
     }
 
-    if (isPaid && !isSettled) {
+    if (showPaymentFields) {
       if (!DATE_PATTERN.test(paymentDate)) {
         nextErrors.paymentDate = "Choose the date it was paid.";
       }
@@ -226,6 +228,8 @@ const CardBillDialog = ({
      * `generationDate`, `dueDate` and `expenseId` are absent on purpose: the first two are
      * derived from the card by the API, and the third is server-owned. Sending any of them would
      * be rejected. A settled bill sends no payment either, or it would become its own payment.
+     * A zero bill is sent as paid in full, dated today unless an earlier date is already stored,
+     * with no source, bank or UPI app.
      */
     const payload: Record<string, unknown> = {
       month,
@@ -234,12 +238,12 @@ const CardBillDialog = ({
       ...(isSettled
         ? {}
         : {
-            paymentType: isPaid ? paymentType : null,
+            paymentType: isPaid ? effectivePaymentType : null,
             totalOutstanding: outstanding?.paise ?? null,
-            paymentDate: isPaid ? paymentDate : null,
-            paymentSource: isPaid ? paymentSource : null,
-            bankId: isPaid && takesBank ? bankId || null : null,
-            upiApp: isPaid && paymentSource === "upi" ? upiApp || null : null,
+            paymentDate: isPaid ? paymentDate || todayAsDateOnly() : null,
+            paymentSource: showPaymentFields ? paymentSource : null,
+            bankId: showPaymentFields && takesBank ? bankId || null : null,
+            upiApp: showPaymentFields && paymentSource === "upi" ? upiApp || null : null,
           }),
       notes: notes.trim() ? notes.trim() : null,
     };
@@ -265,6 +269,7 @@ const CardBillDialog = ({
     authorisedRequest,
     bill,
     card,
+    effectivePaymentType,
     isEditing,
     isPaid,
     isSettled,
@@ -275,7 +280,7 @@ const CardBillDialog = ({
     onSaved,
     paymentDate,
     paymentSource,
-    paymentType,
+    showPaymentFields,
     takesBank,
     totalOutstanding,
     upiApp,
@@ -289,29 +294,25 @@ const CardBillDialog = ({
       return paise ? formatPaise(paise) : undefined;
     };
 
-    // With a zero bill the only choice left is "no payment required"; the three payments are off.
     return [
-      { value: NOT_PAID, label: noPaymentDue ? "No payment required" : "Not paid yet" },
+      { value: NOT_PAID, label: "Not paid yet" },
       {
         value: CardBillPaymentType.MINIMUM_DUE,
         label: "Minimum amount",
         description: amountHint(minimumDue),
-        disabled: noPaymentDue,
       },
       {
         value: CardBillPaymentType.FULL_BILL,
         label: "Full bill amount",
         description: amountHint(amount),
-        disabled: noPaymentDue,
       },
       {
         value: CardBillPaymentType.TOTAL_OUTSTANDING,
         label: "Total outstanding",
         description: amountHint(totalOutstanding),
-        disabled: noPaymentDue,
       },
     ];
-  }, [amount, minimumDue, noPaymentDue, totalOutstanding]);
+  }, [amount, minimumDue, totalOutstanding]);
 
   return (
     <AppDialog
@@ -367,7 +368,21 @@ const CardBillDialog = ({
               label="Bill amount"
               value={amount}
               onChange={(event) => {
-                setAmount(event.target.value);
+                const next = event.target.value;
+
+                // Going from zero to a real amount makes the bill unpaid again, so the payment
+                // a zero bill was given is not carried over. Typing within a non-zero amount
+                // keeps the user's choice.
+                if (noPaymentDue && (validateMoneyInput(next, { allowZero: true }).paise ?? 0) > 0) {
+                  setPaymentType(NOT_PAID);
+                  setPaymentDate("");
+                  setPaymentSource("");
+                  setUpiApp("");
+                  setBankId("");
+                  setTotalOutstanding("");
+                }
+
+                setAmount(next);
                 clearError("amount");
               }}
               error={!!errors.amount}
@@ -404,6 +419,10 @@ const CardBillDialog = ({
                 Paid together with a later bill, on {formatDateOnly(bill?.paymentDate)}. Edit that
                 bill to change the payment.
               </p>
+            ) : noPaymentDue ? (
+              <p className={formStyles.wide} data-testid="card-bill-zero">
+                Nothing to pay. A bill of zero is marked as paid automatically.
+              </p>
             ) : (
               <div className={formStyles.wide}>
                 <RadioGroup
@@ -418,7 +437,7 @@ const CardBillDialog = ({
               </div>
             )}
 
-            {isPaid && !isSettled ? (
+            {showPaymentFields ? (
               <>
                 {paymentType === CardBillPaymentType.TOTAL_OUTSTANDING ? (
                   <div className={formStyles.wide}>

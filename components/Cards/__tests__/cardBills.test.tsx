@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
+import CardBillDialog from "@/components/Cards/CardBillDialog/CardBillDialog";
 import CardsPage from "@/components/Cards/CardsPage/CardsPage";
 
 const card = (overrides: Record<string, unknown>) => ({
@@ -26,7 +27,7 @@ const sent: { path: string; body: Record<string, unknown> }[] = [];
 
 const authorisedRequest = jest.fn(
   async (path: string, options?: { method?: string; body?: Record<string, unknown> }) => {
-    if (options?.method === "POST") {
+    if (options?.method && options.method !== "GET") {
       sent.push({ path, body: options.body ?? {} });
       return { bill: {} };
     }
@@ -64,6 +65,35 @@ const openForm = async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Bills for Axis Ace" }));
   fireEvent.click(await screen.findByTestId("card-bills-add"));
   await screen.findByTestId("card-bill-dialog");
+};
+
+// A bill already paid at zero, as the server stores it: paid in full, dated, with no source.
+const zeroPaidBill = {
+  id: "bill-zero",
+  cardId: "card-1",
+  month: "2026-12",
+  amount: 0,
+  minimumDue: null,
+  paymentType: "full_bill",
+  totalOutstanding: null,
+  paymentDate: "2026-12-10",
+  paymentSource: null,
+  bankId: null,
+  upiApp: null,
+  notes: null,
+  settledByBillId: null,
+};
+
+const renderBillDialog = (bill: typeof zeroPaidBill) => {
+  render(
+    <CardBillDialog
+      open
+      card={card({}) as never}
+      bill={bill as never}
+      onClose={jest.fn()}
+      onSaved={jest.fn()}
+    />,
+  );
 };
 
 beforeEach(() => {
@@ -125,27 +155,53 @@ describe("card bills", () => {
     expect(sent).toHaveLength(0);
   });
 
-  it("says no payment is required for a zero bill, and disables the three payments", async () => {
+  it("saves a new zero bill as paid in full, with no source and no payment choice", async () => {
     await openForm();
+    fireEvent.change(input("card-bill-amount"), { target: { value: "0" } });
     const dialog = within(screen.getByTestId("card-bill-dialog"));
-    fireEvent.change(input("card-bill-amount"), { target: { value: "0" } });
 
-    expect(dialog.getByRole("radio", { name: /no payment required/i })).toBeEnabled();
-    expect(dialog.queryByRole("radio", { name: /not paid yet/i })).toBeNull();
-    expect(dialog.getByRole("radio", { name: /minimum amount/i })).toBeDisabled();
-    expect(dialog.getByRole("radio", { name: /full bill amount/i })).toBeDisabled();
-    expect(dialog.getByRole("radio", { name: /total outstanding/i })).toBeDisabled();
-  });
-
-  it("saves a zero bill as unpaid, with no payment date or source", async () => {
-    await openForm();
-    fireEvent.change(input("card-bill-amount"), { target: { value: "0" } });
+    expect(dialog.getByTestId("card-bill-zero")).toBeInTheDocument();
+    expect(dialog.queryByRole("radio")).toBeNull();
     expect(screen.queryByTestId("card-bill-payment-source")).toBeNull();
     fireEvent.click(screen.getByTestId("card-bill-save"));
 
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0].body).toMatchObject({
       amount: 0,
+      paymentType: "full_bill",
+      paymentDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      paymentSource: null,
+      bankId: null,
+      upiApp: null,
+    });
+  });
+
+  it("saves an edited zero bill as paid, keeping the date it already has", async () => {
+    renderBillDialog(zeroPaidBill);
+    fireEvent.click(screen.getByTestId("card-bill-save"));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].path).toBe("/cards/card-1/bills/bill-zero");
+    expect(sent[0].body).toMatchObject({
+      amount: 0,
+      paymentType: "full_bill",
+      paymentDate: "2026-12-10",
+      paymentSource: null,
+    });
+  });
+
+  it("saves a bill changed from zero to a real amount as not paid", async () => {
+    renderBillDialog(zeroPaidBill);
+    fireEvent.change(input("card-bill-amount"), { target: { value: "500" } });
+    const dialog = within(screen.getByTestId("card-bill-dialog"));
+
+    expect(dialog.queryByTestId("card-bill-zero")).toBeNull();
+    expect(dialog.getByRole("radio", { name: /not paid yet/i })).toBeChecked();
+    fireEvent.click(screen.getByTestId("card-bill-save"));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].body).toMatchObject({
+      amount: 50_000,
       paymentType: null,
       paymentDate: null,
       paymentSource: null,
