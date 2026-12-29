@@ -34,6 +34,7 @@ import {
   buildCalculationPayload,
   toCalculationDraft,
 } from "../helpers/calculationPayload";
+import { dropRedundantChanges } from "../helpers/redundantChanges";
 import {
   createCalculation,
   updateCalculation,
@@ -160,9 +161,7 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
     timesPaidActual,
     hasManualChanges,
     overrides,
-    applyMonthChange,
     applyMonthChanges,
-    clearMonthChange,
   } = useLoanAmortisation(
     loanAmount,
     effectiveRoi,
@@ -275,7 +274,9 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
    */
   const persistMonthChanges = useCallback(
     async (nextOverrides: AmortisationOverrides) => {
-      if (!activeCalculation) {
+      // A scenario with no id was not saved: a loan recorded by hand opens this way. Its edits
+      // stay on screen, and nothing is written back to a calculation that does not exist.
+      if (!activeCalculation || activeCalculation.id === "") {
         return;
       }
 
@@ -316,32 +317,73 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
     [activeCalculation, authorisedRequest, refetchCalculations],
   );
 
-  const handleApplyMonthChange = useCallback(
-    (monthIndex: number, change: MonthOverride) => {
-      applyMonthChange(monthIndex, change);
+  /*
+   * The loan the month changes belong to, fingerprinted the way the hook fingerprints it, so
+   * a cleaned set of changes can be installed without the hook dropping it as stale.
+   */
+  const monthChangesSignature = useMemo(
+    () =>
+      getLoanSignature({
+        loanAmount,
+        roi: effectiveRoi,
+        tenure: effectiveTenure,
+        prepaymentsByMonth,
+      }),
+    [effectiveRoi, effectiveTenure, loanAmount, prepaymentsByMonth],
+  );
+
+  /**
+   * Installs a new set of month changes, on screen and in the saved scenario.
+   *
+   * An EMI or rate change that repeats the value already in force is dropped first, so the saved
+   * loan never keeps an edit that changes nothing. The EMI is compared with the one the saved terms
+   * produce, not the one on screen: a reload starts from those terms, so a solved loan's pinned
+   * first-month EMI is kept. Prepayments and disbursements are one-off and always kept.
+   */
+  const commitMonthChanges = useCallback(
+    (next: AmortisationOverrides) => {
+      const cleaned = dropRedundantChanges(next, {
+        baseRate: parseFloat(effectiveRoi) || 0,
+        baseEmi: calculateEmi(
+          loanAmount,
+          parseFloat(effectiveRoi) || 0,
+          joinMonths(effectiveTenure),
+        ),
+      });
+
+      applyMonthChanges(cleaned, monthChangesSignature);
 
       if (activeCalculation) {
-        // Merged, as on screen: a change to one field keeps the others of that month.
-        void persistMonthChanges({
-          ...overrides,
-          [monthIndex]: { ...overrides[monthIndex], ...change },
-        });
+        void persistMonthChanges(cleaned);
       }
     },
-    [activeCalculation, applyMonthChange, overrides, persistMonthChanges],
+    [
+      activeCalculation,
+      applyMonthChanges,
+      effectiveRoi,
+      effectiveTenure,
+      loanAmount,
+      monthChangesSignature,
+      persistMonthChanges,
+    ],
+  );
+
+  const handleApplyMonthChange = useCallback(
+    (monthIndex: number, change: MonthOverride) => {
+      // Merged, as on screen: a change to one field keeps the others of that month.
+      const merged: MonthOverride = { ...overrides[monthIndex], ...change };
+      commitMonthChanges({ ...overrides, [monthIndex]: merged });
+    },
+    [commitMonthChanges, overrides],
   );
 
   const handleResetMonthChange = useCallback(
     (monthIndex: number) => {
-      clearMonthChange(monthIndex);
-
-      if (activeCalculation) {
-        const next = { ...overrides };
-        delete next[monthIndex];
-        void persistMonthChanges(next);
-      }
+      const next = { ...overrides };
+      delete next[monthIndex];
+      commitMonthChanges(next);
     },
-    [activeCalculation, clearMonthChange, overrides, persistMonthChanges],
+    [commitMonthChanges, overrides],
   );
 
   const handleCalculateBtnClick = useCallback(
@@ -495,6 +537,14 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
   const useScheduleTotals =
     hasPrepayments || hasManualChanges || fixedEmi !== undefined;
 
+  /*
+   * A tenure of nothing has no schedule, and the form that says so is one render behind the
+   * schedule. Results are shown only when there is a schedule to show, so the summary never
+   * reads a month that is not there.
+   */
+  const hasSchedule =
+    joinMonths(effectiveTenure) > 0 && monthlyAmortisationData.length > 0;
+
   const summaryLoanProps = {
     hasPrepayments,
     hasManualChanges,
@@ -518,26 +568,13 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
           <Summary
             ref={resultRef}
             resultsReady={resultsReady}
-            isValidForm={isValidForm}
+            isValidForm={isValidForm && hasSchedule}
             loanAmount={loanAmount}
             roi={effectiveRoi}
             emi={emi}
             solveFor={solveFor}
             tenureMonths={monthlyAmortisationData.length}
             {...summaryLoanProps}
-            extraPanel={
-              isValidForm &&
-              resultsReady &&
-              yearlyAmortisationData.length > 1 && (
-                <Section
-                  title="Loan over time"
-                  subtitle="Principal and interest paid each year, and the balance left"
-                  autoHeight
-                >
-                  <LoanBalanceChart rows={yearlyAmortisationData} />
-                </Section>
-              )
-            }
           />
         }
       />
@@ -552,17 +589,30 @@ const CommonLoanCalculator = ({ loanCalculatorType, Summary }: Props) => {
         </p>
       )}
 
-      {isValidForm && resultsReady && (
-        <LoanAmortisation
-          hasPrepayments={hasPrepayments}
-          hasManualChanges={hasManualChanges}
-          amortisationDataYearly={yearlyAmortisationData}
-          amortisationDataMonthly={monthlyAmortisationData}
-          downloadAmortisation={downloadAmortisation}
-          overrides={overrides}
-          onApplyMonthChange={handleApplyMonthChange}
-          onResetMonthChange={handleResetMonthChange}
-        />
+      {isValidForm && hasSchedule && resultsReady && (
+        <div className={styles.schedule}>
+          {yearlyAmortisationData.length > 1 && (
+            <div className={styles.overTime}>
+              <Section
+                title="Loan over time"
+                subtitle="Principal and interest paid each year, and the balance left"
+                autoHeight
+              >
+                <LoanBalanceChart rows={yearlyAmortisationData} />
+              </Section>
+            </div>
+          )}
+          <LoanAmortisation
+            hasPrepayments={hasPrepayments}
+            hasManualChanges={hasManualChanges}
+            amortisationDataYearly={yearlyAmortisationData}
+            amortisationDataMonthly={monthlyAmortisationData}
+            downloadAmortisation={downloadAmortisation}
+            overrides={overrides}
+            onApplyMonthChange={handleApplyMonthChange}
+            onResetMonthChange={handleResetMonthChange}
+          />
+        </div>
       )}
 
       <SaveCalculationDialog

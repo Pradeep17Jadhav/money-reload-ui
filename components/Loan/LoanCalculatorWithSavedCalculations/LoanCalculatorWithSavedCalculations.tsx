@@ -1,13 +1,24 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import CommonLoanCalculator from "@/components/Common/LoanCalculator/CommonLoanCalculator/CommonLoanCalculator";
 import LoanCalculatorSummary from "@/components/Loan/LoanCalculatorSummary";
 import SavedCalculationsSelect from "@/components/Loan/SavedCalculationsSelect/SavedCalculationsSelect";
 import { PrepaymentsProvider } from "@/contexts/loan/prepaymentsContext";
 import { useSavedCalculationsProvider } from "@/contexts/loan/savedCalculationsContext";
+import { useAuth } from "@/contexts/authContext";
+import { replaceAddress } from "@/hooks/Common/useBackToClose";
+import { getAuthErrorCopy } from "@/helpers/apiErrors";
+import { scenarioForLoan } from "@/components/Loans/helpers/loanScenario";
+import { ApiError } from "@/services/apiClient";
+import type { Loan } from "@/types/FinanceTypes";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
 
 import styles from "./LoanCalculatorWithSavedCalculations.module.css";
+
+/** The query parameter that names a loan to open. Only its id: never the amounts. */
+const LOAN_PARAM = "loan";
+const CALCULATOR_PATH = "/loan-emi-calculator";
 
 /**
  * The dropdown and the calculator it drives, on one client boundary.
@@ -19,15 +30,94 @@ import styles from "./LoanCalculatorWithSavedCalculations.module.css";
  *
  * The subtitle and the dropdown share one row above the calculator, so the saved
  * scenarios read as part of the page heading rather than as a control inside the form.
+ *
+ * A loan opened from the Loans tab arrives as `?loan=<id>`. Its scenario is read and applied
+ * through the same path as a saved calculation picked from the dropdown, and the id is then
+ * taken out of the address, so a reload does not quietly put back the loan over edits made since.
+ * Reading a loan writes nothing: it is only ever a GET.
  */
 const LoanCalculatorWithSavedCalculations = ({
   subtitle,
 }: {
   subtitle: string;
 }) => {
+  const { isSignedIn, authorisedRequest } = useAuth();
   // Read here so the provider above is definitely mounted for this subtree; the value
   // itself belongs to the dropdown and the calculator, not to this shell.
-  useSavedCalculationsProvider();
+  const { applyCalculation } = useSavedCalculationsProvider();
+  /*
+   * The loan named in the address, read once. Only the browser has an address, but the value is
+   * not drawn until the effect below runs, so the server and the first client render agree.
+   */
+  const [requestedLoanId, setRequestedLoanId] = useState<string | null>(() => {
+    if (typeof window === "undefined") {
+      return null;
+    }
+
+    const id = new URLSearchParams(window.location.search).get(LOAN_PARAM);
+
+    return id && id.length > 0 ? id : null;
+  });
+  const [openedTitle, setOpenedTitle] = useState<string | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
+
+  // A loan can only be read by a signed-in visitor. Said as a message, not stored as state.
+  const awaitingSignIn = requestedLoanId !== null && !isSignedIn;
+
+  useEffect(() => {
+    if (requestedLoanId === null || !isSignedIn) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const run = async () => {
+      try {
+        // The single-loan read answers `{ loan }`, not the bare record; reading it as a bare record
+        // leaves every opened loan without its figures.
+        const { loan } = await authorisedRequest<{ loan: Loan }>(
+          `/loans/${encodeURIComponent(requestedLoanId)}`,
+        );
+        const scenario = await scenarioForLoan(authorisedRequest, loan);
+
+        if (cancelled) {
+          return;
+        }
+
+        if (scenario === null) {
+          setOpenError(
+            "The figures for this loan could not be read, so the calculator was left as it was.",
+          );
+          setRequestedLoanId(null);
+          return;
+        }
+
+        setOpenError(null);
+        setOpenedTitle(loan.title);
+        applyCalculation(scenario);
+        replaceAddress(CALCULATOR_PATH);
+        setRequestedLoanId(null);
+      } catch (thrown) {
+        if (cancelled) {
+          return;
+        }
+
+        setOpenedTitle(null);
+        setOpenError(
+          thrown instanceof ApiError && thrown.status === 404
+            ? "That loan could not be found. It may have been deleted."
+            : getAuthErrorCopy(thrown).banner,
+        );
+        setRequestedLoanId(null);
+      }
+    };
+
+    void run();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applyCalculation, authorisedRequest, isSignedIn, requestedLoanId]);
 
   return (
     <>
@@ -37,6 +127,18 @@ const LoanCalculatorWithSavedCalculations = ({
           <SavedCalculationsSelect />
         </div>
       </div>
+
+      {(awaitingSignIn || openError) && (
+        <p className={styles.openError} role="alert" data-testid="loan-open-error">
+          {awaitingSignIn ? "Sign in to open a saved loan in the calculator." : openError}
+        </p>
+      )}
+
+      {openedTitle && !openError && !awaitingSignIn && (
+        <p className={styles.openNotice} role="status" data-testid="loan-opened">
+          Filled in from your loan “{openedTitle}”.
+        </p>
+      )}
 
       <PrepaymentsProvider>
         <CommonLoanCalculator

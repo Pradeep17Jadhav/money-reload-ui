@@ -28,11 +28,23 @@ const getStartMonth = (loanData: LoanData) => {
   return `${month} ${year}`;
 };
 
+/**
+ * Optional extras for the document. Left out, the calculator's own PDF is produced unchanged.
+ *
+ * `details` are label and value rows added under the loan's figures, for what the table alone
+ * does not say: the rate and EMI changes of a loan imported from a calculation.
+ */
+export type AmortisationPdfOptions = {
+  fileName?: string;
+  details?: [string, string][];
+};
+
 export const generatePDF = async (
   amortisationData: AmortisationRow[],
   loanData: LoanData,
   tableFrequency: AmortisationTableFrequency,
-  formatAmount: (amount: number, decimals?: number) => string
+  formatAmount: (amount: number, decimals?: number) => string,
+  options: AmortisationPdfOptions = {}
 ) => {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -106,6 +118,7 @@ export const generatePDF = async (
           ],
         ]
       : []),
+    ...(options.details ?? []),
   ];
 
   autoTable(doc, {
@@ -189,7 +202,7 @@ export const generatePDF = async (
     );
     doc.text(`Page ${i} of ${totalPages}`, pageWidth - 40, pageHeight - 10);
   }
-  doc.save("loan_amortisation.pdf");
+  doc.save(options.fileName ?? "loan_amortisation.pdf");
 };
 
 const getRobotoFont = async () => {

@@ -3,7 +3,7 @@ import AddButton from "@/components/Common/AddButton/AddButton";
 import { IconButton, Pagination, Spinner } from "@/components/Elements";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordTable from "@/components/Records/RecordTable/RecordTable";
-import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
+import type { RowAction, TableColumn } from "@/components/Records/RecordTable/RecordTable";
 import RecordPhoneList from "@/components/Records/RecordPhoneList/RecordPhoneList";
 import type { PhoneRecord } from "@/components/Records/RecordPhoneList/RecordPhoneList";
 import RecordToolbar from "@/components/Records/RecordToolbar/RecordToolbar";
@@ -54,6 +54,13 @@ export type RecordsPageProps<TItem> = {
    * one kind of holding and another. Omitted for every other resource, so nothing moves.
    */
   tableHeader?: React.ReactNode;
+  /**
+   * Rendered between the summary tiles and the list, for what a screen says about the records as a
+   * whole: charts, a breakdown. Omitted for every other resource, so nothing moves.
+   */
+  insights?: React.ReactNode;
+  /** A row action beside edit and delete, for a screen with one (Loans: open in the calculator). */
+  rowAction?: RowAction<TItem>;
   /** Lists the records as rows on a phone, instead of the narrow table. Its details add the columns. */
   phoneRecord?: (item: TItem) => Omit<PhoneRecord, "details">;
   /**
@@ -107,6 +114,8 @@ const RecordsPage = <TItem,>({
   secondaryAction,
   onRowEdit,
   tableHeader,
+  insights,
+  rowAction,
   phoneRecord,
   phoneSheet = false,
   formPreview,
@@ -241,6 +250,7 @@ const RecordsPage = <TItem,>({
               getId={screen.getId}
               onEdit={editRow}
               onDelete={screen.askDelete}
+              rowAction={rowAction}
               emptyMessage={emptyMessage}
               caption={caption}
             />
@@ -316,6 +326,8 @@ const RecordsPage = <TItem,>({
               isLoading={isSummaryLoading}
               error={summaryError}
             />
+
+            {insights}
 
             <section className={styles.panel} aria-label={caption}>
               {toolbar}

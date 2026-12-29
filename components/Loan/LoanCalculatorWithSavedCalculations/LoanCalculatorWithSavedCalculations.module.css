@@ -23,6 +23,22 @@
     min-width: 0;
 }
 
+/* Said above the calculator when a loan was opened in it, or could not be. */
+.openNotice {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--surface-muted);
+    color: var(--foreground-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+}
+
+.openError {
+    composes: openNotice;
+    color: var(--danger, #b42318);
+}
+
 @media (max-width: 600px) {
     .subtitle {
         font-size: var(--text-base);

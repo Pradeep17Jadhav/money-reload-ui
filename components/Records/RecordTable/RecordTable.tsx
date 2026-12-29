@@ -28,12 +28,25 @@ export type TableColumn<TItem> = {
   render: (item: TItem) => React.ReactNode;
 };
 
+/**
+ * A row action a screen adds beside edit and delete, such as "open in the calculator".
+ * Shown only when the screen supplies one, so every other table is drawn as before.
+ */
+export type RowAction<TItem> = {
+  label: string;
+  icon: React.ReactNode;
+  onClick: (item: TItem) => void;
+  /** Names the row for a screen reader, after the label: the loan's title. */
+  describe: (item: TItem) => string;
+};
+
 type Props<TItem> = {
   columns: TableColumn<TItem>[];
   items: TItem[];
   getId: (item: TItem) => string;
   onEdit: (item: TItem) => void;
   onDelete: (item: TItem) => void;
+  rowAction?: RowAction<TItem>;
   emptyMessage: string;
   caption: string;
 };
@@ -90,6 +103,7 @@ const RecordTable = <TItem,>({
   getId,
   onEdit,
   onDelete,
+  rowAction,
   emptyMessage,
   caption,
 }: Props<TItem>) => {
@@ -116,6 +130,18 @@ const RecordTable = <TItem,>({
       cell: (item) => (
         <PhoneCell role="actions">
           <div className={styles.actions}>
+            {rowAction && (
+              <Tooltip label={rowAction.label}>
+                <IconButton
+                  className={styles.iconButton}
+                  size="sm"
+                  aria-label={`${rowAction.label}: ${rowAction.describe(item)}`}
+                  onClick={() => rowAction.onClick(item)}
+                >
+                  {rowAction.icon}
+                </IconButton>
+              </Tooltip>
+            )}
             <Tooltip label="Edit">
               <IconButton
                 className={styles.iconButton}

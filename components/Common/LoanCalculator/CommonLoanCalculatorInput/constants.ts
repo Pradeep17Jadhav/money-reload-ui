@@ -55,6 +55,7 @@ export const defaultLoanAmount = [
   { label: "2Cr", value: 20000000 },
 ];
 
-export const defaultLoanTenureYears: number[] = [0, 5, 10, 20, 30];
+/** Whole years only: a zero-year chip made a tenure of nothing, which has no schedule. */
+export const defaultLoanTenureYears: number[] = [3, 5, 10, 15, 20, 25, 30];
 export const defaultLoanTenureMonths: number[] = [0, 3, 6, 9];
-export const defaultLoanInterestRates: number[] = [6, 7, 8, 9, 10];
+export const defaultLoanInterestRates: number[] = [5, 6, 7, 8, 9, 10];

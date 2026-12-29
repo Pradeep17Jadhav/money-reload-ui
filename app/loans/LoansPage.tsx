@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import CalculatorOutlinedIcon from "uireload/icons/CalculatorOutlined";
 import { loanPreview } from "@/components/Records/recordPreviews";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import ImportLoanDialog from "@/components/Loans/ImportLoanDialog/ImportLoanDialog";
@@ -22,6 +24,14 @@ import {
 import BankLogo from "@/components/Cards/BankLogo";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
+import LoanInsights from "@/components/Loans/LoanInsights/LoanInsights";
+import { isImportedLoan } from "@/components/Loans/useImportedLoanFigures";
+import { scenarioFromLoan } from "@/components/Loans/helpers/loanScenario";
+import { downloadLoanAmortisation } from "@/components/Loans/helpers/loanPdf";
+import { useCurrency } from "@/contexts/currency";
+
+/** The calculator a loan opens in. The loan is named by its id in the query, and by nothing else. */
+const CALCULATOR_PATH = "/loan-emi-calculator";
 
 /** `endDate` must be strictly after `startDate`. Checked before the request. */
 const LOAN_RULES: CrossFieldRule[] = [
@@ -96,9 +106,43 @@ const LoansPage = () => {
    * request — resolving them per row would put a round trip between the user and the
    * figures they came to read.
    */
-  const { figuresFor, isResolving } = useImportedLoanFigures(
+  const { figuresFor, calculationFor, isResolving } = useImportedLoanFigures(
     collection.items,
     collection.reloadToken
+  );
+
+  const router = useRouter();
+  const { formatAmount } = useCurrency();
+
+  /*
+   * The scenario a loan's schedule is read from. An imported loan has only its saved calculation,
+   * so when that is unreadable it has nothing to print; a loan recorded by hand prints its terms.
+   */
+  const scenarioOf = useCallback(
+    (loan: Loan) => (isImportedLoan(loan) ? calculationFor(loan) : scenarioFromLoan(loan)),
+    [calculationFor]
+  );
+
+  const downloadPdf = useCallback(
+    async (loan: Loan) => {
+      const scenario = scenarioOf(loan);
+
+      if (scenario === null) {
+        throw new Error("This loan has no schedule to print.");
+      }
+
+      await downloadLoanAmortisation(scenario, loan.title, formatAmount);
+    },
+    [formatAmount, scenarioOf]
+  );
+
+  // Opens the loan in the loan calculator, which reads the loan itself. Only the id travels in the
+  // address: a principal or a rate in a URL would end up in history and in shared links.
+  const openInCalculator = useCallback(
+    (loan: Loan) => {
+      router.push(`${CALCULATOR_PATH}?loan=${encodeURIComponent(loan.id)}`);
+    },
+    [router]
   );
 
   // A second, unfiltered read: the tiles total every loan, not just the page on screen, and
@@ -150,6 +194,23 @@ const LoansPage = () => {
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
+        rowAction={{
+          label: "Open in calculator",
+          icon: <CalculatorOutlinedIcon size="1.25rem" />,
+          onClick: openInCalculator,
+          describe: (loan) => loan.title,
+        }}
+        insights={
+          <LoanInsights
+            loans={collection.items}
+            figuresFor={figuresFor}
+            calculationFor={calculationFor}
+            isResolving={isResolving}
+            onOpenCalculator={openInCalculator}
+            scenarioFor={scenarioOf}
+            onDownloadPdf={downloadPdf}
+          />
+        }
         formPreview={(values) => loanPreview(values, bankById.get(String(values.bankId))?.name)}
         hasFormExtraError={Object.keys(dues.errors).length > 0}
         formExtra={

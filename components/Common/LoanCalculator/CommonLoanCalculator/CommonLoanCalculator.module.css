@@ -4,6 +4,47 @@
     gap: var(--space-5);
 }
 
+/*
+ * The schedule (the loan-over-time chart and the amortisation table). Stacked below 1600px, so the
+ * table keeps its width on smaller desktops. From 1600px the chart sits in a column beside the
+ * table and stays in view while the table is read, as the inputs do: below the app bar, scrolling
+ * by itself if it is taller than the screen.
+ */
+.schedule {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.schedule > :not(.overTime) {
+    min-width: 0;
+}
+
+.overTime {
+    min-width: 0;
+}
+
+@media (min-width: 1600px) {
+    .schedule {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+        align-items: start;
+    }
+
+    .schedule > :not(.overTime) {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .overTime {
+        grid-column: 2;
+        grid-row: 1;
+        position: sticky;
+        top: calc(var(--appbar-height) + var(--space-4));
+        max-height: calc(100vh - var(--appbar-height) - var(--space-6));
+        overflow-y: auto;
+    }
+}
+
 .saveBanner {
     margin: 0;
     padding: 10px 14px;

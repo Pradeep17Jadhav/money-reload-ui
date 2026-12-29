@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useRouter } from "next/navigation";
 import LoansPage from "../LoansPage";
 import { listBanks, listLoans } from "@/services/finance/records";
+import type { Loan } from "@/types/FinanceTypes";
 
 const authorisedRequest = jest.fn();
 
@@ -46,5 +48,35 @@ describe("LoansPage", () => {
 
     expect(title).toHaveValue("Home loan");
     expect(screen.getByTestId("field-interestRate")).toHaveValue(8.5);
+  });
+
+  it("opens a loan in the calculator by its id, and puts nothing else in the address", async () => {
+    const loan = {
+      id: "loan-1",
+      title: "Home loan",
+      lender: "HDFC Bank",
+      loanType: "home",
+      principal: 5000000,
+      interestRate: 8.5,
+      interestType: "reducing_balance",
+      startDate: "2024-03-01",
+      endDate: "2044-03-01",
+      emiAmount: null,
+      emiDay: null,
+      tenureMonths: 240,
+      status: "active",
+      loanCalculationId: null,
+      createdAt: "2024-03-01T00:00:00.000Z",
+      updatedAt: "2024-03-01T00:00:00.000Z",
+    } as unknown as Loan;
+    jest.mocked(listLoans).mockResolvedValue(listOf([loan]) as never);
+
+    render(<LoansPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Open in calculator: Home loan" }));
+
+    const router = useRouter() as unknown as { push: jest.Mock };
+    expect(router.push).toHaveBeenCalledWith("/loan-emi-calculator?loan=loan-1");
+    expect(router.push.mock.calls[0]?.[0]).not.toMatch(/5000000|8\.5|2024-03/);
   });
 });

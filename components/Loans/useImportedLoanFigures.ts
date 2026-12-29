@@ -7,6 +7,7 @@ import { getCalculationsByIds } from "@/services/loan/calculations";
 import { projectLoanCalculation } from "@/components/Loans/helpers/loanProjection";
 import type { LoanProjection } from "@/components/Loans/helpers/loanProjection";
 import type { Loan } from "@/types/FinanceTypes";
+import type { SavedLoanCalculation } from "@/types/Loan/CalculationTypes";
 
 export type ImportedLoanFigures = {
   /**
@@ -18,6 +19,11 @@ export type ImportedLoanFigures = {
    * something every screen should have to know about.
    */
   figuresFor: (loan: Loan) => ResolvedLoan;
+  /**
+   * The saved calculation behind an imported loan, or `null` for a loan without one or whose
+   * calculation could not be read. What the change summary and the charts are drawn from.
+   */
+  calculationFor: (loan: Loan) => SavedLoanCalculation | null;
   /** True while the imported loans' calculations are still being read. */
   isResolving: boolean;
   /**
@@ -152,8 +158,20 @@ export const useImportedLoanFigures = (
         [projections]
     );
 
+    const calculationFor = useCallback(
+        (loan: Loan): SavedLoanCalculation | null => {
+            if (!isImportedLoan(loan) || calculations === null) {
+                return null;
+            }
+
+            return calculations[loan.loanCalculationId as string] ?? null;
+        },
+        [calculations]
+    );
+
     return {
         figuresFor,
+        calculationFor,
         isResolving,
         unresolved,
     };

@@ -4,6 +4,20 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-29
 
+- Calculators: an amount typed above a field's maximum now stops at that maximum. Before, the calculators accepted up to a hundred times the maximum.
+- Credit card payoff: a payment too small to clear the balance within 50 years now says so. Before, it said the payment did not cover the interest, which was wrong when it did.
+- Loan eligibility has a chart of how much you could borrow over 5 to 30 years, at the same EMI budget and rate.
+- Prepay or invest has a chart of net worth by year for each path: what it holds, less the loan still owed. Its last point is the comparison shown above.
+- Rent vs buy says in which year buying first comes out ahead, or that it does not within the period.
+- The gratuity calculator has a chart of the gratuity for 5 to 30 years of service, at the same salary and rule.
+- The retirement calculator has a chart of your savings and new SIPs, year by year, against the corpus you need. Its last point is the corpus the calculator quotes.
+- Loans (`/loans`) has an overview above the list: the balance still owed month by month, principal against interest, and the EMI of each loan, drawn from the saved calculations and the records on the page.
+- Each loan lists its changes from the original terms: rate changes, EMI changes, prepayments and any extra disbursement, with what they do to the interest and the last instalment. A loan with no change says so.
+- A loan can be opened in the loan calculator from the Loans list ("Open in calculator"). The calculator fills in the loan's terms, and an imported loan's rate changes, prepayments and EMI changes too. Opening a loan changes nothing on it.
+- Each loan on the Loans page has an "Amortisation PDF" button. The PDF follows the loan's rate changes, prepayments and EMI changes, and lists them under the loan's details.
+- The loan calculator's tenure choices are 3, 5, 10, 15, 20, 25 and 30 years; the 0-year choice that crashed the page is gone. The rate choices start at 5%, with a 5% shortcut added.
+- Editing a month's EMI or rate to the value already in force removes that change, so a month that only repeats the month before is not kept. Prepayments and additional disbursements are one-off and are always kept.
+- On a wide screen, the loan over time chart in the loan calculator stays at the top while the summary beside it is on screen.
 - A credit card bill of zero is marked as paid automatically, when it is added or edited. Nothing else is asked for, and it has no payment source.
 - Changing a zero bill to an amount above zero marks it as not paid again, and its payment details are cleared.
 

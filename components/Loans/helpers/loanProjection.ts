@@ -105,8 +105,11 @@ export const projectLoanCalculationMonth = (
   return summarise(built.schedule, built.draft, index);
 };
 
-/** Builds the schedule once, for the two readers above to share. */
-const buildSchedule = (calculation: SavedLoanCalculation) => {
+/**
+ * Builds the schedule once, for the readers above and for the loan insights to share.
+ * Null when the scenario has no tenure or no amount.
+ */
+export const buildSchedule = (calculation: SavedLoanCalculation) => {
   const draft = toCalculationDraft(calculation);
   const tenureMonths = draft.tenure.years * 12 + draft.tenure.months;
 
