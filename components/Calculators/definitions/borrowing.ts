@@ -3,6 +3,7 @@ import {
   creditCardPayoff,
   loanEligibility,
   prepayVsInvest,
+  prepayVsInvestSchedule,
   rentVsBuy,
 } from "@/sdk";
 import { num, needs, yearLabel } from "./shared";
@@ -84,6 +85,18 @@ export const loanEligibilityCalculator: CalculatorDefinition = {
           "Your existing EMIs already use the share of income lenders allow, so a new loan is unlikely.",
       };
     }
+    // The same income and rate, over the usual tenures: how the loan grows with time.
+    const tenures = [5, 10, 15, 20, 25, 30];
+    const rows = tenures.map((years) => ({
+      label: `${years} years`,
+      loan: loanEligibility({
+        monthlyIncome: num(values, "income"),
+        existingEmis: num(values, "emis"),
+        rate: num(values, "rate"),
+        years,
+        foirPercent: num(values, "foir"),
+      }).loanAmount,
+    }));
     return {
       headline: {
         label: "You could borrow up to",
@@ -105,6 +118,14 @@ export const loanEligibilityCalculator: CalculatorDefinition = {
           { label: "Loan amount", value: result.loanAmount },
           { label: "Interest", value: result.totalInterest },
         ],
+      },
+      chart: {
+        title: "Loan you can take, by tenure",
+        description:
+          "The same EMI budget and rate, over longer or shorter loans",
+        type: "bars",
+        series: [{ key: "loan", label: "Loan amount" }],
+        rows,
       },
       notice: {
         tone: "info",
@@ -187,6 +208,18 @@ export const prepayVsInvestCalculator: CalculatorDefinition = {
     });
     const verdict =
       result.better === "prepay" ? "Prepay the loan" : "Invest the money";
+    const netWorth = prepayVsInvestSchedule({
+      outstanding: num(values, "outstanding"),
+      loanRate: num(values, "loanRate"),
+      remainingYears: num(values, "years"),
+      lumpSum: num(values, "lumpSum"),
+      investReturn: num(values, "investReturn"),
+    });
+    const rows = netWorth.map((row) => ({
+      label: yearLabel(row.year),
+      prepay: row.prepay,
+      invest: row.invest,
+    }));
     return {
       headline: { label: "Better choice", value: verdict, format: "text" },
       stats: [
@@ -250,6 +283,17 @@ export const prepayVsInvestCalculator: CalculatorDefinition = {
           { label: "Invest path", value: result.investWealth },
         ],
       },
+      chart: {
+        title: "Net worth by year",
+        description:
+          "What each path holds, less the loan still owed. The last point is the comparison above.",
+        type: "lines",
+        series: [
+          { key: "prepay", label: "Prepay" },
+          { key: "invest", label: "Invest" },
+        ],
+        rows,
+      },
       notice: {
         tone: "info",
         text: "Ignores tax: home loan interest can be deductible under the old regime, and investment gains can be taxed. Prepaying is a guaranteed return; investing is not.",
@@ -305,9 +349,13 @@ export const creditCardPayoffCalculator: CalculatorDefinition = {
       monthlyPayment: num(values, "payment"),
     });
     if (result.months === null) {
+      // No totals means the payment never covers the monthly interest; totals with no month
+      // count means it only clears after the 50-year limit.
       return {
         error:
-          "This payment does not even cover the monthly interest, so the balance would never be cleared. Pay more each month.",
+          result.totalInterest === null
+            ? "This payment does not even cover the monthly interest, so the balance would never be cleared. Pay more each month."
+            : "At this payment the balance takes more than 50 years to clear. Pay more each month.",
       };
     }
     const rows = result.rows.map((row) => ({
@@ -481,6 +529,10 @@ export const rentVsBuyCalculator: CalculatorDefinition = {
       buyWealth: row.buyWealth,
       rentWealth: row.rentWealth,
     }));
+    // The first year in which buying holds more than renting, if it ever does in the period.
+    const crossover = result.rows.find(
+      (row) => row.buyWealth >= row.rentWealth,
+    );
     return {
       headline: {
         label: "Better choice",
@@ -518,6 +570,12 @@ export const rentVsBuyCalculator: CalculatorDefinition = {
               label: "Home value at the end",
               value: result.homeValue,
               format: "money",
+            },
+            {
+              label: "Buying first pulls ahead in",
+              value: crossover
+                ? yearLabel(crossover.year)
+                : "Not within the period",
             },
           ],
         },

@@ -4,9 +4,10 @@ import {
   gratuity,
   npsProjection,
   retirementPlan,
+  sipValue,
   GRATUITY_TAX_FREE_LIMIT,
 } from "@/sdk";
-import { bool, num, needs } from "./shared";
+import { bool, num, needs, yearLabel } from "./shared";
 
 export const retirement: CalculatorDefinition = {
   id: "retirement",
@@ -121,6 +122,25 @@ export const retirement: CalculatorDefinition = {
       postReturn: num(values, "postReturn"),
       currentSavings: num(values, "savings"),
     });
+    // Year by year, the savings and the new SIPs grow as the plan assumes, so the last
+    // point is the corpus the plan covers and the chart agrees with the headline figure.
+    const savings = num(values, "savings");
+    const years = Math.max(1, Math.ceil(plan.yearsToRetire));
+    const rows = Array.from({ length: years }, (_, index) => {
+      const year = index + 1;
+      const covered = sipValue({
+        monthlyAmount: plan.monthlySip,
+        initialAmount: savings,
+        rate: num(values, "preReturn"),
+        tenure: { years: Math.min(year, plan.yearsToRetire), months: 0, days: 0 },
+      });
+      return {
+        label: yearLabel(year),
+        covered: Math.round(covered),
+        corpus: Math.round(plan.corpusNeeded),
+      };
+    });
+
     return {
       headline: {
         label: "Retirement corpus needed",
@@ -156,6 +176,17 @@ export const retirement: CalculatorDefinition = {
           },
           { label: "From new SIPs", value: plan.shortfall },
         ],
+      },
+      chart: {
+        title: "Savings growing towards the corpus",
+        description:
+          "Your savings and new SIPs, year by year, against the corpus you need",
+        type: "lines",
+        series: [
+          { key: "covered", label: "Savings and SIPs" },
+          { key: "corpus", label: "Corpus needed" },
+        ],
+        rows,
       },
       details: [
         {
@@ -564,6 +595,22 @@ export const gratuityCalculator: CalculatorDefinition = {
               text: `Gratuity above ₹${(GRATUITY_TAX_FREE_LIMIT / 100000).toFixed(0)} lakh is taxable for private-sector employees.`,
             }
           : undefined,
+      chart: {
+        title: "Gratuity by years of service",
+        description:
+          "The same salary and rule, for longer or shorter service",
+        type: "bars",
+        series: [{ key: "gratuity", label: "Gratuity" }],
+        rows: [5, 10, 15, 20, 25, 30].map((years) => ({
+          label: `${years} years`,
+          gratuity: gratuity({
+            monthlySalary: num(values, "salary"),
+            years,
+            months: 0,
+            coveredByAct: bool(values, "covered"),
+          }).amount,
+        })),
+      },
       details: [
         {
           title: "Working",

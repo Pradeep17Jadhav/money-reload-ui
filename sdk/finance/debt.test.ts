@@ -2,8 +2,43 @@ import {
   creditCardPayoff,
   loanEligibility,
   prepayVsInvest,
+  prepayVsInvestSchedule,
   rentVsBuy,
 } from "./debt";
+
+describe("prepayVsInvestSchedule", () => {
+  const inputs = {
+    outstanding: 3000000,
+    loanRate: 8.75,
+    remainingYears: 15,
+    lumpSum: 500000,
+    investReturn: 11,
+  };
+
+  it("ends at the same comparison as prepayVsInvest, within a rupee", () => {
+    const rows = prepayVsInvestSchedule(inputs);
+    const last = rows[rows.length - 1];
+    const summary = prepayVsInvest(inputs);
+
+    const signed =
+      summary.better === "prepay" ? summary.difference : -summary.difference;
+
+    expect(rows).toHaveLength(15);
+    expect(last.year).toBe(15);
+    expect(Math.abs(last.prepay - last.invest - signed)).toBeLessThanOrEqual(1);
+  });
+
+  it("stays finite when the lump sum clears the whole loan on day one", () => {
+    const rows = prepayVsInvestSchedule({ ...inputs, lumpSum: 3000000 });
+
+    expect(rows[0].prepay).toBeGreaterThan(0);
+    expect(
+      rows.every(
+        (row) => Number.isFinite(row.prepay) && Number.isFinite(row.invest),
+      ),
+    ).toBe(true);
+  });
+});
 
 describe("creditCardPayoff", () => {
   it("never clears a balance whose payment does not beat the interest", () => {

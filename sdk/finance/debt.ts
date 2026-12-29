@@ -156,6 +156,72 @@ export const prepayVsInvest = ({
   };
 };
 
+/** What is still owed on a fixed-EMI loan after `months` payments, never below zero. */
+const balanceAfter = (
+  principal: number,
+  emi: number,
+  i: number,
+  months: number,
+) => {
+  if (principal <= 0) return 0;
+  if (i === 0) return Math.max(0, principal - emi * months);
+  const growth = Math.pow(1 + i, months);
+  return Math.max(0, principal * growth - (emi * (growth - 1)) / i);
+};
+
+export type PrepayYearRow = {
+  year: number;
+  /** Money held on the prepay path: freed EMIs invested, less the loan still owed. */
+  prepay: number;
+  /** Money held on the invest path: the lump sum grown, less the loan still owed. */
+  invest: number;
+};
+
+/**
+ * The same two paths as `prepayVsInvest`, year by year, as net worth: what each path holds
+ * less what it still owes. The last row agrees with the comparison at the loan's original end.
+ */
+export const prepayVsInvestSchedule = ({
+  outstanding,
+  loanRate,
+  remainingYears,
+  lumpSum,
+  investReturn,
+}: {
+  outstanding: number;
+  loanRate: number;
+  remainingYears: number;
+  lumpSum: number;
+  investReturn: number;
+}): PrepayYearRow[] => {
+  const months = Math.round(remainingYears * 12);
+  const i = loanRate / 100 / 12;
+  const emi = calculateEmi(outstanding, loanRate, months);
+  const extra = Math.min(lumpSum, outstanding);
+  const prepaidPrincipal = outstanding - extra;
+  const monthsAfter = monthsToClear(prepaidPrincipal, emi, i);
+  const g = effectiveMonthlyRate(investReturn);
+  const years = Math.ceil(months / 12);
+
+  return Array.from({ length: years }, (_, index) => {
+    const month = Math.min((index + 1) * 12, months);
+    const freedMonths = Math.max(0, month - monthsAfter);
+    const freed =
+      g === 0
+        ? emi * freedMonths
+        : (emi * (Math.pow(1 + g, freedMonths) - 1)) / g;
+    const prepayOwed =
+      month >= monthsAfter ? 0 : balanceAfter(prepaidPrincipal, emi, i, month);
+    const investOwed = balanceAfter(outstanding, emi, i, month);
+    const invested = extra * Math.pow(1 + g, month);
+    return {
+      year: index + 1,
+      prepay: Math.round(freed - prepayOwed),
+      invest: Math.round(invested - investOwed),
+    };
+  });
+};
+
 export type RentBuyYearRow = {
   year: number;
   buyWealth: number;

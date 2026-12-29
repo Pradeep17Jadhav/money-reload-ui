@@ -92,6 +92,17 @@ describe("CalculatorEngine", () => {
     expect(headline()).toHaveTextContent("₹301");
   });
 
+  it("never takes an amount above the field's maximum", () => {
+    render(<CalculatorEngine definition={doubler} />);
+
+    fireEvent.change(screen.getByLabelText("Amount"), {
+      target: { value: "5000" },
+    });
+
+    expect(screen.getByLabelText("Amount")).toHaveValue("₹1000");
+    expect(headline()).toHaveTextContent("₹2000");
+  });
+
   it("explains, rather than answers, when the inputs cannot give a result", () => {
     render(<CalculatorEngine definition={doubler} />);
 

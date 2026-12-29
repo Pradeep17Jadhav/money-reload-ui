@@ -71,7 +71,7 @@ const NumberInput = ({
     ) => {
       const raw = next ?? event?.target.value ?? "";
       const parsed = parseNumber(raw);
-      onChange(Math.min(parsed, field.max * 100));
+      onChange(Math.min(parsed, field.max));
     }}
   />
 );
