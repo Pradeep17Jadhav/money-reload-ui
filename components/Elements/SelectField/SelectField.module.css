@@ -30,6 +30,11 @@
     outline: none;
   }
 
+  /* A floating label is cut into the outline by the library's own halo, which leaves the gap. This shadow would paint across it. */
+  .root[data-floating-label] :global(.uir-select__trigger):is(:focus-visible, [aria-expanded="true"]) {
+    box-shadow: none;
+  }
+
   .root[data-invalid] {
     --uir-select-border: var(--loss);
     --uir-select-border-hover: var(--loss);

@@ -63,9 +63,10 @@ const ToolRow = ({
  * Every calculator behind one navbar item, as a categorised mega menu with a filter box,
  * the visitor's recent and popular tools, and a link to the full calculators page.
  *
- * It opens on hover and on keyboard focus, closes on Escape and when focus leaves it, and
- * is rendered in place rather than in a portal so the pointer can travel from the trigger
- * into the panel and focus follows document order.
+ * It opens when the trigger is clicked, and closes when the trigger is clicked again, when
+ * a press lands outside it, on Escape (focus goes back to the trigger), and when focus moves
+ * out of it with the keyboard. Hovering does nothing. It is rendered in place rather than
+ * in a portal, so focus follows document order.
  */
 const ToolsMenu = ({
   items,
@@ -77,35 +78,53 @@ const ToolsMenu = ({
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelId = useId();
 
-  const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => {
     setIsOpen(false);
     setQuery("");
   }, []);
-  const toggle = useCallback(() => setIsOpen((current) => !current), []);
+  const toggle = useCallback(() => {
+    if (isOpen) close();
+    else setIsOpen(true);
+  }, [isOpen, close]);
 
   useEffect(() => {
     if (isOpen) setRecent(readRecentCalculators());
   }, [isOpen]);
 
-  const handleBlur = useCallback(
-    (event: React.FocusEvent<HTMLDivElement>) => {
-      const nextTarget = event.relatedTarget as Node | null;
-      if (!nextTarget || !event.currentTarget.contains(nextTarget)) {
-        close();
-      }
-    },
-    [close],
-  );
+  /* Only while open: a press outside, or Escape anywhere, closes the menu. */
+  useEffect(() => {
+    if (!isOpen) return;
 
-  const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const handlePointerDown = (event: PointerEvent) => {
+      if (rootRef.current?.contains(event.target as Node)) return;
+      close();
+    };
+    const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       close();
       triggerRef.current?.focus();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, close]);
+
+  /* Focus that moves to a place outside the menu closes it. A focus that goes nowhere (a click
+     on the panel's own padding) does not, so the menu stays open for the pointer. */
+  const handleBlur = useCallback(
+    (event: React.FocusEvent<HTMLDivElement>) => {
+      const nextTarget = event.relatedTarget as Node | null;
+      if (nextTarget && !event.currentTarget.contains(nextTarget)) {
+        close();
+      }
     },
     [close],
   );
@@ -134,14 +153,11 @@ const ToolsMenu = ({
 
   return (
     <div
+      ref={rootRef}
       className={classnames(styles.tools, className, {
         [styles.inBar]: align === "bar",
       })}
-      onMouseEnter={open}
-      onMouseLeave={close}
-      onFocus={open}
       onBlur={handleBlur}
-      onKeyDown={handleKeyDown}
     >
       <button
         ref={triggerRef}

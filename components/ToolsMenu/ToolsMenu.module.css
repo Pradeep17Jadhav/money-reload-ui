@@ -47,8 +47,8 @@
     transform: rotate(180deg);
 }
 
-/* The panel opens from the bottom of the trigger; a transparent bridge keeps
-   hover alive while the pointer crosses the gap. */
+/* The panel opens from the bottom of the trigger. A transparent bridge keeps the
+   pointer over the panel while it crosses the gap, so a press there does not close it. */
 .panel {
     position: absolute;
     top: calc(100% - 4px);

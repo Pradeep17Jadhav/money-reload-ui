@@ -4,7 +4,8 @@
   justify-content: center;
   min-width: 22px;
   height: 22px;
-  padding: 0 6px;
+  /* Caps sit high in a line box, so the text gets a little top padding to sit in the middle. */
+  padding: 3px 6px 0;
   border-radius: 6px;
   border: 1px solid var(--border-color);
   border-bottom-width: 2px;
@@ -12,6 +13,7 @@
   font-family: inherit;
   font-size: 0.7rem;
   font-weight: 650;
+  line-height: 1;
   color: var(--foreground-secondary);
   white-space: nowrap;
 }
