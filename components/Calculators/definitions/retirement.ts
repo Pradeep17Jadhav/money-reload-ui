@@ -350,7 +350,7 @@ export const epf: CalculatorDefinition = {
       ],
       notice: {
         tone: "info",
-        text: "Of the employer's 12%, 8.33% of pay up to ₹15,000 goes to the pension scheme (EPS), not to EPF, so it is left out here.",
+        text: "Of the employer's 12%, 8.33% of pay up to ₹25,000 goes to the pension scheme (EPS), not to EPF, so it is left out here.",
       },
       breakdown: {
         title: "What makes up the balance",

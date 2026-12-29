@@ -1,0 +1,8 @@
+.panel {
+  margin-top: var(--space-5);
+}
+
+.panel p a {
+  color: var(--primary);
+  font-weight: 600;
+}

@@ -8,7 +8,9 @@ import DashboardOutlinedIcon from "uireload/icons/DashboardOutlined";
 import DonutChartIcon from "uireload/icons/DonutChart";
 import FileTextOutlinedIcon from "uireload/icons/FileTextOutlined";
 import FlagOutlinedIcon from "uireload/icons/FlagOutlined";
+import CoinOutlinedIcon from "uireload/icons/CoinOutlined";
 import GavelOutlinedIcon from "uireload/icons/GavelOutlined";
+import HandCoinOutlinedIcon from "uireload/icons/HandCoinOutlined";
 import InfoOutlinedIcon from "uireload/icons/InfoOutlined";
 import InsightsOutlinedIcon from "uireload/icons/InsightsOutlined";
 import CoinsOutlinedIcon from "uireload/icons/CoinsOutlined";
@@ -21,6 +23,7 @@ import SubscriptionsOutlinedIcon from "uireload/icons/SubscriptionsOutlined";
 import SwapHorizIcon from "uireload/icons/SwapHoriz";
 import SyncIcon from "uireload/icons/Sync";
 import TrendingUpIcon from "uireload/icons/TrendingUp";
+import UmbrellaOutlinedIcon from "uireload/icons/UmbrellaOutlined";
 import UsersOutlinedIcon from "uireload/icons/UsersOutlined";
 import WalletOutlinedIcon from "uireload/icons/WalletOutlined";
 
@@ -50,6 +53,7 @@ export enum PATHS {
   TASKS = "/tasks",
   LOANS = "/loans",
   INCOME = "/income",
+  SALARY = "/salary",
   EXPENSES = "/expenses",
   INVESTMENTS = "/investments",
   GOALS = "/goals",
@@ -66,6 +70,8 @@ export enum PATHS {
   MUTUAL_FUNDS = "/mutual-funds",
   MUTUAL_FUNDS_NEW = "/mutual-funds/new",
   PORTFOLIO = "/portfolio",
+  PROVIDENT_FUND = "/provident-fund",
+  GOLD = "/gold",
   CREDIT_CARDS = "/creditCards",
   DEBIT_CARDS = "/debitCards",
 }
@@ -135,6 +141,13 @@ export const PRIVATE_PAGES: PrivatePage[] = [
 export const NAVIGATION_PAGES: PrivatePage[] = [
   ...PRIVATE_PAGES,
   {
+    to: PATHS.SALARY,
+    label: "Salary",
+    tooltip: "Salary by financial year, with changes and bonuses",
+    group: "Money",
+    icon: HandCoinOutlinedIcon,
+  },
+  {
     to: PATHS.FD,
     label: "Fixed Deposits",
     tooltip: "Fixed deposits you hold",
@@ -168,6 +181,20 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     tooltip: "Allocation, growth and capital gains across stocks and funds",
     group: "Investments",
     icon: InsightsOutlinedIcon,
+  },
+  {
+    to: PATHS.PROVIDENT_FUND,
+    label: "Provident Fund",
+    tooltip: "PF balance built from your salary, with interest",
+    group: "Investments",
+    icon: UmbrellaOutlinedIcon,
+  },
+  {
+    to: PATHS.GOLD,
+    label: "Gold",
+    tooltip: "Coins, ornaments and digital gold, at today's rate",
+    group: "Investments",
+    icon: CoinOutlinedIcon,
   },
   {
     to: PATHS.CREDIT_CARDS,

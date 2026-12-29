@@ -340,7 +340,7 @@ const list: CalculatorContent[] = [
       {
         heading: "How EPF contributions work",
         paragraphs: [
-          "You contribute 12% of your basic pay plus dearness allowance every month. Your employer also contributes 12%, but 8.33% of pay up to ₹15,000 (at most ₹1,250 a month) goes to the Employees' Pension Scheme, and only the rest reaches your EPF.",
+          "You contribute 12% of your basic pay plus dearness allowance every month. Your employer also contributes 12%, but 8.33% of pay up to ₹25,000 (at most ₹2,083 a month) goes to the Employees' Pension Scheme, and only the rest reaches your EPF.",
           "Interest is calculated monthly on the running balance and credited once a year. The rate for FY 2025-26 is 8.25%.",
         ],
       },

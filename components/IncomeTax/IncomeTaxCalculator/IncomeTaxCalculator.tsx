@@ -12,16 +12,24 @@ import {
 } from "@/types/IncomeTax/CalculationTypes";
 import type { AdditionalIncomeEntry } from "@/types/IncomeTax/CalculationTypes";
 import { PAISE_PER_RUPEE } from "@/helpers/money";
+import { MAX_INCOME } from "@/constants/calculator";
 import { IncomeTaxConfig } from "@/types/ConfigTypes";
+import type { SalaryYear } from "@/types/SalaryTypes";
 import IncomeTaxSummary from "../IncomeTaxSummary/IncomeTaxSummary";
 import IncomeTaxInput from "../IncomeTaxInput/IncomeTaxInput";
 import AdditionalIncomeSection from "../AdditionalIncomeSection/AdditionalIncomeSection";
 import Workbench from "@/components/Calculator/Workbench/Workbench";
 import SavedIncomeTaxCalculationsSelect from "../SavedIncomeTaxCalculationsSelect/SavedIncomeTaxCalculationsSelect";
+import SalaryImportSelect from "../SalaryImport/SalaryImportSelect";
+import SalaryTakeHome from "../SalaryImport/SalaryTakeHome";
 import SaveCalculationDialog from "../../Loan/SaveCalculationDialog/SaveCalculationDialog";
 import type { SaveCalculationValues } from "../../Loan/SaveCalculationDialog/SaveCalculationDialog";
 
 import styles from "./IncomeTaxCalculator.module.css";
+
+/** A year of salary and bonuses as the income box holds it: whole rupees, up to its limit. */
+const salaryIncome = ({ year }: SalaryYear) =>
+  Math.min(Math.round((year.gross + year.bonus) / PAISE_PER_RUPEE), MAX_INCOME);
 
 type Props = {
   incomeTaxConfig: IncomeTaxConfig;
@@ -63,7 +71,48 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
     budgets[budgetIndex],
     additionalIncomeTotal / PAISE_PER_RUPEE,
   );
-  const { standardDeduction } = getTaxCalculationSummary();
+  const { standardDeduction, totalIncomeTax } = getTaxCalculationSummary();
+
+  /*
+   * An income that arrives together with another year or deduction setting.
+   *
+   * The tax is worked out from the budget of the render it is asked in, so the income has to wait
+   * for the render that has the new budget. Setting both at once taxes it with the old slabs.
+   */
+  const [pendingIncome, setPendingIncome] = useState<number | null>(null);
+  useEffect(() => {
+    if (pendingIncome === null) return;
+    setIncomeValue(pendingIncome);
+    setPendingIncome(null);
+  }, [pendingIncome, setIncomeValue]);
+
+  /** The saved salary in the calculator, and the year of the select even when it has no slabs. */
+  const [importedSalary, setImportedSalary] = useState<SalaryYear | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const importedIncome = importedSalary ? salaryIncome(importedSalary) : null;
+
+  const importSalary = useCallback(
+    (salary: SalaryYear) => {
+      const index = budgets.findIndex(
+        ({ financialYear }) => financialYear === salary.financialYear,
+      );
+      if (index < 0) {
+        setImportedSalary(null);
+        setImportError(
+          `This calculator has no tax slabs for ${salary.financialYear}. It covers ${budgets
+            .map(({ financialYear }) => financialYear)
+            .join(" and ")}.`,
+        );
+        return;
+      }
+      setImportError(null);
+      setImportedSalary(salary);
+      setBudgetIndex(index);
+      setStandardDeduction(true);
+      setPendingIncome(salaryIncome(salary));
+    },
+    [budgets, setStandardDeduction],
+  );
 
   /*
    * One read of the saved scenarios, shared with the dropdown below it, so a scenario picked up
@@ -80,9 +129,14 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
 
-  const onBudgetSelectionChange = useCallback((index: string) => {
-    setBudgetIndex(parseInt(index));
-  }, []);
+  const onBudgetSelectionChange = useCallback(
+    (index: string) => {
+      setBudgetIndex(parseInt(index));
+      // The income on screen is taxed again with the slabs of the year it now belongs to.
+      if (isValidForm) setPendingIncome(income);
+    },
+    [income, isValidForm],
+  );
 
   const handleIncomeChange = useCallback(
     (
@@ -137,7 +191,7 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
     setBudgetIndex(matchIndex);
     setStandardDeduction(scenario.useStandardDeduction);
     // Stored in paise, shown in whole rupees, which is what the input holds.
-    setIncomeValue(scenario.annualIncome / PAISE_PER_RUPEE);
+    setPendingIncome(scenario.annualIncome / PAISE_PER_RUPEE);
     // The side incomes are part of the same unit, so they are restored with it. Leaving them
     // behind would apply a saved scenario's salary to whatever the user happened to have typed
     // into the section, and the tax would then match neither.
@@ -147,7 +201,6 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
     budgets,
     clearPendingCalculation,
     pendingCalculation,
-    setIncomeValue,
     setStandardDeduction,
   ]);
 
@@ -261,9 +314,28 @@ const IncomeTaxCalculator = ({ incomeTaxConfig }: Props) => {
           than as one more input in the left column. */}
       <div className={styles.savedCalculations}>
         <SavedIncomeTaxCalculationsSelect />
+        {isSignedIn && (
+          <SalaryImportSelect
+            selected={importedSalary?.financialYear ?? null}
+            error={importError}
+            onImport={importSalary}
+          />
+        )}
       </div>
 
       <Workbench inputs={incomeTaxInput} results={incomeTaxSummary} />
+
+      {/* Only while the figures above are still those of the salary. */}
+      {importedSalary &&
+        resultsReady &&
+        income === importedIncome &&
+        budgets[budgetIndex].financialYear === importedSalary.financialYear && (
+          <SalaryTakeHome
+            salary={importedSalary}
+            tax={Math.round(totalIncomeTax * PAISE_PER_RUPEE)}
+            hasOtherIncome={additionalIncomeTotal > 0}
+          />
+        )}
 
       {/*
        * Below the calculator, because these lines are added to a year already entered rather than

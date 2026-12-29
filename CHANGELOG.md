@@ -2,6 +2,26 @@
 
 What changed on the MoneyReload website, newest first. Each push to `main` goes live, so entries are grouped by date.
 
+## 2026-12-30
+
+- New page: Salary (`/salary`). A salary is kept for each employer and financial year, from 1 April. It holds the parts of the pay
+  (basic, DA, HRA, allowances, or a name of your own), your PF, voluntary PF and other deductions.
+- A salary can change on any day, as often as needed. Each change starts from the pay in force, and a month can be picked from the
+  month table to change the salary from it. A month with a change in it is paid by days.
+- Any number of bonuses can be added to a salary. "Start 2027-28" begins the next year on the pay this one ended with.
+- Income tax calculator: a saved salary can be imported. It fills in the salary and bonuses of the year and shows the take-home
+  after PF, other deductions and tax, and how much of the tax is not deducted yet.
+- Income tax calculator: changing the year taxes the income again with that year's slabs, and a saved calculation is taxed with the
+  slabs of its own year. Before, the figures of the year shown earlier stayed until the income changed.
+- New page: Provident Fund (`/provident-fund`). It works out the PF from the saved salaries, with the employee, employer and pension
+  parts, interest, a table by year and month, and the balance expected on 31 March. A passbook balance of any day can be added, and
+  the account goes on from it.
+- New page: Gold (`/gold`) for coins, bars, ornaments, digital gold and gold bonds. Ornaments have a making charge (8% unless
+  changed) and a hallmark or KDM purity. The rate is the world price in rupees with import duty; GST is shown beside it. You can
+  set your own rate or duty.
+- Investments and Overview include the provident fund and gold. The total on Investments now also counts stocks and mutual funds.
+- EPF calculator: the wage limit for the pension part is ₹25,000 a month, as it is since 17 September 2026. It was ₹15,000.
+
 ## 2026-12-29
 
 - Calculators: an amount typed above a field's maximum now stops at that maximum. Before, the calculators accepted up to a hundred times the maximum.

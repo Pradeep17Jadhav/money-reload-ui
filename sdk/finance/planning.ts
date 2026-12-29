@@ -266,8 +266,11 @@ export const retirementPlan = ({
   };
 };
 
-/** EPS takes 8.33% of wages up to ₹15,000 a month; the rest of the employer's 12% goes to EPF. */
-export const EPS_WAGE_CEILING = 15000;
+/**
+ * EPS takes 8.33% of wages up to ₹25,000 a month; the rest of the employer's 12% goes to EPF.
+ * The limit was ₹15,000 until 16 September 2026.
+ */
+export const EPS_WAGE_CEILING = 25000;
 
 export type EpfYearRow = {
   year: number;

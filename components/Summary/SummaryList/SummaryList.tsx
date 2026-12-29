@@ -8,7 +8,7 @@ import styles from "./SummaryList.module.css";
 export type SummaryEntry = {
   label: string;
   /** Already formatted for display. */
-  value: string;
+  value: ReactNode;
   /** A smaller line under the label. */
   description?: string;
   tone?: "success" | "danger";

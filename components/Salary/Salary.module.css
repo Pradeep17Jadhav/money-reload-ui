@@ -1,0 +1,87 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.start {
+  justify-self: start;
+}
+
+/* A month is a button: it opens a change of salary from that month on. */
+.month {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.month:hover {
+  text-decoration: underline;
+}
+
+.month:focus-visible {
+  outline: none;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--focus-ring);
+}
+
+/* A month that is still to come. */
+.ahead {
+  color: var(--foreground-secondary);
+}
+
+.lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  /* Outlined, because the fields in it are filled. */
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.lines > button {
+  justify-self: start;
+}
+
+/* Floated, so that it sits inside the padding like any other row. */
+.legend {
+  float: left;
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.lineLabel {
+  grid-column: 1 / -1;
+}
+
+.lineRemove {
+  align-self: center;
+}

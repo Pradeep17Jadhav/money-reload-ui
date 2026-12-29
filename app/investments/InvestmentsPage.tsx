@@ -7,6 +7,7 @@ import { LinkCard, SectionHeader } from "@/components/Elements";
 import { formatPaise } from "@/helpers/money";
 import { labelForEnumValue } from "@/constants/investments";
 import { useInvestmentOverview } from "@/components/Investments/useInvestmentOverview";
+import type { OwnPageAsset } from "@/components/Investments/useInvestmentOverview";
 import Link from "next/link";
 import LineChartIcon from "uireload/icons/LineChart";
 import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
@@ -18,6 +19,7 @@ import { InvestmentType } from "@/types/FinanceTypes";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import StocksTile, {
   FundsTile,
+  OwnPageTile,
 } from "@/components/Stocks/StocksTile/StocksTile";
 import {
   EmptyState,
@@ -47,8 +49,41 @@ const InvestmentsPage = () => {
     monthlyContribution,
     isLoading,
     market,
+    assets,
     error,
   } = useInvestmentOverview();
+
+  /*
+   * Everything on this page as one figure. What has no live price counts at what it cost, so that
+   * it does not read as a loss.
+   */
+  const everything = [
+    {
+      invested: totals.totalInvested,
+      value: totals.totalCurrentValue,
+      count: totals.recordCount,
+    },
+    ...[market?.stocks.summary, market?.funds.summary].map((summary) =>
+      summary
+        ? {
+            invested: summary.invested,
+            value: summary.currentValue + summary.invested - summary.pricedInvested,
+            count: summary.holdingsCount,
+          }
+        : { invested: 0, value: 0, count: 0 },
+    ),
+    ...assets,
+  ].reduce((sum, part) => ({
+    invested: sum.invested + part.invested,
+    value: sum.value + part.value,
+    count: sum.count + part.count,
+  }));
+  const assetOf = (id: OwnPageAsset["id"]) => assets.find((asset) => asset.id === id);
+  // The same money may be in the list by hand, from before these had their own pages.
+  const doubled = [
+    ...(assetOf("providentFund") && byType.has(InvestmentType.EPF) ? ["EPF"] : []),
+    ...(assetOf("gold") && byType.has(InvestmentType.GOLD) ? ["gold"] : []),
+  ];
 
   const maxInvested = Math.max(
     0,
@@ -66,23 +101,36 @@ const InvestmentsPage = () => {
         <div className={styles.page}>
           <HeroPanel
             items={[
-              { label: "Invested", value: shown(formatPaise(totals.totalInvested)) },
-              { label: "Profit / Loss", value: shown(formatPaise(totals.totalProfit)) },
-              { label: "Holdings", value: shown(totals.recordCount) },
+              { label: "Invested", value: shown(formatPaise(everything.invested)) },
+              { label: "Profit / Loss", value: shown(formatPaise(everything.value - everything.invested)) },
+              { label: "Holdings", value: shown(everything.count) },
               { label: "Monthly contribution", value: shown(formatPaise(monthlyContribution)) },
             ]}
             label="Total worth now"
-            value={shown(formatPaise(totals.totalCurrentValue))}
+            value={shown(formatPaise(everything.value))}
           />
 
           <section>
-            <SectionHeader className={styles.sectionTitle} size="sm" title="Market investments" />
+            <SectionHeader className={styles.sectionTitle} size="sm" title="Stocks, funds, PF and gold" />
             <div className={styles.tiles}>
               <StocksTile summary={market?.stocks.summary} error={error} />
               <FundsTile summary={market?.funds.summary} error={error} />
+              <OwnPageTile
+                kind="providentFund"
+                asset={assetOf("providentFund")}
+                isLoading={isLoading}
+              />
+              <OwnPageTile kind="gold" asset={assetOf("gold")} isLoading={isLoading} />
             </div>
+            {doubled.length > 0 && (
+              <p className={styles.tilesNote} role="note">
+                You also have {doubled.join(" and ")} in the list below. If it is the same money,
+                delete it there, or it counts twice.
+              </p>
+            )}
             <p className={styles.tilesNote}>
-              Valued at live prices and NAVs, separately from the totals above.{" "}
+              Stocks, funds and gold are valued at the latest prices, and all of it is in the total
+              above.{" "}
               <Link href={PATHS.PORTFOLIO}>
                 Allocation, growth and capital gains
               </Link>

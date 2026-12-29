@@ -1,0 +1,4 @@
+/* A price beside a long description stays on one line. */
+.amount {
+  white-space: nowrap;
+}

@@ -13,14 +13,26 @@ import { projectInvestment } from "@/components/Investments/helpers/investmentPr
 import type { InvestmentTotals } from "@/components/Investments/InvestmentsConfig";
 import type { Investment, InvestmentType } from "@/types/FinanceTypes";
 
+/** A kind of investment that is kept on its own page, at today's value. */
+export type OwnPageAsset = {
+  id: "gold" | "providentFund";
+  label: string;
+  invested: number;
+  value: number;
+  /** Items of gold. The provident fund is one account. */
+  count: number;
+};
+
 /** One kind's totals, and the same totals across every kind. */
 export type InvestmentOverview = {
   totals: InvestmentTotals;
   /** A total per kind, so choosing a tab costs nothing extra to switch to. */
   byType: Map<InvestmentType, InvestmentTotals>;
   typesPresent: InvestmentType[];
-  /** Base monthly contributions that fall in the current month. */
+  /** Base monthly contributions that fall in the current month, with both shares of the PF. */
   monthlyContribution: number;
+  /** Gold and the provident fund, each when there is some. They have pages of their own. */
+  assets: OwnPageAsset[];
   /** The stock and fund summaries, from the same response. `undefined` until it arrives. */
   market: Pick<InvestmentsOverview, "stocks" | "funds"> | undefined;
   isLoading: boolean;
@@ -39,6 +51,36 @@ const EMPTY_TOTALS: InvestmentTotals = {
 };
 
 const NO_HOLDINGS: Investment[] = [];
+
+/** Gold without a rate yet counts at what it cost, as an unpriced share does. */
+const assetsOf = (data: InvestmentsOverview | null | undefined): OwnPageAsset[] => {
+  const gold = data?.gold?.summary;
+  const fund = data?.providentFund?.summary;
+  return [
+    ...(fund && fund.total > 0
+      ? [
+          {
+            id: "providentFund" as const,
+            label: "Provident fund",
+            invested: fund.invested,
+            value: fund.total,
+            count: 1,
+          },
+        ]
+      : []),
+    ...(gold && gold.items > 0
+      ? [
+          {
+            id: "gold" as const,
+            label: "Gold",
+            invested: gold.cost,
+            value: gold.worth ?? gold.cost,
+            count: gold.items,
+          },
+        ]
+      : []),
+  ];
+};
 
 const loadOverview = (request: AuthedRequest) => getInvestmentsOverview(request);
 
@@ -63,7 +105,8 @@ export const useInvestmentOverview = (
   reloadToken = 0
 ): InvestmentOverview => {
   const { data, isLoading, error } = useCachedRequest(
-    "investments.overview",
+    // Named again when gold and the provident fund joined, so that no older copy is shown.
+    "investments.overview.v2",
     loadOverview,
     reloadToken
   );
@@ -133,12 +176,16 @@ export const useInvestmentOverview = (
       }
     }
 
+    const pf = data?.providentFund?.monthly;
+    if (pf) monthlyContribution += pf.employee + pf.voluntary + pf.employer;
+
     const market = data ? { stocks: data.stocks, funds: data.funds } : undefined;
 
     return {
       byType,
       typesPresent: [...typesPresent].sort(),
       monthlyContribution,
+      assets: assetsOf(data),
       isLoading,
       error: error ?? null,
       market,

@@ -30,9 +30,9 @@ import { largestShares, shortMoney } from "./overviewHelpers";
 
 import styles from "./Overview.module.css";
 
-/** Every holding by kind, at today's value: deposits and plans, and stocks and funds. */
+/** Every holding by kind, at today's value: deposits and plans, PF, gold, and stocks and funds. */
 export const InvestmentsPanel = () => {
-  const { totals, byType, monthlyContribution, isLoading } = useInvestmentOverview();
+  const { totals, byType, assets, monthlyContribution, isLoading } = useInvestmentOverview();
   const portfolio = useCachedRequest("overview.portfolio", getPortfolioOverview);
   const shares = useMemo(
     () =>
@@ -42,16 +42,23 @@ export const InvestmentsPanel = () => {
           label: type.length <= 3 ? type.toUpperCase() : humaniseEnumValue(type),
           value: kind.totalCurrentValue,
         })),
+        ...assets.map(({ id, label, value }) => ({ id, label, value })),
         ...(portfolio.data?.byAsset ?? []).map(({ key, label, currentValue }) => ({
           id: `portfolio:${key}`,
           label,
           value: currentValue,
         })),
       ]),
-    [byType, portfolio.data],
+    [assets, byType, portfolio.data],
   );
-  const invested = totals.totalInvested + (portfolio.data?.invested ?? 0);
-  const value = totals.totalCurrentValue + (portfolio.data?.currentValue ?? 0);
+  const invested =
+    totals.totalInvested +
+    (portfolio.data?.invested ?? 0) +
+    assets.reduce((sum, asset) => sum + asset.invested, 0);
+  const value =
+    totals.totalCurrentValue +
+    (portfolio.data?.currentValue ?? 0) +
+    assets.reduce((sum, asset) => sum + asset.value, 0);
 
   return (
     <OverviewPanel
@@ -59,7 +66,7 @@ export const InvestmentsPanel = () => {
       href={PATHS.INVESTMENTS}
       isLoading={isLoading || portfolio.isLoading}
       error={portfolio.error}
-      empty={shares.length === 0 && "Your deposits, stocks and funds will show here."}
+      empty={shares.length === 0 && "Your deposits, PF, gold, stocks and funds will show here."}
       testId="overview-investments"
     >
       <PieChart

@@ -40,6 +40,16 @@ const BANNER_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
     "This expense is no longer available. It may have been deleted.",
   [AuthErrorCode.GOAL_NOT_FOUND]:
     "This goal is no longer available. It may have been deleted.",
+  [AuthErrorCode.SALARY_NOT_FOUND]:
+    "This salary is no longer available. It may have been deleted.",
+  [AuthErrorCode.SALARY_ENTRY_NOT_FOUND]:
+    "That change or bonus is no longer there. Refresh the page and try again.",
+  [AuthErrorCode.SALARY_YEAR_EXISTS]:
+    "That employer already has a salary in the next financial year. Edit that one instead.",
+  [AuthErrorCode.PF_BALANCE_NOT_FOUND]:
+    "This balance is no longer available. It may have been deleted.",
+  [AuthErrorCode.GOLD_HOLDING_NOT_FOUND]:
+    "This gold is no longer available. It may have been deleted.",
   [AuthErrorCode.CARD_NOT_FOUND]:
     "This card is no longer available. It may have been deleted.",
   [AuthErrorCode.CARD_BILL_NOT_FOUND]:

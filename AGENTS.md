@@ -288,6 +288,15 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   Each panel reads its own data from the `/summary` endpoints; there is no combined dashboard endpoint. Expenses and loans are
   the exception: use `useMoneyHistory`, `useExpenseTotals` and `useLoanTotals`, because the summaries leave out amounts that are read from a loan or a saved calculation.
 
+- `/salary` (`components/Salary`) feeds two other pages. The income tax calculator imports a year of it
+  (`components/IncomeTax/SalaryImport`, also from `?salary=2026-27`), and the API works the provident fund out from it.
+  A salary belongs to one employer and one financial year (`"2026-27"`, 1 April to 31 March). `sdk/finance/salary.ts`
+  repeats only what a form previews; every saved figure comes from the API.
+- `/provident-fund` shows the pension part (EPS) apart from the PF balance, because it is not money that can be withdrawn.
+- `/gold` values the metal only. `sdk/finance/gold.ts` previews a bill with the same rounding as the API. The page asks for
+  the first gold rate by itself, once; after that only "Refresh prices" does.
+- `/investments` and the Overview panel add up deposits, stocks, funds, PF and gold. What has no price counts at its cost.
+
 ## Environment
 
 - `NEXT_PUBLIC_API_URL` — backend base URL, read only in `services/apiClient.ts`, default

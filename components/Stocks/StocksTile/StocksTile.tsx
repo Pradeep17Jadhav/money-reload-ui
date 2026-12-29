@@ -1,12 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
+import CoinOutlinedIcon from "uireload/icons/CoinOutlined";
+import UmbrellaOutlinedIcon from "uireload/icons/UmbrellaOutlined";
 import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
 import DonutChartIcon from "uireload/icons/DonutChart";
 import { LinkCard } from "@/components/Elements";
 import { SignedMoney, SignedPercent } from "@/components/Stocks/Figures";
 import { formatPaise } from "@/helpers/money";
 import { PATHS } from "@/constants/path";
+import type { OwnPageAsset } from "@/components/Investments/useInvestmentOverview";
 import type { PortfolioSummary } from "@/types/StockTypes";
 
 import styles from "./StocksTile.module.css";
@@ -98,5 +101,60 @@ export const FundsTile = (props: TileProps) => (
     {...props}
   />
 );
+
+const OWN_PAGES = {
+  providentFund: {
+    href: PATHS.PROVIDENT_FUND,
+    title: "Provident Fund",
+    icon: <UmbrellaOutlinedIcon />,
+    emptyHint: "Work out your PF from your salary",
+  },
+  gold: {
+    href: PATHS.GOLD,
+    title: "Gold",
+    icon: <CoinOutlinedIcon />,
+    emptyHint: "Track coins, ornaments and digital gold",
+  },
+};
+
+/** The provident fund or the gold, each on its own page. */
+export const OwnPageTile = ({
+  kind,
+  asset,
+  isLoading,
+}: {
+  kind: OwnPageAsset["id"];
+  asset: OwnPageAsset | undefined;
+  isLoading: boolean;
+}) => {
+  const { emptyHint, ...tile } = OWN_PAGES[kind];
+  return (
+    <LinkCard
+      {...tile}
+      data-testid={`${kind}-tile`}
+      description={
+        asset ? (
+          <span className={styles.figures}>
+            <span className={styles.value}>{formatPaise(asset.value)}</span>
+            <span>
+              {kind === "gold" ? "Paid" : "Put in"} {formatPaise(asset.invested)} ·{" "}
+              {kind === "gold" ? "Gain or loss" : "Interest"}{" "}
+              <SignedMoney paise={asset.value - asset.invested} />
+            </span>
+            {kind === "gold" && (
+              <span>
+                {asset.count} item{asset.count === 1 ? "" : "s"}
+              </span>
+            )}
+          </span>
+        ) : isLoading ? (
+          "Loading…"
+        ) : (
+          emptyHint
+        )
+      }
+    />
+  );
+};
 
 export default StocksTile;

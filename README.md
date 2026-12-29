@@ -3,7 +3,7 @@
 - **Production app**: `https://moneyreload.pradeepjadhav.com`
 - **Production API**: `https://api.moneyreload.pradeepjadhav.com` (separate repo: `money-reload-server`)
 
-Next.js (App Router) site containing financial calculators (`/calculators` lists them all), an MDX blog and, for signed-in users, a workspace for loans, income, expenses, goals, cards, deposits, stocks and mutual funds. A personal, non-commercial project: no ads and no financial advice.
+Next.js (App Router) site containing financial calculators (`/calculators` lists them all), an MDX blog and, for signed-in users, a workspace for loans, income, salary, expenses, goals, cards, deposits, provident fund, gold, stocks and mutual funds. A personal, non-commercial project: no ads and no financial advice.
 
 What changed is in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -71,8 +71,8 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 - **Sign in**: `/login` · **Register**: `/register` (closed: shows a short notice unless
   `NEXT_PUBLIC_REGISTRATION_OPEN=true`; the API refuses new accounts with its own `REGISTRATION_OPEN`)
 - **Private routes**, which require a session and redirect to `/login` without one:
-  `/profile`, `/loans`, `/income`, `/expenses`, `/goals`, `/cards`, `/investments`, `/portfolio`,
-  `/stocks`, `/mutual-funds`, `/subscriptions`, plus
+  `/profile`, `/loans`, `/income`, `/salary`, `/expenses`, `/goals`, `/cards`, `/investments`, `/portfolio`,
+  `/stocks`, `/mutual-funds`, `/provident-fund`, `/gold`, `/subscriptions`, plus
   `/dues`, `/recurringItems`,
   `/merchants`, `/contacts`, `/bankAccounts`, `/transactions`, `/fd`, `/rd`, `/creditCards`, `/debitCards`
 

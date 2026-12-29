@@ -2,6 +2,56 @@
 // Run 'npm run contracts:generate' in money-reload-server after changing the contract.
 // Contract version: 1.
 
+export const SalaryComponent = {
+  BASIC: "basic",
+  DEARNESS_ALLOWANCE: "dearness_allowance",
+  HRA: "hra",
+  SPECIAL_ALLOWANCE: "special_allowance",
+  CONVEYANCE: "conveyance",
+  LEAVE_TRAVEL: "leave_travel",
+  MEDICAL: "medical",
+  FOOD: "food",
+  EDUCATION: "education",
+  CITY_COMPENSATORY: "city_compensatory",
+  OTHER: "other"
+} as const;
+export type SalaryComponent = (typeof SalaryComponent)[keyof typeof SalaryComponent];
+
+export const SalaryDeduction = {
+  PROFESSIONAL_TAX: "professional_tax",
+  INCOME_TAX: "income_tax",
+  INSURANCE: "insurance",
+  OTHER: "other"
+} as const;
+export type SalaryDeduction = (typeof SalaryDeduction)[keyof typeof SalaryDeduction];
+
+export const BonusType = {
+  PERFORMANCE: "performance",
+  ANNUAL: "annual",
+  FESTIVAL: "festival",
+  JOINING: "joining",
+  RETENTION: "retention",
+  VARIABLE_PAY: "variable_pay",
+  OTHER: "other"
+} as const;
+export type BonusType = (typeof BonusType)[keyof typeof BonusType];
+
+export const GoldKind = {
+  COIN: "coin",
+  BAR: "bar",
+  ORNAMENT: "ornament",
+  DIGITAL: "digital",
+  SOVEREIGN_BOND: "sovereign_bond"
+} as const;
+export type GoldKind = (typeof GoldKind)[keyof typeof GoldKind];
+
+export const GoldMarking = {
+  HALLMARK: "hallmark",
+  KDM: "kdm",
+  UNMARKED: "unmarked"
+} as const;
+export type GoldMarking = (typeof GoldMarking)[keyof typeof GoldMarking];
+
 export const LoanType = {
   PERSONAL: "personal",
   HOME: "home",
@@ -400,6 +450,51 @@ export const AccountType = {
   OTHER: "other"
 } as const;
 export type AccountType = (typeof AccountType)[keyof typeof AccountType];
+
+export const SALARY_COMPONENTS = [
+  "basic",
+  "dearness_allowance",
+  "hra",
+  "special_allowance",
+  "conveyance",
+  "leave_travel",
+  "medical",
+  "food",
+  "education",
+  "city_compensatory",
+  "other"
+] as const;
+
+export const SALARY_DEDUCTIONS = [
+  "professional_tax",
+  "income_tax",
+  "insurance",
+  "other"
+] as const;
+
+export const BONUS_TYPES = [
+  "performance",
+  "annual",
+  "festival",
+  "joining",
+  "retention",
+  "variable_pay",
+  "other"
+] as const;
+
+export const GOLD_KINDS = [
+  "coin",
+  "bar",
+  "ornament",
+  "digital",
+  "sovereign_bond"
+] as const;
+
+export const GOLD_MARKINGS = [
+  "hallmark",
+  "kdm",
+  "unmarked"
+] as const;
 
 export const LOAN_TYPES = [
   "personal",

@@ -1,5 +1,7 @@
 import type { PortfolioSummary } from "@/types/StockTypes";
 import type { FundPortfolioSummary } from "@/types/MutualFundTypes";
+import type { GoldTotals } from "@/types/GoldTypes";
+import type { PfAccount } from "@/types/ProvidentFundTypes";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import type { AuthRequestMethod } from "@/services/apiClient.types";
 import type {
@@ -197,6 +199,9 @@ export type InvestmentsOverview = {
   total: number;
   stocks: { summary: PortfolioSummary };
   funds: { summary: FundPortfolioSummary };
+  /** Missing from a server that is older than these two. */
+  gold?: { summary: GoldTotals };
+  providentFund?: Pick<PfAccount, "summary" | "monthly">;
 };
 
 export const getInvestmentsOverview = (request: AuthedRequest) =>

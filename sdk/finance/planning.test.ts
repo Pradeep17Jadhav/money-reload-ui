@@ -163,15 +163,15 @@ describe("goal and retirement planning", () => {
 });
 
 describe("epfProjection", () => {
-  it("routes the EPS share (8.33% of up to ₹15,000) out of the employer's 12%", () => {
+  it("routes the EPS share (8.33% of up to ₹25,000) out of the employer's 12%", () => {
     const result = epfProjection({
       monthlyBasic: 50000,
       currentAge: 30,
       retireAge: 31,
       rate: 0,
     });
-    // 6,000 from the employee, 6,000 − 1,249.50 from the employer, for 12 months.
-    expect(result.contributed).toBe(Math.round((6000 + 4750.5) * 12));
+    // 6,000 from the employee, 6,000 − 2,082.50 from the employer, for 12 months.
+    expect(result.contributed).toBe(Math.round((6000 + 3917.5) * 12));
     expect(result.interest).toBe(0);
   });
 

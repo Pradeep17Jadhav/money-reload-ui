@@ -33,11 +33,14 @@ const MORE_PAGES = (
     PATHS.MUTUAL_FUNDS,
     PATHS.FD,
     PATHS.RD,
+    PATHS.PROVIDENT_FUND,
+    PATHS.GOLD,
     PATHS.DEBIT_CARDS,
     PATHS.BANK_ACCOUNTS,
     PATHS.MERCHANTS,
     PATHS.CONTACTS,
     PATHS.INCOME,
+    PATHS.SALARY,
   ] as string[]
 ).flatMap((to) => APP_NAV_PAGES.filter((page) => page.to === to));
 
