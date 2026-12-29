@@ -137,13 +137,13 @@ describe("AppBar", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("expands the tool links on hover and collapses them again", async () => {
+    it("expands the tool links on click and collapses them again", async () => {
       const user = userEvent.setup();
       render(<AppBar />);
 
       expect(toolsTrigger()).toHaveAttribute("aria-expanded", "false");
 
-      await user.hover(toolsTrigger());
+      await user.click(toolsTrigger());
 
       expect(toolsTrigger()).toHaveAttribute("aria-expanded", "true");
       expect(
@@ -163,7 +163,7 @@ describe("AppBar", () => {
         screen.getByRole("searchbox", { name: "Filter calculators" }),
       ).toBeInTheDocument();
 
-      await user.unhover(toolsTrigger());
+      await user.click(toolsTrigger());
 
       expect(toolsTrigger()).toHaveAttribute("aria-expanded", "false");
       expect(
@@ -206,7 +206,7 @@ describe("AppBar", () => {
       setAuth("unauthenticated");
       render(<AppBar />);
 
-      await user.hover(toolsTrigger());
+      await user.click(toolsTrigger());
       fireEvent.change(
         screen.getByRole("searchbox", { name: "Filter calculators" }),
         {
@@ -227,7 +227,7 @@ describe("AppBar", () => {
       setAuth("unauthenticated");
       render(<AppBar />);
 
-      await user.hover(toolsTrigger());
+      await user.click(toolsTrigger());
 
       expect(
         screen.queryByRole("link", { name: "PPF" }),
@@ -292,7 +292,7 @@ describe("AppBar", () => {
       setAuth("authenticated");
       render(<AppBar />);
 
-      await user.hover(toolsTrigger());
+      await user.click(toolsTrigger());
 
       /*
        * Scoped to the Tools panel. The account links sit on the toolbar either way, so
