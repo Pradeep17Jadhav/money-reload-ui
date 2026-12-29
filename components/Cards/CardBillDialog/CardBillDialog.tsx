@@ -101,10 +101,10 @@ const CardBillDialog = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  // A bill of zero needs no payment, so none of the three payments applies and nothing is marked paid.
+  // A zero bill offers no new payment: the three payments are disabled and "No payment required"
+  // stands for unpaid. A payment already chosen (such as Mark as paid) is kept.
   const noPaymentDue = validateMoneyInput(amount, { allowZero: true }).paise === 0;
-  const effectivePaymentType = noPaymentDue ? NOT_PAID : paymentType;
-  const isPaid = effectivePaymentType !== NOT_PAID;
+  const isPaid = paymentType !== NOT_PAID;
 
   // Reopened, or opened on a different bill, so it must not carry the last one's answers.
   useEffect(() => {
@@ -187,12 +187,12 @@ const CardBillDialog = ({
       nextErrors.minimumDue = minimum.error;
     } else if (minimum?.paise && paise && minimum.paise > paise) {
       nextErrors.minimumDue = "This cannot be more than the bill amount.";
-    } else if (!minimum && effectivePaymentType === CardBillPaymentType.MINIMUM_DUE) {
+    } else if (!minimum && paymentType === CardBillPaymentType.MINIMUM_DUE) {
       nextErrors.minimumDue = "Enter the minimum amount due you paid.";
     }
 
     const outstanding =
-      effectivePaymentType === CardBillPaymentType.TOTAL_OUTSTANDING
+      paymentType === CardBillPaymentType.TOTAL_OUTSTANDING
         ? validateMoneyInput(totalOutstanding)
         : null;
 
@@ -234,7 +234,7 @@ const CardBillDialog = ({
       ...(isSettled
         ? {}
         : {
-            paymentType: isPaid ? effectivePaymentType : null,
+            paymentType: isPaid ? paymentType : null,
             totalOutstanding: outstanding?.paise ?? null,
             paymentDate: isPaid ? paymentDate : null,
             paymentSource: isPaid ? paymentSource : null,
@@ -275,7 +275,7 @@ const CardBillDialog = ({
     onSaved,
     paymentDate,
     paymentSource,
-    effectivePaymentType,
+    paymentType,
     takesBank,
     totalOutstanding,
     upiApp,
@@ -410,7 +410,7 @@ const CardBillDialog = ({
                   label="Payment"
                   variant="card"
                   columns={2}
-                  value={effectivePaymentType}
+                  value={paymentType}
                   onValueChange={handlePaymentType}
                   disabled={isSaving}
                   options={paymentOptions}

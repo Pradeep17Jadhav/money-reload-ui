@@ -7,8 +7,8 @@ export const MAX_ALERT_VALUE: Record<DueAlertUnit, number> = { hours: 72, days: 
 
 const HOURS: Record<DueAlertUnit, number> = { hours: 1, days: 24, weeks: 168 };
 
-/** One alert as it is being typed. `at` is the due time itself. */
-export type AlertDraft = { key: number; value: string; unit: DueAlertUnit | "at" };
+/** One alert as it is being typed. `at` is the due time itself. `clock` is kept from a saved alert. */
+export type AlertDraft = { key: number; value: string; unit: DueAlertUnit | "at"; clock?: string };
 
 export const ALERT_UNIT_OPTIONS: { value: AlertDraft["unit"]; label: string }[] = [
   { value: "hours", label: "Hours before" },
@@ -19,13 +19,20 @@ export const ALERT_UNIT_OPTIONS: { value: AlertDraft["unit"]; label: string }[] 
 
 let lastKey = 0;
 
-export const draftOf = ({ value, unit }: DueAlert): AlertDraft => ({
+export const draftOf = ({ value, unit, at }: DueAlert): AlertDraft => ({
   key: (lastKey += 1),
   value: value === 0 ? "1" : String(value),
   unit: value === 0 ? "at" : unit,
+  ...(at === undefined ? {} : { clock: at }),
 });
 
 const hoursOf = ({ value, unit }: DueAlert): number => value * HOURS[unit];
+
+/** Two alerts are the same when they fire at the same moment: the same hours, or day and clock time. */
+const sameMoment = (a: DueAlert, b: DueAlert): boolean =>
+  a.at === undefined && b.at === undefined
+    ? hoursOf(a) === hoursOf(b)
+    : a.at === b.at && a.value === b.value;
 
 /** The alerts typed in, or what is wrong with them by row. */
 export const readAlerts = (
@@ -34,13 +41,18 @@ export const readAlerts = (
   const errors: Record<number, string> = {};
   const alerts: DueAlert[] = [];
 
-  for (const { key, value, unit } of drafts) {
+  for (const { key, value, unit, clock } of drafts) {
     const number = Number(value);
-    const alert: DueAlert = unit === "at" ? { value: 0, unit: "hours" } : { value: number, unit };
+    const alert: DueAlert =
+      unit === "at"
+        ? { value: 0, unit: "hours" }
+        : clock !== undefined && unit === "days"
+          ? { value: number, unit, at: clock }
+          : { value: number, unit };
 
     if (unit !== "at" && (!Number.isInteger(number) || number < 1 || number > MAX_ALERT_VALUE[unit])) {
       errors[key] = `Enter 1 to ${MAX_ALERT_VALUE[unit]}.`;
-    } else if (alerts.some((other) => hoursOf(other) === hoursOf(alert))) {
+    } else if (alerts.some((other) => sameMoment(other, alert))) {
       errors[key] = "This alert is already in the list.";
     } else {
       alerts.push(alert);
@@ -51,11 +63,25 @@ export const readAlerts = (
 };
 
 /** "1 week, 2 days and 3 hours before", with the due time last. */
+/** "18:00" as "6:00 PM". */
+const clockText = (time: string): string => {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
+};
+
 export const alertsText = (alerts: DueAlert[]): string => {
+  const wordsOf = ({ value, unit }: DueAlert) => `${value} ${value === 1 ? unit.slice(0, -1) : unit}`;
   const before = alerts
-    .filter(({ value }) => value > 0)
-    .map(({ value, unit }) => `${value} ${value === 1 ? unit.slice(0, -1) : unit}`);
-  const parts = before.map((text, index) => (index === before.length - 1 ? `${text} before` : text));
+    .filter(({ value, at }) => value > 0 && at === undefined)
+    .map(wordsOf);
+  const timed = alerts
+    .filter(({ value, at }) => value > 0 && at !== undefined)
+    .map((alert) => `${wordsOf(alert)} before at ${clockText(alert.at ?? "")}`);
+  const parts = [
+    ...before.map((text, index) => (index === before.length - 1 ? `${text} before` : text)),
+    ...timed,
+  ];
   if (alerts.some(({ value }) => value === 0)) parts.push("when it is due");
   const text = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
 

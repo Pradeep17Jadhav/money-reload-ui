@@ -10,7 +10,8 @@ import type {
 } from "@/types/contracts/enums.generated";
 
 /** How long before the due time an alert is sent. A value of 0 is the due time itself. */
-export type DueAlert = { value: number; unit: DueAlertUnit };
+/** `at` (HH:mm) is only for alerts counted in days: that clock time, `value` days before. */
+export type DueAlert = { value: number; unit: DueAlertUnit; at?: string };
 
 /** Whether the alerts of an item would reach the user, and if not, what is missing. */
 export type AlertDelivery = "ready" | "telegram_missing" | "timezone_missing" | "turned_off";
