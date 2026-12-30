@@ -43,6 +43,19 @@ const PrivacyPolicyPage = async () => (
           cannot read the password itself.
         </li>
         <li>
+          <strong>Your passkeys:</strong> the public half of each one, the kind of
+          device it was made on, and when it was last used. The secret half,
+          and your fingerprint, face or PIN, stay on your device and never reach us.
+        </li>
+        <li>
+          <strong>Your authenticator app:</strong> the key it makes codes from,
+          encrypted, and when it was added and last used. We need the key to check
+          a code, so it cannot be a one-way hash.
+        </li>
+        <li>
+          <strong>Your recovery codes:</strong> only as a one-way hash.
+        </li>
+        <li>
           <strong>Your sign-ins:</strong> the time, IP address and browser details
           of each session. We use them to keep you signed in and to end a session
           safely. A session record is removed after it expires.

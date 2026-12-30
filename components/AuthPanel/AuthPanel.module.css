@@ -121,6 +121,10 @@
     border: 1px solid var(--danger-border);
 }
 
+.notice {
+    margin-bottom: var(--space-5);
+}
+
 .fields {
     display: flex;
     flex-direction: column;

@@ -71,6 +71,15 @@ describe("LoginPanel", () => {
     expect(submitButton()).toBeEnabled();
   });
 
+  it("leads someone who forgot the password to its own page", () => {
+    renderPanel();
+
+    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute(
+      "href",
+      "/forgot-password"
+    );
+  });
+
   it("shows no error on a field the user has not touched", () => {
     renderPanel();
 

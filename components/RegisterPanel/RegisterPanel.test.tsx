@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import RegisterPanel from "@/components/RegisterPanel/RegisterPanel";
 import { useAuth } from "@/contexts/authContext";
+import { getStoredTokens, loginWithNewAuthenticator } from "@/services/auth";
 import { AuthErrorCode, Gender } from "@/types/AuthTypes";
 import { createApiError, createAuthResult } from "@/tests/factories/authFactories";
 
@@ -25,6 +26,15 @@ jest.mock("@/contexts/authContext", () => ({
   useAuth: jest.fn(),
 }));
 
+const mockPush = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock("@simplewebauthn/browser", () => ({ browserSupportsWebAuthn: () => true }));
+jest.mock("@/services/auth", () => ({
+  ...jest.requireActual<typeof import("@/services/auth")>("@/services/auth"),
+  loginWithNewAuthenticator: jest.fn(),
+}));
+
+const mockEnrolApp = loginWithNewAuthenticator as unknown as jest.Mock;
 const mockUseAuth = useAuth as unknown as jest.Mock;
 const signUp = jest.fn();
 
@@ -233,6 +243,57 @@ describe("RegisterPanel", () => {
     const banner = await screen.findByRole("alert");
     expect(banner).toHaveTextContent(/briefly unavailable/i);
     expect(within(banner).queryByText(/database_unavailable/)).not.toBeInTheDocument();
+  });
+
+  describe("when a second step is required", () => {
+    const completeSignIn = jest.fn();
+    const step = {
+      secondFactorStep: "enrol",
+      ticket: "t-1",
+      expiresIn: 900,
+      passkeyOptions: { challenge: "abc" },
+      authenticator: { secret: "JBSWY3DPEHPK3PXP", uri: "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP" },
+    };
+
+    const submitForm = async () => {
+      mockUseAuth.mockReturnValue({ sessionRestoreMessage: null, signUp, completeSignIn });
+      signUp.mockResolvedValue(step);
+      const user = renderPanel();
+      await fillValidForm(user);
+      await user.click(submitButton());
+      await screen.findByRole("heading", { name: "Protect your account" });
+      return user;
+    };
+
+    beforeEach(() => {
+      window.localStorage.clear();
+      [mockPush, mockEnrolApp, completeSignIn].forEach((mock) => mock.mockReset());
+    });
+
+    it("opens no session until a method is set up and the codes are saved", async () => {
+      const result = { ...createAuthResult(), recoveryCodes: ["AAAA-1111"] };
+      mockEnrolApp.mockResolvedValue(result);
+
+      const user = await submitForm();
+      expect(getStoredTokens()).toBeNull();
+      await user.click(screen.getByRole("radio", { name: /authenticator app/i }));
+      await user.type(screen.getByLabelText("Code the app shows"), "123456");
+
+      expect(await screen.findByTestId("recovery-codes")).toHaveTextContent("AAAA-1111");
+      expect(mockEnrolApp).toHaveBeenCalledWith("t-1", "123456");
+      expect(getStoredTokens()).toBeNull();
+      expect(completeSignIn).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "I have saved them" }));
+      expect(completeSignIn).toHaveBeenCalledWith(result);
+    });
+
+    it("leads to signing in when it is put off, because the account exists by now", async () => {
+      const user = await submitForm();
+      await user.click(screen.getByRole("button", { name: "Finish later" }));
+
+      expect(mockPush).toHaveBeenCalledWith("/login?notice=account_created");
+      expect(completeSignIn).not.toHaveBeenCalled();
+    });
   });
 
   it("links on to sign in", () => {

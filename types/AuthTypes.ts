@@ -1,3 +1,9 @@
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+} from "@simplewebauthn/browser";
+
 export enum Gender {
   FEMALE = "female",
   MALE = "male",
@@ -34,6 +40,17 @@ export enum AuthErrorCode {
   INTERNAL_ERROR = "internal_error",
   DATABASE_ERROR = "database_error",
   DATABASE_UNAVAILABLE = "database_unavailable",
+  SECOND_FACTOR_REQUIRED = "second_factor_required",
+  SECOND_FACTOR_NOT_ENROLLED = "second_factor_not_enrolled",
+  SECOND_FACTOR_EXPIRED = "second_factor_expired",
+  SECOND_FACTOR_LAST = "second_factor_last",
+  PASSKEY_FAILED = "passkey_failed",
+  PASSKEY_NOT_FOUND = "passkey_not_found",
+  AUTHENTICATOR_CODE_INVALID = "authenticator_code_invalid",
+  AUTHENTICATOR_LOCKED = "authenticator_locked",
+  AUTHENTICATOR_NOT_FOUND = "authenticator_not_found",
+  RECOVERY_CODE_INVALID = "recovery_code_invalid",
+  PASSWORD_RESET_FAILED = "password_reset_failed",
   TELEGRAM_NOT_CONFIGURED = "telegram_not_configured",
   STOCK_HOLDING_NOT_FOUND = "stock_holding_not_found",
   STOCK_SPLIT_FRACTIONAL = "stock_split_fractional",
@@ -107,6 +124,80 @@ export type AuthErrorDetail = {
   code: AuthFieldErrorCode | string;
   message: string;
 };
+
+export type SecondFactorMethod = "passkey" | "authenticator" | "recovery_code";
+
+/** One step towards signing in or changing something. Its `ticket` goes back with the answer. */
+type Ticket = {
+  ticket: string;
+  /** Lifetime of the ticket, in seconds. */
+  expiresIn: number;
+};
+
+export type VerifyPrompt = Ticket & {
+  /** What the account has. A forgotten password always lists the same, whoever asks. */
+  methods: SecondFactorMethod[];
+  /** Null when none of the account's passkeys works on this address. */
+  passkeyOptions: PublicKeyCredentialRequestOptionsJSON | null;
+};
+
+export type PasskeyCreatePrompt = Ticket & {
+  passkeyOptions: PublicKeyCredentialCreationOptionsJSON;
+};
+
+export type AuthenticatorSetup = {
+  /** The key as an authenticator app takes it when it is typed in. */
+  secret: string;
+  /** The same key as a link, which is also what the QR code holds. */
+  uri: string;
+};
+
+export type AuthenticatorPrompt = Ticket & { authenticator: AuthenticatorSetup };
+
+/** The first method of an account: a passkey or an authenticator app, whichever is chosen. */
+export type EnrolPrompt = PasskeyCreatePrompt & AuthenticatorPrompt;
+
+/** The answer to a right password when a second step is still missing. It holds no tokens. */
+export type SecondFactorStep =
+  | ({ secondFactorStep: "verify" } & VerifyPrompt)
+  | ({ secondFactorStep: "enrol" } & EnrolPrompt);
+
+export type PasskeyAnswer = {
+  ticket: string;
+  response: AuthenticationResponseJSON;
+};
+
+/** Signed in by setting up the account's first method. */
+export type NewMethodResult = AuthResult & { recoveryCodes: string[] };
+
+export type Passkey = {
+  id: string;
+  name: string;
+  /** The host it was made on, and the only one it works on. */
+  site: string;
+  /** Synced by a password manager, so losing one device does not lose it. */
+  isBackedUp: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+};
+
+export type AuthenticatorApp = {
+  createdAt: string;
+  lastUsedAt: string | null;
+};
+
+export type SignInSecurity = {
+  passkeys: Passkey[];
+  authenticator: AuthenticatorApp | null;
+  recoveryCodesLeft: number;
+  /** Whether the server insists on a passkey or a code for signing in and changing the password. */
+  isRequired: boolean;
+};
+
+export type SecondFactorProof = { passkey: PasskeyAnswer } | { authenticatorCode: string };
+
+/** What a signed-in user approves a change to these methods with. */
+export type ChangeApproval = SecondFactorProof | { password: string } | { recoveryCode: string };
 
 export type LoginPayload = {
   /** A username or an email, in a single field. Sent verbatim, never normalised. */

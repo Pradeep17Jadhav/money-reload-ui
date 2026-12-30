@@ -18,6 +18,7 @@ import type {
   AuthUser,
   LoginPayload,
   RegisterPayload,
+  SecondFactorStep,
   TelegramLinksResult,
   TelegramPairingCode,
 } from "@/types/AuthTypes";
@@ -30,11 +31,13 @@ import {
   getStoredTokens,
   getStoredUser,
   isApiError,
+  isSecondFactorStep,
   isRenewable,
   isSessionOver,
   listTelegramLinks,
   login,
   logout,
+  persistTokens,
   refreshSession,
   register,
 } from "@/services/auth";
@@ -42,7 +45,7 @@ import { ApiError, authRequest } from "@/services/apiClient";
 import { AUTH_STORAGE_KEY } from "@/services/auth/tokenStorage";
 import { getSessionRestoreMessage } from "@/helpers/apiErrors";
 import { setCacheOwner } from "@/helpers/localCache";
-import { PATHS } from "@/constants/path";
+import { PATHS, showsAppFrame } from "@/constants/path";
 
 /** Whether the stored access token has run out, so that sending it can only be refused. */
 const hasLapsed = (): boolean => {
@@ -116,8 +119,10 @@ type AuthContextValue = {
   /** True while a stored session cannot be checked because the server does not answer. */
   isReconnecting: boolean;
   /** Rejects with an `ApiError`, which the caller maps to user-facing copy. */
-  signIn: (payload: LoginPayload) => Promise<AuthResult>;
-  signUp: (payload: RegisterPayload) => Promise<AuthResult>;
+  signIn: (payload: LoginPayload) => Promise<AuthResult | SecondFactorStep>;
+  /** Opens the session that the second step of `signIn` or `signUp` ended with. */
+  completeSignIn: (result: AuthResult) => void;
+  signUp: (payload: RegisterPayload) => Promise<AuthResult | SecondFactorStep>;
   signOut: () => Promise<void>;
   /** Re-reads `/auth/me` after a profile edit so the toolbar and dialog show the new identity. */
   refreshUser: () => Promise<void>;
@@ -177,8 +182,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         message ??
         (previous.status === "unauthenticated" ? previous.sessionRestoreMessage : null),
     }));
-    const current = pathnameRef.current;
-    if (current !== PATHS.LOGIN && current !== PATHS.REGISTER) {
+    // The sign-in screens are the ones without the frame, and they are for signed-out people.
+    if (showsAppFrame(pathnameRef.current)) {
       router.replace(PATHS.LOGIN);
     }
   }, [clearRefreshTimer, router]);
@@ -349,13 +354,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signIn = useCallback(async (payload: LoginPayload) => {
     const result = await login(payload);
-    adoptSession(result.user);
+    if (!isSecondFactorStep(result)) {
+      adoptSession(result.user);
+    }
     return result;
+  }, [adoptSession]);
+
+  const completeSignIn = useCallback(({ user, accessToken, refreshToken, expiresIn }: AuthResult) => {
+    persistTokens({ user, accessToken, refreshToken, expiresIn });
+    adoptSession(user);
   }, [adoptSession]);
 
   const signUp = useCallback(async (payload: RegisterPayload) => {
     const result = await register(payload);
-    adoptSession(result.user);
+    if (!isSecondFactorStep(result)) {
+      adoptSession(result.user);
+    }
     return result;
   }, [adoptSession]);
 
@@ -468,6 +482,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       sessionRestoreMessage: state.sessionRestoreMessage,
       isReconnecting: state.isReconnecting,
       signIn,
+      completeSignIn,
       signUp,
       signOut,
       refreshUser,
@@ -482,6 +497,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       state.sessionRestoreMessage,
       state.isReconnecting,
       signIn,
+      completeSignIn,
       signUp,
       signOut,
       refreshUser,

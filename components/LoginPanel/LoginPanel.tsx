@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import AuthPanel from "@/components/AuthPanel/AuthPanel";
 import AuthField from "@/components/AuthField/AuthField";
+import SecondFactorStepPanel from "@/components/SecondFactor/SecondFactorStepPanel";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy, getRateLimitMessage } from "@/helpers/apiErrors";
 import {
@@ -13,18 +15,28 @@ import {
 import type { LoginFormValues } from "@/helpers/authValidation";
 import { PATHS } from "@/constants/path";
 import { REGISTRATION_OPEN } from "@/constants/registration";
+import { isSecondFactorStep } from "@/services/auth";
+import type { SecondFactorStep } from "@/types/AuthTypes";
+
+import styles from "./LoginPanel.module.css";
 
 type FieldName = keyof LoginFormValues;
 
 type TouchedState = Partial<Record<FieldName, boolean>>;
 
-const LoginPanel = () => {
+type Props = {
+  /** Why another page sent the person here, when it did. */
+  notice?: string | null;
+};
+
+const LoginPanel = ({ notice = null }: Props) => {
   const { signIn, sessionRestoreMessage } = useAuth();
 
   const [values, setValues] = useState<LoginFormValues>(LOGIN_INITIAL_VALUES);
   const [touched, setTouched] = useState<TouchedState>({});
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [secondStep, setSecondStep] = useState<SecondFactorStep | null>(null);
   const [banner, setBanner] = useState<string | null>(sessionRestoreMessage);
 
   // The session can expire while this panel is already on screen (sign-out in another tab, a
@@ -81,7 +93,10 @@ const LoginPanel = () => {
     try {
       // Sent exactly as typed. The server trims and matches case-insensitively;
       // lowercasing here would turn a transport problem into a normalisation one.
-      await signIn({ identifier: values.identifier, password: values.password });
+      const result = await signIn({ identifier: values.identifier, password: values.password });
+      if (isSecondFactorStep(result)) {
+        setSecondStep(result);
+      }
       // Navigation is driven by the page watching the auth status, so a session
       // restored on load and one created here follow the same path.
     } catch (error) {
@@ -93,11 +108,21 @@ const LoginPanel = () => {
     }
   }, [signIn, values]);
 
+  const handleRestart = useCallback((message: string | null) => {
+    setSecondStep(null);
+    setBanner(message);
+  }, []);
+
+  if (secondStep) {
+    return <SecondFactorStepPanel step={secondStep} onRestart={handleRestart} />;
+  }
+
   return (
     <AuthPanel
       title="Sign in"
       subtitle="Track your loans, income, expenses and goals in one place."
       banner={banner}
+      notice={notice}
       onSubmit={() => {
         void handleSubmit();
       }}
@@ -135,6 +160,10 @@ const LoginPanel = () => {
         autoComplete="current-password"
         withVisibilityToggle
       />
+
+      <Link className={styles.forgot} href={PATHS.FORGOT_PASSWORD}>
+        Forgot password?
+      </Link>
     </AuthPanel>
   );
 };

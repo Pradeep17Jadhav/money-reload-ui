@@ -4,6 +4,14 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-30
 
+- Signing in asks for a second step after the password: a passkey (fingerprint, face or screen lock) or a code from an authenticator
+  app such as Google Authenticator. An account without either sets one up at the next sign-in and gets eight recovery codes, each good
+  for one sign-in without it. Signing up does the same. Devices that are signed in stay signed in.
+- Changing the password asks for the passkey or a code as well as the current password.
+- New page for a forgotten password: a passkey or an authenticator code sets a new one, and every device is signed out.
+- Profile has a Sign-in security section: see the passkeys and the authenticator app and when each was last used, add, replace or
+  remove one, and make new recovery codes.
+- The privacy policy says what is stored for a passkey and for an authenticator app.
 - New page: Salary (`/salary`). A salary is kept for each employer and financial year, from 1 April. It holds the parts of the pay
   (basic, DA, HRA, allowances, or a name of your own), your PF, voluntary PF and other deductions.
 - A salary can change on any day, as often as needed. Each change starts from the pay in force, and a month can be picked from the

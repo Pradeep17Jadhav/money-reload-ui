@@ -1,0 +1,43 @@
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.text {
+  margin: 0;
+  color: var(--foreground-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.qr {
+  align-self: center;
+}
+
+.key {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Only a phone or a tablet has the app on the same device. */
+.setup .openApp {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .setup .openApp {
+    display: inline-flex;
+    align-self: center;
+  }
+}

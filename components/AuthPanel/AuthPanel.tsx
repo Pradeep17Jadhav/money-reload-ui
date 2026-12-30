@@ -1,5 +1,6 @@
 import { useCallback, useId } from "react";
 import Link from "next/link";
+import { Alert } from "uireload";
 import CheckCircleFilledIcon from "uireload/icons/CheckCircleFilled";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import { PATHS } from "@/constants/path";
@@ -13,6 +14,8 @@ type Props = {
   subtitle: string;
   /** Form-level message, or null. */
   banner: string | null;
+  /** Good news from the page before. A banner takes its place. */
+  notice?: string | null;
   /** Called with the browser form event. Must be prevented by the caller. */
   onSubmit: () => void;
   /** True from the first submission onward, so submit is never re-enabled. */
@@ -39,6 +42,7 @@ const AuthPanel = ({
   title,
   subtitle,
   banner,
+  notice = null,
   onSubmit,
   isSubmitting,
   isValid,
@@ -86,6 +90,11 @@ const AuthPanel = ({
           </header>
 
           <AuthBanner message={banner} />
+          {notice && !banner && (
+            <Alert className={styles.notice} tone="success">
+              {notice}
+            </Alert>
+          )}
 
           <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
             <div className={styles.fields}>{children}</div>

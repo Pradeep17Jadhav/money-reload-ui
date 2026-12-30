@@ -36,6 +36,7 @@ export const COOKIE_POLICY_PATH = "/cookie-policy";
 export const COPYRIGHT_PATH = "/copyright";
 export const LOGIN_PATH = "/login";
 export const REGISTER_PATH = "/register";
+export const FORGOT_PASSWORD_PATH = "/forgot-password";
 
 export enum PATHS {
   HOME_PAGE = "/",
@@ -48,6 +49,7 @@ export enum PATHS {
   COPYRIGHT = "/copyright",
   LOGIN = "/login",
   REGISTER = "/register",
+  FORGOT_PASSWORD = "/forgot-password",
   OVERVIEW = "/overview",
   PROFILE = "/profile",
   TASKS = "/tasks",
@@ -365,7 +367,7 @@ export const isAppRoute = (pathname: string | null | undefined) =>
   );
 
 /** Routes that never get the signed-in frame, even with a session: the auth screens. */
-const FRAMELESS_ROUTES = [LOGIN_PATH, REGISTER_PATH];
+const FRAMELESS_ROUTES = [LOGIN_PATH, REGISTER_PATH, FORGOT_PASSWORD_PATH];
 
 /** Public pages people browse from, where the footer doubles as a site map. */
 const FULL_FOOTER_ROUTES: string[] = [

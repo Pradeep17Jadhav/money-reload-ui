@@ -117,6 +117,12 @@ describe("auth error copy", () => {
       expect(getRateLimitMessage(createApiError(AuthErrorCode.TOO_MANY_REQUESTS))).toMatch(/wait/i);
     });
 
+    it("says that codes are paused, and for how long", () => {
+      expect(
+        getRateLimitMessage(createApiError(AuthErrorCode.AUTHENTICATOR_LOCKED, { retryAfter: 900 }))
+      ).toMatch(/codes from your app are paused.*about 15 minutes/i);
+    });
+
     it("stays out of the way for other codes", () => {
       expect(getRateLimitMessage(createApiError(AuthErrorCode.INVALID_CREDENTIALS))).toBeNull();
     });

@@ -1,5 +1,5 @@
 import { AuthErrorCode } from "@/types/AuthTypes";
-import type { AuthResult, AuthTokens, AuthUser, LoginPayload, RegisterPayload, UpdateProfilePayload } from "@/types/AuthTypes";
+import type { AuthResult, AuthTokens, AuthUser, LoginPayload, RegisterPayload, SecondFactorStep, UpdateProfilePayload } from "@/types/AuthTypes";
 import { ApiError, authRequest, isApiError } from "@/services/apiClient";
 import { clearStoredSession, getStoredSession, rememberUser, saveStoredSession } from "./tokenStorage";
 import type { StoredSession } from "./tokenStorage";
@@ -9,7 +9,7 @@ import type { StoredSession } from "./tokenStorage";
  * refresh so that a rotated refresh token is stored the instant it arrives and
  * the previous one is never presented again.
  */
-const persistTokens = ({ user, accessToken, refreshToken, expiresIn }: AuthResult): void => {
+export const persistTokens = ({ user, accessToken, refreshToken, expiresIn }: AuthResult): void => {
   saveStoredSession({
     accessToken,
     refreshToken,
@@ -19,31 +19,42 @@ const persistTokens = ({ user, accessToken, refreshToken, expiresIn }: AuthResul
   });
 };
 
-export const register = async (payload: RegisterPayload): Promise<AuthResult> => {
+/** Creates the account, and then answers like `login`: with a session, or with a missing step. */
+export const register = async (
+  payload: RegisterPayload
+): Promise<AuthResult | SecondFactorStep> => {
   try {
     // Fields are sent exactly as typed. The server owns trimming and lowercasing,
     // and normalising here would make a transport problem indistinguishable from
     // a normalisation one.
-    const result = await authRequest<AuthResult>("/auth/register", {
+    const result = await authRequest<AuthResult | SecondFactorStep>("/auth/register", {
       method: "POST",
       body: payload,
     });
 
-    persistTokens(result);
+    if (!isSecondFactorStep(result)) {
+      persistTokens(result);
+    }
     return result;
   } catch (error) {
     throw toApiError(error);
   }
 };
 
-export const login = async (payload: LoginPayload): Promise<AuthResult> => {
+export const isSecondFactorStep = (result: AuthResult | SecondFactorStep): result is SecondFactorStep =>
+  "secondFactorStep" in result;
+
+/** Signs in, or answers with the step that is still missing. Nothing is stored until then. */
+export const login = async (payload: LoginPayload): Promise<AuthResult | SecondFactorStep> => {
   try {
-    const result = await authRequest<AuthResult>("/auth/login", {
+    const result = await authRequest<AuthResult | SecondFactorStep>("/auth/login", {
       method: "POST",
       body: payload,
     });
 
-    persistTokens(result);
+    if (!isSecondFactorStep(result)) {
+      persistTokens(result);
+    }
     return result;
   } catch (error) {
     throw toApiError(error);
@@ -255,18 +266,6 @@ export const updateCurrentUser = async (
   });
 
   return user;
-};
-
-/** Returns 204 with an empty body, so there is nothing to return. */
-export const changePassword = async (
-  currentPassword: string,
-  newPassword: string
-): Promise<void> => {
-  await authRequest<void>("/auth/change-password", {
-    method: "POST",
-    body: { currentPassword, newPassword },
-    token: getStoredTokens()?.accessToken,
-  });
 };
 
 export const getStoredTokens = (): AuthTokens | null => {

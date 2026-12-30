@@ -65,6 +65,23 @@ const BANNER_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
   [AuthErrorCode.DATABASE_UNAVAILABLE]:
     "Our database is briefly unavailable. Please try again in a moment.",
   [AuthErrorCode.DATABASE_ERROR]: GENERIC_MESSAGE,
+  [AuthErrorCode.SECOND_FACTOR_REQUIRED]:
+    "Confirm this with your passkey or a code from your authenticator app to continue.",
+  [AuthErrorCode.SECOND_FACTOR_NOT_ENROLLED]:
+    "Add a passkey or an authenticator app first. You can do that on your profile, under Sign-in security.",
+  [AuthErrorCode.SECOND_FACTOR_EXPIRED]: "That took too long, or too many tries. Please start again.",
+  [AuthErrorCode.SECOND_FACTOR_LAST]:
+    "This is the only one you have. Add another passkey or an authenticator app before you remove it.",
+  [AuthErrorCode.PASSKEY_FAILED]: "We could not verify that passkey. Please try again.",
+  [AuthErrorCode.PASSKEY_NOT_FOUND]: "This passkey is no longer on your account.",
+  [AuthErrorCode.AUTHENTICATOR_CODE_INVALID]:
+    "That code is not right, or it was already used. Enter the next one your app shows.",
+  [AuthErrorCode.AUTHENTICATOR_NOT_FOUND]: "This account no longer has an authenticator app.",
+  [AuthErrorCode.RECOVERY_CODE_INVALID]:
+    "That recovery code is not right, or it was already used. Check it and try again.",
+  // One answer for every refusal: the page must not tell whether an account exists.
+  [AuthErrorCode.PASSWORD_RESET_FAILED]:
+    "We could not change the password. Check the username or email, and use a passkey or a new code that belongs to it. If it keeps failing, wait an hour before you try again.",
   [AuthErrorCode.TELEGRAM_NOT_CONFIGURED]:
     "Telegram connection is not available yet. Ask the site administrator to configure the bot secrets.",
   [AuthErrorCode.INTERNAL_ERROR]: GENERIC_MESSAGE,
@@ -158,22 +175,28 @@ export const getAuthErrorCopy = (error: unknown): AuthErrorCopy => {
 export const getAuthErrorBanner = (error: unknown): string | null =>
   getAuthErrorCopy(error).banner;
 
+const RATE_LIMIT_REASON: Partial<Record<AuthErrorCode, string>> = {
+  [AuthErrorCode.TOO_MANY_REQUESTS]: "Too many attempts.",
+  [AuthErrorCode.AUTHENTICATOR_LOCKED]: "Too many wrong codes, so codes from your app are paused.",
+};
+
 /**
  * Rate limiting is the one case where waiting is the actual instruction, so the
  * delay the server asked for is folded into the copy.
  */
 export const getRateLimitMessage = (error: unknown): string | null => {
-  if (!isApiError(error) || error.code !== AuthErrorCode.TOO_MANY_REQUESTS) {
+  const reason = isApiError(error) ? RATE_LIMIT_REASON[error.code] : undefined;
+  if (!isApiError(error) || !reason) {
     return null;
   }
 
   const waitSeconds = error.retryAfter;
   if (typeof waitSeconds !== "number") {
-    return "Too many attempts. Please wait a few minutes and try again.";
+    return `${reason} Please wait a few minutes and try again.`;
   }
 
   const waitMinutes = Math.max(1, Math.ceil(waitSeconds / 60));
-  return `Too many attempts. Please try again in about ${waitMinutes} minute${
+  return `${reason} Please try again in about ${waitMinutes} minute${
     waitMinutes === 1 ? "" : "s"
   }.`;
 };

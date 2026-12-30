@@ -30,6 +30,7 @@ describe("isAppRoute", () => {
     "/loan-emi-calculator",
     "/login",
     "/register",
+    "/forgot-password",
     "/privacy-policy",
     "/fd-calculator",
     "/rd-calculator",
@@ -88,7 +89,8 @@ describe("showsAppFrame", () => {
     }
   });
 
-  it("drops the frame on the sign-in and sign-up pages", () => {
+  it("drops the frame on the pages for signed-out people", () => {
+    expect(showsAppFrame(PATHS.FORGOT_PASSWORD)).toBe(false);
     expect(showsAppFrame(PATHS.LOGIN)).toBe(false);
     expect(showsAppFrame(PATHS.REGISTER)).toBe(false);
   });

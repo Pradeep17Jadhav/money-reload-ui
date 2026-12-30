@@ -1,0 +1,18 @@
+.forgot {
+  align-self: flex-end;
+  border-radius: var(--radius-xs);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forgot:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.forgot:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

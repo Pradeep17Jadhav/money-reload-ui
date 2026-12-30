@@ -259,11 +259,28 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   **`authorisedRequest`**. Services receive that function as a parameter and never import React.
 - A returning visitor is `authenticated` at once from the stored `user`, and the server confirms it in the background
   (`isConfirmed`); a refusal signs them out. `SiteFrame` mounts a workspace page only once the session is known.
+- **Signing in and signing up take the password and then a passkey or an authenticator code**, as the API decides. `login()` and
+  `register()` answer with an `AuthResult`, or with a `SecondFactorStep` that holds no tokens.
+  `components/SecondFactor/SecondFactorStepPanel.tsx` proves a method the account has, or sets up its first one.
+  `completeSignIn(result)` stores the session, and only after new recovery codes were shown, because `RequireAnonymous` leaves the
+  page as soon as there is one.
+- The calls are in `services/auth/secondFactor.service.ts` (`@simplewebauthn/browser`), and `helpers/secondFactorErrors.ts` has the
+  copy for both the browser's errors and the API's. `useMethod` and `MethodFields` hold the chosen method, what is typed for it and
+  the way to the others; sign-in, password change, forgotten password and the profile share them. A wrong code is shown on the field,
+  anything else above the form. The six digits send themselves, so each form ignores a second submit while it is busy.
+- `components/Profile/SecurityPanel` adds, removes and replaces methods and renews codes. Each change is approved first, and
+  creating a passkey has its own button: Safari refuses a second prompt without a click.
+- The change-password dialog sends the passwords first and asks for the second step only on `second_factor_required`.
+- `/forgot-password` (`components/ForgotPassword`) shows one neutral message for every refusal: it must not tell whether an account
+  exists, has a method or is paused. It opens no session and ends at `/login?notice=password_changed`; the texts for `notice` are in
+  `constants/loginNotice.ts`, and nothing else from the address is shown.
+- A passkey works on the address it was made on, so one from `localhost` does not open the live site. The QR code of an
+  authenticator app holds its key: never send it to a service, and never offer it as a download.
 - **Registration is closed.** `constants/registration.ts` reads `NEXT_PUBLIC_REGISTRATION_OPEN`; unless it is
   exactly `true`, `/register` shows `components/RegistrationClosed` and the sign-up links are hidden. The API
   decides for itself with its own `REGISTRATION_OPEN` (`403 registration_closed`), so reopening needs both.
 - `components/RequireAuth/RequireAuth.tsx` guards private pages client-side;
-  `components/RequireAnonymous/RequireAnonymous.tsx` guards login/register. `middleware.ts` is
+  `components/RequireAnonymous/RequireAnonymous.tsx` guards login, register and the forgotten password. `middleware.ts` is
   **not** an auth guard — it only restricts `/addBlog` to localhost in development.
 - A signed-in visitor belongs on `/overview`: `components/SignedInRedirect` sends `/` there, and the
   logo links there. `app/not-found.tsx` is the 404 page for every unknown route.

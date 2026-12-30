@@ -5,6 +5,7 @@ import { ActionButton, Avatar, SectionHeader } from "@/components/Elements";
 import CurrencySelector from "@/components/CurrencySelector/CurrencySelector";
 import ChangePasswordDialog from "@/components/Profile/ChangePasswordDialog/ChangePasswordDialog";
 import EditProfileDialog from "@/components/Profile/EditProfileDialog/EditProfileDialog";
+import SecurityPanel from "@/components/Profile/SecurityPanel/SecurityPanel";
 import TelegramPanel from "@/components/Profile/TelegramPanel/TelegramPanel";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import SessionPending from "@/components/SessionPending/SessionPending";
@@ -87,6 +88,8 @@ const ProfilePage = () => {
               </div>
             </div>
           </section>
+
+          <SecurityPanel />
 
           <TelegramPanel />
 

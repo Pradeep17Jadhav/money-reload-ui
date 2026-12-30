@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import classnames from "classnames";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Checkbox } from "@/components/Elements";
 import AuthPanel from "@/components/AuthPanel/AuthPanel";
 import AuthField from "@/components/AuthField/AuthField";
 import AuthSelectField from "@/components/AuthField/AuthSelectField";
 import AuthRadioField from "@/components/AuthField/AuthRadioField";
+import SecondFactorStepPanel from "@/components/SecondFactor/SecondFactorStepPanel";
 import AvatarInitials from "@/components/AvatarInitials/AvatarInitials";
 import { useAuth } from "@/contexts/authContext";
 import { COUNTRIES } from "@/helpers/countries";
@@ -23,8 +25,10 @@ import {
   validateRegisterForm,
 } from "@/helpers/authValidation";
 import type { RegisterFormValues } from "@/helpers/authValidation";
-import type { Gender } from "@/types/AuthTypes";
+import type { Gender, SecondFactorStep } from "@/types/AuthTypes";
+import { loginPathWith } from "@/constants/loginNotice";
 import { PATHS } from "@/constants/path";
+import { isSecondFactorStep } from "@/services/auth";
 
 import styles from "./RegisterPanel.module.css";
 
@@ -34,11 +38,13 @@ type TouchedState = Partial<Record<FieldName, boolean>>;
 
 const RegisterPanel = () => {
   const { signUp, sessionRestoreMessage } = useAuth();
+  const router = useRouter();
 
   const [values, setValues] = useState<RegisterFormValues>(REGISTER_INITIAL_VALUES);
   const [touched, setTouched] = useState<TouchedState>({});
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [secondStep, setSecondStep] = useState<SecondFactorStep | null>(null);
   const [banner, setBanner] = useState<string | null>(sessionRestoreMessage);
 
   // The session can expire while this panel is already on screen (sign-out in another tab, a
@@ -102,7 +108,7 @@ const RegisterPanel = () => {
       // Only the fields the contract lists are sent. The consent checkbox is
       // validated here and deliberately not transmitted, because any property
       // outside the contract is a rejection rather than something to ignore.
-      await signUp({
+      const result = await signUp({
         username: values.username,
         email: values.email,
         firstName: values.firstName,
@@ -111,6 +117,9 @@ const RegisterPanel = () => {
         gender: values.gender as Gender,
         password: values.password,
       });
+      if (isSecondFactorStep(result)) {
+        setSecondStep(result);
+      }
     } catch (error) {
       const copy = getAuthErrorCopy(error);
       setBanner(getRateLimitMessage(error) ?? copy.banner);
@@ -126,6 +135,17 @@ const RegisterPanel = () => {
     },
     [setField]
   );
+
+  if (secondStep) {
+    return (
+      <SecondFactorStepPanel
+        step={secondStep}
+        leaveLabel="Finish later"
+        // The account exists by now, so this form could only answer that the name is taken.
+        onRestart={() => router.push(loginPathWith("account_created"))}
+      />
+    );
+  }
 
   return (
     <AuthPanel

@@ -40,6 +40,11 @@ when it looks a little different. Which component to pick is in `node_modules/ui
 | `Section`, `PanelHead` | `SectionHeader` |
 | `Footer` | `PageFooter` |
 | `LinkCard` (dashboard links, market tiles, related calculators, home page tiles) | `ActionCard` |
+| `CodeField` (codes of an authenticator app) | `OneTimeCodeField` |
+| `AuthenticatorSetup` (key of an authenticator app) | `QRCode`, `CopyButton` |
+| `RecoveryCodes` | `CopyButton` |
+| `SecurityPanel` (sign-in security on the profile) | `List`, `Alert` |
+| `ForgotPasswordPanel` | `Stepper`, `Alert` |
 | Home page | `StatGroup`, `StepCards`, `FeatureList`, `CheckList`, `CallToAction` |
 | `CategoryBars` | `BarList` |
 | `FilePicker` (holdings import) | `FileUpload` |

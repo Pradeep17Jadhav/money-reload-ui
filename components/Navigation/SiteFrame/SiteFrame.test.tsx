@@ -60,7 +60,7 @@ describe("SiteFrame", () => {
     expect(screen.getByText("page")).toBeInTheDocument();
   });
 
-  it.each(["/login", "/register"])(
+  it.each(["/login", "/register", "/forgot-password"])(
     "keeps the sign-in screen %s frameless even with a session",
     (path) => {
       renderAt(path, "authenticated");
@@ -83,7 +83,7 @@ describe("SiteFrame", () => {
     expect(screen.getByTestId("footer")).toHaveTextContent(variant);
   });
 
-  it.each(["/login", "/register"])("leaves the footer out on %s", (path) => {
+  it.each(["/login", "/register", "/forgot-password"])("leaves the footer out on %s", (path) => {
     renderAt(path, "unauthenticated");
     expect(screen.queryByTestId("footer")).not.toBeInTheDocument();
   });
