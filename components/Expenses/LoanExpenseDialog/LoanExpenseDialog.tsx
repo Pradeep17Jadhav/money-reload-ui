@@ -352,13 +352,13 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
   ]);
 
   return (
-    <AppDialog open={open} onClose={onClose} testId="loan-expense-dialog">
+    <AppDialog open={open} onClose={onClose} size="md" testId="loan-expense-dialog">
       <DialogTitle>Edit loan instalment</DialogTitle>
 
       <DialogContent>
         <DialogBanner message={banner} testId="loan-expense-banner" />
 
-        <div className={formStyles.stack}>
+        <div className={formStyles.columns}>
           {/* What the loan says this costs. The month is stored; the figure is read from the loan. */}
           {derived && (
             <DialogPreview
@@ -371,19 +371,21 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
             />
           )}
 
-          <RadioGroup
-            label="Status"
-            orientation="horizontal"
-            columns={3}
-            value={installmentStatus}
-            onValueChange={setInstallmentStatus}
-            disabled={isSaving}
-            options={[
-              { value: "", label: "Due" },
-              { value: InstallmentStatus.COMPLETED, label: "Completed" },
-              { value: InstallmentStatus.NOT_REQUIRED, label: "Not required" },
-            ]}
-          />
+          <div className={formStyles.wide}>
+            <RadioGroup
+              label="Status"
+              orientation="horizontal"
+              columns={3}
+              value={installmentStatus}
+              onValueChange={setInstallmentStatus}
+              disabled={isSaving}
+              options={[
+                { value: "", label: "Due" },
+                { value: InstallmentStatus.COMPLETED, label: "Completed" },
+                { value: InstallmentStatus.NOT_REQUIRED, label: "Not required" },
+              ]}
+            />
+          </div>
 
           <div>
             {/*
@@ -428,63 +430,61 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
            * typing in either updated both and neither could be addressed unambiguously. One
            * field, in the grid beside the mode it belongs with.
            */}
-          <div className={formStyles.stack}>
-            <TextField
-              fullWidth
-              required
-              label="Title"
-              value={String(values.title)}
-              onChange={(event) => handleChange("title", event.target.value)}
-              error={!!errors.title}
-              helperText={errors.title}
-              reserveHelperSpace
-              disabled={isSaving}
-              data-testid="expense-title"
-            />
+          <TextField
+            fullWidth
+            required
+            label="Title"
+            value={String(values.title)}
+            onChange={(event) => handleChange("title", event.target.value)}
+            error={!!errors.title}
+            helperText={errors.title}
+            reserveHelperSpace
+            disabled={isSaving}
+            data-testid="expense-title"
+          />
 
+          <SelectField
+            fullWidth
+            required
+            label="Payment mode"
+            value={String(values.paymentMode)}
+            onValueChange={(value) => handleChange("paymentMode", value)}
+            error={!!errors.paymentMode}
+            helperText={errors.paymentMode}
+            reserveHelperSpace
+            disabled={isSaving}
+            data-testid="expense-mode"
+            options={PAYMENT_FORM_OPTIONS}
+          />
+
+          {values.paymentMode === "upi" && (
             <SelectField
               fullWidth
-              required
-              label="Payment mode"
-              value={String(values.paymentMode)}
-              onValueChange={(value) => handleChange("paymentMode", value)}
-              error={!!errors.paymentMode}
-              helperText={errors.paymentMode}
-              reserveHelperSpace
+              clearable={values.upiApp !== ""}
+              label="UPI app"
+              value={String(values.upiApp)}
+              onValueChange={(value) => handleChange("upiApp", value)}
               disabled={isSaving}
-              data-testid="expense-mode"
-              options={PAYMENT_FORM_OPTIONS}
+              data-testid="expense-upi-app"
+              options={UPI_APP_OPTIONS}
             />
+          )}
 
-            {values.paymentMode === "upi" && (
-              <SelectField
-                fullWidth
-                clearable={values.upiApp !== ""}
-                label="UPI app"
-                value={String(values.upiApp)}
-                onValueChange={(value) => handleChange("upiApp", value)}
-                disabled={isSaving}
-                data-testid="expense-upi-app"
-                options={UPI_APP_OPTIONS}
-              />
-            )}
-
-            {isBankMode(String(values.paymentMode)) && (
-              <SelectField
-                fullWidth
-                clearable={values.bankId !== ""}
-                label="Bank account"
-                value={String(values.bankId)}
-                onValueChange={(value) => handleChange("bankId", value)}
-                disabled={isSaving}
-                data-testid="expense-bank"
-                options={bankAccounts.map((bank) => ({
-                  value: bank.id,
-                  label: `${bank.name} •••• ${bank.accountLast4}`,
-                }))}
-              />
-            )}
-          </div>
+          {isBankMode(String(values.paymentMode)) && (
+            <SelectField
+              fullWidth
+              clearable={values.bankId !== ""}
+              label="Bank account"
+              value={String(values.bankId)}
+              onValueChange={(value) => handleChange("bankId", value)}
+              disabled={isSaving}
+              data-testid="expense-bank"
+              options={bankAccounts.map((bank) => ({
+                value: bank.id,
+                label: `${bank.name} •••• ${bank.accountLast4}`,
+              }))}
+            />
+          )}
 
           <Checkbox
             checked={values.isEssential === true}

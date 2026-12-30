@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import {
+  balanceOwed,
   projectLoanCalculation,
   projectLoanCalculationMonth,
 } from "@/components/Loans/helpers/loanProjection";
@@ -267,6 +268,26 @@ describe("reading a saved calculation at the current month", () => {
 
       expect(before?.emi).not.toBe(5_000_000);
       expect(after?.emi).toBe(5_000_000);
+    });
+  });
+
+  describe("the balance still owed", () => {
+    const loan = calculation({
+      loan: {
+        loanAmount: 12_000_000,
+        rateOfInterest: 0,
+        tenure: { years: 1, months: 0 },
+        startMonth: "2026-01",
+      },
+    });
+
+    it.each([
+      ["before it starts", "2025-12-31", 0],
+      ["in its first month", "2026-01-01", 11_000_000],
+      ["halfway", "2026-06-30", 6_000_000],
+      ["after its last instalment", "2027-02-01", 0],
+    ])("is right %s", (_when, day, owed) => {
+      expect(balanceOwed(loan, dayjs(day))).toBe(owed);
     });
   });
 

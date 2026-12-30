@@ -22,10 +22,27 @@ const AlertsField = ({ value, onChange, errors, hasTime, disabled }: Props) => {
     onChange(value.map((draft) => (draft.key === key ? { ...draft, ...patch } : draft)));
 
   return (
-    <div className={styles.alerts} role="group" aria-label="Telegram alerts" data-testid="alerts-field">
-      <span className={styles.colorsLabel}>
-        Telegram alerts ({value.length} of {MAX_ALERTS})
-      </span>
+    <div
+      className={styles.alerts}
+      role="group"
+      aria-label="Telegram alerts"
+      data-testid="alerts-field"
+    >
+      <div className={styles.alertsNow}>
+        <span className={styles.colorsLabel}>
+          Telegram alerts ({value.length} of {MAX_ALERTS})
+        </span>
+        {value.length < MAX_ALERTS && (
+          <ActionButton
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={() => onChange([...value, draftOf({ value: 1, unit: "days" })])}
+          >
+            Add alert
+          </ActionButton>
+        )}
+      </div>
       {value.map((draft, index) => (
         <div key={draft.key} className={styles.alert} data-testid="alert-row">
           {draft.unit !== "at" && (
@@ -66,16 +83,6 @@ const AlertsField = ({ value, onChange, errors, hasTime, disabled }: Props) => {
           )}
         </div>
       ))}
-      {value.length < MAX_ALERTS && (
-        <ActionButton
-          variant="outline"
-          size="sm"
-          disabled={disabled}
-          onClick={() => onChange([...value, draftOf({ value: 1, unit: "days" })])}
-        >
-          Add alert
-        </ActionButton>
-      )}
       {!hasTime && value.length > 0 && (
         <p className={styles.hint}>There is no time set, so alerts count back from 9:00 AM.</p>
       )}

@@ -41,6 +41,7 @@ import type { AlertDelivery, DueAlert, Reminder } from "@/types/DueTypes";
 import AlertsField from "./AlertsField";
 import { draftOf, readAlerts } from "./dueAlerts";
 
+import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 import styles from "./DueDialogs.module.css";
 
 type Props = {
@@ -186,6 +187,7 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
   return (
     <AppDialog
       open
+      size="md"
       onClose={isSaving ? undefined : onClose}
       busy={isSaving}
       testId="reminder-dialog"
@@ -193,7 +195,7 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
       <DialogTitle>{reminder ? "Edit reminder" : "Add to calendar"}</DialogTitle>
       <DialogContent>
         <DialogBanner message={banner} />
-        <div className={styles.stack}>
+        <div className={formStyles.columns}>
           <DialogPreview
             icon={<Icon size="1.5rem" aria-hidden="true" />}
             title={title.trim() || TITLE_NEW[kind]}
@@ -213,15 +215,17 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
                 : []),
             ]}
           />
-          <SegmentedTabs
-            fullWidth
-            ariaLabel="What to add"
-            options={REMINDER_KIND_OPTIONS}
-            value={kind}
-            onChange={(value) => changeKind(value as ReminderKind)}
-          />
-          <div className={styles.pair}>
-            <div className={styles.wide}>
+          <div className={formStyles.wide}>
+            <SegmentedTabs
+              fullWidth
+              ariaLabel="What to add"
+              options={REMINDER_KIND_OPTIONS}
+              value={kind}
+              onChange={(value) => changeKind(value as ReminderKind)}
+            />
+          </div>
+          <div className={formStyles.pair}>
+            <div className={formStyles.wide}>
               <TextField
                 fullWidth
                 label="Title"
@@ -253,6 +257,8 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
               disabled={isSaving}
               data-testid="reminder-repeat"
             />
+          </div>
+          <div className={formStyles.pair}>
             <DateField
               fullWidth
               label={kind === "bill" ? "Due date" : "Date"}
@@ -266,11 +272,11 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
               <TextField
                 fullWidth
                 type="number"
-                label="Amount"
+                label="Amount (optional)"
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
                 error={!!errors.amount}
-                helperText={errors.amount ?? "Optional"}
+                helperText={errors.amount}
                 disabled={isSaving}
                 startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
                 step="0.01"
@@ -290,7 +296,7 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
               />
             )}
             {frequency && (
-              <div className={styles.wide}>
+              <div className={formStyles.wide}>
                 <DateField
                   fullWidth
                   label="Repeat until (optional)"
@@ -314,26 +320,28 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
               hasTime={time !== null}
               disabled={isSaving}
             />
-            <div className={styles.colors}>
-              <span className={styles.colorsLabel}>Colour</span>
-              <ColorPicker
-                inline
-                swatchesOnly
-                swatches={SWATCHES}
-                value={DUE_COLORS[color ?? REMINDER_CATEGORY_INFO[category].color].value}
-                onValueChange={(value) => setColor(colorNamed(value))}
+            <div className={formStyles.stack}>
+              <div className={styles.colors}>
+                <span className={styles.colorsLabel}>Colour</span>
+                <ColorPicker
+                  inline
+                  swatchesOnly
+                  swatches={SWATCHES}
+                  value={DUE_COLORS[color ?? REMINDER_CATEGORY_INFO[category].color].value}
+                  onValueChange={(value) => setColor(colorNamed(value))}
+                  disabled={isSaving}
+                />
+              </div>
+              <TextField
+                fullWidth
+                multiline
+                minRows={2}
+                label="Notes"
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
                 disabled={isSaving}
               />
             </div>
-            <TextField
-              fullWidth
-              multiline
-              minRows={2}
-              label="Notes"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              disabled={isSaving}
-            />
           </MoreOptions>
         </div>
       </DialogContent>

@@ -1,11 +1,19 @@
 /* The dark panel of the pages, in small. */
 .preview {
   display: grid;
+  grid-column: 1 / -1;
   gap: var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--gradient-hero);
   color: #ffffff;
+}
+
+/* In a wide form a few facts stand beside the name, which saves a line. */
+.preview:has(> .facts:not(.many)) {
+  grid-template-columns: var(--dialog-preview-columns, minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--space-6);
 }
 
 /* A figure without room beside the name goes below it. */

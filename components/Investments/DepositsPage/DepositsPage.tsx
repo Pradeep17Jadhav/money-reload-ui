@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import dayjs from "dayjs";
 import { useMediaQuery } from "uireload";
 import PiggyBankOutlinedIcon from "uireload/icons/PiggyBankOutlined";
+import DepositGrowthPanel from "@/components/Investments/DepositGrowth/DepositGrowthPanel";
 import RecordPhoneList from "@/components/Records/RecordPhoneList/RecordPhoneList";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
@@ -228,6 +229,11 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
     [collection.items],
   );
 
+  const active = useMemo(
+    () => collection.items.filter(({ status }) => status === "active"),
+    [collection.items],
+  );
+
   /** Totals across the active deposits, all in integer paise. */
   const isPhone = useMediaQuery("(max-width: 600px)");
 
@@ -274,6 +280,7 @@ const DepositsPage = ({ kind }: { kind: DepositKind }) => {
         {!collection.isLoading && (
           <SummaryTiles tiles={tiles} isLoading={false} error={null} />
         )}
+        <DepositGrowthPanel deposits={active} />
 
         {collection.isLoading ? (
           <LoadingState label={`Loading ${config.noun}s`} />

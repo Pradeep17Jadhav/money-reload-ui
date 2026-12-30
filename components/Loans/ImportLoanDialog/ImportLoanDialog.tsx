@@ -416,14 +416,20 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
   return (
     <>
       <DueSettingsNotice form={dues} />
-      <AppDialog open={open} onClose={onClose} testId="import-loan-dialog" busy={isSaving}>
+      <AppDialog
+        open={open}
+        onClose={onClose}
+        size="md"
+        testId="import-loan-dialog"
+        busy={isSaving}
+      >
         <DialogTitle>
           {isEditing ? "Edit imported loan" : "Import loan from a saved calculation"}
         </DialogTitle>
 
         <DialogContent>
           <DialogBanner message={banner} testId="import-loan-banner" />
-          <div className={formStyles.stack}>
+          <div className={formStyles.columns}>
             {/*
              * The calculation dropdown only exists when importing. On an edit the scenario is
              * already attached, and swapping it for a different one is a different operation —
@@ -431,7 +437,7 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
              * by accident while renaming it.
              */}
             {!isEditing && (
-              <div>
+              <div className={formStyles.wide}>
                 <SelectField
                   id="import-calculation"
                   label="Saved calculation"
@@ -558,52 +564,54 @@ const ImportLoanDialog = ({ open, onClose, onSaved, loan }: Props) => {
               label="Status, purpose, notes and alerts"
               hasError={Object.keys(dues.errors).length > 0}
             >
-              <div className={formStyles.pair}>
-                <SelectField
+              <div className={formStyles.stack}>
+                <div className={formStyles.pair}>
+                  <SelectField
+                    fullWidth
+                    label="Status"
+                    value={values.status}
+                    onValueChange={(value) => handleChange("status", value)}
+                    disabled={isSaving}
+                    data-testid="import-status"
+                    options={LOAN_STATUS_OPTIONS}
+                  />
+                  <TextField
+                    fullWidth
+                    label="Undisbursed amount"
+                    value={values.undisbursedAmount}
+                    onChange={(event) => handleChange("undisbursedAmount", event.target.value)}
+                    disabled={isSaving}
+                    data-testid="import-undisbursed"
+                    inputMode="decimal"
+                  />
+                </div>
+                <TextField
                   fullWidth
-                  label="Status"
-                  value={values.status}
-                  onValueChange={(value) => handleChange("status", value)}
+                  label="Reference"
+                  value={values.reference}
+                  onChange={(event) => handleChange("reference", event.target.value)}
                   disabled={isSaving}
-                  data-testid="import-status"
-                  options={LOAN_STATUS_OPTIONS}
+                  data-testid="import-reference"
                 />
                 <TextField
                   fullWidth
-                  label="Undisbursed amount"
-                  value={values.undisbursedAmount}
-                  onChange={(event) => handleChange("undisbursedAmount", event.target.value)}
+                  label="Purpose"
+                  value={values.purpose}
+                  onChange={(event) => handleChange("purpose", event.target.value)}
                   disabled={isSaving}
-                  data-testid="import-undisbursed"
-                  inputMode="decimal"
+                  data-testid="import-purpose"
+                />
+                <TextField
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  label="Notes"
+                  value={values.notes}
+                  onChange={(event) => handleChange("notes", event.target.value)}
+                  disabled={isSaving}
+                  data-testid="import-notes"
                 />
               </div>
-              <TextField
-                fullWidth
-                label="Reference"
-                value={values.reference}
-                onChange={(event) => handleChange("reference", event.target.value)}
-                disabled={isSaving}
-                data-testid="import-reference"
-              />
-              <TextField
-                fullWidth
-                label="Purpose"
-                value={values.purpose}
-                onChange={(event) => handleChange("purpose", event.target.value)}
-                disabled={isSaving}
-                data-testid="import-purpose"
-              />
-              <TextField
-                fullWidth
-                multiline
-                minRows={2}
-                label="Notes"
-                value={values.notes}
-                onChange={(event) => handleChange("notes", event.target.value)}
-                disabled={isSaving}
-                data-testid="import-notes"
-              />
               <DueSettingsSection
                 form={dues}
                 disabled={isSaving}

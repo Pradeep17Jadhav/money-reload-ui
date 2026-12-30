@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import InvestmentsPage from "@/app/investments/InvestmentsPage";
 import { useAuth } from "@/contexts/authContext";
 
@@ -34,10 +35,28 @@ const overview = {
   },
 };
 
+const history = {
+  range: "1y",
+  points: ["2026-12-23", "2026-12-30"].map((date) => ({
+    date,
+    stocks: { value: 350_000, invested: 300_000 },
+    funds: { value: 0, invested: 0 },
+    gold: { value: 1_500_000, invested: 1_000_000 },
+    providentFund: { value: 5_000_000, invested: 4_000_000 },
+  })),
+  missing: { stocks: [], funds: [], gold: ["Gold"] },
+};
+
+beforeEach(() => localStorage.clear());
+
 const show = (data: object) => {
   (useAuth as jest.Mock).mockReturnValue({
     isSignedIn: true,
-    authorisedRequest: jest.fn().mockResolvedValue(data),
+    authorisedRequest: jest
+      .fn()
+      .mockImplementation((path: string) =>
+        Promise.resolve(path.startsWith("/investments/history") ? history : data),
+      ),
   });
   render(<InvestmentsPage />);
 };
@@ -54,6 +73,37 @@ describe("InvestmentsPage", () => {
     // Stocks 2,500 with 1,000 unpriced at cost, gold 15,000 and PF 50,000.
     expect(screen.getByText("₹68,500.00")).toBeInTheDocument();
     expect(screen.getByText("₹1,900.00")).toBeInTheDocument();
+  });
+
+  it("leaves out the kinds that are not ticked, and remembers it", async () => {
+    const user = userEvent.setup();
+    show(overview);
+    const button = await screen.findByTestId("investment-kinds");
+    expect(button).toHaveTextContent("All investments");
+    expect(await screen.findByTestId("investment-history")).toBeInTheDocument();
+    expect(await screen.findByText(/No past prices yet for Gold/)).toBeInTheDocument();
+
+    await user.click(button);
+    await user.click(await screen.findByRole("checkbox", { name: "Gold" }));
+    // Stocks 3,500 and PF 50,000.
+    expect(await screen.findByText("₹53,500.00")).toBeInTheDocument();
+    expect(screen.getByText("Without Gold")).toBeInTheDocument();
+    expect(screen.queryByTestId("gold-tile")).not.toBeInTheDocument();
+    expect(screen.queryByText(/No past prices yet/)).not.toBeInTheDocument();
+    expect(button).toHaveTextContent("2 of 3 kinds");
+    await waitFor(() =>
+      expect(localStorage.getItem("moneyreload.investments.hidden")).toContain("gold"),
+    );
+  });
+
+  it("says what to do when every kind is left out", async () => {
+    localStorage.setItem(
+      "moneyreload.investments.hidden",
+      JSON.stringify(["stocks", "gold", "providentFund"]),
+    );
+    show(overview);
+    expect(await screen.findByText(/Tick at least one/)).toBeInTheDocument();
+    expect(screen.queryByTestId("investment-history")).not.toBeInTheDocument();
   });
 
   it("invites to the two pages when there is nothing in them", async () => {

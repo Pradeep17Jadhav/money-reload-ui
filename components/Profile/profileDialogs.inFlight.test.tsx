@@ -23,13 +23,14 @@ const cases = [
     name: "ChangePasswordDialog",
     renderDialog: () => render(<ChangePasswordDialog open onClose={onClose} />),
     fill: async (interact: Interact) => {
-      await interact.type(screen.getByLabelText("current password"), "Str0ng!pass");
       await interact.type(screen.getByLabelText("new password"), "N3w!password");
       await interact.type(screen.getByLabelText("confirm new password"), "N3w!password");
     },
-    submitName: "change password",
-    // The password endpoint resolves without a payload.
-    settle: (deferred: Deferred) => deferred.resolve(undefined),
+    submitName: "continue",
+    // An account with nothing to confirm with: the dialog stays, with the reason.
+    settle: (deferred: Deferred) =>
+      deferred.resolve({ passkeys: [], authenticator: null, recoveryCodesLeft: 0 }),
+    closedCalls: 0,
     savedCalls: 0,
   },
   {
@@ -40,11 +41,12 @@ const cases = [
     submitName: "save profile",
     // The profile endpoint resolves with the updated user.
     settle: (deferred: Deferred) => deferred.resolve({ user }),
+    closedCalls: 1,
     savedCalls: 1,
   },
 ];
 
-describe.each(cases)("$name in-flight submission", ({ renderDialog, fill, submitName, settle, savedCalls }) => {
+describe.each(cases)("$name in-flight submission", ({ renderDialog, fill, submitName, settle, closedCalls, savedCalls }) => {
   beforeEach(() => {
     cleanup();
     authorisedRequest.mockReset();
@@ -69,7 +71,8 @@ describe.each(cases)("$name in-flight submission", ({ renderDialog, fill, submit
     expect(submit).toBeDisabled();
 
     settle(deferred);
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(submit).toBeEnabled());
+    expect(onClose).toHaveBeenCalledTimes(closedCalls);
     expect(onSaved).toHaveBeenCalledTimes(savedCalls);
   });
 });

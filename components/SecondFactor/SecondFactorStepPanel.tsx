@@ -7,11 +7,7 @@ import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import AuthPanel from "@/components/AuthPanel/AuthPanel";
 import { ActionButton, RadioGroup } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
-import {
-  PASSKEY_ELSEWHERE_MESSAGE,
-  getSecondFactorErrorMessage,
-  isTicketSpent,
-} from "@/helpers/secondFactorErrors";
+import { getSecondFactorErrorMessage, isTicketSpent } from "@/helpers/secondFactorErrors";
 import {
   getUsableMethods,
   loginWithAuthenticator,
@@ -43,15 +39,21 @@ type StepProps<TStep> = {
   leaveLabel: string;
 };
 
+type TaskOptions = {
+  /** Whether the first request is already on its way. */
+  startsBusy?: boolean;
+  /** Whether the request has a ticket of its own, so that its failure leaves the step as it is. */
+  hasOwnTicket?: boolean;
+};
+
 /** Runs one request of a step at a time, and puts its failure where it belongs. */
 const useStepTask = (
   state: MethodState,
   onRestart: (message: string | null) => void,
-  startsBusy: boolean,
-  firstBanner: string | null,
+  { startsBusy = false, hasOwnTicket = false }: TaskOptions = {},
 ) => {
   const { refuse } = state;
-  const [banner, setBanner] = useState(firstBanner);
+  const [banner, setBanner] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(startsBusy);
 
   const run = useCallback(
@@ -59,7 +61,7 @@ const useStepTask = (
       task().then(
         () => setIsBusy(false),
         (error: unknown) => {
-          if (isTicketSpent(error)) {
+          if (!hasOwnTicket && isTicketSpent(error)) {
             onRestart(getSecondFactorErrorMessage(error));
             return;
           }
@@ -70,7 +72,7 @@ const useStepTask = (
         },
       );
     },
-    [onRestart, refuse],
+    [hasOwnTicket, onRestart, refuse],
   );
 
   /** For a submitted form. A code that sends itself and Enter can arrive together. */
@@ -92,7 +94,8 @@ const VERIFY_COPY: Record<
 > = {
   passkey: {
     title: "Use your passkey",
-    subtitle: "Your password is right. Confirm it is you with your fingerprint, face or screen lock.",
+    subtitle:
+      "Your password is right. Confirm it is you with your fingerprint, face or screen lock.",
     submitLabel: "use passkey",
   },
   authenticator: {
@@ -111,32 +114,29 @@ const VERIFY_COPY: Record<
 
 const VerifyPanel = ({ step, onRestart, leaveLabel }: StepProps<VerifyPrompt>) => {
   const { completeSignIn } = useAuth();
-  const hasPasskeyHere = step.passkeyOptions !== null;
-  const methods = getUsableMethods(step.methods, hasPasskeyHere);
+  const methods = getUsableMethods(step.methods);
   const state = useMethod(methods[0]);
   const method = state.method as SecondFactorMethod;
   const startsWithPasskey = methods[0] === "passkey";
-  const { banner, isBusy, run, submit, clearBanner } = useStepTask(
-    state,
-    onRestart,
-    startsWithPasskey && hasPasskeyHere,
-    startsWithPasskey && !hasPasskeyHere ? PASSKEY_ELSEWHERE_MESSAGE : null,
-  );
+  const { banner, isBusy, run, submit, clearBanner } = useStepTask(state, onRestart, {
+    startsBusy: startsWithPasskey,
+    hasOwnTicket: method === "passkey",
+  });
 
   // The prompt opens by itself, once. A browser that wants a click first leaves the button.
   const hasPrompted = useRef(false);
   useEffect(() => {
-    if (hasPrompted.current || !startsWithPasskey || !hasPasskeyHere) {
+    if (hasPrompted.current || !startsWithPasskey) {
       return;
     }
     hasPrompted.current = true;
-    run(async () => completeSignIn(await loginWithPasskey(step)));
-  }, [completeSignIn, hasPasskeyHere, run, startsWithPasskey, step]);
+    run(async () => completeSignIn(await loginWithPasskey()));
+  }, [completeSignIn, run, startsWithPasskey]);
 
   const handleSubmit = () =>
     submit(async () => {
       if (method === "passkey") {
-        completeSignIn(await loginWithPasskey(step));
+        completeSignIn(await loginWithPasskey());
       } else if (method === "authenticator") {
         completeSignIn(await loginWithAuthenticator(step.ticket, state.value));
       } else {
@@ -171,13 +171,13 @@ const ENROL_OPTIONS = [
   {
     value: "passkey",
     label: "Passkey",
-    description: "Your fingerprint, face or screen lock, saved on this device or in your password manager.",
+    description: "Your fingerprint, face or screen lock. Signs you in without your password.",
     icon: <FingerprintIcon size="1.5rem" />,
   },
   {
     value: "authenticator",
     label: "Authenticator app",
-    description: "A six-digit code from an app such as Google Authenticator, new every 30 seconds.",
+    description: "A six-digit code from an app such as Google Authenticator, after your password.",
     icon: <DevicesIcon size="1.5rem" />,
   },
 ];
@@ -186,7 +186,7 @@ const EnrolPanel = ({ step, onRestart, leaveLabel }: StepProps<EnrolPrompt>) => 
   const { completeSignIn } = useAuth();
   const state = useMethod(browserSupportsWebAuthn() ? "passkey" : "authenticator");
   const isApp = state.method === "authenticator";
-  const { banner, isBusy, submit, clearBanner } = useStepTask(state, onRestart, false, null);
+  const { banner, isBusy, submit, clearBanner } = useStepTask(state, onRestart);
   /** Signed in with a new method, and still reading the recovery codes. */
   const [created, setCreated] = useState<NewMethodResult | null>(null);
 
@@ -209,14 +209,14 @@ const EnrolPanel = ({ step, onRestart, leaveLabel }: StepProps<EnrolPrompt>) => 
   return (
     <AuthPanel
       title="Protect your account"
-      subtitle="Signing in takes a second step after your password. Choose one now. You can add the other on your profile."
+      subtitle="A password alone does not sign you in. Choose what you want to use. You can add the other on your profile."
       banner={banner}
       onSubmit={() =>
         submit(async () =>
           setCreated(
             await (isApp
-              ? loginWithNewAuthenticator(step.ticket, state.value)
-              : loginWithNewPasskey(step)),
+              ? loginWithNewAuthenticator(step.app.ticket, state.value)
+              : loginWithNewPasskey(step.passkey)),
           ),
         )
       }
@@ -226,7 +226,7 @@ const EnrolPanel = ({ step, onRestart, leaveLabel }: StepProps<EnrolPrompt>) => 
     >
       <RadioGroup
         variant="card"
-        label="Second step"
+        label="Sign-in method"
         options={ENROL_OPTIONS}
         value={state.method}
         disabled={isBusy}
@@ -237,8 +237,8 @@ const EnrolPanel = ({ step, onRestart, leaveLabel }: StepProps<EnrolPrompt>) => 
       />
       {isApp && (
         <AuthenticatorSetup
-          setup={step.authenticator}
-          expiresIn={step.expiresIn}
+          setup={step.app.authenticator}
+          expiresIn={step.app.expiresIn}
           onExpired={() => onRestart("The setup code has expired. Sign in again for a new one.")}
           state={state}
           isBusy={isBusy}

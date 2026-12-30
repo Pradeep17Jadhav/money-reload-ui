@@ -6,6 +6,7 @@ import CoinIcon from "uireload/icons/CoinOutlined";
 import AddButton from "@/components/Common/AddButton/AddButton";
 import HeroPanel from "@/components/Common/HeroPanel/HeroPanel";
 import PanelHead from "@/components/Common/PanelHead/PanelHead";
+import GoldCharts from "@/components/Gold/GoldCharts/GoldCharts";
 import GoldDialog from "@/components/Gold/GoldDialog";
 import GoldRateDialog from "@/components/Gold/GoldRateDialog";
 import GoldRatePanel from "@/components/Gold/GoldRatePanel";
@@ -109,23 +110,35 @@ const GoldPage = () => {
   const [isRateOpen, setIsRateOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    setData(await refreshGold(authorisedRequest));
-  }, [authorisedRequest, setData]);
+  /** Counts the changes of the rate, so that the charts follow it. */
+  const [rateChanges, setRateChanges] = useState(0);
+
+  const refresh = useCallback(
+    () =>
+      refreshGold(authorisedRequest).then((portfolio) => {
+        setData(portfolio);
+        setRateChanges((count) => count + 1);
+      }),
+    [authorisedRequest, setData],
+  );
 
   /*
    * Gold has no price at all until someone asks for one, and the page is little use without it.
-   * So the first visit asks by itself, once. After that only the button does.
+   * So the first visit asks by itself, once. After that only the button does. The past prices of
+   * the charts came later than the price, so a visit that finds none asks too.
    */
   const hasAsked = useRef(false);
-  const needsFirstPrice =
-    !isFetching && data?.prices.fetchedAt === null && data.prices.refresh.allowed;
-  useEffect(() => {
-    if (!needsFirstPrice || hasAsked.current) return;
+  const askOnce = useCallback(() => {
+    if (hasAsked.current) return;
     hasAsked.current = true;
     // A failure leaves the page as it is, with the refresh button still there.
     refresh().catch(() => undefined);
-  }, [needsFirstPrice, refresh]);
+  }, [refresh]);
+  const needsFirstPrice =
+    !isFetching && data?.prices.fetchedAt === null && data.prices.refresh.allowed;
+  useEffect(() => {
+    if (needsFirstPrice) askOnce();
+  }, [askOnce, needsFirstPrice]);
 
   const deletion = usePendingDelete<GoldHolding>(async (holding) => {
     setActionError(null);
@@ -230,6 +243,7 @@ const GoldPage = () => {
                 />
               </section>
             )}
+            <GoldCharts items={data.items} reloadToken={rateChanges} onNoHistory={askOnce} />
             <GoldRatePanel rate={data.rate} onEdit={() => setIsRateOpen(true)} />
             <p className={shared.muted}>
               Worth now is the weight times the purity times today&apos;s rate, before GST. A
@@ -257,6 +271,7 @@ const GoldPage = () => {
           onClose={() => setIsRateOpen(false)}
           onSaved={(portfolio) => {
             setData(portfolio);
+            setRateChanges((count) => count + 1);
             setIsRateOpen(false);
           }}
         />

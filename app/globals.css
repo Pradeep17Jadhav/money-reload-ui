@@ -349,8 +349,9 @@ body {
   }
 }
 
+/* Not inside a field with a floating label: the field draws its own ring, with a gap for the label. */
 a:focus-visible,
-button:focus-visible,
+button:focus-visible:not(:where([data-floating-notch] *)),
 [role="button"]:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;

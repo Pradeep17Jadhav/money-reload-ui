@@ -39,6 +39,7 @@ const RecordDialog = ({
   <AppDialog
       open={open}
       onClose={onClose}
+      size="md"
       testId="record-dialog"
       busy={isSubmitting}
     >

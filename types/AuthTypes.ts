@@ -28,6 +28,8 @@ export enum AuthErrorCode {
   SALARY_YEAR_EXISTS = "salary_year_exists",
   PF_BALANCE_NOT_FOUND = "pf_balance_not_found",
   GOLD_HOLDING_NOT_FOUND = "gold_holding_not_found",
+  BUDGET_NOT_FOUND = "budget_not_found",
+  NET_WORTH_ITEM_NOT_FOUND = "net_worth_item_not_found",
   CARD_NOT_FOUND = "card_not_found",
   CARD_BILL_NOT_FOUND = "card_bill_not_found",
   CARD_BILL_EXISTS = "card_bill_exists",
@@ -41,15 +43,13 @@ export enum AuthErrorCode {
   DATABASE_ERROR = "database_error",
   DATABASE_UNAVAILABLE = "database_unavailable",
   SECOND_FACTOR_REQUIRED = "second_factor_required",
-  SECOND_FACTOR_NOT_ENROLLED = "second_factor_not_enrolled",
   SECOND_FACTOR_EXPIRED = "second_factor_expired",
   SECOND_FACTOR_LAST = "second_factor_last",
   PASSKEY_FAILED = "passkey_failed",
-  PASSKEY_NOT_FOUND = "passkey_not_found",
+  SIGN_IN_METHOD_NOT_FOUND = "sign_in_method_not_found",
+  TOO_MANY_PASSKEYS = "too_many_passkeys",
   AUTHENTICATOR_CODE_INVALID = "authenticator_code_invalid",
   AUTHENTICATOR_LOCKED = "authenticator_locked",
-  AUTHENTICATOR_NOT_FOUND = "authenticator_not_found",
-  RECOVERY_CODE_INVALID = "recovery_code_invalid",
   PASSWORD_RESET_FAILED = "password_reset_failed",
   TELEGRAM_NOT_CONFIGURED = "telegram_not_configured",
   STOCK_HOLDING_NOT_FOUND = "stock_holding_not_found",
@@ -134,12 +134,11 @@ type Ticket = {
   expiresIn: number;
 };
 
-export type VerifyPrompt = Ticket & {
-  /** What the account has. A forgotten password always lists the same, whoever asks. */
-  methods: SecondFactorMethod[];
-  /** Null when none of the account's passkeys works on this address. */
-  passkeyOptions: PublicKeyCredentialRequestOptionsJSON | null;
-};
+/** Asks for a passkey: to sign in, to set a new password, or to approve one change. */
+export type PasskeyPrompt = Ticket & { passkeyOptions: PublicKeyCredentialRequestOptionsJSON };
+
+/** What the account has. The ticket is for the two codes: a passkey signs in without it. */
+export type VerifyPrompt = Ticket & { methods: SecondFactorMethod[] };
 
 export type PasskeyCreatePrompt = Ticket & {
   passkeyOptions: PublicKeyCredentialCreationOptionsJSON;
@@ -155,7 +154,7 @@ export type AuthenticatorSetup = {
 export type AuthenticatorPrompt = Ticket & { authenticator: AuthenticatorSetup };
 
 /** The first method of an account: a passkey or an authenticator app, whichever is chosen. */
-export type EnrolPrompt = PasskeyCreatePrompt & AuthenticatorPrompt;
+export type EnrolPrompt = { passkey: PasskeyCreatePrompt; app: AuthenticatorPrompt };
 
 /** The answer to a right password when a second step is still missing. It holds no tokens. */
 export type SecondFactorStep =
@@ -177,6 +176,8 @@ export type Passkey = {
   site: string;
   /** Synced by a password manager, so losing one device does not lose it. */
   isBackedUp: boolean;
+  /** False for one made on localhost, which does not protect the account on the live site. */
+  isCounted: boolean;
   createdAt: string;
   lastUsedAt: string | null;
 };
@@ -190,14 +191,31 @@ export type SignInSecurity = {
   passkeys: Passkey[];
   authenticator: AuthenticatorApp | null;
   recoveryCodesLeft: number;
-  /** Whether the server insists on a passkey or a code for signing in and changing the password. */
-  isRequired: boolean;
 };
 
-export type SecondFactorProof = { passkey: PasskeyAnswer } | { authenticatorCode: string };
+/** The change a passkey is asked for. The answer approves only that one. */
+export type CheckPurpose =
+  | "change_password"
+  | "add_method"
+  | "remove_method"
+  | "renew_recovery_codes";
 
-/** What a signed-in user approves a change to these methods with. */
-export type ChangeApproval = SecondFactorProof | { password: string } | { recoveryCode: string };
+/**
+ * What approves a change to the methods: a passkey, or the password with a code. The password alone
+ * is enough only for the first method of an account.
+ */
+export type ChangeApproval =
+  | { passkey: PasskeyAnswer }
+  | { password: string; authenticatorCode?: string; recoveryCode?: string };
+
+export type PasswordChangeProof =
+  | { passkey: PasskeyAnswer }
+  | { currentPassword: string; authenticatorCode: string };
+
+/** What sets a forgotten password: a passkey, or both kinds of code. */
+export type PasswordResetProof =
+  | { passkey: PasskeyAnswer }
+  | { identifier: string; authenticatorCode: string; recoveryCode: string };
 
 export type LoginPayload = {
   /** A username or an email, in a single field. Sent verbatim, never normalised. */

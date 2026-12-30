@@ -55,15 +55,12 @@ const COST_OPTIONS = [
 ];
 
 /** What a digital balance or a bond is bought in has no pieces to count. */
-const hasPieces = (kind: GoldKind) =>
-  kind !== GoldKind.DIGITAL && kind !== GoldKind.SOVEREIGN_BOND;
+const hasPieces = (kind: GoldKind) => kind !== GoldKind.DIGITAL && kind !== GoldKind.SOVEREIGN_BOND;
 
 /** One gold purchase: what it is, how pure, how heavy, and what was paid. */
 const GoldDialog = ({ holding, rate, onClose, onSaved }: Props) => {
   const { authorisedRequest } = useAuth();
-  const [draft, setDraft] = useState(() =>
-    holding ? draftOfHolding(holding) : emptyGoldDraft(),
-  );
+  const [draft, setDraft] = useState(() => (holding ? draftOfHolding(holding) : emptyGoldDraft()));
   const [errors, setErrors] = useState<GoldErrors>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -112,13 +109,14 @@ const GoldDialog = ({ holding, rate, onClose, onSaved }: Props) => {
   return (
     <AppDialog
       open
+      size="md"
       onClose={isSaving ? undefined : onClose}
       busy={isSaving}
       testId="gold-dialog"
     >
       <DialogTitle>{holding ? "Edit gold" : "Add gold"}</DialogTitle>
       <DialogContent>
-        <div className={formStyles.stack}>
+        <div className={formStyles.columns}>
           <DialogBanner message={banner} />
           <DialogPreview
             icon={<CoinIcon size="1.5rem" aria-hidden="true" />}
@@ -144,104 +142,106 @@ const GoldDialog = ({ holding, rate, onClose, onSaved }: Props) => {
             onPick={(kind) => setDraft(withKind(draft, kind as GoldKind))}
             disabled={isSaving}
           />
-          <TextField {...box("name")} label="Name" maxLength={120} />
-          <div className={formStyles.pair}>
-            {isOrnament && (
-              <SelectField
-                disabled={isSaving}
-                fullWidth
-                label="Marked"
-                onValueChange={(marking) =>
-                  setDraft(withMarking(draft, marking as GoldMarking))
-                }
-                options={GOLD_MARKING_OPTIONS}
-                value={draft.marking}
-              />
-            )}
-            <SelectField
-              data-testid="gold-purity"
-              disabled={isSaving}
-              error={Boolean(errors.purity)}
-              fullWidth
-              helperText={errors.purity}
-              label="Purity"
-              onValueChange={(purity) => patch({ purity })}
-              options={[
-                ...purityOptions(isOrnament ? draft.marking : null),
-                { value: OTHER_PURITY, label: "Another purity" },
-              ]}
-              value={draft.purity}
-            />
-            {draft.purity === OTHER_PURITY && (
-              <TextField
-                {...box("otherFineness", "Gold in 1000 parts")}
-                inputMode="decimal"
-                label="Fineness"
-              />
-            )}
-            <TextField
-              {...box("grams", isOrnament ? "Without stones" : undefined)}
-              inputMode="decimal"
-              label={hasPieces(draft.kind) ? "Grams each" : "Grams"}
-            />
-            {hasPieces(draft.kind) && (
-              <TextField {...box("pieces")} inputMode="numeric" label="Pieces" />
-            )}
-            <DateField
-              disabled={isSaving}
-              error={Boolean(errors.purchaseDate)}
-              fullWidth
-              helperText={errors.purchaseDate}
-              label="Bought on"
-              onValueChange={(purchaseDate) => patch({ purchaseDate })}
-              value={draft.purchaseDate}
-            />
-          </div>
-          <SegmentedTabs
-            ariaLabel="How the cost is entered"
-            fullWidth
-            onChange={(costBy) => patch({ costBy: costBy as GoldDraft["costBy"] })}
-            options={COST_OPTIONS}
-            value={draft.costBy}
-          />
-          {draft.costBy === "total" ? (
-            <TextField
-              {...box("amountPaid", "The total on the bill. Enter 0 for a gift.")}
-              inputMode="decimal"
-              label="Total paid (₹)"
-            />
-          ) : (
+          <div className={formStyles.stack}>
+            <TextField {...box("name")} label="Name" maxLength={120} />
             <div className={formStyles.pair}>
-              <div className={formStyles.wide}>
-                <TextField
-                  {...box(
-                    "ratePaid",
-                    rate !== null && fineness !== null
-                      ? `The rate of this purity on that day. Today: ${formatPaise(rateOfFineness(rate, fineness))}`
-                      : "The rate of this purity on that day, before GST.",
-                  )}
-                  inputMode="decimal"
-                  label="Rate per gram (₹)"
+              {isOrnament && (
+                <SelectField
+                  disabled={isSaving}
+                  fullWidth
+                  label="Marked"
+                  onValueChange={(marking) => setDraft(withMarking(draft, marking as GoldMarking))}
+                  options={GOLD_MARKING_OPTIONS}
+                  value={draft.marking}
                 />
-              </div>
-              <TextField
-                {...box("makingChargePercent", "Of the gold's price")}
-                inputMode="decimal"
-                label="Making charge (%)"
+              )}
+              <SelectField
+                data-testid="gold-purity"
+                disabled={isSaving}
+                error={Boolean(errors.purity)}
+                fullWidth
+                helperText={errors.purity}
+                label="Purity"
+                onValueChange={(purity) => patch({ purity })}
+                options={[
+                  ...purityOptions(isOrnament ? draft.marking : null),
+                  { value: OTHER_PURITY, label: "Another purity" },
+                ]}
+                value={draft.purity}
               />
-              <TextField {...box("gstPercent")} inputMode="decimal" label="GST on gold (%)" />
+              {draft.purity === OTHER_PURITY && (
+                <TextField
+                  {...box("otherFineness", "Gold in 1000 parts")}
+                  inputMode="decimal"
+                  label="Fineness"
+                />
+              )}
+              <TextField
+                {...box("grams", isOrnament ? "Without stones" : undefined)}
+                inputMode="decimal"
+                label={hasPieces(draft.kind) ? "Grams each" : "Grams"}
+              />
+              {hasPieces(draft.kind) && (
+                <TextField {...box("pieces")} inputMode="numeric" label="Pieces" />
+              )}
+              <DateField
+                disabled={isSaving}
+                error={Boolean(errors.purchaseDate)}
+                fullWidth
+                helperText={errors.purchaseDate}
+                label="Bought on"
+                onValueChange={(purchaseDate) => patch({ purchaseDate })}
+                value={draft.purchaseDate}
+              />
             </div>
-          )}
+          </div>
+          <div className={formStyles.stack}>
+            <SegmentedTabs
+              ariaLabel="How the cost is entered"
+              fullWidth
+              onChange={(costBy) => patch({ costBy: costBy as GoldDraft["costBy"] })}
+              options={COST_OPTIONS}
+              value={draft.costBy}
+            />
+            {draft.costBy === "total" ? (
+              <TextField
+                {...box("amountPaid", "The total on the bill. Enter 0 for a gift.")}
+                inputMode="decimal"
+                label="Total paid (₹)"
+              />
+            ) : (
+              <div className={formStyles.pair}>
+                <div className={formStyles.wide}>
+                  <TextField
+                    {...box(
+                      "ratePaid",
+                      rate !== null && fineness !== null
+                        ? `The rate of this purity on that day. Today: ${formatPaise(rateOfFineness(rate, fineness))}`
+                        : "The rate of this purity on that day, before GST.",
+                    )}
+                    inputMode="decimal"
+                    label="Rate per gram (₹)"
+                  />
+                </div>
+                <TextField
+                  {...box("makingChargePercent", "Of the gold's price")}
+                  inputMode="decimal"
+                  label="Making charge (%)"
+                />
+                <TextField {...box("gstPercent")} inputMode="decimal" label="GST on gold (%)" />
+              </div>
+            )}
+          </div>
           <MoreOptions
             label={
               draft.costBy === "total" ? "Making charge, GST and notes" : "Other charges and notes"
             }
             hasError={Boolean(
               errors.makingGstPercent ??
-                errors.otherCharges ??
-                (draft.costBy === "total"
-                  ? (errors.makingChargePercent ?? errors.gstPercent)
-                  : undefined),
+              errors.otherCharges ??
+              (draft.costBy === "total"
+                ? (errors.makingChargePercent ?? errors.gstPercent)
+                : undefined),
             )}
           >
             {draft.costBy === "total" && (

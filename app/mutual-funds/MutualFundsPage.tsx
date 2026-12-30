@@ -16,6 +16,9 @@ import {
   WorkspacePage,
 } from "@/components/Workspace";
 import PortfolioHero from "@/components/Stocks/PortfolioHero/PortfolioHero";
+import InvestmentHistoryPanel, {
+  historyToken,
+} from "@/components/Investments/InvestmentHistory/InvestmentHistoryPanel";
 import FundsTable from "@/components/MutualFunds/FundsTable";
 import CategoryBars from "@/components/MutualFunds/CategoryBars";
 import FundImportDialog from "@/components/MutualFunds/FundImportDialog";
@@ -25,6 +28,8 @@ import { PATHS } from "@/constants/path";
 
 import shared from "@/components/Stocks/Stocks.module.css";
 import styles from "@/app/stocks/StocksPage.module.css";
+
+const HISTORY_KINDS = [{ id: "funds", label: "Mutual funds", value: 0 }];
 
 /** `/mutual-funds`: funds and SIPs at the latest NAV, with the split by category. */
 const MutualFundsPage = () => {
@@ -107,6 +112,10 @@ const MutualFundsPage = () => {
                   </ActionButton>
                 ) : null}
               </section>
+              <InvestmentHistoryPanel
+                kinds={HISTORY_KINDS}
+                reloadToken={historyToken(portfolio.summary)}
+              />
               {portfolio.summary.byCategory.length > 0 ? (
                 <section className={shared.panel}>
                   <PanelHead

@@ -4,11 +4,10 @@ import { useMemo } from "react";
 import { BarChart } from "uireload/components/bar-chart";
 import { PieChart } from "uireload/components/pie-chart";
 import { PATHS } from "@/constants/path";
-import { formatMonthOnly, humaniseEnumValue } from "@/helpers/dates";
+import { formatMonthOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
 import OverviewPanel from "./OverviewPanel";
-import { largestShares, shortMoney } from "./overviewHelpers";
-import { UNLISTED_CARD_SPENDING } from "./useMoneyHistory";
+import { largestShares, shortMoney, spendingLabel } from "./overviewHelpers";
 import type { MonthOfMoney } from "./useMoneyHistory";
 
 import styles from "./Overview.module.css";
@@ -71,7 +70,7 @@ export const SpendingPanel = ({ history, isLoading, error }: Props) => {
       largestShares(
         Object.entries(month?.byCategory ?? {}).map(([id, value]) => ({
           id,
-          label: id === UNLISTED_CARD_SPENDING ? "Card bills, no details" : humaniseEnumValue(id),
+          label: spendingLabel(id),
           value,
         })),
       ),

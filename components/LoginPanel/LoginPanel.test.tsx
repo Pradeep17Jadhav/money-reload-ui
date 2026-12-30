@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import LoginPanel from "@/components/LoginPanel/LoginPanel";
 import { useAuth } from "@/contexts/authContext";
 import { INVALID_CREDENTIALS_MESSAGE } from "@/helpers/apiErrors";
+import { loginWithPasskey } from "@/services/auth";
 import { AuthErrorCode } from "@/types/AuthTypes";
 import { createApiError, createAuthResult, createDeferred } from "@/tests/factories/authFactories";
 
@@ -26,7 +27,14 @@ jest.mock("@/contexts/authContext", () => ({
   useAuth: jest.fn(),
 }));
 
+jest.mock("@/services/auth", () => ({
+  ...jest.requireActual<typeof import("@/services/auth")>("@/services/auth"),
+  loginWithPasskey: jest.fn(),
+}));
+
 const mockUseAuth = useAuth as unknown as jest.Mock;
+const mockPasskey = loginWithPasskey as unknown as jest.Mock;
+const completeSignIn = jest.fn();
 
 const signIn = jest.fn();
 
@@ -47,12 +55,15 @@ const fillAndSubmit = async (user: ReturnType<typeof userEvent.setup>, identifie
 describe("LoginPanel", () => {
   beforeEach(() => {
     signIn.mockReset();
+    completeSignIn.mockReset();
+    mockPasskey.mockReset();
     mockUseAuth.mockReturnValue({
       status: "unauthenticated",
       user: null,
       isSignedIn: false,
       sessionRestoreMessage: null,
       signIn,
+      completeSignIn,
       signUp: jest.fn(),
       signOut: jest.fn(),
     });
@@ -69,6 +80,29 @@ describe("LoginPanel", () => {
 
     await user.type(screen.getByLabelText("password"), "abc12345");
     expect(submitButton()).toBeEnabled();
+  });
+
+  it("signs in with a passkey alone, with nothing typed", async () => {
+    const result = createAuthResult();
+    mockPasskey.mockResolvedValue(result);
+    const user = renderPanel();
+
+    await user.click(screen.getByRole("button", { name: "Sign in with a passkey" }));
+
+    await waitFor(() => expect(completeSignIn).toHaveBeenCalledWith(result));
+    expect(signIn).not.toHaveBeenCalled();
+  });
+
+  it("says why the passkey did not work, and lets the person try again", async () => {
+    mockPasskey.mockRejectedValue(new DOMException("closed", "NotAllowedError"));
+    const user = renderPanel();
+    const button = screen.getByRole("button", { name: "Sign in with a passkey" });
+
+    await user.click(button);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/closed or timed out/i);
+    expect(button).toBeEnabled();
+    expect(completeSignIn).not.toHaveBeenCalled();
   });
 
   it("leads someone who forgot the password to its own page", () => {

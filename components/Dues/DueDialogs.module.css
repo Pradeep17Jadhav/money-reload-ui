@@ -115,3 +115,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The section stands beside the other fields of a wide dialog, so nothing has to part them. */
+@media (min-width: 820px) {
+  .section {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .section .stack {
+    gap: var(--space-3);
+  }
+}

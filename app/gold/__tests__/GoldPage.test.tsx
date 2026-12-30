@@ -64,6 +64,18 @@ const portfolio: GoldPortfolio = {
     },
   ],
 };
+const history = {
+  range: "1y",
+  points: [
+    { date: "2026-12-22", perGram: 1_350_000 },
+    { date: "2026-12-29", perGram: 1_400_000 },
+  ],
+};
+/** The page and its charts read from two paths. */
+const answer = (page: GoldPortfolio, past: object = history) =>
+  request.mockImplementation((path: string) =>
+    Promise.resolve(path.startsWith("/gold/history") ? past : page),
+  );
 const written = () => {
   const [path, options] = request.mock.calls.find(([, sent]) => sent?.method) ?? [];
   return { path, ...options };
@@ -71,7 +83,7 @@ const written = () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  request.mockResolvedValue(portfolio);
+  answer(portfolio);
   (useAuth as jest.Mock).mockReturnValue({ isSignedIn: true, authorisedRequest: request });
 });
 
@@ -87,13 +99,39 @@ describe("GoldPage", () => {
   });
 
   it("asks for the first price by itself, once", async () => {
-    request.mockResolvedValue({
-      ...portfolio,
-      prices: { ...portfolio.prices, fetchedAt: null },
-    });
+    answer({ ...portfolio, prices: { ...portfolio.prices, fetchedAt: null } });
     render(<GoldPage />);
     await waitFor(() => expect(written().path).toBe("/gold/refresh"));
     expect(request.mock.calls.filter(([path]) => path === "/gold/refresh")).toHaveLength(1);
+  });
+
+  it("asks once for past prices when none are stored", async () => {
+    answer(portfolio, { ...history, points: [] });
+    render(<GoldPage />);
+    expect(await screen.findByText(/No past prices yet/)).toBeInTheDocument();
+    await waitFor(() => expect(written().path).toBe("/gold/refresh"));
+    // The charts read again after it, and find none again.
+    await waitFor(() =>
+      expect(
+        request.mock.calls.filter(([path]) => path.startsWith("/gold/history")).length,
+      ).toBeGreaterThan(1),
+    );
+    expect(request.mock.calls.filter(([path]) => path === "/gold/refresh")).toHaveLength(1);
+  });
+
+  it("draws the price by purity, and each item or all together", async () => {
+    const user = userEvent.setup();
+    const [chain] = portfolio.items;
+    answer({ ...portfolio, items: [chain, { ...chain, id: "g2", name: "Coin", fineness: 999 }] });
+    render(<GoldPage />);
+    const price = within(await screen.findByTestId("gold-price-chart"));
+    expect(await price.findByRole("button", { name: /22K/ })).toBeInTheDocument();
+    expect(price.getByRole("button", { name: /24K/ })).toBeInTheDocument();
+    const worth = within(screen.getByTestId("gold-worth-chart"));
+    expect(worth.getByRole("button", { name: /Chain/ })).toBeInTheDocument();
+    await user.click(worth.getByRole("tab", { name: "Together" }));
+    expect(await worth.findByRole("button", { name: /Paid/ })).toBeInTheDocument();
+    expect(screen.getByTestId("gold-gain-chart")).toBeInTheDocument();
   });
 
   it("adds an ornament with the usual 8% making charge", async () => {

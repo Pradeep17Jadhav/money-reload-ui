@@ -12,8 +12,11 @@ type Props = {
   /** Left out while the dialog may not be dismissed. */
   onClose?: () => void;
   children: ReactNode;
-  /** Widest the dialog gets. `md` is reserved for the bill history table. */
-  size?: "xs" | "sm" | "md";
+  /**
+   * Widest the dialog gets. A form that would scroll on a laptop takes `md` or `lg`, and lays its
+   * fields out with `columns` or `thirds` of `DialogForm.module.css`.
+   */
+  size?: "xs" | "sm" | "md" | "lg";
   testId?: string;
   /** True while a request is in flight: the dialog can no longer be dismissed. */
   busy?: boolean;
@@ -59,6 +62,7 @@ const AppDialog = ({
       title={title}
       className={classnames(styles.surface, {
         [styles.fullScreen]: isFullScreen,
+        [styles.compact]: size === "md" || size === "lg",
       })}
       aria-busy={busy || undefined}
       data-testid={testId}

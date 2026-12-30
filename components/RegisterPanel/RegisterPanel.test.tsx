@@ -249,10 +249,15 @@ describe("RegisterPanel", () => {
     const completeSignIn = jest.fn();
     const step = {
       secondFactorStep: "enrol",
-      ticket: "t-1",
-      expiresIn: 900,
-      passkeyOptions: { challenge: "abc" },
-      authenticator: { secret: "JBSWY3DPEHPK3PXP", uri: "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP" },
+      passkey: { ticket: "t-key", expiresIn: 600, passkeyOptions: { challenge: "abc" } },
+      app: {
+        ticket: "t-app",
+        expiresIn: 600,
+        authenticator: {
+          secret: "JBSWY3DPEHPK3PXP",
+          uri: "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP",
+        },
+      },
     };
 
     const submitForm = async () => {
@@ -280,7 +285,7 @@ describe("RegisterPanel", () => {
       await user.type(screen.getByLabelText("Code the app shows"), "123456");
 
       expect(await screen.findByTestId("recovery-codes")).toHaveTextContent("AAAA-1111");
-      expect(mockEnrolApp).toHaveBeenCalledWith("t-1", "123456");
+      expect(mockEnrolApp).toHaveBeenCalledWith("t-app", "123456");
       expect(getStoredTokens()).toBeNull();
       expect(completeSignIn).not.toHaveBeenCalled();
       await user.click(screen.getByRole("button", { name: "I have saved them" }));

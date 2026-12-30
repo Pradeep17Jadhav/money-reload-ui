@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import classnames from "classnames";
 import UmbrellaIcon from "uireload/icons/UmbrellaOutlined";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
@@ -103,40 +104,39 @@ const PfBalanceDialog = ({ balance, onClose, onSaved }: Props) => {
   return (
     <AppDialog
       open
+      size="md"
       onClose={isSaving ? undefined : onClose}
       busy={isSaving}
       testId="pf-balance-dialog"
     >
       <DialogTitle>{balance ? "Edit PF balance" : "Add PF balance"}</DialogTitle>
       <DialogContent>
-        <div className={formStyles.stack}>
+        <div className={formStyles.columns}>
           <DialogBanner message={banner} />
           <DialogPreview
             icon={<UmbrellaIcon size="1.5rem" aria-hidden="true" />}
             title="PF balance"
             subtitle={isDate ? `On ${formatDateOnly(asOf)}` : undefined}
             amount={formatPaise(employee + employer)}
-            facts={
-              pension > 0 ? [{ label: "Pension, apart", value: formatPaise(pension) }] : []
-            }
+            facts={pension > 0 ? [{ label: "Pension, apart", value: formatPaise(pension) }] : []}
           />
           <p className={formStyles.hint}>
             Copy the closing balance from your EPF passbook. From this day on, the page adds the PF
             of your saved salary and the interest.
           </p>
-          <DateField
-            data-testid="pf-as-of"
-            disabled={isSaving}
-            error={Boolean(errors.asOf)}
-            fullWidth
-            helperText={errors.asOf}
-            label="Balance on"
-            onValueChange={setAsOf}
-            value={asOf}
-          />
-          <div className={formStyles.pair}>
+          <div className={classnames(formStyles.pair, formStyles.wide)}>
+            <DateField
+              data-testid="pf-as-of"
+              disabled={isSaving}
+              error={Boolean(errors.asOf)}
+              fullWidth
+              helperText={errors.asOf}
+              label="Balance on"
+              onValueChange={setAsOf}
+              value={asOf}
+            />
             {SHARES.map(({ name, label, helper }) => (
-              <div key={name} className={name === "pension" ? formStyles.wide : undefined}>
+              <div key={name}>
                 <TextField
                   data-testid={`pf-${name}`}
                   disabled={isSaving}

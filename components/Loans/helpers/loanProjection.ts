@@ -106,6 +106,21 @@ export const projectLoanCalculationMonth = (
 };
 
 /**
+ * What is still owed on a loan after this month's instalment, in paise: nothing before it starts
+ * and nothing after its last one. Null when the scenario cannot be scheduled.
+ */
+export const balanceOwed = (
+  calculation: SavedLoanCalculation,
+  today: Dayjs = dayjs(),
+): number | null => {
+  const built = buildSchedule(calculation);
+  if (built === null) return null;
+
+  const month = today.startOf("month").diff(built.startMonth, "month");
+  return toPaise(built.monthlyRows[month]?.balance ?? 0);
+};
+
+/**
  * Builds the schedule once, for the readers above and for the loan insights to share.
  * Null when the scenario has no tenure or no amount.
  */

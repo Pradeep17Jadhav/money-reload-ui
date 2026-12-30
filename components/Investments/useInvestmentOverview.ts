@@ -8,10 +8,12 @@ import type {
   AuthedRequest,
   InvestmentsOverview,
 } from "@/services/finance/records";
+import { labelForEnumValue } from "@/constants/investments";
 import { todayAsMonth } from "@/helpers/dates";
 import { projectInvestment } from "@/components/Investments/helpers/investmentProjection";
 import type { InvestmentTotals } from "@/components/Investments/InvestmentsConfig";
-import type { Investment, InvestmentType } from "@/types/FinanceTypes";
+import { InvestmentType } from "@/types/FinanceTypes";
+import type { Investment } from "@/types/FinanceTypes";
 
 /** A kind of investment that is kept on its own page, at today's value. */
 export type OwnPageAsset = {
@@ -23,12 +25,44 @@ export type OwnPageAsset = {
   count: number;
 };
 
+/** One kind of investment as a whole, wherever it is kept. */
+export type InvestmentKind = {
+  /** `stocks`, `funds`, `gold`, `providentFund`, or `type:` and the type of a listed holding. */
+  id: string;
+  label: string;
+  invested: number;
+  value: number;
+  count: number;
+  /** What goes in this month. */
+  monthly: number;
+};
+
+/** The id of a type in the list, apart from the page that may hold the same kind. */
+export const listedKindId = (type: InvestmentType) => `type:${type}`;
+
+export const sumOfKinds = (kinds: InvestmentKind[]) =>
+  kinds.reduce(
+    (sum, kind) => ({
+      invested: sum.invested + kind.invested,
+      value: sum.value + kind.value,
+      count: sum.count + kind.count,
+      monthly: sum.monthly + kind.monthly,
+    }),
+    { invested: 0, value: 0, count: 0, monthly: 0 },
+  );
+
 /** One kind's totals, and the same totals across every kind. */
 export type InvestmentOverview = {
   totals: InvestmentTotals;
   /** A total per kind, so choosing a tab costs nothing extra to switch to. */
   byType: Map<InvestmentType, InvestmentTotals>;
   typesPresent: InvestmentType[];
+  /** Every kind that has something in it, the largest first. */
+  kinds: InvestmentKind[];
+  /** The holdings of the list, for what is worked out over time. */
+  holdings: Investment[];
+  /** Every holding together: this list, stocks, funds, PF and gold. */
+  everything: { invested: number; value: number; count: number };
   /** Base monthly contributions that fall in the current month, with both shares of the PF. */
   monthlyContribution: number;
   /** Gold and the provident fund, each when there is some. They have pages of their own. */
@@ -80,6 +114,80 @@ const assetsOf = (data: InvestmentsOverview | null | undefined): OwnPageAsset[] 
         ]
       : []),
   ];
+};
+
+/** The page of its own that holds the same kind of thing as a listed type. */
+const PAGE_OF_TYPE: Partial<Record<InvestmentType, string>> = {
+  [InvestmentType.STOCKS]: "stocks",
+  [InvestmentType.MUTUAL_FUND]: "funds",
+  [InvestmentType.GOLD]: "gold",
+};
+
+/**
+ * Every kind with something in it. What has no live price counts at what it cost, so that it does
+ * not read as a loss.
+ */
+const kindsOf = (
+  byType: Map<InvestmentType, InvestmentTotals>,
+  monthlyByType: Map<InvestmentType, number>,
+  data: InvestmentsOverview | null | undefined,
+  assets: OwnPageAsset[],
+): InvestmentKind[] => {
+  const pf = data?.providentFund?.monthly;
+  const pfMonthly = pf ? pf.employee + pf.voluntary + pf.employer : 0;
+  const pages: InvestmentKind[] = [
+    ...(
+      [
+        ["stocks", "Stocks", data?.stocks.summary],
+        ["funds", "Mutual funds", data?.funds.summary],
+      ] as const
+    ).flatMap(([id, label, summary]) =>
+      summary && summary.holdingsCount > 0
+        ? [
+            {
+              id,
+              label,
+              invested: summary.invested,
+              value: summary.currentValue + summary.invested - summary.pricedInvested,
+              count: summary.holdingsCount,
+              monthly: 0,
+            },
+          ]
+        : [],
+    ),
+    ...assets.map(({ id, label, invested, value, count }) => ({
+      id,
+      label,
+      invested,
+      value,
+      count,
+      monthly: id === "providentFund" ? pfMonthly : 0,
+    })),
+  ];
+  // The first month of a job: money goes in, and the account holds nothing yet.
+  if (pfMonthly > 0 && !pages.some(({ id }) => id === "providentFund")) {
+    pages.push({
+      id: "providentFund",
+      label: "Provident fund",
+      invested: 0,
+      value: 0,
+      count: 0,
+      monthly: pfMonthly,
+    });
+  }
+
+  const listed = [...byType].map(([type, totals]) => ({
+    id: listedKindId(type),
+    label: pages.some(({ id }) => id === PAGE_OF_TYPE[type])
+      ? `${labelForEnumValue(type)}, added by hand`
+      : labelForEnumValue(type),
+    invested: totals.totalInvested,
+    value: totals.totalCurrentValue,
+    count: totals.recordCount + totals.unresolved,
+    monthly: monthlyByType.get(type) ?? 0,
+  }));
+
+  return [...pages, ...listed].sort((a, b) => b.value - a.value);
 };
 
 const loadOverview = (request: AuthedRequest) => getInvestmentsOverview(request);
@@ -158,7 +266,7 @@ export const useInvestmentOverview = (
      * `monthlyAmount` is the figure the user owns, so that is what is counted here.
      */
     const currentMonth = dayjs(`${todayAsMonth()}-01`);
-    let monthlyContribution = 0;
+    const monthlyByType = new Map<InvestmentType, number>();
 
     for (const investment of holdings) {
       if (
@@ -172,20 +280,27 @@ export const useInvestmentOverview = (
       const projection = projectInvestment(investment);
 
       if (projection && !projection.isMatured) {
-        monthlyContribution += investment.monthlyAmount;
+        monthlyByType.set(
+          investment.type,
+          (monthlyByType.get(investment.type) ?? 0) + investment.monthlyAmount,
+        );
       }
     }
 
-    const pf = data?.providentFund?.monthly;
-    if (pf) monthlyContribution += pf.employee + pf.voluntary + pf.employer;
-
     const market = data ? { stocks: data.stocks, funds: data.funds } : undefined;
 
+    const assets = assetsOf(data);
+    const kinds = kindsOf(byType, monthlyByType, data, assets);
+    const { monthly: monthlyContribution, ...everything } = sumOfKinds(kinds);
+
     return {
+      kinds,
+      holdings,
+      everything,
       byType,
       typesPresent: [...typesPresent].sort(),
       monthlyContribution,
-      assets: assetsOf(data),
+      assets,
       isLoading,
       error: error ?? null,
       market,

@@ -98,6 +98,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - A form or details dialog starts with `DialogPreview` (icon, name, figure, dates), lays its fields out with
   `DialogForm.module.css` (`stack`, `pair`, `wide`, `hint`) and puts what few people fill in behind `MoreOptions`, which opens by
   itself when something inside is wrong. `QuickPicks` is the row of usual choices. All are in `components/Common/AppDialog`.
+  A form dialog should not scroll on a laptop (1366×650) as it opens. When it would, give `AppDialog` `size="md"` and the form `columns`,
+  or `lg` and `thirds`, with a `stack` for each group. Both fall back to one column on a phone.
   Record forms get this from `RecordForm`: mark such a field `isExtra` in its config, and build the preview in
   `components/Records/recordPreviews.tsx`. An `isExtra` field is never a required one.
 - Controls come from `components/Elements`, thin layers over uireload; do not add a second
@@ -259,19 +261,23 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   **`authorisedRequest`**. Services receive that function as a parameter and never import React.
 - A returning visitor is `authenticated` at once from the stored `user`, and the server confirms it in the background
   (`isConfirmed`); a refusal signs them out. `SiteFrame` mounts a workspace page only once the session is known.
-- **Signing in and signing up take the password and then a passkey or an authenticator code**, as the API decides. `login()` and
-  `register()` answer with an `AuthResult`, or with a `SecondFactorStep` that holds no tokens.
-  `components/SecondFactor/SecondFactorStepPanel.tsx` proves a method the account has, or sets up its first one.
+- **A passkey signs in alone; a password needs a code too.** The API follows the rules of the owner's `authreload` package, so a rule
+  is changed there and never worked around here. "Sign in with a passkey" (`LoginPanel`) calls `loginWithPasskey()` and needs nothing
+  typed. `login()` and `register()` answer with a `SecondFactorStep` that holds no tokens:
+  `components/SecondFactor/SecondFactorStepPanel.tsx` takes a passkey or a code, or sets up the first method of the account.
   `completeSignIn(result)` stores the session, and only after new recovery codes were shown, because `RequireAnonymous` leaves the
   page as soon as there is one.
 - The calls are in `services/auth/secondFactor.service.ts` (`@simplewebauthn/browser`), and `helpers/secondFactorErrors.ts` has the
   copy for both the browser's errors and the API's. `useMethod` and `MethodFields` hold the chosen method, what is typed for it and
-  the way to the others; sign-in, password change, forgotten password and the profile share them. A wrong code is shown on the field,
-  anything else above the form. The six digits send themselves, so each form ignores a second submit while it is busy.
-- `components/Profile/SecurityPanel` adds, removes and replaces methods and renews codes. Each change is approved first, and
-  creating a passkey has its own button: Safari refuses a second prompt without a click.
-- The change-password dialog sends the passwords first and asks for the second step only on `second_factor_required`.
-- `/forgot-password` (`components/ForgotPassword`) shows one neutral message for every refusal: it must not tell whether an account
+  the way to the others; sign-in, password change, forgotten password and the profile share them. With `withPassword`, a code also asks
+  for the current password. A wrong code or password is shown on its field, anything else above the form. The six digits send
+  themselves, so each form ignores a submit while it is busy or not complete.
+- `components/Profile/SecurityPanel` adds, removes and replaces methods and renews codes. Each change is approved first, with what
+  `components/SecondFactor/approvalMethods.ts` lists: a passkey, or the password with a code, and the password alone only for the first
+  method. A passkey is asked for one purpose. Creating one has its own button: Safari refuses a second prompt without a click.
+- The change-password dialog asks for the new password first, then for a passkey, or the current password with an authenticator code.
+- `/forgot-password` (`components/ForgotPassword`) takes a passkey, or an authenticator code and a recovery code together. It shows one
+  neutral message for every refusal of the codes: it must not tell whether an account
   exists, has a method or is paused. It opens no session and ends at `/login?notice=password_changed`; the texts for `notice` are in
   `constants/loginNotice.ts`, and nothing else from the address is shown.
 - A passkey works on the address it was made on, so one from `localhost` does not open the live site. The QR code of an
@@ -301,7 +307,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - Server-computed fields (e.g. goal `progressPercent`, `remainingAmount`, `daysRemaining`, card bill
   `expenseId`) are read-only: never send them in create/update payloads. `compactPayload()` drops
   `undefined` keys in PATCH requests.
-- `/overview` (`components/Overview`) sums up every feature, one panel each, and changes nothing. `/profile` is the account only.
+- `/overview` (`components/Overview`) sums up every feature, one panel each, and changes no record. `/profile` is the account only.
   Each panel reads its own data from the `/summary` endpoints; there is no combined dashboard endpoint. Expenses and loans are
   the exception: use `useMoneyHistory`, `useExpenseTotals` and `useLoanTotals`, because the summaries leave out amounts that are read from a loan or a saved calculation.
 
@@ -313,6 +319,18 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `/gold` values the metal only. `sdk/finance/gold.ts` previews a bill with the same rounding as the API. The page asks for
   the first gold rate by itself, once; after that only "Refresh prices" does.
 - `/investments` and the Overview panel add up deposits, stocks, funds, PF and gold. What has no price counts at its cost.
+  `useInvestmentOverview().kinds` lists each kind once; `useChosenKinds` keeps which ones are left out on `/investments` only.
+- Charts over time take `RangeTabs` and `formatChartPaise` from `components/Charts`. `InvestmentHistoryPanel` draws any set of kinds: the
+  server sends stocks, funds, gold and PF, and `worthOverTime` adds the deposits. None of them fetches a price.
+  The one total is `everything` of `useInvestmentOverview`; do not add the parts up again.
+- `/budgets` (`components/Budgets`, sums in `sdk/finance/budget.ts`): a budget holds from its month until the next one starts,
+  so a change never rewrites earlier months. Spending comes from `useMoneyHistory`, as on the Overview, and is never stored with the
+  budget. A card bill is not spending. Without a total, only the limited categories count.
+- `/net-worth` (`components/NetWorth/useNetWorth.ts`) adds `everything`, `totalOwed` of `useLoanTotals`, unpaid card bills and the
+  user's own items (bank balance, property, money lent). Only those items are entered here. The hook saves one point for the
+  current month, from this page and from the Overview, and never when a loan or a request could not be read.
+- `useCachedRequest` shares one request between components that ask for the same key at the same moment. A key must therefore
+  always mean the same request.
 
 ## Environment
 

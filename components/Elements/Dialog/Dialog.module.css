@@ -33,6 +33,10 @@
     --uir-dialog-width-md: 900px;
   }
 
+  .lg {
+    --uir-dialog-width-md: 1200px;
+  }
+
   /* The children are laid out by the surface itself, and scroll on their own terms. */
   .content {
     display: contents;

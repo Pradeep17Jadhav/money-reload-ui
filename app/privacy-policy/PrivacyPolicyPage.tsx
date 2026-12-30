@@ -61,9 +61,9 @@ const PrivacyPolicyPage = async () => (
           safely. A session record is removed after it expires.
         </li>
         <li>
-          <strong>The records you add:</strong> income, salary, expenses, loans,
-          goals, provident fund balances, gold,
-          investments, deposits, stocks, mutual funds, subscriptions, recurring
+          <strong>The records you add:</strong> income, salary, expenses, budgets, loans,
+          goals, provident fund balances, gold, other things you own or owe, your
+          net worth of each month, investments, deposits, stocks, mutual funds, subscriptions, recurring
           payments, merchants, saved calculations, notes and alert settings.
         </li>
         <li>

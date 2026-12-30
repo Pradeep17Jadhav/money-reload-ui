@@ -19,6 +19,9 @@ import {
 import IndexStrip from "@/components/Stocks/IndexStrip/IndexStrip";
 import PortfolioHero from "@/components/Stocks/PortfolioHero/PortfolioHero";
 import HoldingsTable from "@/components/Stocks/HoldingsTable/HoldingsTable";
+import InvestmentHistoryPanel, {
+  historyToken,
+} from "@/components/Investments/InvestmentHistory/InvestmentHistoryPanel";
 import MarketInsights from "@/components/Stocks/MarketInsights/MarketInsights";
 import PurchaseGroups from "@/components/Stocks/PurchaseGroups/PurchaseGroups";
 import ImportDialog from "@/components/Stocks/ImportDialog/ImportDialog";
@@ -38,6 +41,8 @@ const VIEWS = [
   { value: "purchases", label: "Purchases" },
   { value: "watchlist", label: "Watchlist" },
 ];
+
+const HISTORY_KINDS = [{ id: "stocks", label: "Stocks", value: 0 }];
 
 /** `/stocks`: the share portfolio at live prices, with today's movers and purchase history. */
 const StocksPage = () => {
@@ -139,6 +144,10 @@ const StocksPage = () => {
                         : `Show ${soldOut} sold-out holding${soldOut === 1 ? "" : "s"}`}
                     </ActionButton>
                   ) : null}
+                  <InvestmentHistoryPanel
+                    kinds={HISTORY_KINDS}
+                    reloadToken={historyToken(portfolio.summary)}
+                  />
                 </>
               ) : null}
               {view === "insights" ? (

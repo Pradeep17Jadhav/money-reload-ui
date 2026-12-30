@@ -48,7 +48,6 @@ const RevisionDialog = ({ salary, revision, from, onClose, onSaved }: Props) => 
     <SalaryFormDialog
       title={revision ? "Edit salary change" : "Change salary"}
       name={salary.employer}
-      subtitle={`Take-home from ${formatDateOnly(effectiveFrom)}`}
       submitLabel={revision ? "Save changes" : "Add change"}
       initial={() => draftOfStructure(revision?.structure ?? structureOn(salary, from))}
       validate={validate}

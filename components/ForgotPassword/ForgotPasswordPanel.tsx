@@ -8,6 +8,7 @@ import AuthPanel from "@/components/AuthPanel/AuthPanel";
 import { ActionButton } from "@/components/Elements";
 import MethodFields from "@/components/SecondFactor/MethodFields";
 import { useMethod } from "@/components/SecondFactor/useMethod";
+import type { Method } from "@/components/SecondFactor/useMethod";
 import { loginPathWith } from "@/constants/loginNotice";
 import { PATHS } from "@/constants/path";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
@@ -17,22 +18,17 @@ import {
   validatePassword,
 } from "@/helpers/authValidation";
 import { getSecondFactorErrorMessage } from "@/helpers/secondFactorErrors";
-import { finishPasswordReset, isApiError, startPasswordReset } from "@/services/auth";
-import type { SecondFactorMethod, VerifyPrompt } from "@/types/AuthTypes";
+import { answerWithPasskey, finishPasswordReset, startPasswordReset } from "@/services/auth";
+import type { PasswordResetProof } from "@/types/AuthTypes";
 
 import styles from "./ForgotPasswordPanel.module.css";
 
-const STEPS = [{ label: "Account" }, { label: "New password" }, { label: "Confirm" }];
+const STEPS = [{ label: "New password" }, { label: "Confirm" }];
 
 const COPY = [
   {
     title: "Forgot your password?",
-    subtitle: "Set a new one with your passkey or your authenticator app.",
-    submitLabel: "continue",
-  },
-  {
-    title: "Choose a new password",
-    subtitle: "At least 8 characters, with a letter and a number.",
+    subtitle: "Choose a new one: at least 8 characters, with a letter and a number.",
     submitLabel: "continue",
   },
   {
@@ -42,41 +38,41 @@ const COPY = [
   },
 ];
 
-/** The server lists these two for everyone, so that the page says nothing about the account. */
-const METHODS: SecondFactorMethod[] = ["passkey", "authenticator"];
-
-type Ticket = VerifyPrompt & { endsAt: number };
+const METHODS: Method[] = ["passkey", "authenticator"];
 
 /**
- * A new password for someone who is signed out. One passkey or one authenticator code is enough.
+ * A new password for someone who is signed out: with a passkey, or with an authenticator code and a
+ * recovery code together.
  *
- * Every refusal reads the same, whether the account is unknown, has no such method or the code was
- * wrong. The ticket is fetched late, and again after each refusal, because a refusal may spend it.
+ * Every refusal of the codes reads the same, whether the account is unknown, has no such method or
+ * a code was wrong.
  */
 const ForgotPasswordPanel = () => {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
   /** Fields that were left once show what is wrong with them. */
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [serverError, setServerError] = useState<string | undefined>();
-  const [ticket, setTicket] = useState<Ticket | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const proof = useMethod("passkey");
 
+  const needsCodes = proof.method === "authenticator";
+
   const errors = {
-    identifier: validateIdentifier(identifier),
     password: validatePassword(password),
     confirmation: validateConfirmPassword(confirmation, password),
+    identifier: validateIdentifier(identifier),
+    recoveryCode: recoveryCode.trim() ? undefined : "Enter one of your recovery codes.",
   };
-  const isValid = [
-    !errors.identifier,
-    !errors.password && !errors.confirmation,
-    proof.isReady,
-  ][step];
+  const isValid =
+    step === 0
+      ? !errors.password && !errors.confirmation
+      : proof.isReady && (!needsCodes || (!errors.identifier && !errors.recoveryCode));
 
   const touch = (field: string) => () =>
     setTouched((current) => (current[field] ? current : { ...current, [field]: true }));
@@ -87,37 +83,10 @@ const ForgotPasswordPanel = () => {
     proof.choose(proof.method);
   };
 
-  const fetchTicket = async (): Promise<Ticket> => {
-    const prompt = await startPasswordReset(identifier);
-    const fetched = { ...prompt, endsAt: Date.now() + prompt.expiresIn * 1000 };
-    setTicket(fetched);
-    return fetched;
-  };
-
-  const changePassword = async () => {
-    const live = ticket && ticket.endsAt > Date.now() ? ticket : await fetchTicket();
-    try {
-      await finishPasswordReset(
-        live,
-        password,
-        proof.method === "authenticator" ? proof.value : undefined,
-      );
-    } catch (error) {
-      proof.choose(proof.method);
-      if (isApiError(error)) {
-        const { newPassword } = getAuthErrorCopy(error).fields;
-        if (newPassword) {
-          setServerError(newPassword);
-          setStep(1);
-          return;
-        }
-        // Ready before the next click: a passkey prompt has to follow it at once.
-        await fetchTicket().catch(() => setTicket(null));
-      }
-      throw error;
-    }
-    router.push(loginPathWith("password_changed"));
-  };
+  const getProof = async (): Promise<PasswordResetProof> =>
+    needsCodes
+      ? { identifier, authenticatorCode: proof.value, recoveryCode }
+      : { passkey: await answerWithPasskey(await startPasswordReset()) };
 
   const handleSubmit = async () => {
     if (isBusy || !isValid) {
@@ -131,13 +100,17 @@ const ForgotPasswordPanel = () => {
     setIsBusy(true);
     setBanner(null);
     try {
-      if (step === 1) {
-        await fetchTicket();
-        goTo(2);
-      } else {
-        await changePassword();
-      }
+      await finishPasswordReset(password, await getProof());
+      router.push(loginPathWith("password_changed"));
     } catch (error) {
+      const { newPassword } = getAuthErrorCopy(error).fields;
+      if (newPassword) {
+        setServerError(newPassword);
+        goTo(0);
+        return;
+      }
+      // The next code is a new one, so the boxes are emptied for it.
+      proof.choose(proof.method);
       setBanner(getSecondFactorErrorMessage(error));
     } finally {
       setIsBusy(false);
@@ -162,23 +135,6 @@ const ForgotPasswordPanel = () => {
         variant="bar"
       />
       {step === 0 && (
-        <>
-          <AuthField
-            id="forgot-identifier"
-            label="username or email"
-            value={identifier}
-            onChange={setIdentifier}
-            onBlur={touch("identifier")}
-            error={touched.identifier ? errors.identifier : undefined}
-            autoComplete="username"
-          />
-          <Alert size="sm" tone="info">
-            You need a passkey you made for this site, or an authenticator app you added to your
-            account. Recovery codes do not replace a password.
-          </Alert>
-        </>
-      )}
-      {step === 1 && (
         <>
           <AuthField
             id="forgot-password"
@@ -208,14 +164,45 @@ const ForgotPasswordPanel = () => {
           />
         </>
       )}
-      {step === 2 && (
-        <MethodFields
-          id="forgot-code"
-          state={proof}
-          methods={METHODS}
-          isBusy={isBusy}
-          onSwitch={() => setBanner(null)}
-        />
+      {step === 1 && (
+        <>
+          <Alert size="sm" tone="info">
+            Use a passkey you made for this site, or a code from your authenticator app together with
+            one of your recovery codes.
+          </Alert>
+          {needsCodes && (
+            <>
+              <AuthField
+                id="forgot-identifier"
+                label="username or email"
+                value={identifier}
+                onChange={setIdentifier}
+                onBlur={touch("identifier")}
+                error={touched.identifier ? errors.identifier : undefined}
+                autoComplete="username"
+                autoFocus
+              />
+              <AuthField
+                id="forgot-recovery-code"
+                label="recovery code"
+                value={recoveryCode}
+                onChange={setRecoveryCode}
+                onBlur={touch("recoveryCode")}
+                error={touched.recoveryCode ? errors.recoveryCode : undefined}
+                autoComplete="off"
+                maxLength={64}
+              />
+            </>
+          )}
+          <MethodFields
+            id="forgot-code"
+            state={proof}
+            methods={METHODS}
+            isBusy={isBusy}
+            autoFocus={false}
+            onSwitch={() => setBanner(null)}
+          />
+        </>
       )}
       {step > 0 && (
         <ActionButton

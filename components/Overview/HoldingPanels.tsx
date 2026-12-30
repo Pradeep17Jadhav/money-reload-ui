@@ -103,6 +103,7 @@ export const LoansPanel = () => {
       <FactGrid
         size="lg"
         facts={[
+          { label: "Still owed", value: formatPaise(loans.totalOwed) },
           { label: "EMI each month", value: formatPaise(loans.totalEmi) },
           {
             label: "Borrowed",

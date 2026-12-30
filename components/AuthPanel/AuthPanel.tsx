@@ -22,6 +22,8 @@ type Props = {
   isSubmitting: boolean;
   isValid: boolean;
   submitLabel: string;
+  /** Another way to do the same, under the submit button. */
+  alternative?: React.ReactNode;
   /** The line that leads to the other auth screen, when there is one. */
   switchLink?: { prompt: string; href: string; label: string };
   children: React.ReactNode;
@@ -47,6 +49,7 @@ const AuthPanel = ({
   isSubmitting,
   isValid,
   submitLabel,
+  alternative,
   switchLink,
   children,
 }: Props) => {
@@ -106,6 +109,7 @@ const AuthPanel = ({
                 disabled={!isValid}
               />
             </div>
+            {alternative && <div className={styles.submit}>{alternative}</div>}
           </form>
 
           {switchLink && (

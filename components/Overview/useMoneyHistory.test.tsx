@@ -1,7 +1,8 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { useAuth } from "@/contexts/authContext";
 import { largestShares } from "./overviewHelpers";
-import { monthsUpTo, UNLISTED_CARD_SPENDING, useMoneyHistory } from "./useMoneyHistory";
+import { UNLISTED_CARD_SPENDING } from "./overviewHelpers";
+import { monthsUpTo, useMoneyHistory } from "./useMoneyHistory";
 
 jest.mock("@/contexts/authContext", () => ({ useAuth: jest.fn() }));
 

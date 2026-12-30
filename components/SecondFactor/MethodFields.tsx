@@ -13,6 +13,8 @@ type Props = {
   /** What the person can choose from. The others get a button. */
   methods: Method[];
   isBusy: boolean;
+  /** False when the form has a field of its own to fill in first. */
+  autoFocus?: boolean;
   /** Called when another method is chosen, for a message above the form that no longer fits. */
   onSwitch?: () => void;
   /** More buttons after the ones that switch, such as "Back". */
@@ -27,12 +29,32 @@ const SWITCH_LABEL: Record<Method, string> = {
 };
 
 /** The field of the chosen method, if it has one, and the way to the other methods. */
-const MethodFields = ({ id, state, methods, isBusy, onSwitch, children }: Props) => {
-  const { method, value, error, round, setValue, choose } = state;
+const MethodFields = ({
+  id,
+  state,
+  methods,
+  isBusy,
+  autoFocus = true,
+  onSwitch,
+  children,
+}: Props) => {
+  const { method, value, error, round, asksPassword, setValue, choose } = state;
   const others = methods.filter((other) => other !== method);
 
   return (
     <>
+      {asksPassword && (
+        <AuthField
+          id={`${id}-password`}
+          label="current password"
+          value={state.password}
+          onChange={state.setPassword}
+          error={state.passwordError ?? undefined}
+          type="password"
+          autoComplete="current-password"
+          autoFocus={autoFocus}
+        />
+      )}
       {method === "authenticator" && (
         <CodeField
           key={round}
@@ -44,7 +66,8 @@ const MethodFields = ({ id, state, methods, isBusy, onSwitch, children }: Props)
           helperText={error}
           readOnly={isBusy}
           submitOnComplete
-          autoFocus
+          // A new round follows a wrong code, so the next one is what comes first.
+          autoFocus={error !== null || (autoFocus && !asksPassword)}
         />
       )}
       {(method === "recovery_code" || method === "password") && (
@@ -57,7 +80,7 @@ const MethodFields = ({ id, state, methods, isBusy, onSwitch, children }: Props)
           error={error ?? undefined}
           type={method === "password" ? "password" : "text"}
           autoComplete={method === "password" ? "current-password" : "off"}
-          autoFocus
+          autoFocus={autoFocus && !asksPassword}
           maxLength={method === "recovery_code" ? 64 : undefined}
         />
       )}

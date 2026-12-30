@@ -4,7 +4,7 @@ import { useState } from "react";
 import MoreOptions from "@/components/Common/AppDialog/MoreOptions";
 import { DateField, SelectField, TextField } from "@/components/Elements";
 import { useAuth } from "@/contexts/authContext";
-import { formatDateOnly, isDateOnly, todayAsDateOnly } from "@/helpers/dates";
+import { isDateOnly, todayAsDateOnly } from "@/helpers/dates";
 import {
   financialYearName,
   financialYearOf,
@@ -66,7 +66,6 @@ const SalaryDialog = ({ salary, financialYear, onClose, onSaved }: Props) => {
     <SalaryFormDialog
       title={salary ? "Edit salary" : "Add salary"}
       name={employer.trim() || "New salary"}
-      subtitle={`Take-home from ${formatDateOnly(startDate)}`}
       submitLabel={salary ? "Save changes" : "Add salary"}
       initial={() => (salary ? draftOfStructure(salary.structure) : emptyStructureDraft())}
       validate={validate}

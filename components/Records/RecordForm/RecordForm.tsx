@@ -44,21 +44,27 @@ const RecordForm = <TItem,>({
   return (
     <form
       id="record-form"
-      className={styles.stack}
+      className={styles.columns}
       onSubmit={(event) => {
         event.preventDefault();
         void screen.submit();
       }}
     >
       {preview && <DialogPreview {...preview} testId="record-preview" />}
-      <FieldGroup fields={visibleFields.filter((field) => !field.isExtra)} {...shared} />
+      <FieldGroup
+        isInColumns
+        fields={visibleFields.filter((field) => !field.isExtra)}
+        {...shared}
+      />
       {labels.length > 0 && (
         <MoreOptions
           label={joinLabels(labels)}
           hasError={hasExtraError || extraFields.some((field) => errors[field.name])}
         >
-          {extraFields.length > 0 && <FieldGroup fields={extraFields} {...shared} />}
-          {extra}
+          {extraFields.length > 0 && (
+            <FieldGroup isInColumns={!extra} fields={extraFields} {...shared} />
+          )}
+          {extra && <div>{extra}</div>}
         </MoreOptions>
       )}
     </form>

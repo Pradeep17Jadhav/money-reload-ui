@@ -2,9 +2,6 @@ import { getAuthErrorBanner, getRateLimitMessage } from "@/helpers/apiErrors";
 import { isApiError } from "@/services/apiClient";
 import { AuthErrorCode } from "@/types/AuthTypes";
 
-export const PASSKEY_ELSEWHERE_MESSAGE =
-  "None of your passkeys works on this address. Open the site at the address where you made one.";
-
 /** What the browser reports when its own passkey prompt fails, by the name of the error. */
 const COPY_BY_ERROR_NAME: Record<string, string> = {
   NotAllowedError: "The passkey prompt was closed or timed out. Try again when you are ready.",
@@ -14,7 +11,8 @@ const COPY_BY_ERROR_NAME: Record<string, string> = {
     "This browser cannot use passkeys. Try another browser, or a phone with a screen lock.",
   ConstraintError:
     "This device cannot check your fingerprint, face or PIN. Set up a screen lock, or use another device.",
-  SecurityError: PASSKEY_ELSEWHERE_MESSAGE,
+  SecurityError:
+    "None of your passkeys works on this address. Open the site at the address where you made one.",
 };
 
 /** What to tell someone whose passkey or code failed, in the browser or on the server. */

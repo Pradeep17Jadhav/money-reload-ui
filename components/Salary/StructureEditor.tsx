@@ -119,14 +119,14 @@ type Props = {
   onChange: (draft: StructureDraft) => void;
 };
 
-/** One month's pay: its parts, what is taken from it, and the PF. */
+/** One month's pay, for two columns of a form: its parts, then the PF and what else is taken. */
 const StructureEditor = ({ draft, errors, disabled, onChange }: Props) => {
   const patch = (change: Partial<StructureDraft>) => onChange({ ...draft, ...change });
   const usualPf = String(paiseToRupees(usualEmployeePf(structureOfDraft(draft).earnings)));
   const isUsualPf = draft.employeePf === null;
 
   return (
-    <div className={formStyles.stack}>
+    <>
       <Lines
         title="Earnings each month, before tax"
         noun="earning"
@@ -139,95 +139,97 @@ const StructureEditor = ({ draft, errors, disabled, onChange }: Props) => {
         onChange={(earnings) => patch({ earnings })}
       />
 
-      <fieldset className={styles.lines}>
-        <legend className={styles.legend}>Provident fund (PF)</legend>
-        <TextField
-          data-testid="employee-pf"
-          disabled={disabled}
-          error={Boolean(errors.employeePf)}
-          fullWidth
-          helperText={
-            errors.employeePf ??
-            (isUsualPf
-              ? "12% of basic pay and DA. Type the amount on your payslip if it differs, or clear it if you have no PF."
-              : "What your payslip takes each month.")
-          }
-          inputMode="decimal"
-          label="Your PF contribution (₹ a month)"
-          onChange={(event) => patch({ employeePf: event.target.value })}
-          value={draft.employeePf ?? (usualPf === "0" ? "" : usualPf)}
-        />
-        {!isUsualPf && usualPf !== "0" && (
-          <ActionButton
-            className={styles.start}
+      <div className={formStyles.stack}>
+        <fieldset className={styles.lines}>
+          <legend className={styles.legend}>Provident fund (PF)</legend>
+          <TextField
+            data-testid="employee-pf"
             disabled={disabled}
-            onClick={() => patch({ employeePf: null })}
-            size="sm"
-          >
-            Use 12% of basic pay, ₹{Number(usualPf).toLocaleString("en-IN")}
-          </ActionButton>
-        )}
-        <TextField
-          disabled={disabled}
-          error={Boolean(errors.voluntaryPf)}
-          fullWidth
-          helperText={errors.voluntaryPf}
-          inputMode="decimal"
-          label="Voluntary PF, if any (₹ a month)"
-          onChange={(event) => patch({ voluntaryPf: event.target.value })}
-          value={draft.voluntaryPf}
-        />
-        <MoreOptions
-          label="Employer share and pension"
-          hasError={Boolean(errors.employerPf ?? errors.employerPension)}
-        >
-          <ToggleRow
-            label="Part of the pension scheme (EPS)"
-            description="8.33% of pay, up to the wage limit, goes to the pension from your employer's share."
-            checked={draft.isPensionMember}
-            onChange={() => patch({ isPensionMember: !draft.isPensionMember })}
+            error={Boolean(errors.employeePf)}
+            fullWidth
+            helperText={
+              errors.employeePf ??
+              (isUsualPf
+                ? "12% of basic pay and DA. Type the amount on your payslip if it differs, or clear it if you have no PF."
+                : "What your payslip takes each month.")
+            }
+            inputMode="decimal"
+            label="Your PF contribution (₹ a month)"
+            onChange={(event) => patch({ employeePf: event.target.value })}
+            value={draft.employeePf ?? (usualPf === "0" ? "" : usualPf)}
           />
-          <p className={formStyles.hint}>
-            Your employer pays as much as you do. Fill these in only when your payslip says
-            something else.
-          </p>
-          <div className={formStyles.pair}>
-            <TextField
+          {!isUsualPf && usualPf !== "0" && (
+            <ActionButton
+              className={styles.start}
               disabled={disabled}
-              error={Boolean(errors.employerPf)}
-              fullWidth
-              helperText={errors.employerPf}
-              inputMode="decimal"
-              label="Employer to PF"
-              onChange={(event) => patch({ employerPf: event.target.value })}
-              value={draft.employerPf}
+              onClick={() => patch({ employeePf: null })}
+              size="sm"
+            >
+              Use 12% of basic pay, ₹{Number(usualPf).toLocaleString("en-IN")}
+            </ActionButton>
+          )}
+          <TextField
+            disabled={disabled}
+            error={Boolean(errors.voluntaryPf)}
+            fullWidth
+            helperText={errors.voluntaryPf}
+            inputMode="decimal"
+            label="Voluntary PF, if any (₹ a month)"
+            onChange={(event) => patch({ voluntaryPf: event.target.value })}
+            value={draft.voluntaryPf}
+          />
+          <MoreOptions
+            label="Employer share and pension"
+            hasError={Boolean(errors.employerPf ?? errors.employerPension)}
+          >
+            <ToggleRow
+              label="Part of the pension scheme (EPS)"
+              description="8.33% of pay, up to the wage limit, goes to the pension from your employer's share."
+              checked={draft.isPensionMember}
+              onChange={() => patch({ isPensionMember: !draft.isPensionMember })}
             />
-            <TextField
-              disabled={disabled}
-              error={Boolean(errors.employerPension)}
-              fullWidth
-              helperText={errors.employerPension}
-              inputMode="decimal"
-              label="To pension"
-              onChange={(event) => patch({ employerPension: event.target.value })}
-              value={draft.employerPension}
-            />
-          </div>
-        </MoreOptions>
-      </fieldset>
+            <p className={formStyles.hint}>
+              Your employer pays as much as you do. Fill these in only when your payslip says
+              something else.
+            </p>
+            <div className={formStyles.pair}>
+              <TextField
+                disabled={disabled}
+                error={Boolean(errors.employerPf)}
+                fullWidth
+                helperText={errors.employerPf}
+                inputMode="decimal"
+                label="Employer to PF"
+                onChange={(event) => patch({ employerPf: event.target.value })}
+                value={draft.employerPf}
+              />
+              <TextField
+                disabled={disabled}
+                error={Boolean(errors.employerPension)}
+                fullWidth
+                helperText={errors.employerPension}
+                inputMode="decimal"
+                label="To pension"
+                onChange={(event) => patch({ employerPension: event.target.value })}
+                value={draft.employerPension}
+              />
+            </div>
+          </MoreOptions>
+        </fieldset>
 
-      <Lines
-        title="Other deductions each month"
-        noun="deduction"
-        addLabel="Add a deduction"
-        options={SALARY_DEDUCTION_OPTIONS}
-        other={SalaryDeduction.OTHER}
-        lines={draft.deductions}
-        errors={errors}
-        disabled={disabled}
-        onChange={(deductions) => patch({ deductions })}
-      />
-    </div>
+        <Lines
+          title="Other deductions each month"
+          noun="deduction"
+          addLabel="Add a deduction"
+          options={SALARY_DEDUCTION_OPTIONS}
+          other={SalaryDeduction.OTHER}
+          lines={draft.deductions}
+          errors={errors}
+          disabled={disabled}
+          onChange={(deductions) => patch({ deductions })}
+        />
+      </div>
+    </>
   );
 };
 

@@ -1,0 +1,4 @@
+.options {
+  min-width: 220px;
+  padding: var(--space-3);
+}

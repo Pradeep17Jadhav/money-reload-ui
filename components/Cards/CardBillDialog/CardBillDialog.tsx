@@ -318,6 +318,7 @@ const CardBillDialog = ({
     <AppDialog
       open={open}
       onClose={isSaving ? undefined : onClose}
+      size="md"
       testId="card-bill-dialog"
       busy={isSaving}
     >
@@ -326,7 +327,7 @@ const CardBillDialog = ({
       <DialogContent>
         <DialogBanner message={banner} testId="card-bill-banner" />
 
-        <div className={formStyles.stack}>
+        <div className={formStyles.columns}>
           <DialogPreview
             testId="card-bill-derived"
             icon={
@@ -349,71 +350,97 @@ const CardBillDialog = ({
             }
           />
 
-          <div className={formStyles.pair}>
-            <div className={formStyles.wide}>
-              <MonthField
+          <div className={formStyles.stack}>
+            <div className={formStyles.pair}>
+              <div className={formStyles.wide}>
+                <MonthField
+                  fullWidth
+                  label="Statement month"
+                  value={month}
+                  onValueChange={handleMonth}
+                  disabled={isSaving}
+                  invalid={!!errors.month}
+                  helperText={errors.month}
+                />
+              </div>
+
+              <TextField
                 fullWidth
-                label="Statement month"
-                value={month}
-                onValueChange={handleMonth}
+                type="number"
+                label="Bill amount"
+                value={amount}
+                onChange={(event) => {
+                  const next = event.target.value;
+
+                  // Going from zero to a real amount makes the bill unpaid again, so the payment
+                  // a zero bill was given is not carried over. Typing within a non-zero amount
+                  // keeps the user's choice.
+                  if (
+                    noPaymentDue &&
+                    (validateMoneyInput(next, { allowZero: true }).paise ?? 0) > 0
+                  ) {
+                    setPaymentType(NOT_PAID);
+                    setPaymentDate("");
+                    setPaymentSource("");
+                    setUpiApp("");
+                    setBankId("");
+                    setTotalOutstanding("");
+                  }
+
+                  setAmount(next);
+                  clearError("amount");
+                }}
+                error={!!errors.amount}
+                helperText={errors.amount}
+                reserveHelperSpace
                 disabled={isSaving}
-                invalid={!!errors.month}
-                helperText={errors.month}
+                startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
+                step="0.01"
+                min={0}
+                data-testid="card-bill-amount"
+              />
+
+              <TextField
+                fullWidth
+                type="number"
+                label="Minimum due"
+                value={minimumDue}
+                onChange={(event) => {
+                  setMinimumDue(event.target.value);
+                  clearError("minimumDue");
+                }}
+                error={!!errors.minimumDue}
+                helperText={errors.minimumDue ?? "Optional"}
+                reserveHelperSpace
+                disabled={isSaving}
+                startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
+                step="0.01"
+                min={0}
+                data-testid="card-bill-minimum"
               />
             </div>
 
-            <TextField
-              fullWidth
-              type="number"
-              label="Bill amount"
-              value={amount}
-              onChange={(event) => {
-                const next = event.target.value;
-
-                // Going from zero to a real amount makes the bill unpaid again, so the payment
-                // a zero bill was given is not carried over. Typing within a non-zero amount
-                // keeps the user's choice.
-                if (noPaymentDue && (validateMoneyInput(next, { allowZero: true }).paise ?? 0) > 0) {
-                  setPaymentType(NOT_PAID);
-                  setPaymentDate("");
-                  setPaymentSource("");
-                  setUpiApp("");
-                  setBankId("");
-                  setTotalOutstanding("");
-                }
-
-                setAmount(next);
-                clearError("amount");
-              }}
-              error={!!errors.amount}
-              helperText={errors.amount}
-              reserveHelperSpace
-              disabled={isSaving}
-              startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
-              step="0.01"
-              min={0}
-              data-testid="card-bill-amount"
-            />
-
-            <TextField
-              fullWidth
-              type="number"
-              label="Minimum due"
-              value={minimumDue}
-              onChange={(event) => {
-                setMinimumDue(event.target.value);
-                clearError("minimumDue");
-              }}
-              error={!!errors.minimumDue}
-              helperText={errors.minimumDue ?? "Optional"}
-              reserveHelperSpace
-              disabled={isSaving}
-              startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
-              step="0.01"
-              min={0}
-              data-testid="card-bill-minimum"
-            />
-
+            <MoreOptions label="Notes" hasError={!!errors.notes}>
+              <TextField
+                fullWidth
+                multiline
+                minRows={2}
+                label="Notes"
+                value={notes}
+                onChange={(event) => {
+                  setNotes(event.target.value);
+                  clearError("notes");
+                }}
+                disabled={isSaving}
+                data-testid="card-bill-notes"
+              />
+            </MoreOptions>
+            <p className={formStyles.hint}>
+              The dates come from the card. What you pay is added to your expenses on the payment
+              date.
+            </p>
+          </div>
+          <div className={formStyles.pair}>
             {isSettled ? (
               <p className={formStyles.wide} data-testid="card-bill-settled">
                 Paid together with a later bill, on {formatDateOnly(bill?.paymentDate)}. Edit that
@@ -524,27 +551,6 @@ const CardBillDialog = ({
               </>
             ) : null}
           </div>
-
-          <MoreOptions label="Notes" hasError={!!errors.notes}>
-            <TextField
-              fullWidth
-              multiline
-              minRows={2}
-              label="Notes"
-              value={notes}
-              onChange={(event) => {
-                setNotes(event.target.value);
-                clearError("notes");
-              }}
-              disabled={isSaving}
-              data-testid="card-bill-notes"
-            />
-          </MoreOptions>
-
-          <p className={formStyles.hint}>
-            The dates come from the card. What you pay is added to your expenses on the payment
-            date.
-          </p>
         </div>
       </DialogContent>
 

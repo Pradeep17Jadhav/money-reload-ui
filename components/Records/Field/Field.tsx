@@ -222,17 +222,20 @@ const FieldGroup = ({
   errors,
   onChange,
   onBlur,
+  isInColumns = false,
 }: {
   fields: FieldConfig[];
   values: FormValues;
   errors: Record<string, string>;
   onChange: (name: string, value: string | boolean) => void;
   onBlur?: (name: string) => void;
+  /** Two rows side by side, for a wide dialog. */
+  isInColumns?: boolean;
 }) => {
   const rows = useMemo(() => toRows(fields), [fields]);
 
   return (
-    <div className={styles.formGrid}>
+    <div className={classnames(styles.formGrid, { [styles.columns]: isInColumns })}>
       {rows.map((row, rowIndex) => (
         <div
           // Checkboxes are short, so they share a line even on a phone.
@@ -243,7 +246,9 @@ const FieldGroup = ({
                 ? styles.row3
                 : row.length > 1
                   ? classnames(styles.row, { [styles.short]: row.every(isShort) })
-                  : undefined
+                  : isWide(row[0])
+                    ? styles.spanning
+                    : undefined
           }
           key={`row-${rowIndex}`}
         >

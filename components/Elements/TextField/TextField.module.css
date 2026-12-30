@@ -28,9 +28,13 @@
 
   .root:not([data-readonly]) :global(.uir-textbox__control):focus-within {
     --uir-textbox-bg: var(--surface-raised);
-    --uir-textbox-notch-bg: var(--surface-raised);
     box-shadow: var(--focus-ring);
     outline: none;
+  }
+
+  /* With a label, the library draws the ring, with a gap for the label. This shadow would be a second ring across it. */
+  .root:not([data-readonly]) :global(.uir-textbox__control[data-floating-notch]):focus-within {
+    box-shadow: none;
   }
 
   .root :global(.uir-textbox__label) {

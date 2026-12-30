@@ -24,18 +24,18 @@ import { useAuth } from "@/contexts/authContext";
 import { getSecondFactorErrorMessage, isTicketSpent } from "@/helpers/secondFactorErrors";
 import {
   addPasskey,
-  answerWithPasskey,
+  approveWithPasskey,
   removeAuthenticator,
   removePasskey,
   renewRecoveryCodes,
   saveAuthenticator,
   startAddingPasskey,
   startAuthenticatorSetup,
-  startSecondFactorCheck,
 } from "@/services/auth";
 import type {
   AuthenticatorPrompt,
   ChangeApproval,
+  CheckPurpose,
   Passkey,
   PasskeyCreatePrompt,
 } from "@/types/AuthTypes";
@@ -64,16 +64,40 @@ type Setup =
   | { kind: "passkey"; prompt: PasskeyCreatePrompt }
   | { kind: "app"; prompt: AuthenticatorPrompt };
 
-const COPY: Record<SecurityAction["kind"], { title: string; what: string }> = {
-  addPasskey: { title: "Add a passkey", what: "First, confirm it is you" },
-  addApp: { title: "Set up an authenticator app", what: "First, confirm it is you" },
+const COPY: Record<
+  SecurityAction["kind"],
+  { title: string; what: string; purpose: CheckPurpose }
+> = {
+  addPasskey: {
+    title: "Add a passkey",
+    what: "First, confirm it is you",
+    purpose: "add_method",
+  },
+  addApp: {
+    title: "Set up an authenticator app",
+    what: "First, confirm it is you",
+    purpose: "add_method",
+  },
   replaceApp: {
     title: "Replace the authenticator app",
     what: "The one you have works until the new one is ready",
+    purpose: "add_method",
   },
-  codes: { title: "New recovery codes", what: "The codes you have now stop working" },
-  removePasskey: { title: "Remove passkey", what: "It can no longer be used to sign in" },
-  removeApp: { title: "Remove authenticator app", what: "Its codes can no longer be used to sign in" },
+  codes: {
+    title: "New recovery codes",
+    what: "The codes you have now stop working",
+    purpose: "renew_recovery_codes",
+  },
+  removePasskey: {
+    title: "Remove passkey",
+    what: "It can no longer be used to sign in",
+    purpose: "remove_method",
+  },
+  removeApp: {
+    title: "Remove authenticator app",
+    what: "Its codes can no longer be used to sign in",
+    purpose: "remove_method",
+  },
 };
 
 const iconOf = (kind: SecurityAction["kind"]) => {
@@ -92,13 +116,18 @@ const iconOf = (kind: SecurityAction["kind"]) => {
  */
 const SecurityActionDialog = ({ action, methods, onClose, onChanged }: Props) => {
   const { authorisedRequest } = useAuth();
-  const approval = useMethod(methods[0]);
+  const approval = useMethod(methods[0], { withPassword: true });
+  const { title, what, purpose } = COPY[action.kind];
   /** The first code of the app that is being set up. */
   const setupCode = useMethod("authenticator");
   const [banner, setBanner] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [codes, setCodes] = useState<string[] | null>(null);
+
+  const isReady =
+    codes !== null ||
+    (setup ? setup.kind === "passkey" || setupCode.isReady : approval.isReady);
 
   const carryOut = async (approved: ChangeApproval) => {
     switch (action.kind) {
@@ -135,15 +164,11 @@ const SecurityActionDialog = ({ action, methods, onClose, onChanged }: Props) =>
       case "password":
         return { password: approval.value };
       case "authenticator":
-        return { authenticatorCode: approval.value };
+        return { password: approval.password, authenticatorCode: approval.value };
       case "recovery_code":
-        return { recoveryCode: approval.value };
+        return { password: approval.password, recoveryCode: approval.value };
       case "passkey":
-        return {
-          passkey: await answerWithPasskey(
-            await startSecondFactorCheck(authorisedRequest, "manage"),
-          ),
-        };
+        return approveWithPasskey(authorisedRequest, purpose);
     }
   };
 
@@ -171,7 +196,7 @@ const SecurityActionDialog = ({ action, methods, onClose, onChanged }: Props) =>
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     // A code that sends itself and Enter can arrive together.
-    if (isBusy) {
+    if (isBusy || !isReady) {
       return;
     }
     if (codes) {
@@ -198,11 +223,7 @@ const SecurityActionDialog = ({ action, methods, onClose, onChanged }: Props) =>
     }
   };
 
-  const { title, what } = COPY[action.kind];
   const Icon = iconOf(action.kind);
-  const isReady =
-    codes !== null ||
-    (setup ? setup.kind === "passkey" || setupCode.isReady : approval.isReady);
   // The codes are shown once, so only the button that says they are saved closes the dialog.
   const mayDismiss = !isBusy && !codes;
 

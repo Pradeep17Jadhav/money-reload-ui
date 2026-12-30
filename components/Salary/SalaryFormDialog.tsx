@@ -6,12 +6,7 @@ import HandCoinIcon from "uireload/icons/HandCoinOutlined";
 import AppDialog from "@/components/Common/AppDialog/AppDialog";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import DialogPreview from "@/components/Common/AppDialog/DialogPreview";
-import {
-  ActionButton,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-} from "@/components/Elements";
+import { ActionButton, DialogActions, DialogContent, DialogTitle } from "@/components/Elements";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { formatPaise } from "@/helpers/money";
 import { monthTotals } from "@/sdk/finance/salary";
@@ -26,7 +21,6 @@ type Props = {
   title: string;
   /** Names the salary in the preview. */
   name: string;
-  subtitle: string;
   submitLabel: string;
   initial: () => StructureDraft;
   /** The fields above the salary itself, such as the dates. */
@@ -43,7 +37,6 @@ type Props = {
 const SalaryFormDialog = ({
   title,
   name,
-  subtitle,
   submitLabel,
   initial,
   children,
@@ -78,30 +71,33 @@ const SalaryFormDialog = ({
   };
 
   return (
-    <AppDialog open onClose={isSaving ? undefined : onClose} busy={isSaving} testId={testId}>
+    <AppDialog
+      open
+      size="lg"
+      onClose={isSaving ? undefined : onClose}
+      busy={isSaving}
+      testId={testId}
+    >
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
-        <div className={formStyles.stack}>
+        <div className={formStyles.thirds}>
           <DialogBanner message={banner} />
-          <DialogPreview
-            icon={<HandCoinIcon size="1.5rem" aria-hidden="true" />}
-            title={name}
-            subtitle={subtitle}
-            amount={formatPaise(takeHome)}
-            isApart
-            facts={[
-              { label: "Earned a month", value: formatPaise(gross) },
-              { label: "Deducted", value: formatPaise(deducted) },
-            ]}
-            testId="salary-preview"
-          />
-          {children({ errors, disabled: isSaving })}
-          <StructureEditor
-            draft={draft}
-            errors={errors}
-            disabled={isSaving}
-            onChange={setDraft}
-          />
+          <div className={formStyles.stack}>
+            <DialogPreview
+              icon={<HandCoinIcon size="1.5rem" aria-hidden="true" />}
+              title={name}
+              subtitle="Take-home"
+              amount={formatPaise(takeHome)}
+              isApart
+              facts={[
+                { label: "Earned a month", value: formatPaise(gross) },
+                { label: "Deducted", value: formatPaise(deducted) },
+              ]}
+              testId="salary-preview"
+            />
+            {children({ errors, disabled: isSaving })}
+          </div>
+          <StructureEditor draft={draft} errors={errors} disabled={isSaving} onChange={setDraft} />
         </div>
       </DialogContent>
       <DialogActions>

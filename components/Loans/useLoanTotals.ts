@@ -7,6 +7,8 @@ import type { AuthedRequest } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
 import { isImportedLoan } from "@/components/Loans/useImportedLoanFigures";
+import { balanceOwed } from "@/components/Loans/helpers/loanProjection";
+import { scenarioFromLoan } from "@/components/Loans/helpers/loanScenario";
 import type { Loan } from "@/types/FinanceTypes";
 import { LoanStatus } from "@/types/FinanceTypes";
 
@@ -18,6 +20,11 @@ export type LoanTotals = {
   totalPrincipal: number;
   /** Integer paise, read at the current month. */
   totalEmi: number;
+  /**
+   * Integer paise still owed on the loans being repaid, after this month's instalment. A loan
+   * without terms to work a balance out from counts at what was borrowed.
+   */
+  totalOwed: number;
   importedLoans: number;
   /** Loans whose calculation could not be read, and which therefore contribute nothing. */
   unresolved: number;
@@ -32,6 +39,7 @@ const EMPTY: LoanTotals = {
   closedLoans: 0,
   totalPrincipal: 0,
   totalEmi: 0,
+  totalOwed: 0,
   importedLoans: 0,
   unresolved: 0,
   isLoading: true,
@@ -63,7 +71,7 @@ export const useLoanTotals = (reloadToken = 0): LoanTotals => {
     );
     const loans = data ?? NO_LOANS;
 
-    const { figuresFor, isResolving, unresolved } = useImportedLoanFigures(
+    const { figuresFor, calculationFor, isResolving, unresolved } = useImportedLoanFigures(
         loans,
         reloadToken
     );
@@ -75,6 +83,7 @@ export const useLoanTotals = (reloadToken = 0): LoanTotals => {
 
         let totalPrincipal = 0;
         let totalEmi = 0;
+        let totalOwed = 0;
         let activeLoans = 0;
         let closedLoans = 0;
         let importedLoans = 0;
@@ -96,6 +105,10 @@ export const useLoanTotals = (reloadToken = 0): LoanTotals => {
             if (loan.status === LoanStatus.ACTIVE) {
                 totalEmi += figures.emiAmount ?? 0;
             }
+            if (loan.status === LoanStatus.ACTIVE || loan.status === LoanStatus.OVERDUE) {
+                const terms = isImportedLoan(loan) ? calculationFor(loan) : scenarioFromLoan(loan);
+                totalOwed += (terms && balanceOwed(terms)) ?? figures.principal ?? 0;
+            }
         }
 
         return {
@@ -104,12 +117,13 @@ export const useLoanTotals = (reloadToken = 0): LoanTotals => {
             closedLoans,
             totalPrincipal,
             totalEmi,
+            totalOwed,
             importedLoans,
             unresolved,
             isLoading: isResolving,
             error,
         };
-    }, [error, figuresFor, isLoadingList, isResolving, loans, unresolved]);
+    }, [calculationFor, error, figuresFor, isLoadingList, isResolving, loans, unresolved]);
 
     return totals;
 };

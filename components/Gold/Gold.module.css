@@ -2,3 +2,8 @@
 .amount {
   white-space: nowrap;
 }
+
+/* A long description beside it would squeeze the amount past the edge on a narrow phone. */
+:global(.uir-key-value-list__value):has(> * .amount) {
+  flex-shrink: 0;
+}

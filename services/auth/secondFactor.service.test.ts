@@ -1,6 +1,6 @@
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import {
-  answerWithPasskey,
+  approveWithPasskey,
   changePassword,
   finishPasswordReset,
   getStoredTokens,
@@ -12,10 +12,10 @@ import {
   loginWithPasskey,
   loginWithRecoveryCode,
   register,
-  startSecondFactorCheck,
+  startPasswordReset,
 } from "@/services/auth";
 import { Gender } from "@/types/AuthTypes";
-import type { PasskeyCreatePrompt, VerifyPrompt } from "@/types/AuthTypes";
+import type { PasskeyCreatePrompt } from "@/types/AuthTypes";
 import { createAuthResult, createSuccessResponse } from "@/tests/factories/authFactories";
 
 jest.mock("@simplewebauthn/browser", () => ({
@@ -33,12 +33,7 @@ const fetchMock = jest.fn();
 
 const passkeyOptions = { challenge: "abc" };
 const answer = { id: "key-1" };
-const prompt = {
-  ticket: "t-1",
-  expiresIn: 300,
-  methods: ["passkey"],
-  passkeyOptions,
-} as unknown as VerifyPrompt;
+const prompt = { ticket: "t-1", expiresIn: 300, passkeyOptions };
 
 const sentPath = () => new URL(fetchMock.mock.calls[0][0] as string).pathname;
 const sentBody = () => JSON.parse(fetchMock.mock.calls[0][1].body as string) as unknown;
@@ -69,7 +64,7 @@ describe("second factor service", () => {
         }),
     ],
   ])("stores nothing when %s still needs a second step", async (_name, send) => {
-    const step = { secondFactorStep: "enrol", ticket: "t-1", expiresIn: 900 };
+    const step = { secondFactorStep: "verify", ticket: "t-1", expiresIn: 300, methods: [] };
     fetchMock.mockResolvedValue(createSuccessResponse(step));
 
     expect(await send()).toEqual(step);
@@ -77,7 +72,6 @@ describe("second factor service", () => {
   });
 
   it.each<[string, () => Promise<unknown>, unknown]>([
-    ["/auth/login/passkey", () => loginWithPasskey(prompt), { ticket: "t-1", response: answer }],
     [
       "/auth/login/authenticator",
       () => loginWithAuthenticator("t-1", "123456"),
@@ -95,13 +89,18 @@ describe("second factor service", () => {
     ],
     [
       "/auth/reset-password",
-      () => finishPasswordReset(prompt, "abc12345"),
-      { ticket: "t-1", newPassword: "abc12345", passkeyResponse: answer },
-    ],
-    [
-      "/auth/reset-password",
-      () => finishPasswordReset(prompt, "abc12345", "123456"),
-      { ticket: "t-1", newPassword: "abc12345", authenticatorCode: "123456" },
+      () =>
+        finishPasswordReset("abc12345", {
+          identifier: "probe1",
+          authenticatorCode: "123456",
+          recoveryCode: "ABCD",
+        }),
+      {
+        newPassword: "abc12345",
+        identifier: "probe1",
+        authenticatorCode: "123456",
+        recoveryCode: "ABCD",
+      },
     ],
   ])("posts to %s, and leaves storing a session to the caller", async (path, send, body) => {
     await send();
@@ -121,33 +120,45 @@ describe("second factor service", () => {
     expect(sentBody()).toEqual({ ticket: "t-1", response: answer, name: "Android" });
   });
 
-  it("shows no prompt when none of the passkeys works on this address", async () => {
-    await expect(answerWithPasskey({ ...prompt, passkeyOptions: null })).rejects.toMatchObject({
-      name: "SecurityError",
-    });
-    expect(mockProve).not.toHaveBeenCalled();
+  it("asks for a passkey first, and then signs in with the answer", async () => {
+    fetchMock.mockResolvedValueOnce(createSuccessResponse(prompt));
+
+    await loginWithPasskey();
+
+    expect(mockProve).toHaveBeenCalledWith({ optionsJSON: passkeyOptions });
+    expect(
+      fetchMock.mock.calls.map(([url, init]) => [
+        new URL(url as string).pathname,
+        JSON.parse(init.body as string),
+      ]),
+    ).toEqual([
+      ["/auth/login/passkey/options", {}],
+      ["/auth/login/passkey", { ticket: "t-1", response: answer }],
+    ]);
+    expect(getStoredTokens()).toBeNull();
+  });
+
+  it("asks the server for nothing in a browser without passkeys", async () => {
+    mockBrowser.browserSupportsWebAuthn.mockReturnValue(false);
+
+    for (const ask of [loginWithPasskey, startPasswordReset]) {
+      await expect(ask()).rejects.toMatchObject({ name: "NotSupportedError" });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("offers a passkey only where it can be used, unless it is all there is", () => {
-    expect(getUsableMethods(["passkey", "authenticator"], true)).toEqual([
-      "passkey",
-      "authenticator",
-    ]);
+    expect(getUsableMethods(["passkey", "authenticator"])).toEqual(["passkey", "authenticator"]);
     expect(getUsableMethods(["passkey", "authenticator"], false)).toEqual(["authenticator"]);
     expect(getUsableMethods(["passkey"], false)).toEqual(["passkey"]);
     mockBrowser.browserSupportsWebAuthn.mockReturnValue(false);
-    expect(getUsableMethods(["passkey", "recovery_code"], true)).toEqual(["recovery_code"]);
+    expect(getUsableMethods(["passkey", "recovery_code"])).toEqual(["recovery_code"]);
   });
 
-  it("says what a check is for, and adds the proof to a changed password", async () => {
-    const request = jest.fn().mockResolvedValue({});
+  it("says what a passkey is asked for, and sends the answer with the new password", async () => {
+    const request = jest.fn().mockResolvedValue(prompt);
 
-    await startSecondFactorCheck(request, "change_password");
-    await changePassword(
-      request,
-      { currentPassword: "old", newPassword: "new" },
-      { authenticatorCode: "123456" },
-    );
+    await changePassword(request, "new", await approveWithPasskey(request, "change_password"));
 
     expect(request.mock.calls).toEqual([
       ["/auth/second-factor/check", { method: "POST", body: { purpose: "change_password" } }],
@@ -155,7 +166,7 @@ describe("second factor service", () => {
         "/auth/change-password",
         {
           method: "POST",
-          body: { currentPassword: "old", newPassword: "new", authenticatorCode: "123456" },
+          body: { newPassword: "new", passkey: { ticket: "t-1", response: answer } },
         },
       ],
     ]);

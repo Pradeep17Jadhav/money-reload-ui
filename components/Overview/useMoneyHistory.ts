@@ -11,9 +11,6 @@ import {
 } from "@/services/finance/overview";
 import type { Expense } from "@/types/FinanceTypes";
 
-/** Card spending that only a bill shows, which has no category of its own. */
-export const UNLISTED_CARD_SPENDING = "unlisted_card_spending";
-
 export type MonthOfMoney = {
   /** `YYYY-MM`. */
   month: string;

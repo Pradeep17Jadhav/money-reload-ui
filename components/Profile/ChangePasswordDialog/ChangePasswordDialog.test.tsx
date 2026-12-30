@@ -35,16 +35,11 @@ describe("ChangePasswordDialog", () => {
     mockUseAuth.mockReturnValue({ authorisedRequest });
   });
 
-  it("masks all three fields and only offers a reveal toggle on the confirm field", () => {
+  it("masks both fields and only offers a reveal toggle on the confirm field", () => {
     renderDialog();
-
-    expect(screen.getByLabelText("current password")).toHaveAttribute("type", "password");
-    expect(screen.getByLabelText("new password")).toHaveAttribute("type", "password");
-    expect(screen.getByLabelText("confirm new password")).toHaveAttribute("type", "password");
 
     // `getByRole` fails when there is more than one.
     fireEvent.click(screen.getByRole("button", { name: "Show password" }));
-    expect(screen.getByLabelText("current password")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("new password")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("confirm new password")).toHaveAttribute("type", "text");
   });
@@ -52,12 +47,11 @@ describe("ChangePasswordDialog", () => {
   it("applies the registration rules to the new password and checks confirmation", async () => {
     const interact = renderDialog();
 
-    await interact.type(screen.getByLabelText("current password"), "Str0ng!pass");
     await interact.type(screen.getByLabelText("new password"), "short1");
     await interact.type(screen.getByLabelText("confirm new password"), "short1");
 
     expect(await screen.findByText(/at least 8 characters/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "change password" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "continue" })).toBeDisabled();
 
     await interact.clear(screen.getByLabelText("new password"));
     await interact.type(screen.getByLabelText("new password"), "N3w!password");
@@ -67,129 +61,105 @@ describe("ChangePasswordDialog", () => {
     expect(await screen.findByText("Passwords do not match.")).toBeInTheDocument();
   });
 
-  it("sends only the current and new password, then shows a success snackbar", async () => {
-    authorisedRequest.mockResolvedValue(undefined);
-    const interact = renderDialog();
-
-    await interact.type(screen.getByLabelText("current password"), "Str0ng!pass");
-    await interact.type(screen.getByLabelText("new password"), "N3w!password");
-    await interact.type(screen.getByLabelText("confirm new password"), "N3w!password");
-    await interact.click(screen.getByRole("button", { name: "change password" }));
-
-    await waitFor(() => {
-      expect(authorisedRequest).toHaveBeenCalledWith("/auth/change-password", {
-        method: "POST",
-        body: { currentPassword: "Str0ng!pass", newPassword: "N3w!password" },
-      });
-    });
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText("Password updated.")).toBeInTheDocument();
-  });
-
-  describe("when the server asks for a second step", () => {
-    const passwords = { currentPassword: "Str0ng!pass", newPassword: "N3w!password" };
-    const passkeyOptions = { challenge: "abc" };
+  describe("confirming it", () => {
+    const newPassword = "N3w!password";
+    const passkey = { site: "localhost", isCounted: true };
+    const app = { createdAt: "2026-12-02T10:00:00.000Z", lastUsedAt: null };
     const changes = () =>
       authorisedRequest.mock.calls
         .filter(([path]) => path === "/auth/change-password")
         .map(([, init]) => (init as { body: unknown }).body);
 
-    /** `refusal` answers the first change that comes with a code. */
-    const submit = async (prompt: { methods: string[]; passkeyOptions: unknown }, refusal?: Error) => {
+    /** `refusal` answers the first change. */
+    const choosePassword = async (security: object, refusal?: Error) => {
       let refusals = refusal ? [refusal] : [];
-      authorisedRequest.mockImplementation(
-        async (path: string, init: { body: { passkey?: unknown; authenticatorCode?: string } }) => {
-          if (path === "/auth/second-factor/check") {
-            return { ticket: "t-1", expiresIn: 300, ...prompt };
-          }
-          if (!init.body.passkey && !init.body.authenticatorCode) {
-            throw createApiError("second_factor_required", { status: 403 });
-          }
-          const [next] = refusals;
-          refusals = [];
-          if (next) throw next;
-          return undefined;
-        },
-      );
+      authorisedRequest.mockImplementation(async (path: string) => {
+        if (path === "/auth/second-factor") {
+          return { passkeys: [], authenticator: null, recoveryCodesLeft: 8, ...security };
+        }
+        if (path === "/auth/second-factor/check") {
+          return { ticket: "t-1", expiresIn: 300, passkeyOptions: { challenge: "abc" } };
+        }
+        const [next] = refusals;
+        refusals = [];
+        if (next) throw next;
+        return undefined;
+      });
       const interact = renderDialog();
-      await interact.type(screen.getByLabelText("current password"), passwords.currentPassword);
-      await interact.type(screen.getByLabelText("new password"), passwords.newPassword);
-      await interact.type(screen.getByLabelText("confirm new password"), passwords.newPassword);
-      await interact.click(screen.getByRole("button", { name: "change password" }));
+      await interact.type(screen.getByLabelText("new password"), newPassword);
+      await interact.type(screen.getByLabelText("confirm new password"), newPassword);
+      await interact.click(screen.getByRole("button", { name: "continue" }));
       return interact;
     };
 
-    it("proves the passkey and sends the change again", async () => {
-      mockProve.mockReset().mockResolvedValue({ id: "key-1" });
-      await submit({ methods: ["passkey"], passkeyOptions });
+    beforeEach(() => mockProve.mockReset().mockResolvedValue({ id: "key-1" }));
+
+    it("takes a passkey alone, without the current password", async () => {
+      const interact = await choosePassword({ passkeys: [passkey] });
+
+      await interact.click(await screen.findByRole("button", { name: "use passkey" }));
 
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
       expect(changes()).toEqual([
-        passwords,
-        { ...passwords, passkey: { ticket: "t-1", response: { id: "key-1" } } },
+        { newPassword, passkey: { ticket: "t-1", response: { id: "key-1" } } },
       ]);
+      expect(await screen.findByText("Password updated.")).toBeInTheDocument();
     });
 
-    it("takes a code when the account has only an app, also after a wrong one", async () => {
-      mockProve.mockReset();
-      const interact = await submit(
-        { methods: ["authenticator"], passkeyOptions: null },
+    it("takes the current password with a code, also after a wrong code", async () => {
+      const interact = await choosePassword(
+        { authenticator: app },
         createApiError("authenticator_code_invalid", { status: 401 }),
       );
 
-      const field = await screen.findByLabelText("Code from your authenticator app");
+      await interact.type(await screen.findByLabelText("current password"), "Str0ng!pass");
       expect(screen.queryByRole("button", { name: /passkey|recovery/i })).not.toBeInTheDocument();
-      await interact.type(field, "111111");
+      await interact.type(screen.getByLabelText("Code from your authenticator app"), "111111");
       expect(await screen.findByText(/code is not right/i)).toBeInTheDocument();
       expect(onClose).not.toHaveBeenCalled();
-      await interact.type(field, "222222");
+      await interact.type(screen.getByLabelText("Code from your authenticator app"), "222222");
 
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
       expect(changes()).toEqual([
-        passwords,
-        { ...passwords, authenticatorCode: "111111" },
-        { ...passwords, authenticatorCode: "222222" },
+        { newPassword, currentPassword: "Str0ng!pass", authenticatorCode: "111111" },
+        { newPassword, currentPassword: "Str0ng!pass", authenticatorCode: "222222" },
       ]);
-      expect(mockProve).not.toHaveBeenCalled();
     });
 
-    it("changes nothing when the prompt is closed, and lets the person use a code instead", async () => {
-      mockProve.mockReset().mockRejectedValue(new DOMException("closed", "NotAllowedError"));
-      const interact = await submit({ methods: ["passkey", "authenticator"], passkeyOptions });
+    it("shows a wrong current password on its field", async () => {
+      const interact = await choosePassword(
+        { authenticator: app },
+        createApiError("invalid_credentials", { status: 401 }),
+      );
 
-      expect(await screen.findByRole("alert")).toHaveTextContent(/closed or timed out/i);
-      expect(changes()).toEqual([passwords]);
+      await interact.type(await screen.findByLabelText("current password"), "Wr0ng!pass");
+      await interact.type(screen.getByLabelText("Code from your authenticator app"), "111111");
+
+      expect(await screen.findByText(/password is not right/i)).toBeInTheDocument();
       expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("changes nothing when the prompt is closed, and offers the code instead", async () => {
+      mockProve.mockRejectedValue(new DOMException("closed", "NotAllowedError"));
+      const interact = await choosePassword({ passkeys: [passkey], authenticator: app });
+
+      await interact.click(await screen.findByRole("button", { name: "use passkey" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(/closed or timed out/i);
+      expect(changes()).toEqual([]);
 
       await interact.click(screen.getByRole("button", { name: "Use an authenticator code" }));
-      await interact.type(screen.getByLabelText("Code from your authenticator app"), "123456");
-      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(screen.getByLabelText("current password")).toBeInTheDocument();
     });
 
-    it("says so when none of the passkeys works on this address", async () => {
-      mockProve.mockReset();
-      await submit({ methods: ["passkey"], passkeyOptions: null });
+    it.each([
+      ["has no method", {}],
+      ["has a passkey for another address only", { passkeys: [{ ...passkey, site: "a.example" }] }],
+    ])("says what is missing when the account %s", async (_label, security) => {
+      await choosePassword(security);
 
-      expect(await screen.findByRole("alert")).toHaveTextContent(/works on this address/i);
-      expect(mockProve).not.toHaveBeenCalled();
-      expect(onClose).not.toHaveBeenCalled();
+      expect(await screen.findByTestId("change-password-banner")).toHaveTextContent(/add one first/i);
+      expect(screen.getByLabelText("new password")).toBeInTheDocument();
+      expect(changes()).toEqual([]);
     });
-  });
-
-  it("shows a wrong-current-password rejection as a banner", async () => {
-    authorisedRequest.mockRejectedValue(
-      createApiError("invalid_credentials", { status: 401 })
-    );
-    const interact = renderDialog();
-
-    await interact.type(screen.getByLabelText("current password"), "Wr0ng!password");
-    await interact.type(screen.getByLabelText("new password"), "N3w!password");
-    await interact.type(screen.getByLabelText("confirm new password"), "N3w!password");
-    await interact.click(screen.getByRole("button", { name: "change password" }));
-
-    expect(await screen.findByTestId("change-password-banner")).toHaveTextContent(
-      /could not sign you in/i
-    );
-    expect(onClose).not.toHaveBeenCalled();
   });
 });

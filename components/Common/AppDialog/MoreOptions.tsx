@@ -21,7 +21,7 @@ const MoreOptions = ({ label, hasError = false, children }: Props) => {
   const isOpen = isChosenOpen || hasError;
 
   return (
-    <div>
+    <div className={styles.more}>
       <ActionButton
         size="sm"
         className={styles.moreButton}

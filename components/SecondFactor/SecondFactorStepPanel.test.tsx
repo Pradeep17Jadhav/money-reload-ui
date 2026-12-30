@@ -35,23 +35,23 @@ const mockRecover = loginWithRecoveryCode as unknown as jest.Mock;
 const signIn = jest.fn();
 const completeSignIn = jest.fn();
 
-const passkeyOptions = { challenge: "abc" };
 const verifyStep = {
   secondFactorStep: "verify",
   ticket: "t-1",
   expiresIn: 300,
   methods: ["passkey", "authenticator", "recovery_code"],
-  passkeyOptions,
 };
-const appStep = { ...verifyStep, methods: ["authenticator", "recovery_code"], passkeyOptions: null };
+const appStep = { ...verifyStep, methods: ["authenticator", "recovery_code"] };
 const enrolStep = {
   secondFactorStep: "enrol",
-  ticket: "t-1",
-  expiresIn: 900,
-  passkeyOptions,
-  authenticator: {
-    secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
-    uri: "otpauth://totp/MoneyReload:probe1?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoneyReload",
+  passkey: { ticket: "t-key", expiresIn: 600, passkeyOptions: { challenge: "abc" } },
+  app: {
+    ticket: "t-app",
+    expiresIn: 600,
+    authenticator: {
+      secret: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+      uri: "otpauth://totp/MoneyReload:probe1?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MoneyReload",
+    },
   },
 };
 const recoveryCodes = ["AAAA-1111", "BBBB-2222"];
@@ -86,7 +86,6 @@ describe("proving the second step of signing in", () => {
 
     await waitFor(() => expect(completeSignIn).toHaveBeenCalledWith(result));
     expect(mockVerify).toHaveBeenCalledTimes(1);
-    expect(mockVerify).toHaveBeenCalledWith(verifyStep);
   });
 
   it("lets someone who closed the prompt try again", async () => {
@@ -100,17 +99,26 @@ describe("proving the second step of signing in", () => {
     await waitFor(() => expect(completeSignIn).toHaveBeenCalledTimes(1));
   });
 
-  it.each([AuthErrorCode.PASSKEY_FAILED, AuthErrorCode.SECOND_FACTOR_EXPIRED])(
-    "goes back to the password with the reason after %s",
-    async (code) => {
-      mockVerify.mockRejectedValue(createApiError(code, { status: 401 }));
+  it("keeps the step when the passkey is refused, for another try or another method", async () => {
+    mockVerify.mockRejectedValue(createApiError(AuthErrorCode.PASSKEY_FAILED, { status: 401 }));
 
-      await signInWith(verifyStep);
+    await signInWith(verifyStep);
 
-      expect(await screen.findByLabelText("password")).toBeInTheDocument();
-      expect(screen.getByRole("alert")).toHaveTextContent(/passkey|start again/i);
-    },
-  );
+    expect(await screen.findByRole("alert")).toHaveTextContent(/could not verify that passkey/i);
+    expect(screen.getByRole("button", { name: "Use an authenticator code" })).toBeEnabled();
+  });
+
+  it("goes back to the password when the ticket of a code has run out", async () => {
+    mockCode.mockRejectedValue(
+      createApiError(AuthErrorCode.SECOND_FACTOR_EXPIRED, { status: 401 }),
+    );
+
+    const user = await signInWith(appStep);
+    await user.type(await codeField(), "123456");
+
+    expect(await screen.findByLabelText("password")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/start again/i);
+  });
 
   it("asks for the code at once when the account has no passkey, and sends it once", async () => {
     const answer = createDeferred<unknown>();
@@ -181,7 +189,7 @@ describe("proving the second step of signing in", () => {
 
   it("takes a recovery code, and stays on it after a wrong one", async () => {
     mockRecover
-      .mockRejectedValueOnce(createApiError(AuthErrorCode.RECOVERY_CODE_INVALID, { status: 401 }))
+      .mockRejectedValueOnce(createApiError(AuthErrorCode.AUTHENTICATOR_CODE_INVALID, { status: 401 }))
       .mockResolvedValue(createAuthResult());
 
     const user = await signInWith(appStep);
@@ -189,24 +197,19 @@ describe("proving the second step of signing in", () => {
     await user.type(screen.getByLabelText("recovery code"), "ABCD-1234");
     await user.click(screen.getByRole("button", { name: "sign in" }));
 
-    expect(await screen.findByText(/recovery code is not right/i)).toBeInTheDocument();
+    expect(await screen.findByText(/code is not right/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "sign in" }));
     await waitFor(() => expect(completeSignIn).toHaveBeenCalledTimes(1));
     expect(mockRecover).toHaveBeenCalledWith("t-1", "ABCD-1234");
   });
 
-  it("starts with the next method when no passkey works on this address", async () => {
-    await signInWith({ ...verifyStep, passkeyOptions: null });
+  it("starts with the next method in a browser without passkeys", async () => {
+    mockSupports.mockReturnValue(false);
+
+    await signInWith(verifyStep);
 
     expect(await codeField()).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Use a passkey" })).not.toBeInTheDocument();
-    expect(mockVerify).not.toHaveBeenCalled();
-  });
-
-  it("says why nothing works when the only passkey belongs to another address", async () => {
-    await signInWith({ ...verifyStep, methods: ["passkey"], passkeyOptions: null });
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(/works on this address/i);
     expect(mockVerify).not.toHaveBeenCalled();
   });
 });
@@ -223,6 +226,7 @@ describe("setting up the first method", () => {
     expect(completeSignIn).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "I have saved them" }));
     expect(completeSignIn).toHaveBeenCalledWith(result);
+    expect(mockEnrol).toHaveBeenCalledWith(enrolStep.passkey);
   });
 
   it("sets up an authenticator app from the QR code, the button or the key", async () => {
@@ -250,7 +254,7 @@ describe("setting up the first method", () => {
 
     expect(await screen.findByTestId("recovery-codes")).toHaveTextContent("AAAA-1111");
     expect(completeSignIn).not.toHaveBeenCalled();
-    expect(mockEnrolApp).toHaveBeenLastCalledWith("t-1", "222222");
+    expect(mockEnrolApp).toHaveBeenLastCalledWith("t-app", "222222");
     await user.click(screen.getByRole("button", { name: "I have saved them" }));
     expect(completeSignIn).toHaveBeenCalledWith(result);
   });
@@ -264,7 +268,10 @@ describe("setting up the first method", () => {
   });
 
   it("offers a new setup code once the old one has run out", async () => {
-    const user = await signInWith({ ...enrolStep, expiresIn: 0 });
+    const user = await signInWith({
+      ...enrolStep,
+      app: { ...enrolStep.app, expiresIn: 0 },
+    });
     await user.click(await screen.findByRole("radio", { name: /authenticator app/i }));
 
     await waitFor(() => expect(screen.getByLabelText("Code the app shows")).toBeDisabled());

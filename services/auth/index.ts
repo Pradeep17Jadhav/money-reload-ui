@@ -17,6 +17,7 @@ export {
 export {
   addPasskey,
   answerWithPasskey,
+  approveWithPasskey,
   changePassword,
   finishPasswordReset,
   getSignInSecurity,
@@ -33,7 +34,6 @@ export {
   startAddingPasskey,
   startAuthenticatorSetup,
   startPasswordReset,
-  startSecondFactorCheck,
 } from "./secondFactor.service";
 export { getStoredSession, getStoredUser, saveStoredSession, clearStoredSession } from "./tokenStorage";
 export {

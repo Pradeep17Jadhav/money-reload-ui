@@ -7,6 +7,16 @@
     max-block-size: calc(100dvh - var(--space-6));
 }
 
+/* A wide dialog is wide to show all of its form at once, so a line kept free for an error goes too. */
+.compact :global([data-reserved]),
+.compact :global([class*="__helper"]):has(> :global([data-empty-message])) {
+    display: none;
+}
+
+.compact:not(.fullScreen) :global(.uir-dialog__title) {
+    padding-block: var(--space-3);
+}
+
 /* Some forms write their labels in lower case. */
 .surface :is(
     :global(.uir-textbox__label),

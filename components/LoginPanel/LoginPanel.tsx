@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import FingerprintIcon from "uireload/icons/Fingerprint";
 import AuthPanel from "@/components/AuthPanel/AuthPanel";
 import AuthField from "@/components/AuthField/AuthField";
+import { ActionButton } from "@/components/Elements";
 import SecondFactorStepPanel from "@/components/SecondFactor/SecondFactorStepPanel";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy, getRateLimitMessage } from "@/helpers/apiErrors";
+import { getSecondFactorErrorMessage } from "@/helpers/secondFactorErrors";
 import {
   LOGIN_INITIAL_VALUES,
   hasErrors,
@@ -15,7 +18,7 @@ import {
 import type { LoginFormValues } from "@/helpers/authValidation";
 import { PATHS } from "@/constants/path";
 import { REGISTRATION_OPEN } from "@/constants/registration";
-import { isSecondFactorStep } from "@/services/auth";
+import { isSecondFactorStep, loginWithPasskey } from "@/services/auth";
 import type { SecondFactorStep } from "@/types/AuthTypes";
 
 import styles from "./LoginPanel.module.css";
@@ -30,12 +33,13 @@ type Props = {
 };
 
 const LoginPanel = ({ notice = null }: Props) => {
-  const { signIn, sessionRestoreMessage } = useAuth();
+  const { signIn, completeSignIn, sessionRestoreMessage } = useAuth();
 
   const [values, setValues] = useState<LoginFormValues>(LOGIN_INITIAL_VALUES);
   const [touched, setTouched] = useState<TouchedState>({});
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAskingPasskey, setIsAskingPasskey] = useState(false);
   const [secondStep, setSecondStep] = useState<SecondFactorStep | null>(null);
   const [banner, setBanner] = useState<string | null>(sessionRestoreMessage);
 
@@ -108,6 +112,19 @@ const LoginPanel = ({ notice = null }: Props) => {
     }
   }, [signIn, values]);
 
+  /** Needs nothing typed: the browser lists the passkeys the person has for this website. */
+  const handlePasskey = async () => {
+    setIsAskingPasskey(true);
+    setBanner(null);
+    try {
+      completeSignIn(await loginWithPasskey());
+    } catch (error) {
+      setBanner(getSecondFactorErrorMessage(error));
+    } finally {
+      setIsAskingPasskey(false);
+    }
+  };
+
   const handleRestart = useCallback((message: string | null) => {
     setSecondStep(null);
     setBanner(message);
@@ -127,8 +144,20 @@ const LoginPanel = ({ notice = null }: Props) => {
         void handleSubmit();
       }}
       isSubmitting={isSubmitting}
-      isValid={isValid}
+      isValid={isValid && !isAskingPasskey}
       submitLabel="sign in"
+      alternative={
+        <ActionButton
+          variant="outline"
+          fullWidth
+          startIcon={<FingerprintIcon size="1.25rem" />}
+          disabled={isSubmitting || isAskingPasskey}
+          aria-busy={isAskingPasskey}
+          onClick={() => void handlePasskey()}
+        >
+          Sign in with a passkey
+        </ActionButton>
+      }
       switchLink={
         REGISTRATION_OPEN
           ? {

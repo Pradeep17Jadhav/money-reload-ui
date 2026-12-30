@@ -24,6 +24,7 @@ const passkey = (overrides: Partial<Passkey> = {}): Passkey => ({
   name: "Windows",
   site: "localhost",
   isBackedUp: false,
+  isCounted: true,
   createdAt: "2026-12-01T10:00:00.000Z",
   lastUsedAt: null,
   ...overrides,
@@ -47,10 +48,9 @@ const renderPanel = (state: Partial<SignInSecurity>, answers: Record<string, unk
       passkeys: [],
       authenticator: null,
       recoveryCodesLeft: 8,
-      isRequired: true,
       ...state,
     },
-    "POST /auth/second-factor/check": { ...passkeyPrompt, methods: ["passkey"] },
+    "POST /auth/second-factor/check": passkeyPrompt,
     "POST /auth/passkeys/options": passkeyPrompt,
     "POST /auth/authenticator/options": appPrompt,
     ...answers,
@@ -160,12 +160,46 @@ describe("SecurityPanel", () => {
     await screen.findByText("Authenticator app");
     await user.click(screen.getByRole("button", { name: "Add a passkey" }));
     expect(dialog().queryByRole("button", { name: "Use a passkey" })).not.toBeInTheDocument();
+    await user.type(dialog().getByLabelText("current password"), "abc12345");
     await user.type(dialog().getByLabelText("Code from your authenticator app"), "123456");
 
     expect(await dialog().findByRole("button", { name: "create passkey" })).toBeInTheDocument();
     expect(request).toHaveBeenCalledWith("/auth/passkeys/options", {
       method: "POST",
-      body: { authenticatorCode: "123456" },
+      body: { password: "abc12345", authenticatorCode: "123456" },
+    });
+  });
+
+  it("sends no code without the password, and shows a wrong password on its own field", async () => {
+    const { request, user } = renderPanel(
+      { authenticator: app },
+      { "POST /auth/passkeys/options": unauthorised(AuthErrorCode.INVALID_CREDENTIALS) },
+    );
+
+    await screen.findByText("Authenticator app");
+    await user.click(screen.getByRole("button", { name: "Add a passkey" }));
+    await user.type(dialog().getByLabelText("Code from your authenticator app"), "123456");
+    expect(request).toHaveBeenCalledTimes(1);
+
+    await user.type(dialog().getByLabelText("current password"), "wrong1234");
+    await user.click(dialog().getByRole("button", { name: "continue" }));
+    expect(await dialog().findByText(/password is not right/i)).toBeInTheDocument();
+    expect(dialog().getByLabelText("current password")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("names the change a passkey is asked for", async () => {
+    const { request, user } = renderPanel(
+      { passkeys: [passkey()] },
+      { "POST /auth/recovery-codes": { recoveryCodes: ["CCCC-3333"] } },
+    );
+
+    await user.click(await screen.findByRole("button", { name: "New recovery codes" }));
+    await user.click(dialog().getByRole("button", { name: "use passkey" }));
+
+    expect(await dialog().findByTestId("recovery-codes")).toBeInTheDocument();
+    expect(request).toHaveBeenCalledWith("/auth/second-factor/check", {
+      method: "POST",
+      body: { purpose: "renew_recovery_codes" },
     });
   });
 
@@ -173,7 +207,7 @@ describe("SecurityPanel", () => {
     it.each([
       ["passkey", { passkeys: [passkey()] }, "Windows"],
       ["authenticator app", { authenticator: app }, "Authenticator app"],
-    ])("is not offered for the only %s while one is required", async (_kind, state, name) => {
+    ])("is not offered for the only %s", async (_kind, state, name) => {
       renderPanel(state);
 
       await screen.findByText(name);
@@ -195,19 +229,14 @@ describe("SecurityPanel", () => {
       });
     });
 
-    it("lets the password remove a lost passkey while none is required", async () => {
-      const { request, user } = renderPanel({ passkeys: [passkey()], isRequired: false });
+    it("is offered for a passkey that does not count, which is no second method either", async () => {
+      renderPanel({ passkeys: [passkey({ isCounted: false })], authenticator: app });
 
-      await user.click(await screen.findByRole("button", { name: "Remove Windows" }));
-      await user.type(dialog().getByLabelText("current password"), "abc12345");
-      await user.click(dialog().getByRole("button", { name: "continue" }));
-
-      await waitFor(() =>
-        expect(request).toHaveBeenCalledWith("/auth/passkeys/pk-1", {
-          method: "DELETE",
-          body: { password: "abc12345" },
-        }),
-      );
+      expect(await screen.findByRole("button", { name: "Remove Windows" })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Remove the authenticator app" }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText(/add a second one/i)).toBeInTheDocument();
     });
 
     it("says which address a passkey belongs to", async () => {
@@ -229,6 +258,7 @@ describe("SecurityPanel", () => {
     );
 
     await user.click(await screen.findByRole("button", { name: "Replace the authenticator app" }));
+    await user.type(dialog().getByLabelText("current password"), "abc12345");
     await user.type(dialog().getByLabelText("Code from your authenticator app"), "123456");
     await user.type(await dialog().findByLabelText("Code the app shows"), "654321");
 
@@ -244,13 +274,14 @@ describe("SecurityPanel", () => {
 
     await screen.findByText("Android");
     await user.click(screen.getByRole("button", { name: "New recovery codes" }));
+    await user.type(dialog().getByLabelText("current password"), "abc12345");
     await user.type(dialog().getByLabelText("recovery code"), "AAAA-1111");
     await user.click(dialog().getByRole("button", { name: "continue" }));
 
     expect(await dialog().findByTestId("recovery-codes")).toHaveTextContent("CCCC-3333");
     expect(request).toHaveBeenCalledWith("/auth/recovery-codes", {
       method: "POST",
-      body: { recoveryCode: "AAAA-1111" },
+      body: { password: "abc12345", recoveryCode: "AAAA-1111" },
     });
   });
 

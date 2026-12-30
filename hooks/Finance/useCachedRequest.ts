@@ -20,6 +20,26 @@ const initialState = <TData,>(key: string | null): State<TData> => ({
   isFetching: key !== null,
 });
 
+/** Reads on their way, for each session. */
+const inFlight = new WeakMap<AuthedRequest, Map<string, Promise<unknown>>>();
+
+/** Panels that ask for the same thing at the same moment share one request. */
+const readOnce = <TData,>(
+  key: string,
+  request: AuthedRequest,
+  load: (request: AuthedRequest) => Promise<TData>,
+): Promise<TData> => {
+  const reads = inFlight.get(request) ?? new Map<string, Promise<unknown>>();
+  inFlight.set(request, reads);
+
+  const pending = reads.get(key) as Promise<TData> | undefined;
+  if (pending) return pending;
+
+  const read = (async () => load(request))().finally(() => reads.delete(key));
+  reads.set(key, read);
+  return read;
+};
+
 /**
  * One authenticated read that remembers its last answer.
  *
@@ -61,7 +81,11 @@ export const useCachedRequest = <TData,>(
     const run = async () => {
       update({ isFetching: true });
       try {
-        const data = await load(authorisedRequest);
+        // A reload follows a change, so it never takes an answer that was asked for before it.
+        const isFirstRead = localToken === 0 && reloadToken === 0;
+        const data = await (isFirstRead
+          ? readOnce(key, authorisedRequest, load)
+          : load(authorisedRequest));
         if (cancelled) return;
         setCached(key, data, owner);
         update({ data, error: null, isFetching: false });

@@ -3,11 +3,7 @@ import {
   startAuthentication,
   startRegistration,
 } from "@simplewebauthn/browser";
-import type {
-  AuthenticationResponseJSON,
-  PublicKeyCredentialCreationOptionsJSON,
-  PublicKeyCredentialRequestOptionsJSON,
-} from "@simplewebauthn/browser";
+import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser";
 import { authRequest } from "@/services/apiClient";
 import type { AuthedRequest } from "@/services/finance/records";
 import type {
@@ -15,14 +11,16 @@ import type {
   AuthenticatorPrompt,
   AuthResult,
   ChangeApproval,
+  CheckPurpose,
   NewMethodResult,
   Passkey,
   PasskeyAnswer,
   PasskeyCreatePrompt,
+  PasskeyPrompt,
+  PasswordChangeProof,
+  PasswordResetProof,
   SecondFactorMethod,
-  SecondFactorProof,
   SignInSecurity,
-  VerifyPrompt,
 } from "@/types/AuthTypes";
 
 const assertSupported = (): void => {
@@ -33,15 +31,12 @@ const assertSupported = (): void => {
 };
 
 /** Shows the browser's passkey prompt. Rejects when the person closes it. */
-const showPasskeyPrompt = async (
-  options: PublicKeyCredentialRequestOptionsJSON | null,
-): Promise<AuthenticationResponseJSON> => {
-  if (!options) {
-    // Again the browser's own name: the account's passkeys were made on another address.
-    throw new DOMException("No passkey works on this address.", "SecurityError");
-  }
+export const answerWithPasskey = async ({
+  ticket,
+  passkeyOptions,
+}: PasskeyPrompt): Promise<PasskeyAnswer> => {
   assertSupported();
-  return startAuthentication({ optionsJSON: options });
+  return { ticket, response: await startAuthentication({ optionsJSON: passkeyOptions }) };
 };
 
 /**
@@ -50,7 +45,7 @@ const showPasskeyPrompt = async (
  */
 export const getUsableMethods = (
   methods: SecondFactorMethod[],
-  hasPasskeyHere: boolean,
+  hasPasskeyHere = true,
 ): SecondFactorMethod[] => {
   const canUsePasskey = hasPasskeyHere && browserSupportsWebAuthn();
   const usable = methods.filter((method) => method !== "passkey" || canUsePasskey);
@@ -94,11 +89,12 @@ const post = <TData>(path: string, body: unknown): Promise<TData> =>
  * codes to show, and storing it would take the person away from them.
  */
 
-export const loginWithPasskey = async ({
-  ticket,
-  passkeyOptions,
-}: Pick<VerifyPrompt, "ticket" | "passkeyOptions">): Promise<AuthResult> =>
-  post("/auth/login/passkey", { ticket, response: await showPasskeyPrompt(passkeyOptions) });
+/** Asks for any passkey of this website. That alone signs in, without a username or a password. */
+export const loginWithPasskey = async (): Promise<AuthResult> => {
+  assertSupported();
+  const prompt = await post<PasskeyPrompt>("/auth/login/passkey/options", {});
+  return post("/auth/login/passkey", await answerWithPasskey(prompt));
+};
 
 export const loginWithAuthenticator = (
   ticket: string,
@@ -118,50 +114,41 @@ export const loginWithNewAuthenticator = (
 
 /* A forgotten password. */
 
-/** Answers the same for every username and email, so it never tells whether an account exists. */
-export const startPasswordReset = (identifier: string): Promise<VerifyPrompt> =>
-  post("/auth/forgot-password", { identifier });
+/** Asks for any passkey of this website. Someone with codes needs no start. */
+export const startPasswordReset = async (): Promise<PasskeyPrompt> => {
+  assertSupported();
+  return post("/auth/forgot-password", {});
+};
 
-/** Sets the new password with a passkey, or with `authenticatorCode` when there is one. */
-export const finishPasswordReset = async (
-  { ticket, passkeyOptions }: VerifyPrompt,
+export const finishPasswordReset = (
   newPassword: string,
-  authenticatorCode?: string,
-): Promise<void> =>
-  post("/auth/reset-password", {
-    ticket,
-    newPassword,
-    ...(authenticatorCode === undefined
-      ? { passkeyResponse: await showPasskeyPrompt(passkeyOptions) }
-      : { authenticatorCode }),
-  });
+  proof: PasswordResetProof,
+): Promise<void> => post("/auth/reset-password", { newPassword, ...proof });
 
 /* Signed in. */
 
 export const getSignInSecurity = (request: AuthedRequest): Promise<SignInSecurity> =>
   request<SignInSecurity>("/auth/second-factor");
 
-export const startSecondFactorCheck = (
+/** Shows the passkey prompt for one change. The answer goes with the request for that change. */
+export const approveWithPasskey = async (
   request: AuthedRequest,
-  purpose: "change_password" | "manage",
-): Promise<VerifyPrompt> =>
-  request<VerifyPrompt>("/auth/second-factor/check", { method: "POST", body: { purpose } });
+  purpose: CheckPurpose,
+): Promise<{ passkey: PasskeyAnswer }> => {
+  assertSupported();
+  const prompt = await request<PasskeyPrompt>("/auth/second-factor/check", {
+    method: "POST",
+    body: { purpose },
+  });
+  return { passkey: await answerWithPasskey(prompt) };
+};
 
-export const answerWithPasskey = async ({
-  ticket,
-  passkeyOptions,
-}: VerifyPrompt): Promise<PasskeyAnswer> => ({
-  ticket,
-  response: await showPasskeyPrompt(passkeyOptions),
-});
-
-/** Without `proof` the server first checks the current password and then says what else it needs. */
 export const changePassword = (
   request: AuthedRequest,
-  passwords: { currentPassword: string; newPassword: string },
-  proof?: SecondFactorProof,
+  newPassword: string,
+  proof: PasswordChangeProof,
 ): Promise<void> =>
-  request<void>("/auth/change-password", { method: "POST", body: { ...passwords, ...proof } });
+  request<void>("/auth/change-password", { method: "POST", body: { newPassword, ...proof } });
 
 export const startAddingPasskey = (
   request: AuthedRequest,

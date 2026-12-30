@@ -33,6 +33,7 @@ describe("TelegramPanel", () => {
     createTelegramPairing.mockReset();
     disconnectTelegramLink.mockReset().mockResolvedValue(undefined);
     mockUseAuth.mockReturnValue({
+      authorisedRequest: jest.fn(),
       getTelegramLinks,
       createTelegramPairing,
       disconnectTelegramLink,

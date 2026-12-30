@@ -95,3 +95,10 @@
     grid-column: 1 / -1;
   }
 }
+
+/* An amount in crores does not fit half of the narrowest phones. */
+@media (max-width: 359px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

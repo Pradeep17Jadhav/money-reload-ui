@@ -1,3 +1,12 @@
+import { humaniseEnumValue } from "@/helpers/dates";
+
+/** Card spending that only a bill shows, which has no category of its own. */
+export const UNLISTED_CARD_SPENDING = "unlisted_card_spending";
+
+/** What a category of spending is called on screen. */
+export const spendingLabel = (category: string): string =>
+  category === UNLISTED_CARD_SPENDING ? "Card bills, no details" : humaniseEnumValue(category);
+
 export type Share = { id: string; label: string; value: number; color: string };
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
@@ -18,7 +27,7 @@ export const largestShares = (parts: { id: string; label: string; value: number 
             id: "rest",
             label: rest.length === 1 ? rest[0].label : `${rest.length} others`,
             value: other,
-            color: "var(--chart-rest)",
+            color: "var(--chart-rest, var(--foreground-caption))",
           },
         ]
       : []),

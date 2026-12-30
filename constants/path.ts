@@ -23,6 +23,8 @@ import SubscriptionsOutlinedIcon from "uireload/icons/SubscriptionsOutlined";
 import SwapHorizIcon from "uireload/icons/SwapHoriz";
 import SyncIcon from "uireload/icons/Sync";
 import TrendingUpIcon from "uireload/icons/TrendingUp";
+import GaugeOutlinedIcon from "uireload/icons/GaugeOutlined";
+import ScalesOutlinedIcon from "uireload/icons/ScalesOutlined";
 import UmbrellaOutlinedIcon from "uireload/icons/UmbrellaOutlined";
 import UsersOutlinedIcon from "uireload/icons/UsersOutlined";
 import WalletOutlinedIcon from "uireload/icons/WalletOutlined";
@@ -56,6 +58,8 @@ export enum PATHS {
   LOANS = "/loans",
   INCOME = "/income",
   SALARY = "/salary",
+  BUDGETS = "/budgets",
+  NET_WORTH = "/net-worth",
   EXPENSES = "/expenses",
   INVESTMENTS = "/investments",
   GOALS = "/goals",
@@ -148,6 +152,20 @@ export const NAVIGATION_PAGES: PrivatePage[] = [
     tooltip: "Salary by financial year, with changes and bonuses",
     group: "Money",
     icon: HandCoinOutlinedIcon,
+  },
+  {
+    to: PATHS.BUDGETS,
+    label: "Budgets",
+    tooltip: "Monthly limits, and how much of each is left",
+    group: "Money",
+    icon: GaugeOutlinedIcon,
+  },
+  {
+    to: PATHS.NET_WORTH,
+    label: "Net Worth",
+    tooltip: "What you own less what you owe, month by month",
+    group: "Money",
+    icon: ScalesOutlinedIcon,
   },
   {
     to: PATHS.FD,

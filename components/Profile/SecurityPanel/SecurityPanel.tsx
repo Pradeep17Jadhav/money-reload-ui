@@ -7,11 +7,15 @@ import FingerprintIcon from "uireload/icons/Fingerprint";
 import KeyIcon from "uireload/icons/KeyOutlined";
 import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import { ActionButton, SectionHeader } from "@/components/Elements";
-import type { Method } from "@/components/SecondFactor/useMethod";
+import {
+  countMethods,
+  getApprovalMethods,
+  isHere,
+} from "@/components/SecondFactor/approvalMethods";
 import { formatTimestamp } from "@/helpers/dates";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
-import { getSignInSecurity, getUsableMethods } from "@/services/auth";
-import type { Passkey, SecondFactorMethod, SignInSecurity } from "@/types/AuthTypes";
+import { getSignInSecurity } from "@/services/auth";
+import type { Passkey, SignInSecurity } from "@/types/AuthTypes";
 import SecurityActionDialog from "./SecurityActionDialog";
 import type { SecurityAction } from "./SecurityActionDialog";
 
@@ -19,8 +23,6 @@ import styles from "./SecurityPanel.module.css";
 
 /** Below this the panel suggests a new set of codes. */
 const FEW_CODES = 3;
-
-const isHere = ({ site }: Passkey): boolean => site === window.location.hostname;
 
 const describeUse = ({ createdAt, lastUsedAt }: Pick<Passkey, "createdAt" | "lastUsedAt">) => [
   `Added ${formatTimestamp(createdAt)}`,
@@ -34,30 +36,7 @@ const describePasskey = (passkey: Passkey): string =>
     ...(isHere(passkey) ? [] : [`works on ${passkey.site} only`]),
   ].join(" · ");
 
-/** What approves a change: a method the account has, or the password where that is enough. */
-const getApprovalMethods = ({
-  passkeys,
-  authenticator,
-  recoveryCodesLeft,
-  isRequired,
-}: SignInSecurity): Method[] => {
-  const methods: SecondFactorMethod[] = [];
-  if (passkeys.length) {
-    methods.push("passkey");
-  }
-  if (authenticator) {
-    methods.push("authenticator");
-  }
-  if (!methods.length || !isRequired) {
-    return ["password"];
-  }
-  if (recoveryCodesLeft) {
-    methods.push("recovery_code");
-  }
-  return getUsableMethods(methods, passkeys.some(isHere));
-};
-
-/** The ways this account signs in after its password: passkeys, an app, and the codes that stand in. */
+/** The ways this account signs in: passkeys, an app next to the password, and the codes that stand in. */
 const SecurityPanel = () => {
   const { data, error, isLoading, refetch } = useCachedRequest<SignInSecurity>(
     "signInSecurity",
@@ -69,16 +48,15 @@ const SecurityPanel = () => {
   const passkeys = data?.passkeys ?? [];
   const authenticator = data?.authenticator ?? null;
   const codesLeft = data?.recoveryCodesLeft ?? 0;
-  const methodCount = passkeys.length + (authenticator ? 1 : 0);
-  const mayRemove = methodCount > 1 || !data?.isRequired;
+  const methodCount = data ? countMethods(data) : 0;
+  const mayRemove = methodCount > 1;
 
   return (
     <section className={styles.panel} data-testid="security-panel">
       <SectionHeader size="sm" title="Sign-in security" />
       <p className={styles.text}>
-        {data?.isRequired
-          ? "Signing in and changing your password take a second step after the password: a passkey, or a code from an authenticator app."
-          : "A passkey opens with your fingerprint, face or screen lock. An authenticator app shows a new code every 30 seconds."}
+        A passkey signs you in by itself, with your fingerprint, face or screen lock. With an
+        authenticator app you enter your password and then the code it shows.
       </p>
 
       <DialogBanner message={error} />
@@ -93,7 +71,7 @@ const SecurityPanel = () => {
         </Alert>
       )}
 
-      {methodCount > 0 && (
+      {(passkeys.length > 0 || authenticator) && (
         <List className={styles.list} disablePadding>
           {passkeys.map((passkey) => (
             <ListItem key={passkey.id} className={styles.row} disablePadding divider>
@@ -101,7 +79,7 @@ const SecurityPanel = () => {
                 <FingerprintIcon size="1.5rem" />
               </ListItemIcon>
               <ListItemText primary={passkey.name} secondary={describePasskey(passkey)} />
-              {mayRemove && (
+              {(mayRemove || !passkey.isCounted) && (
                 <ActionButton
                   size="sm"
                   tone="danger"
@@ -151,8 +129,8 @@ const SecurityPanel = () => {
               primary="Recovery codes"
               secondary={
                 <span className={codesLeft < FEW_CODES ? styles.few : undefined}>
-                  {codesLeft} {codesLeft === 1 ? "code" : "codes"} left. Each signs you in once
-                  without the others.
+                  {codesLeft} {codesLeft === 1 ? "code" : "codes"} left. Each works once,
+                  together with your password.
                 </span>
               }
             />

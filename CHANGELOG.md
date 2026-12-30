@@ -4,11 +4,13 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-30
 
-- Signing in asks for a second step after the password: a passkey (fingerprint, face or screen lock) or a code from an authenticator
-  app such as Google Authenticator. An account without either sets one up at the next sign-in and gets eight recovery codes, each good
-  for one sign-in without it. Signing up does the same. Devices that are signed in stay signed in.
-- Changing the password asks for the passkey or a code as well as the current password.
-- New page for a forgotten password: a passkey or an authenticator code sets a new one, and every device is signed out.
+- "Sign in with a passkey" on the sign-in page: your fingerprint, face or screen lock signs you in, with nothing to type.
+- Signing in with a password also asks for a code from an authenticator app such as Google Authenticator, or for a recovery code. An
+  account without a passkey or an app sets one up at the next sign-in and gets eight recovery codes, each good for one use. Signing up
+  does the same. Devices that are signed in stay signed in.
+- Changing the password takes a passkey, or the current password and a code.
+- New page for a forgotten password: a passkey, or an authenticator code and a recovery code together, set a new one, and every device
+  is signed out.
 - Profile has a Sign-in security section: see the passkeys and the authenticator app and when each was last used, add, replace or
   remove one, and make new recovery codes.
 - The privacy policy says what is stored for a passkey and for an authenticator app.
@@ -29,6 +31,22 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
   set your own rate or duty.
 - Investments and Overview include the provident fund and gold. The total on Investments now also counts stocks and mutual funds.
 - EPF calculator: the wage limit for the pension part is ₹25,000 a month, as it is since 17 September 2026. It was ₹15,000.
+- New page: Budgets (`/budgets`). Set a monthly limit for each category, or one for everything, and see what is left, a day at a
+  time. It can be filled in from your average of the last three months. A budget holds until you change it, and earlier months keep theirs.
+- New page: Net Worth (`/net-worth`). It adds up your investments, PF and gold, takes off your loans and card bills, and lets you add what
+  no other page keeps: a bank balance, property, a vehicle, money lent or borrowed. Each month's figure is kept for a chart.
+- Overview has panels for the budget and the net worth, and the loans panel says how much is still owed.
+- Pages that need the same data at the same moment ask for it once, so the Overview makes fewer requests.
+- On the narrowest phones, a long amount in the green panel stays on one line.
+- Investments: a list of checkboxes picks which kinds count, so the page can be seen without gold, for example. The totals, charts and
+  cards follow it, and the browser remembers it. New charts: worth over time (in total or by kind), where the money is, and what was
+  put in next to what it is worth.
+- Gold: charts of the price of a gram for each purity you own, what each item was worth since you bought it, and what you paid next to
+  its worth now. Older prices use the import duty of their day.
+- Stocks and Mutual Funds show their worth over time, and fixed and recurring deposits their growth to maturity.
+- Long forms open in a wide dialog with two columns (three for a salary), so they show without a scrollbar on a laptop: salary,
+  loans, income, expenses, goals, deposits, cards, card bills, gold, PF balance, budgets, tasks, recurring items and subscriptions.
+  Phones keep one column.
 
 ## 2026-12-29
 

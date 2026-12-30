@@ -13,27 +13,38 @@ const CODE_LENGTH = 6;
 const FIELD_ERROR: Partial<Record<Method, AuthErrorCode>> = {
   password: AuthErrorCode.INVALID_CREDENTIALS,
   authenticator: AuthErrorCode.AUTHENTICATOR_CODE_INVALID,
-  recovery_code: AuthErrorCode.RECOVERY_CODE_INVALID,
+  recovery_code: AuthErrorCode.AUTHENTICATOR_CODE_INVALID,
 };
 
-/** The method someone is using, and what they have typed for it. */
-export const useMethod = (initial: Method) => {
+const WRONG_PASSWORD = "That password is not right. Check it and try again.";
+
+/**
+ * The method someone is using, and what they have typed for it. `withPassword` asks for the password
+ * next to a code, for what takes both.
+ */
+export const useMethod = (initial: Method, { withPassword = false } = {}) => {
   const [state, setState] = useState({
     method: initial,
     value: "",
     error: null as string | null,
+    password: "",
+    passwordError: null as string | null,
     /** The key of a code field: a new one starts at its first box, an emptied one stays at its last. */
     round: 0,
   });
-  const { method, value } = state;
+  const { method, value, password } = state;
+  const asksPassword =
+    withPassword && (method === "authenticator" || method === "recovery_code");
 
   const choose = useCallback(
     (next: Method) =>
-      setState(({ round }) => ({
+      setState((current) => ({
+        ...current,
         method: next,
         value: "",
         error: null,
-        round: round + 1,
+        passwordError: null,
+        round: current.round + 1,
       })),
     [],
   );
@@ -43,16 +54,26 @@ export const useMethod = (initial: Method) => {
     [],
   );
 
+  const setPassword = useCallback(
+    (next: string) =>
+      setState((current) => ({ ...current, password: next, passwordError: null })),
+    [],
+  );
+
   /** Shows a refusal on the field. False when it is about something else. */
   const refuse = useCallback(
     (error: unknown): boolean => {
-      if (!isApiError(error) || error.code !== FIELD_ERROR[method]) {
+      if (!isApiError(error)) {
         return false;
       }
-      const message =
-        method === "password"
-          ? "That password is not right. Check it and try again."
-          : getSecondFactorErrorMessage(error);
+      if (asksPassword && error.code === AuthErrorCode.INVALID_CREDENTIALS) {
+        setState((current) => ({ ...current, passwordError: WRONG_PASSWORD }));
+        return true;
+      }
+      if (error.code !== FIELD_ERROR[method]) {
+        return false;
+      }
+      const message = method === "password" ? WRONG_PASSWORD : getSecondFactorErrorMessage(error);
       // The next code is a new one, so the boxes are emptied for it.
       setState((current) => ({
         ...current,
@@ -62,14 +83,15 @@ export const useMethod = (initial: Method) => {
       }));
       return true;
     },
-    [method],
+    [asksPassword, method],
   );
 
   const isReady =
     method === "passkey" ||
-    (method === "authenticator" ? value.length === CODE_LENGTH : value.trim().length > 0);
+    ((!asksPassword || password.length > 0) &&
+      (method === "authenticator" ? value.length === CODE_LENGTH : value.trim().length > 0));
 
-  return { ...state, isReady, choose, setValue, refuse };
+  return { ...state, asksPassword, isReady, choose, setValue, setPassword, refuse };
 };
 
 export type MethodState = ReturnType<typeof useMethod>;

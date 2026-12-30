@@ -1,0 +1,4 @@
+/* The page is a plain column without gaps of its own. */
+.panel {
+  margin-bottom: var(--space-5);
+}

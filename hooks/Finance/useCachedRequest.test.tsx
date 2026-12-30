@@ -79,6 +79,23 @@ describe("useCachedRequest", () => {
     expect(getCached("loans")).toBeNull();
   });
 
+  it("shares one request between panels that ask together, but not with a reload", async () => {
+    const pending = createDeferred<string>();
+    load.mockReturnValueOnce(pending.promise);
+    const first = renderRequest();
+    const second = renderRequest();
+    expect(load).toHaveBeenCalledTimes(1);
+
+    load.mockResolvedValueOnce("after the change");
+    act(() => second.result.current.refetch());
+    await waitFor(() => expect(second.result.current.data).toBe("after the change"));
+    expect(load).toHaveBeenCalledTimes(2);
+
+    await act(async () => pending.resolve("shared"));
+    expect(first.result.current.data).toBe("shared");
+    expect(second.result.current.data).toBe("after the change");
+  });
+
   it("asks for nothing without a key", () => {
     const { result } = renderRequest(null);
 

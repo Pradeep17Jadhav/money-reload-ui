@@ -52,6 +52,20 @@ export const GoldMarking = {
 } as const;
 export type GoldMarking = (typeof GoldMarking)[keyof typeof GoldMarking];
 
+export const NetWorthKind = {
+  BANK_BALANCE: "bank_balance",
+  CASH: "cash",
+  PROPERTY: "property",
+  VEHICLE: "vehicle",
+  INSURANCE: "insurance",
+  MONEY_LENT: "money_lent",
+  OTHER_ASSET: "other_asset",
+  MONEY_BORROWED: "money_borrowed",
+  TAX_DUE: "tax_due",
+  OTHER_DEBT: "other_debt"
+} as const;
+export type NetWorthKind = (typeof NetWorthKind)[keyof typeof NetWorthKind];
+
 export const LoanType = {
   PERSONAL: "personal",
   HOME: "home",
@@ -494,6 +508,19 @@ export const GOLD_MARKINGS = [
   "hallmark",
   "kdm",
   "unmarked"
+] as const;
+
+export const NET_WORTH_KINDS = [
+  "bank_balance",
+  "cash",
+  "property",
+  "vehicle",
+  "insurance",
+  "money_lent",
+  "other_asset",
+  "money_borrowed",
+  "tax_due",
+  "other_debt"
 ] as const;
 
 export const LOAN_TYPES = [

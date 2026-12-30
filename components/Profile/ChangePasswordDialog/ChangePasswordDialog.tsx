@@ -14,20 +14,14 @@ import {
 } from "@/components/Elements";
 import AuthField from "@/components/AuthField/AuthField";
 import AuthSubmitButton from "@/components/AuthPanel/AuthSubmitButton";
+import { getPasswordChangeMethods } from "@/components/SecondFactor/approvalMethods";
 import MethodFields from "@/components/SecondFactor/MethodFields";
 import { useMethod } from "@/components/SecondFactor/useMethod";
+import type { Method } from "@/components/SecondFactor/useMethod";
 import { useAuth } from "@/contexts/authContext";
 import { getAuthErrorCopy } from "@/helpers/apiErrors";
 import { getSecondFactorErrorMessage } from "@/helpers/secondFactorErrors";
-import {
-  answerWithPasskey,
-  changePassword,
-  getUsableMethods,
-  isApiError,
-  startSecondFactorCheck,
-} from "@/services/auth";
-import { AuthErrorCode } from "@/types/AuthTypes";
-import type { SecondFactorMethod, VerifyPrompt } from "@/types/AuthTypes";
+import { approveWithPasskey, changePassword, getSignInSecurity } from "@/services/auth";
 import { hasErrors, validateConfirmPassword, validatePassword } from "@/helpers/authValidation";
 
 import styles from "./ChangePasswordDialog.module.css";
@@ -37,25 +31,24 @@ type Props = {
   onClose: () => void;
 };
 
-type FieldName = "currentPassword" | "newPassword" | "confirmPassword";
+type FieldName = "newPassword" | "confirmPassword";
 type FormValues = Record<FieldName, string>;
 
+const NO_METHOD =
+  "You need a passkey for this address or an authenticator app to change your password. Add one first, under Sign-in security.";
+
 const EMPTY: FormValues = {
-  currentPassword: "",
   newPassword: "",
   confirmPassword: "",
 };
 
 /**
- * Password change behind the current password and a passkey or an authenticator code.
+ * The new password first, then who is asking: a passkey, or the current password with a code from the
+ * authenticator app.
  *
- * The second step comes only once the server asks for it, which it does after checking the current
- * password: a typing mistake there never costs a fingerprint or a code.
- *
- * The current and new boxes have no reveal toggle — that is the shape you asked for. The confirm
- * box does, because it is the one a user checks rather than types from memory. Complexity rules
- * are the same `validatePassword` the registration screen uses, and the server reuses the same
- * Zod schema, so a password accepted here cannot be refused at the boundary.
+ * Only the confirm box has a reveal toggle, because it is the one a user checks rather than types
+ * from memory. Complexity rules are the same `validatePassword` the registration screen uses, and
+ * the server reuses the same Zod schema, so a password accepted here cannot be refused there.
  */
 const ChangePasswordDialog = ({ open, onClose }: Props) => {
   const { authorisedRequest } = useAuth();
@@ -64,10 +57,10 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  /** What the account can confirm the change with, once the server has asked for it. */
-  const [methods, setMethods] = useState<SecondFactorMethod[] | null>(null);
-  const proof = useMethod("passkey");
-  const { choose, refuse } = proof;
+  /** What the account can confirm the change with, once the new password is chosen. */
+  const [methods, setMethods] = useState<Method[] | null>(null);
+  const proof = useMethod("passkey", { withPassword: true });
+  const { choose, refuse, setPassword } = proof;
 
   useEffect(() => {
     if (!open) {
@@ -78,11 +71,11 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
     setServerErrors({});
     setBanner(null);
     setMethods(null);
-  }, [open]);
+    setPassword("");
+  }, [open, setPassword]);
 
   const validation = useMemo(
     () => ({
-      currentPassword: values.currentPassword.length ? undefined : "Enter your current password.",
       newPassword: validatePassword(values.newPassword),
       confirmPassword: validateConfirmPassword(values.confirmPassword, values.newPassword),
     }),
@@ -102,52 +95,32 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
     });
   }, []);
 
-  const finish = () => {
-    onClose();
-    setShowSuccess(true);
-  };
-
-  const { currentPassword, newPassword } = values;
-  const passwords = { currentPassword, newPassword };
-
-  const confirmWithPasskey = async (prompt: VerifyPrompt) =>
-    changePassword(authorisedRequest, passwords, { passkey: await answerWithPasskey(prompt) });
-
-  /** Sends the passwords. Resolves with false when the person still has to choose or type something. */
-  const sendPasswords = async (): Promise<boolean> => {
-    try {
-      await changePassword(authorisedRequest, passwords);
-      return true;
-    } catch (error) {
-      if (!isApiError(error) || error.code !== AuthErrorCode.SECOND_FACTOR_REQUIRED) {
-        throw error;
-      }
+  const askForProof = async () => {
+    const usable = getPasswordChangeMethods(await getSignInSecurity(authorisedRequest));
+    if (!usable.length) {
+      setBanner(NO_METHOD);
+      return;
     }
-
-    const prompt = await startSecondFactorCheck(authorisedRequest, "change_password");
-    const usable = getUsableMethods(prompt.methods, prompt.passkeyOptions !== null);
     setMethods(usable);
     choose(usable[0]);
-    if (usable[0] !== "passkey") {
-      return false;
-    }
-    await confirmWithPasskey(prompt);
-    return true;
   };
 
-  const confirm = async (): Promise<boolean> => {
-    if (proof.method === "passkey") {
-      await confirmWithPasskey(await startSecondFactorCheck(authorisedRequest, "change_password"));
-    } else {
-      await changePassword(authorisedRequest, passwords, { authenticatorCode: proof.value });
-    }
-    return true;
+  const confirm = async () => {
+    await changePassword(
+      authorisedRequest,
+      values.newPassword,
+      proof.method === "passkey"
+        ? await approveWithPasskey(authorisedRequest, "change_password")
+        : { currentPassword: proof.password, authenticatorCode: proof.value },
+    );
+    onClose();
+    setShowSuccess(true);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (isSaving || hasErrors(validation)) {
+    if (isSaving || !isValid || (methods && !proof.isReady)) {
       return;
     }
 
@@ -156,9 +129,7 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
     setServerErrors({});
 
     try {
-      if (await (methods ? confirm() : sendPasswords())) {
-        finish();
-      }
+      await (methods ? confirm() : askForProof());
     } catch (error) {
       if (refuse(error)) {
         return;
@@ -174,8 +145,12 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
     }
   };
 
-  const getSubmitLabel = () =>
-    methods && proof.method === "passkey" ? "use passkey" : "change password";
+  const getSubmitLabel = () => {
+    if (!methods) {
+      return "continue";
+    }
+    return proof.method === "passkey" ? "use passkey" : "change password";
+  };
 
   return (
     <>
@@ -191,8 +166,8 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
                 title={methods ? "Confirm it is you" : "Choose a new password"}
                 subtitle={
                   methods
-                    ? "Your current password is right. One more step"
-                    : "Your second step confirms the change"
+                    ? "Other devices are signed out after this"
+                    : "Next, you confirm that it is you"
                 }
               />
               {methods ? (
@@ -205,15 +180,6 @@ const ChangePasswordDialog = ({ open, onClose }: Props) => {
                 />
               ) : (
                 <>
-                  <AuthField
-                    id="current-password"
-                    label="current password"
-                    value={values.currentPassword}
-                    onChange={(value) => setField("currentPassword", value)}
-                    error={serverErrors.currentPassword ?? validation.currentPassword}
-                    type="password"
-                    autoComplete="current-password"
-                  />
                   <AuthField
                     id="new-password"
                     label="new password"

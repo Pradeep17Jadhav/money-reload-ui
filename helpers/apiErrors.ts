@@ -50,6 +50,10 @@ const BANNER_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
     "This balance is no longer available. It may have been deleted.",
   [AuthErrorCode.GOLD_HOLDING_NOT_FOUND]:
     "This gold is no longer available. It may have been deleted.",
+  [AuthErrorCode.BUDGET_NOT_FOUND]:
+    "This budget is no longer available. It may have been deleted.",
+  [AuthErrorCode.NET_WORTH_ITEM_NOT_FOUND]:
+    "This item is no longer available. It may have been deleted.",
   [AuthErrorCode.CARD_NOT_FOUND]:
     "This card is no longer available. It may have been deleted.",
   [AuthErrorCode.CARD_BILL_NOT_FOUND]:
@@ -66,22 +70,20 @@ const BANNER_BY_CODE: Partial<Record<AuthErrorCode, string>> = {
     "Our database is briefly unavailable. Please try again in a moment.",
   [AuthErrorCode.DATABASE_ERROR]: GENERIC_MESSAGE,
   [AuthErrorCode.SECOND_FACTOR_REQUIRED]:
-    "Confirm this with your passkey or a code from your authenticator app to continue.",
-  [AuthErrorCode.SECOND_FACTOR_NOT_ENROLLED]:
-    "Add a passkey or an authenticator app first. You can do that on your profile, under Sign-in security.",
+    "Confirm this with your passkey, or with your password and a code.",
   [AuthErrorCode.SECOND_FACTOR_EXPIRED]: "That took too long, or too many tries. Please start again.",
   [AuthErrorCode.SECOND_FACTOR_LAST]:
     "This is the only one you have. Add another passkey or an authenticator app before you remove it.",
   [AuthErrorCode.PASSKEY_FAILED]: "We could not verify that passkey. Please try again.",
-  [AuthErrorCode.PASSKEY_NOT_FOUND]: "This passkey is no longer on your account.",
+  [AuthErrorCode.SIGN_IN_METHOD_NOT_FOUND]:
+    "Your account does not have this any more, or it does not work on this address.",
+  [AuthErrorCode.TOO_MANY_PASSKEYS]:
+    "Your account has as many passkeys as it can. Remove one you no longer use first.",
   [AuthErrorCode.AUTHENTICATOR_CODE_INVALID]:
-    "That code is not right, or it was already used. Enter the next one your app shows.",
-  [AuthErrorCode.AUTHENTICATOR_NOT_FOUND]: "This account no longer has an authenticator app.",
-  [AuthErrorCode.RECOVERY_CODE_INVALID]:
-    "That recovery code is not right, or it was already used. Check it and try again.",
+    "That code is not right, or it was already used. Enter another one.",
   // One answer for every refusal: the page must not tell whether an account exists.
   [AuthErrorCode.PASSWORD_RESET_FAILED]:
-    "We could not change the password. Check the username or email, and use a passkey or a new code that belongs to it. If it keeps failing, wait an hour before you try again.",
+    "We could not change the password. Check the username or email and both codes, and use a new code from your app. If it keeps failing, wait an hour before you try again.",
   [AuthErrorCode.TELEGRAM_NOT_CONFIGURED]:
     "Telegram connection is not available yet. Ask the site administrator to configure the bot secrets.",
   [AuthErrorCode.INTERNAL_ERROR]: GENERIC_MESSAGE,

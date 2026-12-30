@@ -17,6 +17,7 @@ import {
   RecurringPanel,
 } from "./HoldingPanels";
 import { CashFlowPanel, SpendingPanel } from "./MoneyPanels";
+import { BudgetPanel, NetWorthPanel } from "./PlanPanels";
 import TasksPanel from "./TasksPanel";
 import { useMoneyHistory } from "./useMoneyHistory";
 
@@ -46,7 +47,8 @@ const MORE_PAGES = (
 
 /**
  * Every feature at a glance. Each panel reads its own data, so a slow or failing one does not
- * hold up the rest, and opens the page it sums up. Nothing is changed here.
+ * hold up the rest, and opens the page it sums up. Nothing is changed here, but the net worth of
+ * the month is kept for its history.
  */
 const Overview = ({ firstName }: { firstName: string }) => {
   const today = todayAsDateOnly();
@@ -85,6 +87,8 @@ const Overview = ({ firstName }: { firstName: string }) => {
           <CardsPanel month={month} />
           <LoansPanel />
         </div>
+        <NetWorthPanel />
+        <BudgetPanel {...money} />
         <GoalsPanel />
         <RecurringPanel />
       </div>

@@ -99,7 +99,10 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
   const [date, setDate] = useState(initialDate);
   const [hasBillDate, setHasBillDate] = useState(Boolean(item?.billDay));
   const [billDay, setBillDay] = useState(item?.billDay ? String(item.billDay) : "");
-  const [category, setCategory] = useState<{ tagId: TagId | null; subtagId: SubtagId | null }>({
+  const [category, setCategory] = useState<{
+    tagId: TagId | null;
+    subtagId: SubtagId | null;
+  }>({
     tagId: item?.tagId ?? (isSubscription ? "subscriptions" : null),
     subtagId: item?.subtagId ?? null,
   });
@@ -223,6 +226,7 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
   return (
     <AppDialog
       open
+      size="md"
       onClose={isSaving ? undefined : onClose}
       busy={isSaving}
       testId="recurring-item-form"
@@ -232,7 +236,7 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
       </DialogTitle>
       <DialogContent>
         <DialogBanner message={banner} />
-        <div className={dialogStyles.stack}>
+        <div className={dialogStyles.columns}>
           <DialogPreview
             testId="recurring-preview"
             icon={
@@ -261,141 +265,147 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
             />
           )}
 
-          <TextField
-            fullWidth
-            label="Name"
-            placeholder={isSubscription ? "Netflix" : "Airtel postpaid"}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            error={!!errors.title}
-            helperText={errors.title}
-            disabled={isSaving}
-            maxLength={150}
-            data-testid="recurring-title"
-          />
-          <SegmentedTabs
-            fullWidth
-            ariaLabel="Amount"
-            options={[
-              { value: AmountMode.FIXED, label: "Same amount" },
-              { value: AmountMode.VARIABLE, label: "Changes each time" },
-            ]}
-            value={amountMode}
-            onChange={(value) => setAmountMode(value as AmountMode)}
-          />
-          {isFixed && (
+          <div className={dialogStyles.stack}>
             <TextField
               fullWidth
-              type="number"
-              label="Amount"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-              error={!!errors.amount}
-              helperText={errors.amount}
+              label="Name"
+              placeholder={isSubscription ? "Netflix" : "Airtel postpaid"}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              error={!!errors.title}
+              helperText={errors.title}
               disabled={isSaving}
-              startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
-              step="0.01"
-              min={0}
-              data-testid="recurring-amount"
+              maxLength={150}
+              data-testid="recurring-title"
             />
-          )}
-          <div className={dialogStyles.pair}>
-            <SelectField
+            <SegmentedTabs
               fullWidth
-              label="Repeats"
-              value={frequency}
-              onValueChange={setFrequency}
-              options={FREQUENCY_OPTIONS}
-              disabled={isSaving}
-              data-testid="recurring-frequency"
+              ariaLabel="Amount"
+              options={[
+                { value: AmountMode.FIXED, label: "Same amount" },
+                { value: AmountMode.VARIABLE, label: "Changes each time" },
+              ]}
+              value={amountMode}
+              onChange={(value) => setAmountMode(value as AmountMode)}
             />
-            <DateField
-              fullWidth
-              label="Next due date"
-              value={date}
-              onValueChange={setDate}
-              error={!!errors.date}
-              helperText={errors.date}
-              disabled={isSaving}
-            />
-          </div>
-          {isRescheduled && (
-            <p className={dialogStyles.hint}>
-              The new schedule starts on this date. Earlier unpaid dates leave Tasks, and payments
-              stay.
-            </p>
-          )}
-          {canHaveBillDate && (
-            <div className={styles.billDate}>
-              <ToggleRow
-                label="Bill comes on another date"
-                description="Such as a postpaid bill made on the 3rd and due on the 10th. Tasks shows both."
-                checked={hasBillDate}
-                onChange={() => {
-                  setHasBillDate(!hasBillDate);
-                  if (!billDay)
-                    setBillDay(usualBillDay(isDateOnly(date) ? date : todayAsDateOnly()));
-                }}
+            {isFixed && (
+              <TextField
+                fullWidth
+                type="number"
+                label="Amount"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                error={!!errors.amount}
+                helperText={errors.amount}
+                disabled={isSaving}
+                startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
+                step="0.01"
+                min={0}
+                data-testid="recurring-amount"
               />
-              {hasBillDate && (
-                <SelectField
-                  fullWidth
-                  label="Bill date"
-                  value={billDay}
-                  onValueChange={setBillDay}
-                  options={DAY_OPTIONS}
-                  disabled={isSaving}
-                  data-testid="recurring-bill-day"
-                />
-              )}
+            )}
+          </div>
+          <div className={dialogStyles.stack}>
+            <div className={dialogStyles.pair}>
+              <SelectField
+                fullWidth
+                label="Repeats"
+                value={frequency}
+                onValueChange={setFrequency}
+                options={FREQUENCY_OPTIONS}
+                disabled={isSaving}
+                data-testid="recurring-frequency"
+              />
+              <DateField
+                fullWidth
+                label="Next due date"
+                value={date}
+                onValueChange={setDate}
+                error={!!errors.date}
+                helperText={errors.date}
+                disabled={isSaving}
+              />
             </div>
-          )}
-          {!isSubscription && (
-            <ActionButton
-              variant="outline"
-              className={styles.category}
-              startIcon={<CategoryIcon />}
-              disabled={isSaving}
-              onClick={() => setIsPickingCategory(true)}
-            >
-              {look?.label ?? "Choose a category"}
-            </ActionButton>
-          )}
+            {isRescheduled && (
+              <p className={dialogStyles.hint}>
+                The new schedule starts on this date. Earlier unpaid dates leave Tasks, and payments
+                stay.
+              </p>
+            )}
+            {canHaveBillDate && (
+              <div className={styles.billDate}>
+                <ToggleRow
+                  label="Bill comes on another date"
+                  description="Such as a postpaid bill made on the 3rd and due on the 10th. Tasks shows both."
+                  checked={hasBillDate}
+                  onChange={() => {
+                    setHasBillDate(!hasBillDate);
+                    if (!billDay)
+                      setBillDay(usualBillDay(isDateOnly(date) ? date : todayAsDateOnly()));
+                  }}
+                />
+                {hasBillDate && (
+                  <SelectField
+                    fullWidth
+                    label="Bill date"
+                    value={billDay}
+                    onValueChange={setBillDay}
+                    options={DAY_OPTIONS}
+                    disabled={isSaving}
+                    data-testid="recurring-bill-day"
+                  />
+                )}
+              </div>
+            )}
+            {!isSubscription && (
+              <ActionButton
+                variant="outline"
+                className={styles.category}
+                startIcon={<CategoryIcon />}
+                disabled={isSaving}
+                onClick={() => setIsPickingCategory(true)}
+              >
+                {look?.label ?? "Choose a category"}
+              </ActionButton>
+            )}
+          </div>
 
           <MoreOptions
             label="Payee, notes, colour and alerts"
             hasError={Object.keys(dues.errors).length > 0}
           >
-            <SelectField
-              fullWidth
-              label="Payee type"
-              value={payeeKind}
-              onValueChange={(value) => {
-                setPayeeKind(value);
-                setPayeeId("");
-              }}
-              options={[{ value: "", label: "None" }, ...COUNTERPARTY_KIND_OPTIONS]}
-              disabled={isSaving}
-            />
-            {payee?.error && <DialogBanner message={payee.error} />}
-            {payee && (
-              <EntityPicker
-                label="Payee"
-                value={payeeId}
-                onChange={setPayeeId}
-                options={payee.options}
-                kind={payeeKind as "merchant" | "contact" | "bank"}
+            <div className={dialogStyles.stack}>
+              <SelectField
+                fullWidth
+                label="Payee type"
+                value={payeeKind}
+                onValueChange={(value) => {
+                  setPayeeKind(value);
+                  setPayeeId("");
+                }}
+                options={[{ value: "", label: "None" }, ...COUNTERPARTY_KIND_OPTIONS]}
+                disabled={isSaving}
               />
-            )}
-            <TextField
-              fullWidth
-              multiline
-              minRows={2}
-              label="Notes"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              disabled={isSaving}
-            />
+              {payee?.error && <DialogBanner message={payee.error} />}
+              {payee && (
+                <EntityPicker
+                  label="Payee"
+                  value={payeeId}
+                  onChange={setPayeeId}
+                  options={payee.options}
+                  kind={payeeKind as "merchant" | "contact" | "bank"}
+                />
+              )}
+              <TextField
+                fullWidth
+                multiline
+                minRows={2}
+                label="Notes"
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                disabled={isSaving}
+              />
+            </div>
             <DueSettingsSection form={dues} disabled={isSaving} />
           </MoreOptions>
         </div>

@@ -168,20 +168,22 @@ const ContactsPage = () => {
               error={!!nameError}
               helperText={nameError}
             />
-            <SelectField
-              label="Relationship"
-              fullWidth
-              value={form.relationship}
-              onValueChange={(value) => setForm({ ...form, relationship: value as Relationship })}
-              options={RELATIONSHIP_OPTIONS}
-            />
-            <TextField
-              label="Mobile"
-              fullWidth
-              value={form.mobile ?? ""}
-              onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-              type="tel"
-            />
+            <div className={styles.pair}>
+              <SelectField
+                label="Relationship"
+                fullWidth
+                value={form.relationship}
+                onValueChange={(value) => setForm({ ...form, relationship: value as Relationship })}
+                options={RELATIONSHIP_OPTIONS}
+              />
+              <TextField
+                label="Mobile"
+                fullWidth
+                value={form.mobile ?? ""}
+                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                type="tel"
+              />
+            </div>
             <TextField
               label="Email"
               fullWidth

@@ -11,7 +11,7 @@ type Props = {
   open: boolean;
   /** Left out while the dialog may not be dismissed. */
   onClose?: () => void;
-  size?: "xs" | "sm" | "md";
+  size?: "xs" | "sm" | "md" | "lg";
   fullScreen?: boolean;
   /** Shows a close button in the header, for a dialog that has no footer to dismiss it from. */
   showCloseButton?: boolean;

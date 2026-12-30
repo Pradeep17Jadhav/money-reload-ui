@@ -3,7 +3,7 @@
 - **Production app**: `https://moneyreload.pradeepjadhav.com`
 - **Production API**: `https://api.moneyreload.pradeepjadhav.com` (separate repo: `money-reload-server`)
 
-Next.js (App Router) site containing financial calculators (`/calculators` lists them all), an MDX blog and, for signed-in users, a workspace for loans, income, salary, expenses, goals, cards, deposits, provident fund, gold, stocks and mutual funds. A personal, non-commercial project: no ads and no financial advice.
+Next.js (App Router) site containing financial calculators (`/calculators` lists them all), an MDX blog and, for signed-in users, a workspace for loans, income, salary, expenses, budgets, net worth, goals, cards, deposits, provident fund, gold, stocks and mutual funds. A personal, non-commercial project: no ads and no financial advice.
 
 What changed is in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -71,18 +71,19 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 - **Sign in**: `/login` · **Forgotten password**: `/forgot-password` · **Register**: `/register` (closed: shows a short notice unless
   `NEXT_PUBLIC_REGISTRATION_OPEN=true`; the API refuses new accounts with its own `REGISTRATION_OPEN`)
 - **Private routes**, which require a session and redirect to `/login` without one:
-  `/profile`, `/loans`, `/income`, `/salary`, `/expenses`, `/goals`, `/cards`, `/investments`, `/portfolio`,
+  `/profile`, `/loans`, `/income`, `/salary`, `/expenses`, `/budgets`, `/net-worth`, `/goals`, `/cards`, `/investments`, `/portfolio`,
   `/stocks`, `/mutual-funds`, `/provident-fund`, `/gold`, `/subscriptions`, plus
   `/dues`, `/recurringItems`,
   `/merchants`, `/contacts`, `/bankAccounts`, `/transactions`, `/fd`, `/rd`, `/creditCards`, `/debitCards`
 
-Signing in takes the password and then a second step: a passkey (fingerprint, face or screen lock) or a code from an
-authenticator app. Changing the password does too. An account without either sets one up at its next sign-in, a new one
-while signing up, and gets eight recovery codes, each good for one sign-in without the others. `/profile` lists the
-methods, adds and removes them, and makes new codes. A passkey belongs to the address it was made on: one from
-`localhost` does not work on the live site. The API can stop asking with its own `SECOND_FACTOR_REQUIRED=false`.
+A passkey (fingerprint, face or screen lock) signs in by itself. A password needs a code from an authenticator app with it, or one of
+eight recovery codes, each good for one use. An account without a passkey or an app sets one up at its next sign-in, a new one while
+signing up. Changing the password takes a passkey, or the current password and a code. `/profile` lists the methods, adds and removes
+them, and makes new codes. A passkey belongs to the address it was made on: one from `localhost` does not work on the live site.
 
-`/forgot-password` sets a new password with a passkey or an authenticator code alone. Recovery codes do not.
+`/forgot-password` sets a new password with a passkey, or with an authenticator code and a recovery code together.
+
+The rules are those of the API, which takes them from the `authreload` package. Deploy the website and the API together when they change.
 
 Tokens are stored in `localStorage` under `moneyreload.auth` and sent as `Authorization: Bearer`.
 They are renewed from `expiresIn` before the access token lapses, one refresh at a time, also across
