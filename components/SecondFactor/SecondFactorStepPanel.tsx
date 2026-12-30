@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import FingerprintIcon from "uireload/icons/Fingerprint";
 import DevicesIcon from "uireload/icons/DevicesOutlined";
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
@@ -39,53 +39,38 @@ type StepProps<TStep> = {
   leaveLabel: string;
 };
 
-type TaskOptions = {
-  /** Whether the first request is already on its way. */
-  startsBusy?: boolean;
-  /** Whether the request has a ticket of its own, so that its failure leaves the step as it is. */
-  hasOwnTicket?: boolean;
-};
-
 /** Runs one request of a step at a time, and puts its failure where it belongs. */
 const useStepTask = (
   state: MethodState,
   onRestart: (message: string | null) => void,
-  { startsBusy = false, hasOwnTicket = false }: TaskOptions = {},
+  /** Whether the request has a ticket of its own, so that its failure leaves the step as it is. */
+  hasOwnTicket = false,
 ) => {
-  const { refuse } = state;
   const [banner, setBanner] = useState<string | null>(null);
-  const [isBusy, setIsBusy] = useState(startsBusy);
-
-  const run = useCallback(
-    (task: () => Promise<void>) => {
-      task().then(
-        () => setIsBusy(false),
-        (error: unknown) => {
-          if (!hasOwnTicket && isTicketSpent(error)) {
-            onRestart(getSecondFactorErrorMessage(error));
-            return;
-          }
-          if (!refuse(error)) {
-            setBanner(getSecondFactorErrorMessage(error));
-          }
-          setIsBusy(false);
-        },
-      );
-    },
-    [hasOwnTicket, onRestart, refuse],
-  );
+  const [isBusy, setIsBusy] = useState(false);
 
   /** For a submitted form. A code that sends itself and Enter can arrive together. */
-  const submit = (task: () => Promise<void>) => {
+  const submit = async (task: () => Promise<void>) => {
     if (isBusy) {
       return;
     }
     setIsBusy(true);
     setBanner(null);
-    run(task);
+    try {
+      await task();
+    } catch (error) {
+      if (!hasOwnTicket && isTicketSpent(error)) {
+        onRestart(getSecondFactorErrorMessage(error));
+        return;
+      }
+      if (!state.refuse(error)) {
+        setBanner(getSecondFactorErrorMessage(error));
+      }
+    }
+    setIsBusy(false);
   };
 
-  return { banner, isBusy, run, submit, clearBanner: () => setBanner(null) };
+  return { banner, isBusy, submit, clearBanner: () => setBanner(null) };
 };
 
 const VERIFY_COPY: Record<
@@ -94,14 +79,13 @@ const VERIFY_COPY: Record<
 > = {
   passkey: {
     title: "Use your passkey",
-    subtitle:
-      "Your password is right. Confirm it is you with your fingerprint, face or screen lock.",
+    subtitle: "Confirm it is you with your fingerprint, face or screen lock.",
     submitLabel: "use passkey",
   },
   authenticator: {
     title: "Enter your code",
     subtitle:
-      "Your password is right. Open your authenticator app and enter the six digits it shows for MoneyReload.",
+      "Open your authenticator app and enter the six digits it shows for MoneyReload.",
     submitLabel: "sign in",
   },
   recovery_code: {
@@ -115,23 +99,16 @@ const VERIFY_COPY: Record<
 const VerifyPanel = ({ step, onRestart, leaveLabel }: StepProps<VerifyPrompt>) => {
   const { completeSignIn } = useAuth();
   const methods = getUsableMethods(step.methods);
-  const state = useMethod(methods[0]);
+  // The code is shown first when the account has one. A passkey is one button away and never opens by itself.
+  const state = useMethod(
+    methods.includes("authenticator") ? "authenticator" : (methods[0] ?? "passkey"),
+  );
   const method = state.method as SecondFactorMethod;
-  const startsWithPasskey = methods[0] === "passkey";
-  const { banner, isBusy, run, submit, clearBanner } = useStepTask(state, onRestart, {
-    startsBusy: startsWithPasskey,
-    hasOwnTicket: method === "passkey",
-  });
-
-  // The prompt opens by itself, once. A browser that wants a click first leaves the button.
-  const hasPrompted = useRef(false);
-  useEffect(() => {
-    if (hasPrompted.current || !startsWithPasskey) {
-      return;
-    }
-    hasPrompted.current = true;
-    run(async () => completeSignIn(await loginWithPasskey()));
-  }, [completeSignIn, run, startsWithPasskey]);
+  const { banner, isBusy, submit, clearBanner } = useStepTask(
+    state,
+    onRestart,
+    method === "passkey",
+  );
 
   const handleSubmit = () =>
     submit(async () => {

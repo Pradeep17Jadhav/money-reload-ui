@@ -42,6 +42,7 @@ const verifyStep = {
   methods: ["passkey", "authenticator", "recovery_code"],
 };
 const appStep = { ...verifyStep, methods: ["authenticator", "recovery_code"] };
+const keyStep = { ...verifyStep, methods: ["passkey", "recovery_code"] };
 const enrolStep = {
   secondFactorStep: "enrol",
   passkey: { ticket: "t-key", expiresIn: 600, passkeyOptions: { challenge: "abc" } },
@@ -78,11 +79,26 @@ beforeEach(() => {
 });
 
 describe("proving the second step of signing in", () => {
-  it("opens the passkey prompt by itself, once, and then the session", async () => {
+  it("shows the code field first, with buttons for a passkey and a recovery code", async () => {
+    mockVerify.mockResolvedValue(createAuthResult());
+
+    await signInWith(verifyStep);
+
+    expect(await codeField()).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use a passkey" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use a recovery code" })).toBeInTheDocument();
+    expect(screen.queryByText(/password is right/i)).not.toBeInTheDocument();
+    expect(mockVerify).not.toHaveBeenCalled();
+  });
+
+  it("opens the passkey prompt only after a click, for an account with only a passkey", async () => {
     const result = createAuthResult();
     mockVerify.mockResolvedValue(result);
 
-    await signInWith(verifyStep);
+    const user = await signInWith(keyStep);
+    expect(mockVerify).not.toHaveBeenCalled();
+
+    await user.click(await screen.findByRole("button", { name: "use passkey" }));
 
     await waitFor(() => expect(completeSignIn).toHaveBeenCalledWith(result));
     expect(mockVerify).toHaveBeenCalledTimes(1);
@@ -91,7 +107,8 @@ describe("proving the second step of signing in", () => {
   it("lets someone who closed the prompt try again", async () => {
     mockVerify.mockRejectedValueOnce(closedPrompt()).mockResolvedValue(createAuthResult());
 
-    const user = await signInWith(verifyStep);
+    const user = await signInWith(keyStep);
+    await user.click(await screen.findByRole("button", { name: "use passkey" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/closed or timed out/i);
     expect(completeSignIn).not.toHaveBeenCalled();
@@ -99,13 +116,18 @@ describe("proving the second step of signing in", () => {
     await waitFor(() => expect(completeSignIn).toHaveBeenCalledTimes(1));
   });
 
-  it("keeps the step when the passkey is refused, for another try or another method", async () => {
+  it("keeps the step when the passkey is refused, and clears the message on another method", async () => {
     mockVerify.mockRejectedValue(createApiError(AuthErrorCode.PASSKEY_FAILED, { status: 401 }));
 
-    await signInWith(verifyStep);
+    const user = await signInWith(verifyStep);
+    await user.click(await screen.findByRole("button", { name: "Use a passkey" }));
+    await user.click(screen.getByRole("button", { name: "use passkey" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/could not verify that passkey/i);
-    expect(screen.getByRole("button", { name: "Use an authenticator code" })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Use an authenticator code" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(await codeField()).toBeInTheDocument();
   });
 
   it("goes back to the password when the ticket of a code has run out", async () => {
@@ -173,20 +195,6 @@ describe("proving the second step of signing in", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/paused.*about 15 minutes/i);
   });
 
-  it("switches between the methods the account has", async () => {
-    mockVerify.mockRejectedValue(closedPrompt());
-
-    const user = await signInWith(verifyStep);
-    await user.click(await screen.findByRole("button", { name: "Use an authenticator code" }));
-    expect(await codeField()).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Use a passkey" }));
-    expect(screen.getByRole("button", { name: "use passkey" })).toBeInTheDocument();
-    // Only the first prompt opens by itself.
-    expect(mockVerify).toHaveBeenCalledTimes(1);
-  });
-
   it("takes a recovery code, and stays on it after a wrong one", async () => {
     mockRecover
       .mockRejectedValueOnce(createApiError(AuthErrorCode.AUTHENTICATOR_CODE_INVALID, { status: 401 }))
@@ -203,7 +211,7 @@ describe("proving the second step of signing in", () => {
     expect(mockRecover).toHaveBeenCalledWith("t-1", "ABCD-1234");
   });
 
-  it("starts with the next method in a browser without passkeys", async () => {
+  it("offers no passkey in a browser without them", async () => {
     mockSupports.mockReturnValue(false);
 
     await signInWith(verifyStep);

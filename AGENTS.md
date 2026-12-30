@@ -264,7 +264,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - **A passkey signs in alone; a password needs a code too.** The API follows the rules of the owner's `authreload` package, so a rule
   is changed there and never worked around here. "Sign in with a passkey" (`LoginPanel`) calls `loginWithPasskey()` and needs nothing
   typed. `login()` and `register()` answer with a `SecondFactorStep` that holds no tokens:
-  `components/SecondFactor/SecondFactorStepPanel.tsx` takes a passkey or a code, or sets up the first method of the account.
+  `components/SecondFactor/SecondFactorStepPanel.tsx` takes a passkey or a code, or sets up the first method of the account. It starts on the authenticator code; a passkey and a recovery code are buttons, and no passkey prompt opens without a click.
   `completeSignIn(result)` stores the session, and only after new recovery codes were shown, because `RequireAnonymous` leaves the
   page as soon as there is one.
 - The calls are in `services/auth/secondFactor.service.ts` (`@simplewebauthn/browser`), and `helpers/secondFactorErrors.ts` has the
