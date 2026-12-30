@@ -18,6 +18,7 @@ import EditOutlinedIcon from "uireload/icons/EditOutlined";
 import SplitIcon from "uireload/icons/Split";
 import TagOutlinedIcon from "uireload/icons/TagOutlined";
 import RequireAuth from "@/components/RequireAuth/RequireAuth";
+import PriceHistoryPanel from "@/components/Stocks/PriceHistoryPanel/PriceHistoryPanel";
 import {
   ConfirmDialog,
   ErrorBanner,
@@ -320,6 +321,15 @@ const StockDetailRoutePage = () => {
                 />
               </section>
             </div>
+
+            <PriceHistoryPanel
+              id={holding.id}
+              symbol={holding.symbol}
+              averagePrice={
+                figures.quantity > 0 ? figures.averagePrice : null
+              }
+              reloadToken={Date.parse(prices?.fetchedAt ?? "1970-01-01")}
+            />
 
             <section className={shared.panel}>
               <PanelHead

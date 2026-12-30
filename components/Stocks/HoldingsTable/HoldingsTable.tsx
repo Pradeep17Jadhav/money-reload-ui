@@ -4,6 +4,7 @@ import classnames from "classnames";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { DataTable, useStoredState } from "uireload";
+import { Sparkline } from "uireload/components/sparkline";
 import type { DataTableColumn, DataTableSort } from "uireload";
 import ViewColumnOutlinedIcon from "uireload/icons/ViewColumnOutlined";
 import {
@@ -23,7 +24,7 @@ import {
 } from "@/components/Stocks/Figures";
 import { sortHoldings, yearRangePosition } from "@/sdk/finance/stocks";
 import type { SortableStockColumn } from "@/sdk/finance/stocks";
-import { formatPercent } from "@/helpers/money";
+import { formatPaise, formatPercent } from "@/helpers/money";
 import type { StockHolding } from "@/types/StockTypes";
 
 import shared from "../Stocks.module.css";
@@ -35,7 +36,7 @@ type Column = {
   sortKey?: SortableStockColumn;
   /** Hidden until the user turns it on in the column chooser. */
   detailedOnly?: boolean;
-  render: (holding: StockHolding) => React.ReactNode;
+  render: (holding: StockHolding, closes?: number[]) => React.ReactNode;
 };
 
 const COLUMNS: Column[] = [
@@ -72,6 +73,24 @@ const COLUMNS: Column[] = [
         <span className={shared.muted}>No price</span>
       ) : (
         <Money paise={h.figures.lastPrice} />
+      ),
+  },
+  {
+    key: "trend",
+    header: "6M trend",
+    render: (h, closes) =>
+      closes ? (
+        <Sparkline
+          label={`${h.symbol} price over six months`}
+          values={closes}
+          tone="trend"
+          type="area"
+          dots="last"
+          formatValue={formatPaise}
+          locale="en-IN"
+        />
+      ) : (
+        <span className={shared.muted}>-</span>
       ),
   },
   {
@@ -219,13 +238,15 @@ const toKnownColumns = (stored: unknown): string[] => {
 
 type Props = {
   holdings: StockHolding[];
+  /** Recent closing prices by holding id, for the trend column. */
+  trends?: Record<string, number[]>;
 };
 
 /**
  * Every holding with its live valuation. Columns sort on click, and the column chooser picks
  * which figures show (remembered in this browser). On a phone each holding is a short row.
  */
-const HoldingsTable = ({ holdings }: Props) => {
+const HoldingsTable = ({ holdings, trends = {} }: Props) => {
   const [stored, setStored] = useStoredState<string[]>(
     HOLDINGS_COLUMNS_KEY,
     DEFAULT_COLUMNS,
@@ -275,7 +296,7 @@ const HoldingsTable = ({ holdings }: Props) => {
       align: key === "symbol" ? undefined : "end",
       cell: (holding) => (
         <PhoneCell role={key === "currentValue" ? "lead" : "fact"}>
-          {render(holding)}
+          {render(holding, trends[holding.id])}
         </PhoneCell>
       ),
       firstDirection: key === "symbol" ? "asc" : "desc",

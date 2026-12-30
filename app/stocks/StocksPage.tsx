@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ActionButton } from "@/components/Elements";
 import Link from "next/link";
 import CandlestickChartOutlinedIcon from "uireload/icons/CandlestickChartOutlined";
@@ -30,7 +30,10 @@ import { downloadText } from "@/helpers/download";
 import { todayAsDateOnly } from "@/helpers/dates";
 import { holdingsToCsv } from "@/sdk/finance/stocks";
 import PriceRefresh from "@/components/Prices/PriceRefresh/PriceRefresh";
+import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { useStockPortfolio } from "@/hooks/Finance/useStockPortfolio";
+import { getStockTrends } from "@/services/finance/stocks";
+import type { AuthedRequest } from "@/services/finance/records";
 import { PATHS } from "@/constants/path";
 
 import styles from "./StocksPage.module.css";
@@ -44,6 +47,8 @@ const VIEWS = [
 
 const HISTORY_KINDS = [{ id: "stocks", label: "Stocks", value: 0 }];
 
+const loadTrends = (request: AuthedRequest) => getStockTrends(request);
+
 /** `/stocks`: the share portfolio at live prices, with today's movers and purchase history. */
 const StocksPage = () => {
   const { portfolio, indices, isLoading, error, refetch, refreshPrices } =
@@ -53,6 +58,20 @@ const StocksPage = () => {
   const [notice, setNotice] = useState<string | null>(null);
 
   const [showSoldOut, setShowSoldOut] = useState(false);
+
+  // Read again when the holdings or their prices change. Without it the table just has no lines.
+  const { data: trendData } = useCachedRequest(
+    "stocks.trends",
+    loadTrends,
+    portfolio ? historyToken(portfolio.summary) : 0,
+  );
+  const trends = useMemo(
+    () =>
+      Object.fromEntries(
+        (trendData?.items ?? []).map(({ id, closes }) => [id, closes]),
+      ),
+    [trendData],
+  );
 
   const allHoldings = portfolio?.items ?? [];
   // Fully sold holdings stay for their realised P&L but are out of the way by default.
@@ -133,6 +152,7 @@ const StocksPage = () => {
                 <>
                   <HoldingsTable
                     holdings={showSoldOut ? allHoldings : holdings}
+                    trends={trends}
                   />
                   {soldOut > 0 ? (
                     <ActionButton

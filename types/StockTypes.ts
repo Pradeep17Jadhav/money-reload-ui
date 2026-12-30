@@ -157,6 +157,19 @@ export type StockPortfolio = {
   summary: PortfolioSummary;
 };
 
+/** Closing prices (paise) of the last six months, oldest first. */
+export type StockTrend = {
+  id: string;
+  closes: number[];
+};
+
+export type StockHistoryPoint = {
+  /** `YYYY-MM-DD`. */
+  date: string;
+  /** Closing price in paise. */
+  close: number;
+};
+
 export type MarketIndex = {
   symbol: string;
   name: string | null;

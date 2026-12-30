@@ -1,4 +1,5 @@
 import type { AuthedRequest } from "@/services/finance/records";
+import type { HistoryRange } from "@/types/PortfolioTypes";
 import type { PriceStatus } from "@/types/PriceTypes";
 import type {
   AddStockPurchasePayload,
@@ -6,11 +7,13 @@ import type {
   StockSaleInput,
   WatchlistItem,
   MarketIndex,
+  StockHistoryPoint,
   StockHolding,
   StockImportResult,
   StockImportRow,
   StockPortfolio,
   StockExchange,
+  StockTrend,
   SymbolMatch,
   UpdateStockHoldingPayload,
 } from "@/types/StockTypes";
@@ -30,6 +33,19 @@ export const refreshStockPrices = (request: AuthedRequest) =>
 
 export const getMarketIndices = (request: AuthedRequest) =>
   request<{ items: MarketIndex[] }>("/stocks/indices");
+
+/** Six months of closes per holding, from stored prices only. */
+export const getStockTrends = (request: AuthedRequest) =>
+  request<{ items: StockTrend[] }>("/stocks/trends");
+
+export const getStockHistory = (
+  request: AuthedRequest,
+  id: string,
+  range: HistoryRange,
+) =>
+  request<{ range: HistoryRange; points: StockHistoryPoint[] }>(
+    `/stocks/${encodeURIComponent(id)}/history?range=${range}`,
+  );
 
 export const searchStockSymbols = (request: AuthedRequest, query: string) =>
   request<{ items: SymbolMatch[] }>(

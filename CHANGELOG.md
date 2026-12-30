@@ -4,6 +4,8 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2026-12-30
 
+- Stocks: each holding has a six month price trend line in the table, and its own page has a price history chart (6 months to 5 years)
+  with your average price.
 - After a password, the second step opens on the authenticator code field. A passkey or a recovery code is one button away, and no passkey prompt opens by itself. The "your password is right" line is gone.
 - "Sign in with a passkey" on the sign-in page: your fingerprint, face or screen lock signs you in, with nothing to type.
 - Signing in with a password also asks for a code from an authenticator app such as Google Authenticator, or for a recovery code. An

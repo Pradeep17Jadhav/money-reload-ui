@@ -10,6 +10,9 @@ jest.mock("@/contexts/authContext", () => ({ useAuth: jest.fn() }));
 jest.mock("@/services/finance/stocks", () => ({
   getStockPortfolio: jest.fn(),
   getMarketIndices: jest.fn(),
+  getStockTrends: jest.fn().mockResolvedValue({
+    items: [{ id: "tcs", closes: [11_000, 12_000] }],
+  }),
   importStockHoldings: jest.fn(),
 }));
 jest.mock("@/components/RequireAuth/RequireAuth", () => ({
@@ -134,6 +137,11 @@ describe("StocksPage", () => {
       formatPaise(330_000),
     );
     expect(screen.getByTestId("index-strip")).toHaveTextContent("NIFTY 50");
+
+    // A holding with stored closes gets a trend line.
+    expect(
+      await screen.findByLabelText(/TCS price over six months/),
+    ).toBeInTheDocument();
 
     // Default sort is current value, highest first.
     const symbols = () =>
