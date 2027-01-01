@@ -1,3 +1,5 @@
+import ToolGuide from "@/components/Calculator/ToolGuide/ToolGuide";
+import guide from "./guide";
 import BankFilledIcon from "uireload/icons/BankFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
@@ -19,6 +21,8 @@ const FDPage = async () => {
       icon={<BankFilledIcon />}
       highlights={["Quarterly compounding", "Months and years", "Live results"]}
       learn={<FDPageInformation />}
+      toolId="fd-calculator-tool"
+      guide={<ToolGuide toolId="fd-calculator-tool" guide={guide} />}
       faqs={<FAQs faqs={faqs} />}
     >
       <CommonCalculator

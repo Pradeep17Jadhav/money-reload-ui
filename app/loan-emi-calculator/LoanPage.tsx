@@ -1,3 +1,5 @@
+import ToolGuide from "@/components/Calculator/ToolGuide/ToolGuide";
+import guide from "./guide";
 import CalculatorFilledIcon from "uireload/icons/CalculatorFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
@@ -22,6 +24,8 @@ const LoanPage = async () => {
         "Editable schedule",
       ]}
       learn={<LoanPageInformation />}
+      toolId="loan-emi-calculator-tool"
+      guide={<ToolGuide toolId="loan-emi-calculator-tool" guide={guide} />}
       faqs={<FAQs faqs={faqs} />}
     >
       <SavedCalculationsProvider>

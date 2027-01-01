@@ -1,3 +1,5 @@
+import ToolGuide from "@/components/Calculator/ToolGuide/ToolGuide";
+import guide from "./guide";
 import HomeWorkFilledIcon from "uireload/icons/HomeWorkFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
@@ -19,6 +21,8 @@ const MortgagePage = async () => {
         "Editable schedule",
       ]}
       learn={<MortgagePageInformation />}
+      toolId="mortgage-calculator-tool"
+      guide={<ToolGuide toolId="mortgage-calculator-tool" guide={guide} />}
     >
       <SavedCalculationsProvider>
         <PrepaymentsProvider>

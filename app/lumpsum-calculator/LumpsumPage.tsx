@@ -1,3 +1,5 @@
+import ToolGuide from "@/components/Calculator/ToolGuide/ToolGuide";
+import guide from "./guide";
 import PiggyBankFilledIcon from "uireload/icons/PiggyBankFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
@@ -19,6 +21,8 @@ const LumpsumPage = async () => {
       icon={<PiggyBankFilledIcon />}
       highlights={["One-time investment", "Compound growth", "Live results"]}
       learn={<LumpsumPageInformation />}
+      toolId="lumpsum-calculator-tool"
+      guide={<ToolGuide toolId="lumpsum-calculator-tool" guide={guide} />}
       faqs={<FAQs faqs={faqs} />}
     >
       <CommonCalculator

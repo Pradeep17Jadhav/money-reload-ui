@@ -1,3 +1,5 @@
+import ToolGuide from "@/components/Calculator/ToolGuide/ToolGuide";
+import guide from "./guide";
 import EventRepeatFilledIcon from "uireload/icons/EventRepeatFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { getConfig } from "@/helpers/config";
@@ -19,6 +21,8 @@ const RDPage = async () => {
       icon={<EventRepeatFilledIcon />}
       highlights={["Monthly deposits", "Quarterly compounding", "Live results"]}
       learn={<RDPageInformation />}
+      toolId="rd-calculator-tool"
+      guide={<ToolGuide toolId="rd-calculator-tool" guide={guide} />}
       faqs={<FAQs faqs={faqs} />}
     >
       <CommonCalculator

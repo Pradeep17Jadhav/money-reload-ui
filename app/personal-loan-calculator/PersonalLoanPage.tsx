@@ -1,3 +1,5 @@
+import ToolGuide from "@/components/Calculator/ToolGuide/ToolGuide";
+import guide from "./guide";
 import BanknotesFilledIcon from "uireload/icons/BanknotesFilled";
 import CalculatorPageShell from "@/components/Calculator/CalculatorPageShell/CalculatorPageShell";
 import { LoanCalculatorType } from "@/types/ConfigTypes";
@@ -19,6 +21,8 @@ const PersonalLoanPage = async () => {
         "Editable schedule",
       ]}
       learn={<PersonalLoanPageInformation />}
+      toolId="personal-loan-calculator-tool"
+      guide={<ToolGuide toolId="personal-loan-calculator-tool" guide={guide} />}
     >
       <SavedCalculationsProvider>
         <PrepaymentsProvider>

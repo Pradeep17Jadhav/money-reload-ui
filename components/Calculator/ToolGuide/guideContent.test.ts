@@ -17,6 +17,12 @@ import hraGuide from "@/app/hra-calculator/guide";
 import gstGuide from "@/app/gst-calculator/guide";
 import compoundGuide from "@/app/compound-interest-calculator/guide";
 import inflationGuide from "@/app/inflation-calculator/guide";
+import lumpsumGuide from "@/app/lumpsum-calculator/guide";
+import fdGuide from "@/app/fd-calculator/guide";
+import rdGuide from "@/app/rd-calculator/guide";
+import loanEmiGuide from "@/app/loan-emi-calculator/guide";
+import mortgageGuide from "@/app/mortgage-calculator/guide";
+import personalLoanGuide from "@/app/personal-loan-calculator/guide";
 import type { ToolGuideContent } from "./types";
 
 /** Every guide written so far. A new tool's guide is added here. */
@@ -39,6 +45,12 @@ const GUIDES: Array<[string, ToolGuideContent]> = [
   ["/gst-calculator", gstGuide],
   ["/compound-interest-calculator", compoundGuide],
   ["/inflation-calculator", inflationGuide],
+  ["/lumpsum-calculator", lumpsumGuide],
+  ["/fd-calculator", fdGuide],
+  ["/rd-calculator", rdGuide],
+  ["/loan-emi-calculator", loanEmiGuide],
+  ["/mortgage-calculator", mortgageGuide],
+  ["/personal-loan-calculator", personalLoanGuide],
 ];
 
 const catalogPaths = new Set(CALCULATOR_CATALOG.map((entry) => entry.path));
