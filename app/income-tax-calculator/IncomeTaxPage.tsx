@@ -5,6 +5,8 @@ import { getConfig } from "@/helpers/config";
 import { Config } from "@/types/ConfigTypes";
 import FAQs from "@/components/Common/FAQs/FAQs";
 import IncomeTaxPageInformation from "@/components/IncomeTax/IncomeTaxPageInformation";
+import ToolGuide from "@/components/Calculator/ToolGuide/ToolGuide";
+import guide from "./guide";
 
 const IncomeTaxPage = async () => {
   const config: Config = await getConfig();
@@ -22,6 +24,8 @@ const IncomeTaxPage = async () => {
         "Additional income",
       ]}
       learn={<IncomeTaxPageInformation />}
+      toolId="income-tax-calculator-tool"
+      guide={<ToolGuide toolId="income-tax-calculator-tool" guide={guide} />}
       faqs={<FAQs faqs={faqs} />}
     >
       <IncomeTaxCalculatorWithSavedCalculations incomeTaxConfig={incomeTax} />

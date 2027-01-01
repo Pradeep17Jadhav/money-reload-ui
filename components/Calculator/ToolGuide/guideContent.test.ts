@@ -23,6 +23,7 @@ import rdGuide from "@/app/rd-calculator/guide";
 import loanEmiGuide from "@/app/loan-emi-calculator/guide";
 import mortgageGuide from "@/app/mortgage-calculator/guide";
 import personalLoanGuide from "@/app/personal-loan-calculator/guide";
+import incomeTaxGuide from "@/app/income-tax-calculator/guide";
 import type { ToolGuideContent } from "./types";
 
 /** Every guide written so far. A new tool's guide is added here. */
@@ -51,6 +52,7 @@ const GUIDES: Array<[string, ToolGuideContent]> = [
   ["/loan-emi-calculator", loanEmiGuide],
   ["/mortgage-calculator", mortgageGuide],
   ["/personal-loan-calculator", personalLoanGuide],
+  ["/income-tax-calculator", incomeTaxGuide],
 ];
 
 const catalogPaths = new Set(CALCULATOR_CATALOG.map((entry) => entry.path));
