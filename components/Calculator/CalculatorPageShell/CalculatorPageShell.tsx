@@ -16,6 +16,10 @@ type Props = {
   learn?: ReactNode;
   /** The FAQ list, shown beside the article's end. */
   faqs?: ReactNode;
+  /** The id of the element that holds the calculator, so that its guide can tell when it is used. */
+  toolId?: string;
+  /** The tool's guide, shown under the calculator and removed once the tool is used. */
+  guide?: ReactNode;
 };
 
 /**
@@ -31,6 +35,8 @@ const CalculatorPageShell = ({
   children,
   learn,
   faqs,
+  toolId,
+  guide,
 }: Props) => (
   <div className={styles.container}>
     <CalculatorPageHeader
@@ -39,7 +45,10 @@ const CalculatorPageShell = ({
       icon={icon}
       highlights={highlights}
     />
-    <div className={styles.calculator}>{children}</div>
+    <div className={styles.calculator} id={toolId}>
+      {children}
+    </div>
+    {guide}
     <RelatedCalculators />
     {(learn || faqs) && <LearnSection faqs={faqs}>{learn}</LearnSection>}
   </div>
