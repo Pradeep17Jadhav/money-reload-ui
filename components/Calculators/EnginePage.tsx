@@ -7,6 +7,8 @@ import EngineCalculator from "./EngineCalculator";
 import { CALCULATOR_CONTENT } from "./content";
 import { pageMetadata } from "@/helpers/seo";
 import ToolJsonLd from "@/components/System/ToolJsonLd/ToolJsonLd";
+import ToolGuide from "@/components/Calculator/ToolGuide/ToolGuide";
+import type { ToolGuideContent } from "@/components/Calculator/ToolGuide/types";
 
 /** Page metadata for an engine calculator, from its content entry. */
 export const engineMetadata = (id: string): Metadata => {
@@ -19,10 +21,11 @@ export const engineMetadata = (id: string): Metadata => {
 };
 
 /** A whole calculator page for an engine calculator: header, calculator, explainer, FAQs. */
-const EnginePage = ({ id }: { id: string }) => {
+const EnginePage = ({ id, guide }: { id: string; guide?: ToolGuideContent }) => {
   const content = CALCULATOR_CONTENT[id];
   const entry = catalogEntry(content.path);
   const Icon = entry?.icon;
+  const toolId = `${content.path.replace(/^\//, "")}-tool`;
 
   return (
     <>
@@ -56,6 +59,8 @@ const EnginePage = ({ id }: { id: string }) => {
           </PageInformation>
         }
         faqs={<FAQs faqs={content.faqs} />}
+        toolId={toolId}
+        guide={guide && <ToolGuide toolId={toolId} guide={guide} />}
       >
         <EngineCalculator id={id} indiaOnly={entry?.region === "IN"} />
       </CalculatorPageShell>

@@ -1,9 +1,45 @@
 import { CALCULATOR_CATALOG } from "@/constants/calculatorCatalog";
 import sipGuide from "@/app/sip-calculator/guide";
+import goalSipGuide from "@/app/goal-sip-calculator/guide";
+import swpGuide from "@/app/swp-calculator/guide";
+import cagrGuide from "@/app/cagr-calculator/guide";
+import ppfGuide from "@/app/ppf-calculator/guide";
+import sukanyaGuide from "@/app/sukanya-samriddhi-calculator/guide";
+import retirementGuide from "@/app/retirement-calculator/guide";
+import epfGuide from "@/app/epf-calculator/guide";
+import npsGuide from "@/app/nps-calculator/guide";
+import gratuityGuide from "@/app/gratuity-calculator/guide";
+import loanEligibilityGuide from "@/app/loan-eligibility-calculator/guide";
+import prepayGuide from "@/app/prepay-vs-invest-calculator/guide";
+import creditCardGuide from "@/app/credit-card-payoff-calculator/guide";
+import rentVsBuyGuide from "@/app/rent-vs-buy-calculator/guide";
+import hraGuide from "@/app/hra-calculator/guide";
+import gstGuide from "@/app/gst-calculator/guide";
+import compoundGuide from "@/app/compound-interest-calculator/guide";
+import inflationGuide from "@/app/inflation-calculator/guide";
 import type { ToolGuideContent } from "./types";
 
 /** Every guide written so far. A new tool's guide is added here. */
-const GUIDES: Array<[string, ToolGuideContent]> = [["/sip-calculator", sipGuide]];
+const GUIDES: Array<[string, ToolGuideContent]> = [
+  ["/sip-calculator", sipGuide],
+  ["/goal-sip-calculator", goalSipGuide],
+  ["/swp-calculator", swpGuide],
+  ["/cagr-calculator", cagrGuide],
+  ["/ppf-calculator", ppfGuide],
+  ["/sukanya-samriddhi-calculator", sukanyaGuide],
+  ["/retirement-calculator", retirementGuide],
+  ["/epf-calculator", epfGuide],
+  ["/nps-calculator", npsGuide],
+  ["/gratuity-calculator", gratuityGuide],
+  ["/loan-eligibility-calculator", loanEligibilityGuide],
+  ["/prepay-vs-invest-calculator", prepayGuide],
+  ["/credit-card-payoff-calculator", creditCardGuide],
+  ["/rent-vs-buy-calculator", rentVsBuyGuide],
+  ["/hra-calculator", hraGuide],
+  ["/gst-calculator", gstGuide],
+  ["/compound-interest-calculator", compoundGuide],
+  ["/inflation-calculator", inflationGuide],
+];
 
 const catalogPaths = new Set(CALCULATOR_CATALOG.map((entry) => entry.path));
 
@@ -37,8 +73,15 @@ describe("tool guides", () => {
   });
 
   it("does not add ratings or FAQ markup", () => {
-    const text = JSON.stringify(sipGuide);
-    expect(text.toLowerCase()).not.toContain("rating");
+    GUIDES.forEach(([, guide]) => {
+      expect(JSON.stringify(guide).toLowerCase()).not.toContain("rating");
+    });
+  });
+
+  it("has a guide for every engine calculator that the page wires one into", () => {
+    expect(GUIDES.map(([path]) => path)).toEqual(
+      expect.arrayContaining(["/cagr-calculator", "/gst-calculator", "/inflation-calculator"]),
+    );
   });
 
   it("gives guides no unique-answer overlap across tools", () => {
