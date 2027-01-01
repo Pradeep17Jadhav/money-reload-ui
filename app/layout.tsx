@@ -11,7 +11,8 @@ import { AuthProvider } from "@/contexts/authContext";
 import AccountThemeSync from "@/components/ThemeToggle/AccountThemeSync";
 import { colorSchemeScript } from "uireload/color-scheme-script";
 import { COLOUR_SCHEME_STORAGE_KEY } from "@/components/ThemeToggle/theme";
-import CanonicalTag from "@/components/System/CanonicalTag/CanonicalTag";
+import { SITE_URL } from "@/constants/site";
+import { SHARE_IMAGE } from "@/helpers/seo";
 import { inter, manrope } from "./fonts";
 
 export const viewport: Viewport = {
@@ -23,12 +24,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.PROD_URL ?? "http://localhost:3500"),
-  title: "MoneyReload - SIP, Mortgage, FD, CD, Loan & Financial Calculators",
+  metadataBase: new URL(SITE_URL),
+  title: "MoneyReload - SIP, Mortgage, FD, RD, Loan & Financial Calculators",
   description:
-    "Free financial tools like SIP calculator, mortgage calculator, personal loan calculator, certificate of deposit (CD) calculator, and income tax estimator for users in the all over the world including US, UK, and EU.",
+    "Free financial tools like SIP calculator, mortgage calculator, personal loan calculator, FD and RD calculators, and income tax estimator for users in the all over the world including US, UK, and EU.",
   keywords:
-    "MoneyReload, Money Reload, SIP Calculator, Mortgage Calculator, Loan Calculator, CD Calculator, Certificate of Deposit, Income Tax Estimator, Mutual Fund, ETF, Index Fund, Financial Tools, US Finance, UK Finance, EU Finance, Investment Calculators",
+    "MoneyReload, Money Reload, SIP Calculator, Mortgage Calculator, Loan Calculator, FD Calculator, RD Calculator, Income Tax Estimator, Mutual Fund, ETF, Index Fund, Financial Tools, US Finance, UK Finance, EU Finance, Investment Calculators",
   authors: [{ name: "Pradeep Jadhav" }],
   icons: {
     icon: "/favicon.ico",
@@ -40,20 +41,17 @@ export const metadata: Metadata = {
     type: "website",
     title: "MoneyReload",
     siteName: "MoneyReload",
-    url: process.env.PROD_URL,
-    images: [`${process.env.PROD_URL}/thumbnail.webp`],
+    url: SITE_URL,
+    images: [SHARE_IMAGE],
     description:
-      "Finance tools like SIP, mortgage, loan, tax, FD and CD calculators to optimize personal investments for all countries the US, UK, and EU.",
+      "Finance tools like SIP, mortgage, loan, tax, FD and RD calculators to optimize personal investments for all countries the US, UK, and EU.",
   },
   twitter: {
     card: "summary_large_image",
     title: "MoneyReload - SIP, Mortgage, CDs, Loans, Tax Tools",
-    images: [`${process.env.PROD_URL}/thumbnail.webp`],
+    images: [SHARE_IMAGE],
     description:
-      "Free investment and tax planning calculators for SIPs, mortgages, CD, loans, FD, RD and more.",
-  },
-  alternates: {
-    canonical: process.env.PROD_URL,
+      "Free investment and tax planning calculators for SIPs, mortgages, loans, FD, RD and more.",
   },
 };
 
@@ -95,9 +93,6 @@ export default function RootLayout({
           }}
         />
 
-        {/* Canonical URL */}
-        <CanonicalTag />
-
         {/* Web Manifest */}
         <link rel="manifest" href="/manifest.json" />
 
@@ -114,7 +109,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: "MoneyReload",
-              url: process.env.PROD_URL,
+              url: SITE_URL,
               alternateName: ["Money Reload"],
             }),
           }}
@@ -131,11 +126,11 @@ export default function RootLayout({
               name: "MoneyReload",
               alternateName: ["Money Reload"],
               description:
-                "Free online finance calculators for SIPs, mortgages, loans, CDs (Certificates of Deposit), and income tax planning.",
-              url: process.env.PROD_URL,
+                "Free online finance calculators for SIPs, mortgages, loans, fixed and recurring deposits (FD, RD), and income tax planning.",
+              url: SITE_URL,
               primaryImageOfPage: {
                 "@type": "ImageObject",
-                url: `${process.env.PROD_URL}/thumbnail.webp`,
+                url: SHARE_IMAGE,
               },
             }),
           }}

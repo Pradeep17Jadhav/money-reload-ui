@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/constants/site";
 import PageInformation from "../Common/PageInformation/PageInformation";
 
 import styles from "./RDPageInformation.module.css";
@@ -131,7 +132,7 @@ const RDPageInformation = async () => {
         </h2>
         <p>
           Our RD calculator at{" "}
-          <a href={process.env.PROD_URL}>
+          <a href={SITE_URL}>
             MoneyReload
           </a>{" "}
           allows users to calculate expected maturity value and interest earned

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/constants/site";
 import PageInformation from "../Common/PageInformation/PageInformation";
 
 import styles from "./LumpsumPageInformation.module.css";
@@ -173,7 +174,7 @@ const LumpsumPageInformation = async () => {
         <h2>How to Use the Lumpsum Investment Calculator?</h2>
         <p>
           Our Lumpsum Investment Calculator at{" "}
-          <a href={process.env.PROD_URL}>
+          <a href={SITE_URL}>
             MoneyReload
           </a>{" "}
           helps you calculate the maturity amount and returns on your lumpsum

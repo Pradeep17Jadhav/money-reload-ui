@@ -1,20 +1,22 @@
+import ToolJsonLd from "@/components/System/ToolJsonLd/ToolJsonLd";
+import { pageMetadata } from "@/helpers/seo";
 import MortgagePage from "./MortgagePage";
 
-const title =
-  "Mortgage Calculator With Prepayment - Calculate EMI and Tenure for Mortgage Loans";
+const title = "Mortgage Calculator with Prepayment | MoneyReload";
 const description =
-  "Calculate monthly EMI for mortgage loans, home loans, and refinancing options using our Mortgage calculator with Prepayment and multiple currency support. Plan your mortgage repayment schedule efficiently.";
-const keywords =
-  "mortgage calculator, mortgage EMI calculator, mortgage loan calculator, mortgage repayment, calculate mortgage loan, mortgage interest calculator, home loan EMI, refinance mortgage calculator, mortgage prepayment, mortgage calculation tool";
+  "Calculate the EMI and total interest on a mortgage, with prepayments and a balance chart. Set the rate, term and currency yourself.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/mortgage-calculator",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
-export default MortgagePage;
+const Page = async () => (
+  <>
+    <ToolJsonLd path="/mortgage-calculator" name={title} description={description} />
+    {await MortgagePage()}
+  </>
+);
+
+export default Page;

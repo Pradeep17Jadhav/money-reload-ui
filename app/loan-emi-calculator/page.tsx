@@ -1,20 +1,22 @@
+import ToolJsonLd from "@/components/System/ToolJsonLd/ToolJsonLd";
+import { pageMetadata } from "@/helpers/seo";
 import LoanPage from "./LoanPage";
 
-const title =
-  "Loan Calculator With Prepayment - Calculate EMI and Tenure of All Your Loans";
+const title = "Loan EMI Calculator with Prepayment | MoneyReload";
 const description =
-  "Calculate monthly EMI for various loans like home, personal, and car loans using our EMI calculator with Prepayment and multiple currency support. Plan your loan repayment schedule efficiently.";
-const keywords =
-  "loan EMI calculator, EMI calculator with prepayment, calculate loan EMI, home loan EMI, personal loan EMI, car loan EMI, mortgage calculator, mortgage loan calculator, mortgage EMI calculator, mortgage repayment, calculate mortgage loan, mortgage interest calculator";
+  "Work out the monthly EMI and total interest on a loan, then see how prepayments shorten the tenure. Home, car and personal loans.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/loan-emi-calculator",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
-export default LoanPage;
+const Page = async () => (
+  <>
+    <ToolJsonLd path="/loan-emi-calculator" name={title} description={description} />
+    {await LoanPage()}
+  </>
+);
+
+export default Page;

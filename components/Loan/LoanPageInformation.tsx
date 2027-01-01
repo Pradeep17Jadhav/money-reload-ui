@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/constants/site";
 import PageInformation from "../Common/PageInformation/PageInformation";
 
 import styles from "./LoanPageInformation.module.css";
@@ -129,7 +130,7 @@ const LoanPageInformation = async () => {
         <h2>{`What is EMI Calculator Tool At "MoneyReload" Website?`}</h2>
         <p>
           Our EMI calculator, at{" "}
-          <a href={process.env.PROD_URL}>MoneyReload</a>, helps users
+          <a href={SITE_URL}>MoneyReload</a>, helps users
           estimate monthly installments based on loan amount, interest rate, and
           tenure.
         </p>

@@ -1,20 +1,22 @@
+import ToolJsonLd from "@/components/System/ToolJsonLd/ToolJsonLd";
+import { pageMetadata } from "@/helpers/seo";
 import FDPage from "./FDPage";
 
-const title =
-  "FD Calculator - Calculate Fixed Deposit Interest & Maturity Value";
+const title = "FD Calculator: Fixed Deposit Maturity | MoneyReload";
 const description =
-  "Use our FD calculator to estimate interest and maturity value for your fixed deposit investments. Calculate returns for various interest rates and periods.";
-const keywords =
-  "FD calculator, fixed deposit interest, FD maturity value, calculate FD returns, fixed deposit investment, best FD rates";
+  "Estimate the interest and maturity value of a fixed deposit, with interest compounded quarterly, from the principal and tenure.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/fd-calculator",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
-export default FDPage;
+const Page = async () => (
+  <>
+    <ToolJsonLd path="/fd-calculator" name={title} description={description} />
+    {await FDPage()}
+  </>
+);
+
+export default Page;

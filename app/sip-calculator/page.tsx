@@ -1,20 +1,22 @@
+import ToolJsonLd from "@/components/System/ToolJsonLd/ToolJsonLd";
+import { pageMetadata } from "@/helpers/seo";
 import SIPPage from "./SIPPage";
 
-const title =
-  "SIP Calculator With Step Up and Initial Investment - Calculate SIP Returns & Investment Growth";
+const title = "SIP Calculator: Step-Up and Returns | MoneyReload";
 const description =
-  "Calculate your SIP returns and investment growth with our easy-to-use SIP calculator. Plan your mutual fund investments for long-term wealth creation.";
-const keywords =
-  "sip calculator, sip growth calculator, step up sip, systematic investment plan, calculate sip returns, mutual fund sip, sip investment growth, sip calculator with initial investment";
+  "Calculate SIP returns and future value with an annual step-up and an initial lump sum, and see the growth year by year.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/sip-calculator",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
-export default SIPPage;
+const Page = async () => (
+  <>
+    <ToolJsonLd path="/sip-calculator" name={title} description={description} />
+    {await SIPPage()}
+  </>
+);
+
+export default Page;

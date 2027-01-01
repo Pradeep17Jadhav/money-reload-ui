@@ -31,7 +31,7 @@ const list: CalculatorContent[] = [
       "Monthly SIP needed",
       "Lump sum option",
     ],
-    metaTitle: "Goal SIP Calculator - Monthly SIP Needed to Reach Your Target",
+    metaTitle: "Goal SIP Calculator: Monthly SIP for a Target | MoneyReload",
     metaDescription:
       "Find the monthly SIP or one-time investment you need to reach a financial goal, adjusted for inflation.",
     keywords:
@@ -85,7 +85,7 @@ const list: CalculatorContent[] = [
       "Year-by-year balance",
     ],
     metaTitle:
-      "SWP Calculator - Systematic Withdrawal Plan Returns and Balance",
+      "SWP Calculator: Monthly Withdrawal Plan | MoneyReload",
     metaDescription:
       "Calculate how long your investment lasts with monthly withdrawals, and the balance left, with an optional yearly increase.",
     keywords:
@@ -133,7 +133,7 @@ const list: CalculatorContent[] = [
       "Absolute return",
       "Growth path",
     ],
-    metaTitle: "CAGR Calculator - Compound Annual Growth Rate of an Investment",
+    metaTitle: "CAGR Calculator: Compound Annual Growth Rate | MoneyReload",
     metaDescription:
       "Calculate the compound annual growth rate (CAGR) and absolute return of any investment from its start value, end value and duration.",
     keywords:
@@ -177,7 +177,7 @@ const list: CalculatorContent[] = [
       "Tax-free maturity",
     ],
     metaTitle:
-      "PPF Calculator 2026 - Public Provident Fund Maturity and Interest",
+      "PPF Calculator: Maturity Amount and Interest | MoneyReload",
     metaDescription:
       "Calculate your PPF maturity amount and interest at the current 7.1% rate, including 5-year extensions, with a year-by-year schedule.",
     keywords:
@@ -230,7 +230,7 @@ const list: CalculatorContent[] = [
       "15 years of deposits",
       "Matures at 21 years",
     ],
-    metaTitle: "Sukanya Samriddhi Yojana Calculator 2026 - SSY Maturity Amount",
+    metaTitle: "Sukanya Samriddhi Calculator: SSY Maturity | MoneyReload",
     metaDescription:
       "Calculate the maturity value of a Sukanya Samriddhi Yojana account at the current 8.2% rate, with yearly deposits for 15 years.",
     keywords:
@@ -278,7 +278,7 @@ const list: CalculatorContent[] = [
       "Corpus needed",
       "SIP to close the gap",
     ],
-    metaTitle: "Retirement Calculator - How Much Corpus Do I Need to Retire",
+    metaTitle: "Retirement Calculator: Corpus You Need | MoneyReload",
     metaDescription:
       "Plan your retirement: find the corpus you need for your expenses after inflation and the monthly SIP to build it.",
     keywords:
@@ -331,7 +331,7 @@ const list: CalculatorContent[] = [
       "Employer share after EPS",
       "VPF top-ups",
     ],
-    metaTitle: "EPF Calculator 2026 - Provident Fund Balance at Retirement",
+    metaTitle: "EPF Calculator: Provident Fund Balance | MoneyReload",
     metaDescription:
       "Estimate your EPF corpus at retirement with salary increases, employer contribution after EPS and the 8.25% EPF interest rate.",
     keywords:
@@ -375,7 +375,7 @@ const list: CalculatorContent[] = [
     title: "NPS Calculator",
     subtitle: "National Pension System corpus, lump sum and monthly pension",
     highlights: ["Annuity split", "Monthly pension", "Corpus by age"],
-    metaTitle: "NPS Calculator - National Pension System Pension and Lump Sum",
+    metaTitle: "NPS Calculator: Pension and Lump Sum | MoneyReload",
     metaDescription:
       "Estimate your NPS corpus, the tax-free lump sum and the monthly pension from the annuity, by contribution and age.",
     keywords:
@@ -423,7 +423,7 @@ const list: CalculatorContent[] = [
       "Rounding of service",
       "Tax-free limit",
     ],
-    metaTitle: "Gratuity Calculator - Gratuity Amount by Salary and Service",
+    metaTitle: "Gratuity Calculator: Amount by Salary | MoneyReload",
     metaDescription:
       "Calculate your gratuity from your last basic salary and years of service, under or outside the Payment of Gratuity Act.",
     keywords:
@@ -466,7 +466,7 @@ const list: CalculatorContent[] = [
       "Existing EMIs counted",
       "Any loan tenure",
     ],
-    metaTitle: "Home Loan Eligibility Calculator - How Much Loan Can I Get",
+    metaTitle: "Home Loan Eligibility Calculator | MoneyReload",
     metaDescription:
       "Estimate the loan amount you are eligible for from your income, existing EMIs, interest rate and tenure.",
     keywords:
@@ -505,7 +505,7 @@ const list: CalculatorContent[] = [
     title: "Prepay or Invest Calculator",
     subtitle: "Put spare money into your loan, or invest it instead",
     highlights: ["Interest saved", "Months saved", "Wealth on both paths"],
-    metaTitle: "Prepay Home Loan or Invest Calculator - Which Is Better",
+    metaTitle: "Prepay Loan or Invest Calculator | MoneyReload",
     metaDescription:
       "Compare prepaying your home loan with investing the same money, and see which leaves you wealthier by the loan's end date.",
     keywords:
@@ -544,7 +544,7 @@ const list: CalculatorContent[] = [
     title: "Credit Card Payoff Calculator",
     subtitle: "How long a card balance takes to clear, and what it costs",
     highlights: ["Months to debt-free", "Total interest", "Balance over time"],
-    metaTitle: "Credit Card Payoff Calculator - Months to Clear Your Balance",
+    metaTitle: "Credit Card Payoff Calculator: Months | MoneyReload",
     metaDescription:
       "See how many months it takes to pay off a credit card balance at a fixed monthly payment, and the total interest you pay.",
     keywords:
@@ -584,7 +584,7 @@ const list: CalculatorContent[] = [
     subtitle:
       "Is buying a home better than renting and investing the difference",
     highlights: ["Wealth on both paths", "Rent increases", "Home price growth"],
-    metaTitle: "Rent vs Buy Calculator - Should I Buy a House or Rent",
+    metaTitle: "Rent vs Buy Calculator: Should You Buy? | MoneyReload",
     metaDescription:
       "Compare buying a home with a loan against renting and investing the difference, and see which builds more wealth over your stay.",
     keywords:
@@ -623,7 +623,7 @@ const list: CalculatorContent[] = [
     title: "HRA Exemption Calculator",
     subtitle: "The tax-free part of your house rent allowance",
     highlights: ["Least of three rule", "Metro and non-metro", "Old regime"],
-    metaTitle: "HRA Calculator - House Rent Allowance Exemption",
+    metaTitle: "HRA Calculator: Rent Allowance Exemption | MoneyReload",
     metaDescription:
       "Calculate how much of your HRA is exempt from tax from your basic salary, HRA received, rent paid and city.",
     keywords:
@@ -665,7 +665,7 @@ const list: CalculatorContent[] = [
       "CGST and SGST split",
       "Inclusive or exclusive",
     ],
-    metaTitle: "GST Calculator 2026 - Add or Remove GST",
+    metaTitle: "GST Calculator: Add or Remove GST | MoneyReload",
     metaDescription:
       "Add GST to a price or back it out of an inclusive price, with the CGST and SGST split, at any rate.",
     keywords:
@@ -708,7 +708,7 @@ const list: CalculatorContent[] = [
       "Simple interest compared",
       "Effective rate",
     ],
-    metaTitle: "Compound Interest Calculator - Yearly, Quarterly and Monthly",
+    metaTitle: "Compound Interest Calculator: Monthly | MoneyReload",
     metaDescription:
       "Calculate compound interest and maturity amount at yearly, half-yearly, quarterly or monthly compounding, compared with simple interest.",
     keywords:
@@ -746,7 +746,7 @@ const list: CalculatorContent[] = [
     title: "Inflation Calculator",
     subtitle: "What things will cost, and what your money will be worth",
     highlights: ["Future cost", "Buying power", "Year by year"],
-    metaTitle: "Inflation Calculator - Future Value and Purchasing Power",
+    metaTitle: "Inflation Calculator: Future Value | MoneyReload",
     metaDescription:
       "See how inflation raises future costs and shrinks the buying power of today's money over any number of years.",
     keywords:

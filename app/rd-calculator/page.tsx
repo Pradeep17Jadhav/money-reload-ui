@@ -1,20 +1,22 @@
+import ToolJsonLd from "@/components/System/ToolJsonLd/ToolJsonLd";
+import { pageMetadata } from "@/helpers/seo";
 import RDPage from "./RDPage";
 
-const title =
-  "RD Calculator - Calculate Recurring Deposit Interest & Maturity Value";
+const title = "RD Calculator: Recurring Deposit Maturity | MoneyReload";
 const description =
-  "Use our RD calculator to estimate recurring deposit interest and maturity value. Plan your savings with accurate RD calculations, regardless of your location.";
-const keywords =
-  "rd calculator, recurring deposit, rd interest calculator, maturity value of rd, calculate rd returns";
+  "Estimate the interest and maturity value of a recurring deposit from the monthly amount, interest rate and tenure.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/rd-calculator",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
-export default RDPage;
+const Page = async () => (
+  <>
+    <ToolJsonLd path="/rd-calculator" name={title} description={description} />
+    {await RDPage()}
+  </>
+);
+
+export default Page;

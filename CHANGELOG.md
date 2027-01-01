@@ -2,6 +2,16 @@
 
 What changed on the MoneyReload website, newest first. Each push to `main` goes live, so entries are grouped by date.
 
+## 2027-01-01
+
+- Search: every calculator and public page has its own title (with the site name, at most 60 characters), its own description,
+  one canonical address with a trailing slash, and Open Graph and Twitter tags with the share image. The bare address redirects to
+  the trailing-slash form. Calculators carry structured data (WebApplication and BreadcrumbList).
+- The sitemap and robots.txt are generated from the public pages at build time. Signed-in pages are left out of the sitemap and
+  disallowed for crawlers.
+- Security headers on every page: no sniffing, no framing, strict referrer, limited permissions, HSTS.
+- The certificate of deposit (CD) calculator that the metadata mentioned does not exist; the copy now names FD and RD.
+
 ## 2026-12-30
 
 - Stocks: each holding has a six month price trend line in the table, and its own page has a price history chart (6 months to 5 years)

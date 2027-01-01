@@ -1,20 +1,14 @@
+import { pageMetadata } from "@/helpers/seo";
 import BlogsListPage from "./BlogListPage/BlogsListPage";
 
-const title =
-  "Blog - Plain Guides to Loans, Savings, Taxes and Investing - MoneyReload";
+const title = "Personal Finance Guides | MoneyReload";
 const description =
-  "General guides that explain loans, savings, taxes, insurance and investing. For information only, not financial advice.";
-const keywords =
-  "finance blog, investment insights, mutual funds, personal finance, insurance guides, wealth management, financial planning";
+  "Plain guides on loans, savings, taxes, insurance and investing. Information only, not financial advice.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/blog",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
 export default BlogsListPage;

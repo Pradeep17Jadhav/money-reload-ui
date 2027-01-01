@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/constants/site";
 import PageInformation from "../../../Common/PageInformation/PageInformation";
 
 import styles from "./MortgagePageInformation.module.css";
@@ -134,7 +135,7 @@ const MortgagePageInformation = async () => {
         <h2>{`What is the Mortgage EMI Calculator Tool At "MoneyReload" Website?`}</h2>
         <p>
           {`Our Mortgage EMI calculator on `}
-          <a href={process.env.PROD_URL}>MoneyReload</a>
+          <a href={SITE_URL}>MoneyReload</a>
           {` helps you estimate monthly payments based on loan amount, interest
           rate, and tenure, enabling better mortgage planning.`}
         </p>

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/constants/site";
 import {
   Table,
   TableBody,
@@ -97,7 +98,7 @@ const IncomeTaxPageInformation = async () => {
         <h2>{`What is Income Tax Calculator Tool at "MoneyReload" Website?`}</h2>
         <p>
           {`Our Income Tax Calculator, available at `}
-          <a href={process.env.PROD_URL}>{`MoneyReload`}</a>
+          <a href={SITE_URL}>{`MoneyReload`}</a>
           {`, helps users estimate their tax liability based on income, deductions, and applicable exemptions. It simplifies tax calculations and provides users with a clear understanding of their financial obligations, making tax planning more efficient and accurate.`}
         </p>
       </div>

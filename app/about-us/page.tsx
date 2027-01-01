@@ -1,19 +1,14 @@
+import { pageMetadata } from "@/helpers/seo";
 import AboutUsPage from "./AboutUsPage";
 
-const title = "About Us - MoneyReload";
+const title = "About Us | MoneyReload";
 const description =
-  "Learn more about MoneyReload, a platform created by a Software Engineer to help individuals estimate returns and make informed investment decisions.";
-const keywords =
-  "MoneyReload, investment calculators, about us, financial calculators, investment tools, savings tools, financial literacy";
+  "Who built MoneyReload, why it exists, and what its calculators do and do not do. Free, independent, and built for estimates, not advice.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/about-us",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
 export default AboutUsPage;

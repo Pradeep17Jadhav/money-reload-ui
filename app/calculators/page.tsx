@@ -1,20 +1,14 @@
+import { pageMetadata } from "@/helpers/seo";
 import CalculatorsPage from "./CalculatorsPage";
 
-const title =
-  "Finance Calculators - Tax, SIP, Loan, FD, Mortgage & More | MoneyReload";
+const title = "Free Finance Calculators: SIP, EMI, FD, Tax | MoneyReload";
 const description =
-  "Access a wide range of financial calculators including Income Tax, Mortgage, Loan, SIP, FD, RD, CD, and more. Simplify your financial planning with our powerful tools.";
-const keywords =
-  "finance calculators, income tax calculator, SIP calculator, emi calculator, mortgage calculator, FD calculator, RD calculator, financial tools, moneyreload";
+  "Free finance calculators for SIP, EMI, FD, RD, mortgage, income tax, GST, gratuity, PPF, NPS and more. Estimates only, no advice.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/calculators",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
 export default CalculatorsPage;

@@ -1,20 +1,22 @@
+import ToolJsonLd from "@/components/System/ToolJsonLd/ToolJsonLd";
+import { pageMetadata } from "@/helpers/seo";
 import LumpsumPage from "./LumpsumPage";
 
-const title =
-  "Lumpsum Investment Calculator - Estimate Returns on Your Investment";
+const title = "Lumpsum Calculator: Mutual Fund Returns | MoneyReload";
 const description =
-  "Use our Lumpsum Investment Calculator to estimate potential returns on your mutual fund investment. Plan for your future with ease.";
-const keywords =
-  "lumpsum investment calculator, mutual fund returns, lumpsum investment, investment growth, mutual funds, calculate returns, compounding investment";
+  "Estimate the value of a one-time mutual fund investment at a chosen annual return and period, with a year-by-year growth schedule.";
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: "/lumpsum-calculator",
   title,
   description,
-  keywords,
-  openGraph: {
-    description,
-    keywords,
-  },
-};
+});
 
-export default LumpsumPage;
+const Page = async () => (
+  <>
+    <ToolJsonLd path="/lumpsum-calculator" name={title} description={description} />
+    {await LumpsumPage()}
+  </>
+);
+
+export default Page;

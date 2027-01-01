@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/constants/site";
 import PageInformation from "../Common/PageInformation/PageInformation";
 import styles from "./FDPageInformation.module.css";
 
@@ -138,7 +139,7 @@ const FDPageInformation = async () => {
         </h2>
         <p>
           Our FD calculator at{" "}
-          <a href={process.env.PROD_URL}>MoneyReload</a> helps users
+          <a href={SITE_URL}>MoneyReload</a> helps users
           easily calculate their FD maturity amount and interest earned based on
           the principal, interest rate, and tenure.
         </p>

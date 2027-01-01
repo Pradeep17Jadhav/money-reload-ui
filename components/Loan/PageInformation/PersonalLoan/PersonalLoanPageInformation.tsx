@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/constants/site";
 import PageInformation from "@/components/Common/PageInformation/PageInformation";
 
 import styles from "./PersonalLoanPageInformation.module.css";
@@ -187,7 +188,7 @@ const PersonalLoanPageInformation = async () => {
       <div className={styles.section}>
         <h2>What is the EMI Calculator on MoneyReload?</h2>
         <p>
-          The <a href={process.env.PROD_URL}>MoneyReload</a> Personal Loan EMI
+          The <a href={SITE_URL}>MoneyReload</a> Personal Loan EMI
           Calculator helps users estimate monthly EMIs based on the loan amount,
           interest rate, and tenure. It supports prepayment scenarios and offers
           detailed repayment breakdowns.
