@@ -14,7 +14,7 @@ What changed is in [`CHANGELOG.md`](CHANGELOG.md).
   ([how it is wired, and what stays in-house](docs/uireload-migration.md))
 - **Charts**: uireload
 - **Content**: MDX blog posts in `content/blogs/*.mdx`
-- **SEO**: `next-sitemap` (`postbuild`), driven by `PROD_URL`
+- **Search engines (SEO),** for every new page or address: see `docs/seo.md`.
 
 ## Local development
 
@@ -36,7 +36,7 @@ Useful checks:
 ```bash
 npx tsc --noEmit
 npm test
-PROD_URL=http://localhost:3500 npm run build   # postbuild generates robots.txt + sitemaps
+npm run build                                # postbuild generates robots.txt + sitemaps
 ```
 
 ## Environment variables
@@ -46,11 +46,10 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
 | Variable              | Local                                           | Production (Vercel)                                     | Purpose |
 | --------------------- | ----------------------------------------------- | ------------------------------------------------------- | ------- |
 | `NEXT_PUBLIC_API_URL` | optional; defaults to `http://localhost:3600`   | **required**: `https://api.moneyreload.pradeepjadhav.com` | API base URL, read only in `services/apiClient.ts`. Must be `NEXT_PUBLIC_` because the Bearer token lives in browser storage and there is no server session. Inlined at build time — redeploy after changing it. |
-| `PROD_URL`            | recommended: `http://localhost:3500`            | **required**: `https://moneyreload.pradeepjadhav.com`   | Canonical URLs, `metadataBase`, Open Graph/Twitter images, footer links and `next-sitemap` during `postbuild`. Also inlined at build time. |
 | `NEXT_PUBLIC_REGISTRATION_OPEN` | optional; `true` shows the sign-up form | leave unset: registration is closed | Only shows or hides the form. The API refuses new accounts with its own `REGISTRATION_OPEN`. Inlined at build time. |
 | `NODE_ENV`            | set by Next.js (`development`)                  | set by Vercel (`production`)                            | Do not set manually in the UI project. |
 
-`PROD_URL` is **not** sent to the backend. Backend CORS is configured independently in
+The site address is not an environment variable: it is `constants/site.json`. Backend CORS is configured independently in
 `money-reload-server` through its own `CORS_ORIGINS` variable.
 
 ## Production deployment (Vercel)
@@ -59,11 +58,9 @@ Copy `.env.example` to `.env.local` and adjust for your machine.
    build settings.
 2. In **Project Settings → Environment Variables**, for **Production** set:
    - `NEXT_PUBLIC_API_URL=https://api.moneyreload.pradeepjadhav.com`
-   - `PROD_URL=https://moneyreload.pradeepjadhav.com`
-3. Deploy. `npm run build` runs `postbuild` (`next-sitemap`), which needs `PROD_URL`; generated
-   `robots.txt` and sitemaps then use the production origin.
-4. After changing either variable, **redeploy** — `NEXT_PUBLIC_*` and `PROD_URL` values are baked
-   into the client bundle and static metadata at build time.
+3. Deploy. `npm run build` runs `postbuild` (`next-sitemap`), which writes `robots.txt` and the sitemaps
+   from the address in `constants/site.json`.
+4. After changing `NEXT_PUBLIC_API_URL`, **redeploy**: it is baked into the client bundle at build time.
 
 ## Authentication
 

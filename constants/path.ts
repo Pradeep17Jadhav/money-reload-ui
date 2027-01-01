@@ -40,6 +40,7 @@ export const LOGIN_PATH = "/login";
 export const REGISTER_PATH = "/register";
 export const FORGOT_PASSWORD_PATH = "/forgot-password";
 
+// Its name and description are what search engines show, see `docs/seo.md`.
 export enum PATHS {
   HOME_PAGE = "/",
   BLOG = "/blog",

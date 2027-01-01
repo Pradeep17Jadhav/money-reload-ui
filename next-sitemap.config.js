@@ -11,6 +11,7 @@ const SITE_URL = `https://${address}`;
  * Public addresses. Everything else (signed-in pages, login, registration, the add-blog tool)
  * is left out of the sitemap. Private pages stay crawlable so that their noindex tag can be read.
  */
+// Its name and description are what search engines show, see `docs/seo.md`.
 const PUBLIC_EXTRA = ["/", "/blog", "/fd-calculator", "/rd-calculator"];
 
 const withSlash = (url) => (url === "/" ? "/" : `${url.replace(/\/+$/, "")}/`);

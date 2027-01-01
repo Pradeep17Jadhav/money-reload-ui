@@ -23,6 +23,12 @@ comment disagrees with the code, follow the code and report the discrepancy.
 - Preserve the existing authentication implementation. All authenticated calls must go through the
   `authorisedRequest` function provided by `contexts/authContext.tsx`.
 - Do not rewrite the existing Telegram Profile panel without a concrete, justified bug.
+- **Search engines (SEO):** before you add, rename or remove a page, a route or an address, or change a title, a description or a guide, read `docs/seo.md`. In short: all text is in the built HTML, each page has a title and a description of its own, a published address is never changed without a redirect, and text for search engines never gets in the way of a feature in use.
+
+## Documents
+
+- [`docs/uireload-migration.md`](docs/uireload-migration.md): how uireload is wired and which in-house parts stay.
+- [`docs/seo.md`](docs/seo.md): how search engines find the pages, and what each new page or address has to bring. Update it when that changes.
 
 ## UI components
 
@@ -35,8 +41,9 @@ with props, defaults and an example for each. Prefer it over what you remember.
 ```bash
 npm install
 npm run dev            # next dev --turbopack -p 3500 (http://localhost:3500)
-npm run build          # next build, then postbuild -> next-sitemap (needs PROD_URL)
+npm run build          # next build, then postbuild -> next-sitemap (sitemap and robots.txt)
 npm run start          # next start
+npm run check:320      # 320 px phone check of every public page; needs npm run start running
 npm test               # jest
 npm run test:watch
 npx tsc --noEmit       # TypeScript check
@@ -48,8 +55,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - `npm run lint` has no errors. It warns about `<img>` and about state set in an effect, which is new in
   this version of the rules; do not add more of either.
 - `npm test -- --runInBand` is green. Keep it green rather than reintroducing "renders without crashing" tests.
-- `npm run build` compiles and typechecks successfully; `postbuild` (`next-sitemap`) fails locally
-  when `PROD_URL` is unset.
+- `npm run build` compiles, typechecks and writes the sitemap and robots.txt (`postbuild`). The site
+  address comes from `constants/site.json`; no environment variable is needed.
 
 ## Toolchain and conventions
 
@@ -336,9 +343,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 - `NEXT_PUBLIC_API_URL` — backend base URL, read only in `services/apiClient.ts`, default
   `http://localhost:3600`. The backend CORS allow-list must include this origin.
-- `PROD_URL` — canonical URLs, metadata, Open Graph, sitemap (`postbuild`) and footer links. Set it
-  locally (e.g. `http://localhost:3500`) when running a build. The fallback address is in `constants/site.ts`:
-  never write the domain anywhere else.
+- The site address is `constants/site.json`, read by `constants/site.ts` and `next-sitemap.config.js`. There is
+  no `PROD_URL` variable. Never write the domain anywhere else.
 - `NEXT_PUBLIC_REGISTRATION_OPEN` — shows the sign-up form only when exactly `true`; unset in production.
 - `NODE_ENV` — framework and the dev-only `/addBlog` guard.
 
@@ -351,7 +357,7 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 ## Definition of done
 
-`npx tsc --noEmit` and `npm run build` (with `PROD_URL` set) pass — the build is what validates
+`npx tsc --noEmit` and `npm run build` pass — the build is what validates
 CSS Module `composes` paths. Relevant Jest suites pass (at minimum the component tests you touched
 and the design-system characterization tests above), no existing auth or financial behaviour
 changed, no new horizontal overflow at narrow widths, and any new authenticated call uses
