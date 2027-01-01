@@ -9,44 +9,9 @@ const SITE_URL = `https://${address}`;
 
 /**
  * Public addresses. Everything else (signed-in pages, login, registration, the add-blog tool)
- * is left out of the sitemap and disallowed in robots.txt.
+ * is left out of the sitemap. Private pages stay crawlable so that their noindex tag can be read.
  */
 const PUBLIC_EXTRA = ["/", "/blog", "/fd-calculator", "/rd-calculator"];
-
-/** Signed-in and other private addresses: never in the sitemap, disallowed for crawlers. */
-const PRIVATE_PATHS = [
-  "/addBlog",
-  "/bankAccounts",
-  "/budgets",
-  "/cards",
-  "/contacts",
-  "/creditCards",
-  "/debitCards",
-  "/expenses",
-  "/fd",
-  "/forgot-password",
-  "/gold",
-  "/goals",
-  "/income",
-  "/investments",
-  "/loans",
-  "/login",
-  "/merchants",
-  "/mutual-funds",
-  "/net-worth",
-  "/overview",
-  "/portfolio",
-  "/profile",
-  "/provident-fund",
-  "/rd",
-  "/recurringItems",
-  "/register",
-  "/salary",
-  "/stocks",
-  "/subscriptions",
-  "/tasks",
-  "/transactions",
-];
 
 const withSlash = (url) => (url === "/" ? "/" : `${url.replace(/\/+$/, "")}/`);
 
@@ -63,7 +28,7 @@ module.exports = {
 
   robotsTxtOptions: {
     policies: [
-      { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS.map(withSlash) },
+      { userAgent: "*", allow: "/" },
     ],
   },
 
