@@ -102,5 +102,4 @@ After publishing, by hand:
 - A guide for income tax (its page has JSON-LD but no guide).
 - Redirects in `next.config.ts` for any old address; the project has none.
 - Tests that cover blog posts, and a test that every route is public or private.
-- A `keywords` tag is still set in `app/layout.tsx` and on some pages (`pageMetadata` does not set one).
 - Hreflang: not needed, the site is in English only (`<html lang="en">`).

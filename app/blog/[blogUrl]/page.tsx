@@ -20,7 +20,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: blog.metadata.title,
     description: blog.metadata.description,
-    keywords: blog.metadata.keywords,
     openGraph: {
       title: blog.metadata.title,
       description: blog.metadata.description,

@@ -28,8 +28,6 @@ export const metadata: Metadata = {
   title: "MoneyReload - SIP, Mortgage, FD, RD, Loan & Financial Calculators",
   description:
     "Free financial tools like SIP calculator, mortgage calculator, personal loan calculator, FD and RD calculators, and income tax estimator for users in the all over the world including US, UK, and EU.",
-  keywords:
-    "MoneyReload, Money Reload, SIP Calculator, Mortgage Calculator, Loan Calculator, FD Calculator, RD Calculator, Income Tax Estimator, Mutual Fund, ETF, Index Fund, Financial Tools, US Finance, UK Finance, EU Finance, Investment Calculators",
   authors: [{ name: "Pradeep Jadhav" }],
   icons: {
     icon: "/favicon.ico",
