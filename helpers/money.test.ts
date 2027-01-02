@@ -27,7 +27,7 @@ describe("money", () => {
 
     it("shows two places on a whole rate, because a rate is quoted to two", () => {
       /*
-       * The opposite of what this used to do. A column reading `8%`, `8.5%` and `8.75%` reads
+       * A column reading `8%`, `8.5%` and `8.75%` reads
        * as three precisions rather than as one — and `8.5%` beside `8.50%` invites the reader
        * to wonder which of them was rounded.
        */

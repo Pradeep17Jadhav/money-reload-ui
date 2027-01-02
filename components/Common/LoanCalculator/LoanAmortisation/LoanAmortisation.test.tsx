@@ -156,7 +156,6 @@ describe("saving a month change", () => {
 
     expect(onApplyMonthChange).toHaveBeenCalledWith(2, { emi: 95000 });
 
-    // This used to snap shut, forcing the user to open it again by hand.
     expect(isMonthVisible(monthly[0])).toBe(true);
   });
 

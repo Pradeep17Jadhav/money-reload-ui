@@ -156,10 +156,8 @@ export const usePrepayment = ({
   startMonth: Dayjs;
 }) => {
   /*
-   * Derived rather than stored. It used to be an effect writing to state, which meant
-   * the schedule was built from the *previous* loan's prepayments for one render — long
-   * enough for a restored scenario to install its month changes and then have them
-   * cleared against a prepayment map that had not caught up yet.
+   * Derived rather than stored: a stored copy lags one render behind the loan, and a restored
+   * scenario's month changes would then be cleared against the previous loan's prepayments.
    */
   const prepaymentsByMonth = useMemo(
     () => expandPrepayments({ prepayments, tenure, startMonth }),

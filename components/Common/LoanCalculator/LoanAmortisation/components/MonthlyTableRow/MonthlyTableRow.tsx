@@ -18,7 +18,7 @@ import styles from "./MonthlyTableRow.module.css";
 type Props = {
   monthlyRow: AmortisationRow;
   columns: TableColumns;
-  /** The loan this month is part of, used to open the editor. */
+  /** Whether this month is the one open in the editor. */
   isSelected: boolean;
   hasChanges: boolean;
   onSelectMonth: (monthIndex: number) => void;

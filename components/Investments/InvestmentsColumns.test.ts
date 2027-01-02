@@ -175,10 +175,10 @@ describe("one table per kind of holding", () => {
     }
   });
 
-  it("shows the maturity value where the profit column used to sit", () => {
+  it("shows the maturity value in the place of the profit column", () => {
     /*
-     * The profit column is gone, and the maturity value is in its place rather than appended
-     * after the dates — a reader scanning the row finds it where they used to look.
+     * The maturity value sits where the profit column was, rather than being appended after
+     * the dates, so a reader scanning the row finds it in the same place.
      */
     for (const type of [...Object.values(InvestmentType), null] as const) {
       const keys = keysFor(type);

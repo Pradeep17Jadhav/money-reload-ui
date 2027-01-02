@@ -126,9 +126,8 @@ const LoanAmortisation = ({
   /**
    * A one-year loan opens expanded because there is nothing to reveal.
    *
-   * This used to reset the set on every recalculation, which meant saving a month
-   * change collapsed whatever the user had opened. Now it only ever adds: years the
-   * user has open stay open, and any that no longer exist in the data are dropped.
+   * Years the user has open stay open across recalculations, so saving a month change
+   * does not collapse them. Years that no longer exist in the data are dropped.
    */
   useEffect(() => {
     setExpandedRows((current) => {
