@@ -3,7 +3,8 @@
   margin-top: var(--space-6, 1.5rem);
   padding: var(--space-5, 1.25rem);
   border-radius: var(--radius-lg, 16px);
-  background: var(--surface-card, #fff);
+  background: var(--surface-raised);
+  color: var(--foreground);
   box-shadow: var(--shadow-sm);
 }
 
@@ -20,7 +21,7 @@
 .breadcrumbs li + li::before {
   content: "/";
   margin-right: 0.5rem;
-  color: var(--muted, #667);
+  color: var(--foreground-caption);
 }
 
 .heading {
