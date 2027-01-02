@@ -63,7 +63,7 @@ Structured data by page:
 
 ## Renaming, moving or removing
 
-- **Rename or move a published address.** Change the address only with a permanent redirect (308 from `next.config.ts`'s `redirects()`, which does not exist yet; see Missing). Until then, the old and new addresses both render: leave the old page in place and add a link to the new one. Update `pages-meta.json`, `PUBLIC_EXTRA` or the list in `helpers/privatePages.test.ts`, the catalog, and the guide links in the same change.
+- **Rename or move a published address.** Change the address only with a permanent redirect (a permanent redirect from `redirects()` in `next.config.ts`, which already lists the addresses that moved or were removed). Until then, the old and new addresses both render: leave the old page in place and add a link to the new one. Update `pages-meta.json`, `PUBLIC_EXTRA` or the list in `helpers/privatePages.test.ts`, the catalog, and the guide links in the same change.
 - **Remove a page.** Keep it with a permanent redirect to the closest page, or remove it from `pages-meta.json` and the catalog, and delete the files in the same change. Do not leave it reachable and unlisted.
 - **Move to another domain.** Change `SITE_ADDRESS` in `constants/site.json` only. Canonical links, Open Graph, the sitemap and the structured data all follow it. Redirects from the old domain are not in this project (see Missing).
 - **Change a feature.** Correct its titles, descriptions, guide and FAQ in the same change. A guide answer that no longer matches the code is worse than no guide.
@@ -100,6 +100,5 @@ After publishing, by hand:
 ## Missing
 
 - A guide for income tax (its page has JSON-LD but no guide).
-- Redirects in `next.config.ts` for any old address; the project has none.
 - Tests that cover blog posts, and a test that every route is public or private.
 - Hreflang: not needed, the site is in English only (`<html lang="en">`).

@@ -23,6 +23,21 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Addresses that were published and have since moved or been removed. Permanent (308), so
+  // visitors and search engines move to the page that replaced them. See docs/seo.md.
+  async redirects() {
+    return [
+      { source: "/income-tax", destination: "/income-tax-calculator/", permanent: true },
+      { source: "/banks", destination: "/bankAccounts/", permanent: true },
+      { source: "/dues", destination: "/tasks/", permanent: true },
+      { source: "/recurringDues", destination: "/recurringItems/", permanent: true },
+      { source: "/recurring/:recurrenceId", destination: "/recurringItems/", permanent: true },
+      { source: "/recurring/:recurrenceId/edit", destination: "/recurringItems/", permanent: true },
+      { source: "/recurringItems/new", destination: "/recurringItems/", permanent: true },
+      { source: "/goal-planner", destination: "/calculators/", permanent: true },
+      { source: "/simple-interest-calculator", destination: "/calculators/", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
