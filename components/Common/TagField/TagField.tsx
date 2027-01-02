@@ -51,7 +51,7 @@ const TagField = ({
           {look.label ?? label}
         </ActionButton>
         {clearable && value !== "" && (
-          <ActionButton onClick={() => onChange("")} disabled={disabled}>
+          <ActionButton className={styles.clear} onClick={() => onChange("")} disabled={disabled}>
             Clear
           </ActionButton>
         )}

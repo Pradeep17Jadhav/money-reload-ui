@@ -105,7 +105,7 @@ const LoanCharts = ({ loans, figuresFor, calculations, isResolving }: Props) => 
 
   return (
     <div className={styles.charts}>
-      <figure className={`${styles.chartCard} ${styles.wide}`} data-testid="loan-chart-balance">
+      <figure className={`${styles.chartCard} ${styles.full}`} data-testid="loan-chart-balance">
         <figcaption className={styles.chartTitle}>Balance still owed</figcaption>
         <p className={styles.chartHint}>
           What is left to repay across the loans with a saved calculation, month by month.

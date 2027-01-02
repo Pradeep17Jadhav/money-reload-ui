@@ -59,8 +59,10 @@ export type RecordsPageProps<TItem> = {
    * whole: charts, a breakdown. Omitted for every other resource, so nothing moves.
    */
   insights?: React.ReactNode;
+  /** Puts `insights` under the list, for a screen where the list comes first. */
+  insightsBelow?: boolean;
   /** A row action beside edit and delete, for a screen with one (Loans: open in the calculator). */
-  rowAction?: RowAction<TItem>;
+  rowAction?: RowAction<TItem> | ((item: TItem) => RowAction<TItem>);
   /** Lists the records as rows on a phone, instead of the narrow table. Its details add the columns. */
   phoneRecord?: (item: TItem) => Omit<PhoneRecord, "details">;
   /**
@@ -119,6 +121,7 @@ const RecordsPage = <TItem,>({
   onRowEdit,
   tableHeader,
   insights,
+  insightsBelow = false,
   rowAction,
   phoneRecord,
   phoneSheet = false,
@@ -342,13 +345,15 @@ const RecordsPage = <TItem,>({
               error={summaryError}
             />
 
-            {insights}
+            {!insightsBelow && insights}
 
             <section className={styles.panel} aria-label={caption}>
               {toolbar}
               {tableHeaderRow}
               {panelBody}
             </section>
+
+            {insightsBelow && insights}
           </>
         )}
       </WorkspacePage>

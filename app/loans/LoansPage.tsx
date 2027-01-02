@@ -24,7 +24,8 @@ import {
 import BankLogo from "@/components/Cards/BankLogo";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
-import FlexibleLoans from "@/components/Loans/FlexibleLoans/FlexibleLoans";
+import LoanPaymentsDialog from "@/components/Loans/LoanPaymentsDialog/LoanPaymentsDialog";
+import ReceiptLongOutlinedIcon from "uireload/icons/ReceiptLongOutlined";
 import LoanInsights from "@/components/Loans/LoanInsights/LoanInsights";
 import { isImportedLoan } from "@/components/Loans/useImportedLoanFigures";
 import { scenarioFromLoan } from "@/components/Loans/helpers/loanScenario";
@@ -91,9 +92,9 @@ const LoansPage = () => {
 
   const withLender = useCallback(
     (payload: Record<string, unknown>) => {
-      const bankId = typeof payload.bankId === "string" ? payload.bankId : "";
-      const bank = bankById.get(bankId);
-      return { ...payload, lender: bank?.name ?? (typeof payload.lender === "string" ? payload.lender : "") };
+      // An edit sends only what changed: without a new account there is no lender to send.
+      const bank = typeof payload.bankId === "string" ? bankById.get(payload.bankId) : undefined;
+      return bank ? { ...payload, lender: bank.name } : payload;
     },
     [bankById]
   );
@@ -173,6 +174,9 @@ const LoansPage = () => {
     loan: Loan | null;
   }>({ isOpen: false, loan: null });
 
+  /** The flexible loan whose payments are open. */
+  const [paymentsLoanId, setPaymentsLoanId] = useState<string | null>(null);
+
   const openImport = useCallback(() => setLoanDialog({ isOpen: true, loan: null }), []);
   const closeImport = useCallback(() => setLoanDialog({ isOpen: false, loan: null }), []);
 
@@ -213,19 +217,24 @@ const LoansPage = () => {
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
-        rowAction={{
-          label: "Open in calculator",
-          icon: <CalculatorOutlinedIcon size="1.25rem" />,
-          onClick: openInCalculator,
-          describe: (loan) => loan.title,
-        }}
+        insightsBelow
+        // A loan without fixed instalments has no schedule for the calculator, but has payments.
+        rowAction={(loan) =>
+          loan.isFlexible
+            ? {
+                label: "Payments",
+                icon: <ReceiptLongOutlinedIcon size="1.25rem" />,
+                onClick: () => setPaymentsLoanId(loan.id),
+                describe: (item) => item.title,
+              }
+            : {
+                label: "Open in calculator",
+                icon: <CalculatorOutlinedIcon size="1.25rem" />,
+                onClick: openInCalculator,
+                describe: (item) => item.title,
+              }
+        }
         insights={
-          <>
-          <FlexibleLoans
-            loans={collection.items}
-            reloadToken={collection.reloadToken}
-            onPaid={collection.refetch}
-          />
           <LoanInsights
             loans={collection.items}
             figuresFor={figuresFor}
@@ -235,7 +244,6 @@ const LoansPage = () => {
             scenarioFor={scenarioOf}
             onDownloadPdf={downloadPdf}
           />
-          </>
         }
         formPreview={(values) => loanPreview(values, bankById.get(String(values.bankId))?.name)}
         hasFormExtraError={Object.keys(dues.errors).length > 0}
@@ -244,15 +252,26 @@ const LoansPage = () => {
             form={dues}
             disabled={screen.isSubmitting}
             hint={
-              screen.values.emiDay && screen.values.emiAmount
-                ? undefined
-                : "The EMI is on Tasks once this loan has an EMI amount and an EMI day."
+              screen.values.isFlexible
+                ? screen.values.paymentFrequency && screen.values.paymentStartDate
+                  ? undefined
+                  : "This loan is on Tasks once it says how often you pay and from which date."
+                : screen.values.emiDay && screen.values.emiAmount
+                  ? undefined
+                  : "The EMI is on Tasks once this loan has an EMI amount and an EMI day."
             }
           />
         }
       />
 
       <DueSettingsNotice form={dues} />
+
+      <LoanPaymentsDialog
+        loan={collection.items.find((loan) => loan.id === paymentsLoanId) ?? null}
+        reloadToken={collection.reloadToken}
+        onClose={() => setPaymentsLoanId(null)}
+        onChanged={collection.refetch}
+      />
 
       <ImportLoanDialog
         open={loanDialog.isOpen}

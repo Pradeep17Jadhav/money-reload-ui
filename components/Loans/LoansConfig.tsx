@@ -89,6 +89,8 @@ export const buildLoanFields = (
   {
     kind: "money",
     name: "undisbursedAmount", isExtra: true,
+    // 0 says that nothing is left to disburse.
+    allowZero: true,
     label: "undisbursed amount",
   },
   { kind: "select", name: "status", isExtra: true, label: "status", options: LOAN_STATUS_OPTIONS },

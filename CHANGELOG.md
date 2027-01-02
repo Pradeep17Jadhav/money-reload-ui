@@ -4,6 +4,10 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2027-01-02
 
+- Loans shows the list first, with the charts under it. A loan without fixed instalments has its payments in a dialog, like a
+  card's bills, where they can be added, edited and deleted.
+- Fixed: editing a loan asked for a lender that was already chosen, 0 was refused as the undisbursed amount, and the Clear
+  button beside a tag was cut off.
 - Tags replace categories everywhere: expenses, income, goals, budgets, reminders and Tasks items are filed under a tag and subtag,
   picked from one picker. No screen asks for a category any more.
 - Recurring items ask for a due day and an optional start month instead of the next due date. Payment is one choice: same amount,

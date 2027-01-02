@@ -10,8 +10,13 @@
 }
 
 .button {
+  flex: 1;
   justify-content: flex-start;
-  width: 100%;
+  min-width: 0;
+}
+
+.clear {
+  flex: none;
 }
 
 .error {

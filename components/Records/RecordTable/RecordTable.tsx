@@ -40,13 +40,27 @@ export type RowAction<TItem> = {
   describe: (item: TItem) => string;
 };
 
+const RowActionButton = <TItem,>({ action, item }: { action: RowAction<TItem>; item: TItem }) => (
+  <Tooltip label={action.label}>
+    <IconButton
+      className={styles.iconButton}
+      size="sm"
+      aria-label={`${action.label}: ${action.describe(item)}`}
+      onClick={() => action.onClick(item)}
+    >
+      {action.icon}
+    </IconButton>
+  </Tooltip>
+);
+
 type Props<TItem> = {
   columns: TableColumn<TItem>[];
   items: TItem[];
   getId: (item: TItem) => string;
   onEdit: (item: TItem) => void;
   onDelete: (item: TItem) => void;
-  rowAction?: RowAction<TItem>;
+  /** One action for every row, or each row's own. */
+  rowAction?: RowAction<TItem> | ((item: TItem) => RowAction<TItem>);
   emptyMessage: string;
   caption: string;
   /** Tints a row, for something that still needs doing. */
@@ -137,16 +151,10 @@ const RecordTable = <TItem,>({
         <PhoneCell role="actions">
           <div className={styles.actions}>
             {rowAction && (
-              <Tooltip label={rowAction.label}>
-                <IconButton
-                  className={styles.iconButton}
-                  size="sm"
-                  aria-label={`${rowAction.label}: ${rowAction.describe(item)}`}
-                  onClick={() => rowAction.onClick(item)}
-                >
-                  {rowAction.icon}
-                </IconButton>
-              </Tooltip>
+              <RowActionButton
+                action={typeof rowAction === "function" ? rowAction(item) : rowAction}
+                item={item}
+              />
             )}
             <Tooltip label="Edit">
               <IconButton

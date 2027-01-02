@@ -5,6 +5,7 @@ import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import type { DialogPreviewProps } from "@/components/Common/AppDialog/DialogPreview";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import RecordForm from "@/components/Records/RecordForm/RecordForm";
+import { asUpiChoice } from "@/helpers/paymentAccounts";
 import { formatDateOnly, isDateOnly, todayAsDateOnly } from "@/helpers/dates";
 import { formatPaise, validateMoneyInput } from "@/helpers/money";
 import { usePaymentFields } from "@/hooks/Finance/usePaymentFields";
@@ -18,6 +19,8 @@ type Props = {
   loan: { id: string; title: string };
   /** The scheduled day being paid, `YYYY-MM-DD`, when there is one. */
   dueDate?: string;
+  /** A recorded payment being corrected. */
+  payment?: Expense;
   /** Integer paise to start the amount with. */
   expectedAmount?: number | null;
   onClose: () => void;
@@ -27,7 +30,7 @@ type Props = {
 const PAYMENT_FIELDS = ["amount", "date", "paymentMode", "upiApp", "cardId", "bankId", "notes"];
 
 /** Records a payment of a flexible loan, as an expense linked to it. */
-const LoanPaymentDialog = ({ loan, dueDate, expectedAmount = null, onClose, onPaid }: Props) => {
+const LoanPaymentDialog = ({ loan, dueDate, payment, expectedAmount = null, onClose, onPaid }: Props) => {
   const { fields: paymentFields, upiCardIds } = usePaymentFields(PAYMENT_FIELDS);
   const fields = useMemo<FieldConfig[]>(() => {
     const [amount, ...rest] = paymentFields;
@@ -43,6 +46,13 @@ const LoanPaymentDialog = ({ loan, dueDate, expectedAmount = null, onClose, onPa
     [expectedAmount],
   );
 
+  // A UPI payment on a credit card is picked from the account list, and saved as that card.
+  const withAccount = (payload: Record<string, unknown>): Record<string, unknown> => {
+    const { bankId, ...rest } = payload;
+
+    return typeof bankId === "string" && upiCardIds.has(bankId) ? { ...rest, cardId: bankId } : payload;
+  };
+
   const screen = useRecordsScreen<Expense>({
     fields,
     crossFieldRules: [
@@ -54,16 +64,22 @@ const LoanPaymentDialog = ({ loan, dueDate, expectedAmount = null, onClose, onPa
       },
     ],
     createDefaults,
-    recordToValues: () => ({}),
+    recordToValues: (expense) => {
+      const { mode, upiApp } = asUpiChoice(expense.paymentMode, expense.upiApp);
+      // A UPI payment on a card shows that card in the account list.
+      const onCard = mode === "upi" && expense.cardId !== null;
+
+      return {
+        ...expense,
+        paymentMode: mode,
+        upiApp,
+        ...(onCard ? { bankId: expense.cardId, cardId: "" } : {}),
+      };
+    },
     getId: (expense) => expense.id,
     create: async (request, payload) => {
-      const { bankId, ...rest } = payload;
-      // A UPI payment on a credit card is picked from the account list, and saved as that card.
-      const account =
-        typeof bankId !== "string" ? {} : upiCardIds.has(bankId) ? { cardId: bankId } : { bankId };
       const expense = await createExpense(request, {
-        ...rest,
-        ...account,
+        ...withAccount(payload),
         title: `${loan.title} payment`,
         loanId: loan.id,
         ...(dueDate ? { loanDueDate: dueDate } : {}),
@@ -72,27 +88,33 @@ const LoanPaymentDialog = ({ loan, dueDate, expectedAmount = null, onClose, onPa
 
       return expense;
     },
-    update: (request, id, payload) => updateExpense(request, id, payload),
+    update: async (request, id, payload) => {
+      const expense = await updateExpense(request, id, withAccount(payload));
+      onPaid(expense);
+
+      return expense;
+    },
     remove: deleteExpense,
     onMutated: () => undefined,
   });
-  const { openCreate } = screen;
+  const { openCreate, openEdit } = screen;
 
   const isOpened = useRef(false);
   useEffect(() => {
     if (!isOpened.current) {
       isOpened.current = true;
-      openCreate();
+      if (payment) openEdit(payment);
+      else openCreate();
     }
-  }, [openCreate]);
+  }, [openCreate, openEdit, payment]);
 
   return (
     <RecordDialog
       open
-      title={`Record a payment of ${loan.title}`}
+      title={payment ? `Edit a payment of ${loan.title}` : `Record a payment of ${loan.title}`}
       banner={screen.banner}
       isSubmitting={screen.isSubmitting}
-      submitLabel="record payment"
+      submitLabel={payment ? "save changes" : "record payment"}
       onClose={onClose}
       onSubmit={() => {
         void screen.submit();
