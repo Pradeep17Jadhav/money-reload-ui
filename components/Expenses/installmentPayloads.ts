@@ -3,7 +3,6 @@ import {
   Destination,
   LoanStatus,
   PaymentMode,
-  RecurrenceFrequency,
 } from "@/types/FinanceTypes";
 import type { Loan } from "@/types/FinanceTypes";
 import type { SavedLoanCalculation } from "@/types/Loan/CalculationTypes";
@@ -88,8 +87,6 @@ export const installmentPayloadsForMonth = (
           : { paymentMode: PaymentMode.OTHER }),
         destination: Destination.BANK_ACCOUNT,
         isEssential: true,
-        isRecurring: true,
-        recurrenceFrequency: RecurrenceFrequency.MONTHLY,
         notes: `Auto-generated loan instalment for ${month}.`,
       },
     });

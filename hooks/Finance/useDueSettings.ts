@@ -75,11 +75,9 @@ export const useDueSettings = (source: DueSource) => {
       if (status !== "ready") return null;
       const { alerts } = readAlerts(draft.drafts);
       const had = base.alerts ?? [];
-      // An edited expense may start a new series, which has none of the settings of the old one.
-      const isMoved = source === "expense" && (had.length > 0 || base.color !== null);
       const patch: DueSettingsPatch = {
-        ...(isMoved || JSON.stringify(alerts) !== JSON.stringify(had) ? { alerts } : {}),
-        ...(isMoved || draft.color !== base.color ? { color: draft.color } : {}),
+        ...(JSON.stringify(alerts) !== JSON.stringify(had) ? { alerts } : {}),
+        ...(draft.color !== base.color ? { color: draft.color } : {}),
         ...(draft.category !== base.category ? { category: draft.category } : {}),
       };
       if (Object.keys(patch).length === 0) return null;

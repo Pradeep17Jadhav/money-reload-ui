@@ -369,8 +369,6 @@ export type Expense = RecordTimestamps & {
   reason: string | null;
   reference: string | null;
   isEssential: boolean;
-  isRecurring: boolean;
-  recurrenceFrequency: RecurrenceFrequency | null;
   notes: string | null;
 };
 
@@ -694,8 +692,6 @@ export type CreateExpensePayload = {
   reason?: string;
   reference?: string;
   isEssential?: boolean;
-  isRecurring?: boolean;
-  recurrenceFrequency?: RecurrenceFrequency;
   notes?: string;
 };
 
@@ -832,6 +828,8 @@ export type RecurringItem = RecordTimestamps & {
   frequencyDay: number | null;
   /** The day of the month the bill is generated, when that is not the due day. */
   billDay: number | null;
+  /** Whether marking a cycle done takes a payment, which is then recorded as an expense. */
+  requiresPayment: boolean;
   amountMode: AmountMode;
   fixedAmount: number | null;
   counterpartyKind: CounterpartyKind | null;
@@ -851,19 +849,33 @@ export type RecurringItem = RecordTimestamps & {
 
 export type RecurringPayment = RecordTimestamps & {
   recurringItemId: string;
+  /** The cycle it settles, `YYYY-MM-DD`. */
   dueDate: string;
-  amount: number;
-  paymentDate: string | null;
+  /** Integer paise, or `null` for an item that takes no payment. */
+  amount: number | null;
+  paymentDate: string;
   paymentSource: PaymentSource | null;
+  bankId: string | null;
+  cardId: string | null;
+  upiApp: UpiApp | null;
+  /** The `/expenses` record made of the payment. */
+  expenseId: string | null;
   notes: string | null;
 };
 
-/** One date of a recurring item that was paid or skipped. Amounts are integer paise. */
+/** One cycle that was paid or skipped. Amounts are integer paise. */
 export type RecurringHistoryEntry = {
+  /** The payment that settles a paid cycle, which is what undoes it. */
+  paymentId: string | null;
   dueDate: string;
   status: "done" | "skipped";
   amount: number | null;
   paidOn: string | null;
+  paymentSource: PaymentSource | null;
+  bankName: string | null;
+  cardTitle: string | null;
+  upiApp: UpiApp | null;
+  expenseId: string | null;
 };
 
 export type CreateRecurringItemPayload = {
@@ -872,6 +884,7 @@ export type CreateRecurringItemPayload = {
   frequency: RecurrenceFrequency;
   frequencyDay?: number | null;
   billDay?: number | null;
+  requiresPayment?: boolean;
   amountMode?: AmountMode;
   fixedAmount?: number | null;
   counterpartyKind?: CounterpartyKind | null;
@@ -885,11 +898,24 @@ export type CreateRecurringItemPayload = {
 };
 export type UpdateRecurringItemPayload = Partial<CreateRecurringItemPayload>;
 
+/**
+ * Marking a cycle done. An item that requires payment takes the details of its expense; one that does
+ * not takes only the date, and the rest stays empty.
+ */
 export type CreateRecurringPaymentPayload = {
-  dueDate: string;
-  amount: number;
+  dueDate?: string;
   paymentDate?: string;
+  amount?: number;
   paymentSource?: PaymentSource;
+  bankId?: string | null;
+  cardId?: string | null;
+  upiApp?: UpiApp | null;
+  category?: ExpenseCategory;
+  destination?: Destination;
+  merchant?: string;
+  reason?: string;
+  reference?: string;
+  isEssential?: boolean;
   notes?: string;
 };
 

@@ -32,7 +32,7 @@ import { CARD_PAYMENT_MODES } from "@/components/Expenses/ExpenseConfig";
 import { asUpiChoice, isBankMode } from "@/helpers/paymentAccounts";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
-import { ExpenseCategory, InstallmentStatus, RecurrenceFrequency } from "@/types/FinanceTypes";
+import { ExpenseCategory, InstallmentStatus } from "@/types/FinanceTypes";
 import type { Bank, Expense, Loan, PaymentMode } from "@/types/FinanceTypes";
 
 import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
@@ -315,17 +315,6 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           : null,
       ...(String(values.notes).trim() ? { notes: String(values.notes).trim() } : {}),
     };
-
-    /*
-     * Only for a linked expense, and only the two recurrence flags — an instalment is a
-     * standing monthly payment, so there is nothing to ask. `amount`, `category` and
-     * `installmentType` are absent from the payload above and must stay absent: the API
-     * refuses them beside a `loanId`, and rightly so.
-     */
-    if (selectedId.length > 0) {
-      payload["isRecurring"] = true;
-      payload["recurrenceFrequency"] = RecurrenceFrequency.MONTHLY;
-    }
 
     try {
       await updateExpense(authorisedRequest, expense.id, payload);

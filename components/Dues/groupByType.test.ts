@@ -34,7 +34,6 @@ describe("typeTitle", () => {
     expect(typeTitle(entry({ source: "fund_sip", kind: "bill" }))).toBe("RD / SIP installments");
     expect(typeTitle(entry({ source: "investment", kind: "bill" }))).toBe("RD / SIP installments");
     expect(typeTitle(entry({ source: "card_due", kind: "bill" }))).toBe("Card bills");
-    expect(typeTitle(entry({ source: "expense", kind: "bill" }))).toBe("Recurring");
     expect(typeTitle(entry({ source: "reminder", kind: "task" }))).toBe("Tasks");
     expect(typeTitle(entry({ source: "reminder", kind: "event" }))).toBe("Events");
     expect(typeTitle(entry({ source: "reminder", kind: "bill" }))).toBe("Bills");

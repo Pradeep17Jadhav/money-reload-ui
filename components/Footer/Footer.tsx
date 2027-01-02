@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageFooter } from "uireload";
 import BrandMark from "@/components/BrandMark/BrandMark";
 import { NAVIGATION_PAGES, PATHS } from "@/constants/path";
+import { FOOTER_PROJECTS, PROJECTS } from "@/constants/projects";
 import { getFooterData } from "./helpers";
 
 import styles from "./Footer.module.css";
@@ -59,7 +60,15 @@ const Footer = ({ variant = "full" }: Props) => {
 
   return (
     <PageFooter
-      bottomEnd="Made for smarter money decisions."
+      bottomEnd={
+        <>
+          <span>Made for smarter money decisions.</span>
+          <span className={styles.builtWith}>
+            Built with{" "}
+            <a href={PROJECTS.uireload.url}>{PROJECTS.uireload.name}</a>
+          </span>
+        </>
+      }
       bottomStart={`© ${year} MoneyReload. All rights reserved.`}
       brand={<BrandMark tone="onDark" size="lg" />}
       className={styles.footer}
@@ -71,13 +80,23 @@ const Footer = ({ variant = "full" }: Props) => {
         nav: styles.nav,
       }}
       description="Free, private calculators and a simple workspace to plan loans, savings, investments and taxes."
-      groups={getFooterData().map((column) => ({
-        title: column.title,
-        links: column.columnItems.map((item) => ({
-          label: item.columnItemLabel,
-          href: `/${item.href.replace(/^[./]+/, "")}`,
+      groups={[
+        ...getFooterData().map((column) => ({
+          title: column.title,
+          links: column.columnItems.map((item) => ({
+            label: item.columnItemLabel,
+            href: `/${item.href.replace(/^[./]+/, "")}`,
+          })),
         })),
-      }))}
+        {
+          title: "More from Pradeep",
+          links: FOOTER_PROJECTS.map((project) => ({
+            id: project.id,
+            label: project.name,
+            href: project.url,
+          })),
+        },
+      ]}
       label="Footer"
       linkComponent={Link}
     />

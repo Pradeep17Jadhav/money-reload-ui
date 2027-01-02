@@ -2,6 +2,17 @@
 
 What changed on the MoneyReload website, newest first. Each push to `main` goes live, so entries are grouped by date.
 
+## 2027-01-02
+
+- The large footer (home, calculators, blog and about pages) ends with "More from Pradeep", links to three other projects, and a
+  "Built with UIReload" line. The one-line footer of the other pages is unchanged.
+- Recurring expenses are no longer made on `/expenses`. Set recurring items up on Recurring items; it lists all of them.
+- Marking a recurring item paid on Tasks asks for the payment details (amount, date, how it was paid, account, category) and records
+  the payment as an expense. Undo removes both. An item that takes no payment is marked done straight away.
+- Recurring items show their payment history: the date paid, the cycle it settles, the amount, how it was paid and from which bank
+  or card.
+- Recurring items can be set to "Nothing to pay" when they have no amount to record.
+
 ## 2027-01-01
 
 - Search: every calculator and public page has its own title (with the site name, at most 60 characters), its own description,

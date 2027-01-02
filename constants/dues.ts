@@ -108,7 +108,6 @@ export const DUE_SOURCE_INFO: Record<
   recurring: { label: "Recurring", icon: EventRepeatOutlinedIcon, color: "purple" },
   recurring_statement: { label: "Bill date", icon: ReceiptLongOutlinedIcon, color: "purple" },
   loan_emi: { label: "Loan EMI", icon: BankOutlinedIcon, color: "orange" },
-  expense: { label: "Recurring expense", icon: ReceiptOutlinedIcon, color: "teal" },
   investment: { label: "Investment", icon: PiggyBankOutlinedIcon, color: "indigo" },
   fund_sip: { label: "SIP", icon: TrendingUpIcon, color: "green" },
   reminder: { label: "Reminder", icon: AlarmOutlinedIcon, color: "gray" },

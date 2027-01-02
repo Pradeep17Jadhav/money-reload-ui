@@ -93,6 +93,7 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
   const { authorisedRequest } = useAuth();
   const initialDate = item?.nextDueDate ?? todayAsDateOnly();
   const [title, setTitle] = useState(item?.title ?? "");
+  const [requiresPayment, setRequiresPayment] = useState(item?.requiresPayment ?? true);
   const [amountMode, setAmountMode] = useState<AmountMode>(item?.amountMode ?? AmountMode.FIXED);
   const [amount, setAmount] = useState(item?.fixedAmount ? String(item.fixedAmount / 100) : "");
   const [frequency, setFrequency] = useState<string>(item?.frequency ?? "monthly");
@@ -182,7 +183,7 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
   const save = async () => {
     const next: Record<string, string> = {};
     if (!title.trim()) next.title = "Enter a name.";
-    if (isFixed && money.error) next.amount = money.error;
+    if (requiresPayment && isFixed && money.error) next.amount = money.error;
     if (!isDateOnly(date)) next.date = "Choose a date.";
     setErrors(next);
     setBanner(null);
@@ -195,8 +196,9 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
       // An item starts over from a new date, so that no date of the old schedule turns up as unpaid.
       ...(item === undefined || isRescheduled ? { anchorDate: date, frequencyDay: dueDay } : {}),
       billDay: canHaveBillDate && hasBillDate ? Number(billDay) : null,
-      amountMode,
-      fixedAmount: isFixed ? (money.paise ?? null) : null,
+      requiresPayment,
+      amountMode: requiresPayment ? amountMode : AmountMode.VARIABLE,
+      fixedAmount: requiresPayment && isFixed ? (money.paise ?? null) : null,
       counterpartyKind: payeeId ? (payeeKind as CounterpartyKind) : null,
       counterpartyId: payeeId || null,
       tagId: category.tagId,
@@ -280,29 +282,43 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
             />
             <SegmentedTabs
               fullWidth
-              ariaLabel="Amount"
+              ariaLabel="Payment"
               options={[
-                { value: AmountMode.FIXED, label: "Same amount" },
-                { value: AmountMode.VARIABLE, label: "Changes each time" },
+                { value: "paid", label: "It is paid" },
+                { value: "nothing", label: "Nothing to pay" },
               ]}
-              value={amountMode}
-              onChange={(value) => setAmountMode(value as AmountMode)}
+              value={requiresPayment ? "paid" : "nothing"}
+              onChange={(value) => setRequiresPayment(value === "paid")}
             />
-            {isFixed && (
-              <TextField
+            {requiresPayment && (
+              <>
+              <SegmentedTabs
                 fullWidth
-                type="number"
-                label="Amount"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-                error={!!errors.amount}
-                helperText={errors.amount}
-                disabled={isSaving}
-                startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
-                step="0.01"
-                min={0}
-                data-testid="recurring-amount"
+                ariaLabel="Amount"
+                options={[
+                  { value: AmountMode.FIXED, label: "Same amount" },
+                  { value: AmountMode.VARIABLE, label: "Changes each time" },
+                ]}
+                value={amountMode}
+                onChange={(value) => setAmountMode(value as AmountMode)}
               />
+              {isFixed && (
+                <TextField
+                  fullWidth
+                  type="number"
+                  label="Amount"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                  error={!!errors.amount}
+                  helperText={errors.amount}
+                  disabled={isSaving}
+                  startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
+                  step="0.01"
+                  min={0}
+                  data-testid="recurring-amount"
+                />
+              )}
+              </>
             )}
           </div>
           <div className={dialogStyles.stack}>

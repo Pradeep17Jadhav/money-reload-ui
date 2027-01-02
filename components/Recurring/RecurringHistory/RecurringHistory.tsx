@@ -5,6 +5,7 @@ import { Chip } from "uireload";
 import { ActionButton } from "@/components/Elements";
 import { ErrorBanner, LoadingState } from "@/components/Workspace";
 import { formatDateOnly } from "@/helpers/dates";
+import { paymentLabel } from "@/helpers/paymentAccounts";
 import { formatPaise } from "@/helpers/money";
 import { useCachedRequest } from "@/hooks/Finance/useCachedRequest";
 import { getRecurringHistory } from "@/services/finance/recurring";
@@ -15,7 +16,10 @@ import styles from "./RecurringHistory.module.css";
 /** How many are shown before "Show all". */
 const SHORT_LIST = 5;
 
-/** The dates of one item that were paid or skipped, the latest first. They are changed on Tasks. */
+/**
+ * The cycles of one item that were paid or skipped, the latest first. A paid cycle shows how it was
+ * paid: the source, and the account or card. Paying is done on Tasks.
+ */
 const RecurringHistory = ({ itemId }: { itemId: string }) => {
   const load = useCallback(
     (request: AuthedRequest) => getRecurringHistory(request, itemId),
@@ -38,10 +42,17 @@ const RecurringHistory = ({ itemId }: { itemId: string }) => {
       ) : (
         <ul className={styles.list}>
           {(isWhole ? entries : entries.slice(0, SHORT_LIST)).map((entry) => (
-            <li key={entry.dueDate} className={styles.entry}>
+            <li key={entry.dueDate} className={styles.entry} data-testid="recurring-history-entry">
               <span className={styles.copy}>
-                <b>{formatDateOnly(entry.dueDate)}</b>
-                {entry.paidOn && <span>Paid on {formatDateOnly(entry.paidOn)}</span>}
+                <b>{formatDateOnly(entry.paidOn ?? entry.dueDate)}</b>
+                <span>
+                  {entry.status === "done"
+                    ? `For ${formatDateOnly(entry.dueDate)}${entry.paymentSource ? ` · ${paymentLabel(entry.paymentSource, entry.upiApp)}` : ""}`
+                    : `For ${formatDateOnly(entry.dueDate)}`}
+                </span>
+                {(entry.bankName ?? entry.cardTitle) && (
+                  <span>{entry.bankName ?? entry.cardTitle}</span>
+                )}
               </span>
               {entry.amount !== null && (
                 <span className={styles.amount}>{formatPaise(entry.amount)}</span>

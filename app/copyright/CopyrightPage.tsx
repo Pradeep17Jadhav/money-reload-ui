@@ -1,5 +1,6 @@
 import { ContactLink, LegalPage, LegalSection } from "@/components/Legal/LegalPage";
 import { PATHS } from "@/constants/path";
+import { PROJECTS } from "@/constants/projects";
 
 const CopyrightPage = async () => (
   <LegalPage
@@ -27,8 +28,8 @@ const CopyrightPage = async () => (
 
     <LegalSection title="Open-source software">
       <p>
-        MoneyReload is built with open-source software, including Next.js, React,
-        UIReload and jsPDF, and uses the Inter, Manrope and Roboto fonts and
+        MoneyReload is built with open-source software, including Next.js, React,{" "}
+        {PROJECTS.uireload.name} and jsPDF, and uses the Inter, Manrope and Roboto fonts and
         logos from Simple Icons. Each belongs to its authors and is used under its
         own licence.
       </p>

@@ -127,8 +127,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 - Cross-route scenarios are tested as chains without mocking the logic: saved calculation payload →
   draft restore → loan projection → linked expense amount
   (`components/Loans/helpers/savedCalculationChain.test.ts`). The authenticated write seams have
-  dedicated hook tests (`components/Expenses/useAutoLoanInstallments.test.tsx`,
-  `useRecurringExpenses.test.tsx`) and the overview's monthly figures are asserted in
+  dedicated hook tests (`components/Expenses/useAutoLoanInstallments.test.tsx`)
+  and `components/Recurring/RecurringPaymentDialog/RecurringPaymentDialog.test.tsx`) and the overview's monthly figures are asserted in
   `components/Overview/useMoneyHistory.test.tsx`. `contexts/authContext.test.tsx` is the only
   direct test of the real auth state machine (cross-tab sync, expiry replay, single-flight).
 - Never silence a failing suite by weakening its assertion. Fix the mock/provider setup, or establish
@@ -303,8 +303,9 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
 
 ## Financial data rules
 
-- `/tasks` is where a bill, reminder or recurring item is marked paid, done or skipped. `/recurringItems` only lists the items,
-  sets them up and shows their history. The API, `components/Dues` and the types still say "dues" for the entries of Tasks.
+- `/tasks` is where a bill, reminder or recurring item is marked paid, done or skipped. `/recurringItems` lists the items,
+  sets them up and shows their payment history. Paying a recurring item that requires payment opens `RecurringPaymentDialog`, which
+  creates its `/expenses` record; recurring items never create expenses on `/expenses` themselves. The API, `components/Dues` and the types still say "dues" for the entries of Tasks.
 - `services/finance/records.ts` is the generic CRUD layer for loans/incomes/expenses/goals/
   investments/cards (plus nested card bills). Hooks in `hooks/Finance/` drive
   `components/Records/RecordsPage/RecordsPage.tsx`; per-resource config lives in
@@ -345,6 +346,8 @@ Known baseline issues (do **not** silently "fix" unrelated problems):
   `http://localhost:3600`. The backend CORS allow-list must include this origin.
 - The site address is `constants/site.json`, read by `constants/site.ts` and `next-sitemap.config.js`. There is
   no `PROD_URL` variable. Never write the domain anywhere else.
+- The owner's other projects (name, link, description, and whether the full footer lists them) are in
+  `constants/projects.ts`. Never write a project's name or link anywhere else.
 - `NEXT_PUBLIC_REGISTRATION_OPEN` — shows the sign-up form only when exactly `true`; unset in production.
 - `NODE_ENV` — framework and the dev-only `/addBlog` guard.
 

@@ -9,7 +9,6 @@ import {
   LoanStatus,
   LoanType,
   PaymentMode,
-  RecurrenceFrequency,
 } from "@/types/FinanceTypes";
 import type { Expense, Loan } from "@/types/FinanceTypes";
 
@@ -85,8 +84,6 @@ const expense = (overrides: Partial<Expense> = {}): Expense => ({
   reason: null,
   reference: null,
   isEssential: true,
-  isRecurring: true,
-  recurrenceFrequency: RecurrenceFrequency.MONTHLY,
   notes: null,
   createdAt: "2026-11-05T00:00:00.000Z",
   updatedAt: "2026-11-05T00:00:00.000Z",
@@ -198,8 +195,6 @@ describe("seeding the month's loan instalments", () => {
         paymentMode: PaymentMode.OTHER,
         destination: Destination.BANK_ACCOUNT,
         isEssential: true,
-        isRecurring: true,
-        recurrenceFrequency: RecurrenceFrequency.MONTHLY,
         notes: "Auto-generated loan instalment for 2026-11.",
       },
       {
@@ -209,8 +204,6 @@ describe("seeding the month's loan instalments", () => {
         paymentMode: PaymentMode.OTHER,
         destination: Destination.BANK_ACCOUNT,
         isEssential: true,
-        isRecurring: true,
-        recurrenceFrequency: RecurrenceFrequency.MONTHLY,
         notes: "Auto-generated loan instalment for 2026-11.",
       },
     ]);
@@ -222,11 +215,9 @@ describe("seeding the month's loan instalments", () => {
           "date",
           "destination",
           "isEssential",
-          "isRecurring",
           "loanId",
           "notes",
           "paymentMode",
-          "recurrenceFrequency",
           "title",
         ].sort()
       );

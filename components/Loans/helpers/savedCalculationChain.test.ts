@@ -90,8 +90,6 @@ const expense = (date: string): Expense => ({
   reason: null,
   reference: null,
   isEssential: true,
-  isRecurring: true,
-  recurrenceFrequency: null,
   notes: null,
 });
 

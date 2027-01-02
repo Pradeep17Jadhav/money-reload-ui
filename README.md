@@ -70,7 +70,7 @@ The site address is not an environment variable: it is `constants/site.json`. Ba
 - **Private routes**, which require a session and redirect to `/login` without one:
   `/profile`, `/loans`, `/income`, `/salary`, `/expenses`, `/budgets`, `/net-worth`, `/goals`, `/cards`, `/investments`, `/portfolio`,
   `/stocks`, `/mutual-funds`, `/provident-fund`, `/gold`, `/subscriptions`, plus
-  `/dues`, `/recurringItems`,
+  `/tasks`, `/recurringItems`,
   `/merchants`, `/contacts`, `/bankAccounts`, `/transactions`, `/fd`, `/rd`, `/creditCards`, `/debitCards`
 
 A passkey (fingerprint, face or screen lock) signs in by itself. A password needs a code from an authenticator app with it, or one of
@@ -136,6 +136,9 @@ Loan instalments are no longer added by hand. Selecting a month on `/expenses` t
 expenses seeds one linked expense per active loan with an instalment due that month — mode `NACH`,
 marked essential — through the same `POST /expenses` any other expense uses. They are ordinary
 stored records and can be edited or deleted like any other row.
+
+Recurring items are not made on `/expenses`. They are set up on `/recurringItems`, which lists them with their payment history. Paying one
+on `/tasks` asks for the payment details and records both the payment and its expense; undoing it removes both.
 
 ## Legal pages
 

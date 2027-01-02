@@ -61,7 +61,6 @@ const SOURCE_PAGES: Partial<Record<DueSource, { href: string; label: string }>> 
   card_statement: { href: PATHS.CREDIT_CARDS, label: "Open credit cards" },
   card_due: { href: PATHS.CREDIT_CARDS, label: "Open credit cards" },
   loan_emi: { href: PATHS.LOANS, label: "Open loans" },
-  expense: { href: PATHS.EXPENSES, label: "Open expenses" },
   investment: { href: PATHS.INVESTMENTS, label: "Open investments" },
 };
 
@@ -109,10 +108,8 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
   const isSettled = entry.status === "done" || entry.status === "skipped";
   const isOpen = canComplete(entry);
   const isPayable = canCompleteNow(entry, today);
-  const takesPayment =
-    isOpen &&
-    entry.kind === "bill" &&
-    (entry.source === "recurring" || entry.source === "investment" || isReminder);
+  // A recurring item is paid in its own dialog, which records the expense it makes.
+  const takesPayment = isOpen && entry.kind === "bill" && (entry.source === "investment" || isReminder);
   const canSkip = isOpen && !(isCard && entry.recordId !== null);
   /** Paying, ticking off or taking that back, which goes in the footer. */
   const hasMainAction = isPayable || canReopen(entry);
@@ -124,9 +121,7 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
       return;
     }
 
-    // Only a recurring item keeps a payment, which has to have an amount.
-    const isRequired = entry.source === "recurring";
-    const money = amount.trim() || isRequired ? validateMoneyInput(amount) : {};
+    const money = amount.trim() ? validateMoneyInput(amount) : {};
     const next = {
       ...(money.error ? { amount: money.error } : {}),
       ...(isDateOnly(paidOn) ? {} : { paidOn: "Choose the date it was paid." }),
@@ -206,7 +201,7 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
               <TextField
                 fullWidth
                 type="number"
-                label={entry.source === "recurring" ? "Amount paid" : "Amount paid (optional)"}
+                label="Amount paid (optional)"
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
                 error={!!errors.amount}

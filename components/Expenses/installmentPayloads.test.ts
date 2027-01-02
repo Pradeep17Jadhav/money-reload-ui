@@ -7,7 +7,6 @@ import {
   LoanStatus,
   LoanType,
   PaymentMode,
-  RecurrenceFrequency,
 } from "@/types/FinanceTypes";
 import type { Loan } from "@/types/FinanceTypes";
 
@@ -72,8 +71,6 @@ describe("installmentPayloadsForMonth", () => {
           bankId: "bank-1",
           destination: Destination.BANK_ACCOUNT,
           isEssential: true,
-          isRecurring: true,
-          recurrenceFrequency: RecurrenceFrequency.MONTHLY,
           notes: "Auto-generated loan instalment for 2026-03.",
         },
       },
@@ -87,11 +84,9 @@ describe("installmentPayloadsForMonth", () => {
         "date",
         "destination",
         "isEssential",
-        "isRecurring",
         "loanId",
         "notes",
         "paymentMode",
-        "recurrenceFrequency",
         "title",
       ].sort()
     );

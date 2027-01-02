@@ -15,7 +15,6 @@ import {
   labelForEnumValue,
   PAYMENT_FORM_OPTIONS,
   PAYMENT_MODE_OPTIONS,
-  RECURRENCE_OPTIONS,
   UPI_APP_OPTIONS,
   sortOptions,
 } from "@/constants/records";
@@ -110,15 +109,6 @@ export const buildExpenseFields = (
       (values.paymentMode === "card" && cardOf(values)?.cardType === "debit"),
   },
   { kind: "switch", name: "isEssential", label: "Essential", rowGroup: "flags" },
-  { kind: "switch", name: "isRecurring", label: "Recurring", rowGroup: "flags" },
-  {
-    kind: "select",
-    name: "recurrenceFrequency",
-    label: "recurrence frequency",
-    required: true,
-    options: RECURRENCE_OPTIONS,
-    visibleWhen: { name: "isRecurring", equals: true },
-  },
   { kind: "text", name: "notes", isExtra: true, label: "notes", maxLength: 2000, multiline: true },
   ];
 };
@@ -148,15 +138,7 @@ export const expenseColumns = (
 
       return (
         <SourcedTitle source={sourceOf(expense)}>
-          <CellStack
-            primary={expense.title}
-            secondary={
-              lender ??
-              (expense.isRecurring && expense.recurrenceFrequency
-                ? expense.recurrenceFrequency
-                : undefined)
-            }
-          />
+          <CellStack primary={expense.title} secondary={lender} />
         </SourcedTitle>
       );
     },
@@ -276,9 +258,7 @@ export const expensePhoneRecord =
         : isNotRequired
           ? "Not required"
           : paymentLabel(expense.paymentMode, expense.upiApp),
-      what: [categoryLabel, expense.isRecurring && expense.recurrenceFrequency]
-        .filter(Boolean)
-        .join(" · "),
+      what: categoryLabel,
       date,
       tone: isUnpaid && date < todayAsDateOnly() ? "late" : isNotRequired ? "faded" : undefined,
     };

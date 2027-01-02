@@ -396,7 +396,6 @@ export const DueSource = {
   RECURRING: "recurring",
   RECURRING_STATEMENT: "recurring_statement",
   LOAN_EMI: "loan_emi",
-  EXPENSE: "expense",
   INVESTMENT: "investment",
   FUND_SIP: "fund_sip",
   REMINDER: "reminder"
@@ -825,7 +824,6 @@ export const DUE_SOURCES = [
   "recurring",
   "recurring_statement",
   "loan_emi",
-  "expense",
   "investment",
   "fund_sip",
   "reminder"

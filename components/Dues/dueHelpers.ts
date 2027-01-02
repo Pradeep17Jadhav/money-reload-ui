@@ -191,7 +191,6 @@ export const typeTitle = (entry: DueEntry): (typeof TYPE_TITLES)[number] => {
       return "Card bills";
     case "recurring":
     case "recurring_statement":
-    case "expense":
       return "Recurring";
     case "reminder":
       if (entry.kind === "event") return "Events";
@@ -325,5 +324,4 @@ export const doneLabel = (entry: DueEntry): string => {
 };
 
 /** A card payment has a choice to make, and a changing amount has to be entered first. */
-export const needsDetails = (entry: DueEntry): boolean =>
-  entry.source === "card_due" || (entry.source === "recurring" && entry.amount === null);
+export const needsDetails = (entry: DueEntry): boolean => entry.source === "card_due";

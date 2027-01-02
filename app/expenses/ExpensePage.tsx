@@ -5,15 +5,12 @@ import { todayAsDateOnly } from "@/helpers/dates";
 import { expensePreview } from "@/components/Records/recordPreviews";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
 import LoanExpenseDialog from "@/components/Expenses/LoanExpenseDialog/LoanExpenseDialog";
-import DueSettingsSection, { DueSettingsNotice } from "@/components/Dues/DueSettingsSection";
-import { useDueSettings } from "@/hooks/Finance/useDueSettings";
 import { useRecordCollection } from "@/hooks/Finance/useRecordCollection";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
 import { useExpenseTotals } from "@/components/Expenses/useExpenseTotals";
 import { useAutoLoanInstallments } from "@/components/Expenses/useAutoLoanInstallments";
-import { useRecurringExpenses } from "@/components/Expenses/useRecurringExpenses";
 import {
   createExpense,
   deleteExpense,
@@ -23,7 +20,6 @@ import {
   updateExpense,
 } from "@/services/finance/records";
 import type { Bank, Card, Expense } from "@/types/FinanceTypes";
-import type { FormValues } from "@/types/RecordFormTypes";
 import type { ExpenseSource } from "@/components/Expenses/ExpenseSource/ExpenseSource";
 import {
   buildExpenseFields,
@@ -78,17 +74,6 @@ const ExpensePage = () => {
     cacheKey: "expenses",
   });
 
-  const dues = useDueSettings("expense");
-  // Only a recurring expense has a next date, and so a place on Tasks.
-  const linkedDues = useMemo(
-    () => ({
-      ...dues,
-      save: async (id: string, values: FormValues) => {
-        if (values.isRecurring === true) await dues.save(id);
-      },
-    }),
-    [dues],
-  );
   // A UPI payment made on a credit card is picked from the same list as the bank accounts, and
   // saved as that card. The form has no field for it, so it is moved here.
   const upiCardIds = useMemo(
@@ -102,7 +87,6 @@ const ExpensePage = () => {
   };
 
   const screen = useRecordsScreen<Expense>({
-    linked: linkedDues,
     fields,
     // Local calendar date, not `toISOString`, which shifts the day west of UTC.
     createDefaults: { date: todayAsDateOnly() },
@@ -209,18 +193,10 @@ const ExpensePage = () => {
     onSeeded: collection.refetch,
   });
 
-  const recurringSeed = useRecurringExpenses({
-    month: selectedMonthKey,
-    isListLoading: collection.isLoading,
-    listError: collection.error,
-    onSeeded: collection.refetch,
-  });
-
   const { isSeeding, loansWithoutEmiDate } = loanSeed;
-  const isAddingEntries = isSeeding || recurringSeed.isSeeding;
 
   const seedingHint =
-    !isAddingEntries &&
+    !isSeeding &&
     collection.items.length === 0 &&
     loansWithoutEmiDate > 0
       ? `${loansWithoutEmiDate} active loan${loansWithoutEmiDate === 1 ? "" : "s"} ${loansWithoutEmiDate === 1 ? "has" : "have"} no EMI date set. Open the Loans page and edit ${loansWithoutEmiDate === 1 ? "it" : "them"} to set one, then their instalments will be added here automatically.`
@@ -245,18 +221,12 @@ const ExpensePage = () => {
         summaryTiles={expenseSummaryTiles(totals)}
         summaryError={totals.error}
         isSummaryLoading={totals.isLoading}
-        isSeeding={isAddingEntries}
+        isSeeding={isSeeding}
         seedingHint={seedingHint}
         collection={collection}
         screen={screen}
         onRowEdit={onRowEdit}
         formPreview={expensePreview}
-        hasFormExtraError={Object.keys(dues.errors).length > 0}
-        formExtra={
-          screen.values.isRecurring === true ? (
-            <DueSettingsSection form={dues} disabled={screen.isSubmitting} />
-          ) : null
-        }
         monthYearFilter={{
           month: selectedMonth,
           year: selectedYear,
@@ -264,8 +234,6 @@ const ExpensePage = () => {
           onYearChange: setSelectedYear,
         }}
       />
-
-      <DueSettingsNotice form={dues} />
 
       {loanDialog.expense && (
         <LoanExpenseDialog

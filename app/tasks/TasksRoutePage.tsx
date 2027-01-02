@@ -12,6 +12,7 @@ import DueDetailsDialog from "@/components/Dues/DueDetailsDialog";
 import type { DueAction } from "@/components/Dues/DueDetailsDialog";
 import DueRow from "@/components/Dues/DueRow";
 import ReminderDialog from "@/components/Dues/ReminderDialog";
+import RecurringPaymentDialog from "@/components/Recurring/RecurringPaymentDialog/RecurringPaymentDialog";
 import {
   buildOverview,
   duesWindow,
@@ -47,15 +48,17 @@ import {
   skipDue,
 } from "@/services/finance/dues";
 import type { Undo } from "@/services/finance/dues";
+import { getRecurringItem, removeRecurringPayment } from "@/services/finance/recurring";
 import type { AuthedRequest } from "@/services/finance/records";
 import type { DueAlert, DueEntry, Reminder } from "@/types/DueTypes";
-import type { Card, CardBill } from "@/types/FinanceTypes";
+import type { Card, CardBill, RecurringItem, RecurringPayment } from "@/types/FinanceTypes";
 
 import styles from "./Tasks.module.css";
 
 type Editing = { reminder: Reminder | null; alerts: DueAlert[] | null; date: string };
 type Paying = { card: Card; bill: CardBill | null; month: string; paid: boolean };
 type Notice = { message: string; undo: Undo | null };
+type PayingRecurring = { entry: DueEntry; item: RecurringItem };
 
 const EMPTY_COPY: Record<DueTab, { title: string; message: string }> = {
   upcoming: { title: "Nothing coming up", message: "What is due next will be listed here." },
@@ -77,6 +80,7 @@ const TasksPage = () => {
   const [opened, setOpened] = useState<DueEntry | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [paying, setPaying] = useState<Paying | null>(null);
+  const [payingRecurring, setPayingRecurring] = useState<PayingRecurring | null>(null);
   const [deleting, setDeleting] = useState<DueEntry | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -139,10 +143,47 @@ const TasksPage = () => {
     if (worked) setOpened(null);
   };
 
+  /**
+   * A recurring item that requires payment is paid in its own dialog, which records the expense it makes.
+   * One that does not is marked done straight away.
+   */
+  const payRecurring = async (entry: DueEntry) => {
+    setIsBusy(true);
+    setActionError(null);
+    let item: RecurringItem;
+    try {
+      item = await getRecurringItem(authorisedRequest, entry.sourceId);
+    } catch (thrown) {
+      setActionError(getAuthErrorCopy(thrown).banner);
+      return;
+    } finally {
+      setIsBusy(false);
+    }
+
+    if (!item.requiresPayment) {
+      await complete(entry);
+      return;
+    }
+    setOpened(null);
+    setPayingRecurring({ entry, item });
+  };
+
+  const recurringPaid = (payment: RecurringPayment) => {
+    const current = payingRecurring;
+    setPayingRecurring(null);
+    if (current === null) return;
+    setNotice({
+      message: `${current.item.title} marked as paid. It is recorded in Expenses.`,
+      undo: () => removeRecurringPayment(authorisedRequest, current.item.id, payment.id),
+    });
+    refetch();
+  };
+
   /** The tick of a row. It asks first only when there is something to choose or to enter. */
   const quickComplete = (entry: DueEntry) => {
     if (entry.source === "card_statement") void openBill(entry, false);
     else if (entry.source === "card_due" && entry.recordId !== null) void openBill(entry, true);
+    else if (entry.source === "recurring") void payRecurring(entry);
     else if (needsDetails(entry)) openEntry(entry);
     else void complete(entry);
   };
@@ -153,7 +194,8 @@ const TasksPage = () => {
 
     switch (action.type) {
       case "complete":
-        await complete(entry, { amount: action.amount, paidOn: action.paidOn });
+        if (entry.source === "recurring") await payRecurring(entry);
+        else await complete(entry, { amount: action.amount, paidOn: action.paidOn });
         break;
       case "skip":
         if (await run(() => skipDue(authorisedRequest, entry), `${entry.title} skipped.`)) {
@@ -444,6 +486,16 @@ const TasksPage = () => {
           refetch();
         }}
       />
+      {payingRecurring !== null && (
+        <RecurringPaymentDialog
+          key={`${payingRecurring.item.id}:${payingRecurring.entry.date}`}
+          item={payingRecurring.item}
+          dueDate={payingRecurring.entry.date}
+          expectedAmount={payingRecurring.item.fixedAmount}
+          onClose={() => setPayingRecurring(null)}
+          onPaid={recurringPaid}
+        />
+      )}
       <ConfirmDialog
         open={deleting !== null}
         title={`Delete ${deleting?.title ?? "this"}?`}

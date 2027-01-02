@@ -22,8 +22,6 @@ const expense = (overrides: Partial<Expense> = {}): Expense => ({
   reason: null,
   reference: null,
   isEssential: true,
-  isRecurring: true,
-  recurrenceFrequency: "monthly",
   notes: null,
   createdAt: "2026-06-01T00:00:00.000Z",
   updatedAt: "2026-06-01T00:00:00.000Z",

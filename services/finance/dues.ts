@@ -126,44 +126,6 @@ const setInstalment = async (
   return addExpense(request, { ...instalment.payload, installmentStatus });
 };
 
-/** Records the next payment of a recurring expense, as a copy of the last one. */
-const repeatExpense = async (
-  request: AuthedRequest,
-  entry: DueEntry,
-  today: string,
-): Promise<Undo> => {
-  const date = entry.date <= today ? entry.date : today;
-
-  // It is already entered for a day to come, so paying it now moves it to today.
-  if (entry.recordId !== null) {
-    const recordId = entry.recordId;
-    await updateExpense(request, recordId, { date });
-
-    return () => updateExpense(request, recordId, { date: entry.date });
-  }
-
-  const { expense: last } = await request<{ expense: Expense }>(`/expenses/${entry.sourceId}`);
-
-  return addExpense(request, {
-    title: last.title,
-    amount: last.amount,
-    date,
-    category: last.category,
-    paymentMode: last.paymentMode,
-    destination: last.destination,
-    isEssential: last.isEssential,
-    isRecurring: true,
-    recurrenceFrequency: last.recurrenceFrequency,
-    ...(last.bankId ? { bankId: last.bankId } : {}),
-    ...(last.cardId ? { cardId: last.cardId } : {}),
-    ...(last.upiApp ? { upiApp: last.upiApp } : {}),
-    ...(last.merchant ? { merchant: last.merchant } : {}),
-    ...(last.reason ? { reason: last.reason } : {}),
-    ...(last.reference ? { reference: last.reference } : {}),
-    ...(last.notes ? { notes: last.notes } : {}),
-  });
-};
-
 /** Records a SIP instalment as a purchase of the fund, at the NAV of its day. */
 const buySipUnits = async (request: AuthedRequest, entry: DueEntry): Promise<Undo> => {
   if (entry.amount === null) throw new Error("This SIP has no amount.");
@@ -196,7 +158,7 @@ const buySipUnits = async (request: AuthedRequest, entry: DueEntry): Promise<Und
 
 /**
  * Marks an entry paid or done, in the record that owns that fact: a payment of the recurring
- * item, the instalment of the loan, units of a fund, a new expense, or a mark where there is no such record.
+ * item, the instalment of the loan, units of a fund, or a mark where there is no such record.
  * A card with a recorded bill is paid in the bill dialog instead.
  */
 export const completeDue = async (
@@ -206,22 +168,19 @@ export const completeDue = async (
 ): Promise<Undo> => {
   switch (entry.source) {
     case "recurring": {
-      const paid = amount ?? entry.amount;
-      if (paid === null) throw new Error("Enter the amount you paid.");
+      // An item that requires payment is paid through its payment dialog; this marks one that does not.
       const payment = await createRecurringPayment(request, entry.sourceId, {
         dueDate: entry.date,
-        amount: paid,
         paymentDate: paidOn,
       });
 
       return () => removeRecurringPayment(request, entry.sourceId, payment.id);
     }
+
     case "loan_emi":
       return setInstalment(request, entry, "completed");
     case "fund_sip":
       return buySipUnits(request, entry);
-    case "expense":
-      return repeatExpense(request, entry, today);
     default:
       return markEntry(request, entry, "done", {
         amount: entry.kind === "bill" ? (amount ?? entry.amount) : null,
