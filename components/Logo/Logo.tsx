@@ -14,7 +14,7 @@ const Logo = ({ className, onClick }: Props) => {
   return (
     <Image
       className={classnames(styles.logo, className)}
-      src="/images/logo_icon.webp"
+      src="/icons/icon.svg"
       alt="MoneyReload logo"
       width={36}
       height={36}

@@ -4,6 +4,8 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2027-01-02
 
+- New MoneyReload icon: a two-tone green M cut out of a rounded tile. It replaces the round MR logo in the header, the sidebar, the
+  sign-in pages, the footer, the browser tab and the installed app.
 - The large footer (home, calculators, blog and about pages) ends with "More from Pradeep", links to three other projects, and a
   "Built with UIReload" line. The one-line footer of the other pages is unchanged.
 - Recurring expenses are no longer made on `/expenses`. Set recurring items up on Recurring items; it lists all of them.

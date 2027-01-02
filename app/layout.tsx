@@ -30,7 +30,10 @@ export const metadata: Metadata = {
     "Free financial tools like SIP calculator, mortgage calculator, personal loan calculator, FD and RD calculators, and income tax estimator for users in the all over the world including US, UK, and EU.",
   authors: [{ name: "Pradeep Jadhav" }],
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+    ],
     apple: "/icons/apple-touch-icon.png",
   },
   // How it opens from the home screen of an iPhone: on its own, without Safari's bars.
@@ -93,9 +96,6 @@ export default function RootLayout({
 
         {/* Web Manifest */}
         <link rel="manifest" href="/manifest.json" />
-
-        <link rel="icon" href="/favicon-v2.ico" />
-        <link rel="shortcut icon" href="/favicon-v2.ico" />
 
         {/* JSON-LD Schema */}
         <Script
