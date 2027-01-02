@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import type { ComponentProps } from "react";
 import { Checkbox, DateField, SelectField, TextField } from "@/components/Elements";
+import TagField from "@/components/Common/TagField/TagField";
 import classnames from "classnames";
 import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import type { FieldConfig, FormValues } from "@/types/RecordFormTypes";
@@ -105,6 +106,21 @@ const Field = ({ field, value, error, hint, disabled = false, onChange, onBlur }
     );
   }
 
+  if (field.kind === "tag") {
+    return (
+      <TagField
+        value={stringValue}
+        onChange={handleValue}
+        onBlur={handleBlur}
+        label={field.required ? "Choose a tag *" : "Choose a tag"}
+        disabled={disabled}
+        clearable={field.clearable}
+        error={error}
+        testId={`field-${field.name}`}
+      />
+    );
+  }
+
   const shared = {
     id: `field-${field.name}`,
     "data-testid": `field-${field.name}`,
@@ -175,7 +191,7 @@ const MAX_SHORT_LABEL = 16;
 /** A date, a figure or a short choice, which has room beside another one on a phone. */
 const isShort = (field: FieldConfig): boolean =>
   // What a list of the user's own records is called can be long.
-  !["text", "switch"].includes(field.kind) &&
+  !["text", "switch", "tag"].includes(field.kind) &&
   !field.name.endsWith("Id") &&
   field.label.length <= MAX_SHORT_LABEL;
 

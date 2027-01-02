@@ -32,7 +32,7 @@ import { CARD_PAYMENT_MODES } from "@/components/Expenses/ExpenseConfig";
 import { asUpiChoice, isBankMode } from "@/helpers/paymentAccounts";
 import { useCachedList } from "@/hooks/Finance/useCachedList";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
-import { ExpenseCategory, InstallmentStatus } from "@/types/FinanceTypes";
+import { InstallmentStatus } from "@/types/FinanceTypes";
 import type { Bank, Expense, Loan, PaymentMode } from "@/types/FinanceTypes";
 
 import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
@@ -138,7 +138,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
           return;
         }
 
-        setLoans(loanList.items);
+        setLoans(loanList.items.filter((loan) => !loan.isFlexible));
         setAlreadyRecorded(
           new Set(
             monthExpenses.items
@@ -354,7 +354,7 @@ const LoanExpenseDialog = ({ open, onClose, onSaved, expense }: Props) => {
               testId="expense-derived"
               icon={<BankIcon size="1.5rem" aria-hidden="true" />}
               title={selectedLoan?.title}
-              subtitle={labelForEnumValue(ExpenseCategory.INSTALLMENT)}
+              subtitle="Loan instalment"
               amount={formatPaise(derived.amount)}
               facts={[{ label: "Month", value: derived.month }]}
             />

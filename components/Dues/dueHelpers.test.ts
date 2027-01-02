@@ -34,7 +34,8 @@ const entry = (overrides: Partial<DueEntry> = {}): DueEntry => ({
   notes: null,
   loanCalculationId: null,
   alerts: null,
-  ownCategory: null,
+  tagId: null,
+  subtagId: null,
   ...overrides,
 });
 
@@ -138,7 +139,7 @@ it("names the instalments of an RD and a SIP, and pays a fund SIP from its day o
   expect(dueLook({ ...rd, category: "sip" }).label).toBe("SIP");
   expect(dueLook({ ...rd, kind: "event" }).label).toBe("Investment matures");
   expect(dueLook(fund).label).toBe("SIP");
-  expect(dueLook({ ...fund, ownCategory: "tax", color: "red" })).toMatchObject({
+  expect(dueLook({ ...fund, tagId: "tax", color: "red" })).toMatchObject({
     label: "SIP · Tax",
     color: "#ef4444",
   });

@@ -7,7 +7,7 @@ import {
   validateForm,
   valuesFromRecord,
 } from "@/helpers/recordForm";
-import { ExpenseCategory, PaymentMode, RecurrenceFrequency } from "@/types/FinanceTypes";
+import { PaymentMode, RecurrenceFrequency } from "@/types/FinanceTypes";
 import type { CrossFieldRule, FieldConfig } from "@/types/RecordFormTypes";
 
 const PAYMENT_MODES = [{ value: "upi", label: "Upi" }];
@@ -243,7 +243,6 @@ describe("record form", () => {
 
   it("uses only enum values the contract defines", () => {
     // Guards against a typo in a field config reaching the wire.
-    expect(Object.values(ExpenseCategory)).toContain("loan_repayment");
     expect(Object.values(PaymentMode)).toContain("net_banking");
     expect(Object.values(RecurrenceFrequency)).toContain("quarterly");
   });

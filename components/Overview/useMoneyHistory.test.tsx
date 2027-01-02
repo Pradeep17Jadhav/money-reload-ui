@@ -8,17 +8,17 @@ jest.mock("@/contexts/authContext", () => ({ useAuth: jest.fn() }));
 
 /*
  * What `/overview/money-history` returns for the same data as before: non-linked spending summed
- * by month and category (bills and "not required" left out, card spending that only a bill
+ * by month and tag (bills and "not required" left out, card spending that only a bill
  * shows under its own key), income per month, and the loan-linked row unresolved.
  */
 const SERVER_HISTORY = {
   months: [
-    { month: "2026-11", income: 0, expense: 300_00, byCategory: { travel: 300_00 } },
+    { month: "2026-11", income: 0, expense: 300_00, byTag: { travel: 300_00 } },
     {
       month: "2026-12",
       income: 9_000_00,
       expense: 550_00,
-      byCategory: { food: 500_00, [UNLISTED_CARD_SPENDING]: 50_00 },
+      byTag: { food_and_drinks: 500_00, [UNLISTED_CARD_SPENDING]: 50_00 },
     },
   ],
   linked: [
@@ -26,7 +26,8 @@ const SERVER_HISTORY = {
       id: "e",
       date: "2026-12-09",
       loanId: "loan-1",
-      installmentType: null,
+      tagId: "emi",
+      subtagId: "house",
       installmentStatus: null,
     },
   ],
@@ -68,12 +69,12 @@ describe("useMoneyHistory", () => {
     await waitFor(() => expect(result.current.history).not.toBeNull());
 
     expect(result.current.history).toEqual([
-      { month: "2026-11", income: 0, expense: 300_00, byCategory: { travel: 300_00 } },
+      { month: "2026-11", income: 0, expense: 300_00, byTag: { travel: 300_00 } },
       {
         month: "2026-12",
         income: 9_000_00,
         expense: 1_550_00,
-        byCategory: { food: 500_00, installment: 1_000_00, [UNLISTED_CARD_SPENDING]: 50_00 },
+        byTag: { food_and_drinks: 500_00, emi: 1_000_00, [UNLISTED_CARD_SPENDING]: 50_00 },
       },
     ]);
   });

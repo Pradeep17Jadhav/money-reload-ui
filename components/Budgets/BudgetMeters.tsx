@@ -8,7 +8,7 @@ import type { BudgetRow } from "@/sdk/finance/budget";
 /** The part of a limit from which it is called close. */
 const CLOSE = 0.85;
 
-type MeterProps = Omit<BudgetRow, "category"> & { label: string; size?: "sm" | "md" };
+type MeterProps = Omit<BudgetRow, "tagId"> & { label: string; size?: "sm" | "md" };
 
 /** Spending against one limit. Past it the bar is full and red, and the caption says by how much. */
 export const BudgetMeter = ({ label, limit, spent, left, size = "sm" }: MeterProps) => (
@@ -23,8 +23,8 @@ export const BudgetMeter = ({ label, limit, spent, left, size = "sm" }: MeterPro
   />
 );
 
-/** One meter for each limited category. */
+/** One meter for each limited tag. */
 export const BudgetMeters = ({ rows }: { rows: BudgetRow[] }) =>
-  rows.map(({ category, ...row }) => (
-    <BudgetMeter key={category} label={spendingLabel(category)} {...row} />
+  rows.map(({ tagId, ...row }) => (
+    <BudgetMeter key={tagId} label={spendingLabel(tagId)} {...row} />
   ));

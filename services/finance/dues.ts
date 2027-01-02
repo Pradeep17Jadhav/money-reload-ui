@@ -200,13 +200,17 @@ export const canReopen = (entry: DueEntry): boolean =>
   entry.settledBy === "mark" ||
   (entry.settledBy === "record" &&
     entry.recordId !== null &&
-    (entry.source === "recurring" || entry.source === "loan_emi"));
+    (entry.source === "recurring" ||
+      entry.source === "loan_emi" ||
+      entry.source === "loan_payment"));
 
 export const reopenDue = async (request: AuthedRequest, entry: DueEntry): Promise<void> => {
   if (entry.settledBy === "mark") {
     await clearMark(request, entry);
   } else if (entry.recordId !== null && entry.source === "recurring") {
     await removeRecurringPayment(request, entry.sourceId, entry.recordId);
+  } else if (entry.recordId !== null && entry.source === "loan_payment") {
+    await deleteExpense(request, entry.recordId);
   } else if (entry.recordId !== null && entry.source === "loan_emi") {
     await updateExpense(request, entry.recordId, { installmentStatus: null });
   }
@@ -239,7 +243,7 @@ export const getDueSettings = async (
 };
 
 /**
- * Changes the alerts, colour or category of an item, on all of its dates. The browser's time zone
+ * Changes the alerts, colour or tag of an item, on all of its dates. The browser's time zone
  * is used for alerts when the user never chose one.
  */
 export const saveDueSettings = async (

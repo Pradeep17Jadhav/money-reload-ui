@@ -2,7 +2,7 @@ import type { AuthedRequest } from "@/services/finance/records";
 
 /**
  * One month of the Overview's money history, as the server sums it: non-linked spending by
- * category, card spending that only a bill shows (under `unlisted_card_spending`), and income.
+ * tag, card spending that only a bill shows (under `unlisted_card_spending`), and income.
  * Integer paise.
  */
 export type MoneyHistoryRow = {
@@ -10,7 +10,7 @@ export type MoneyHistoryRow = {
   month: string;
   income: number;
   expense: number;
-  byCategory: Record<string, number>;
+  byTag: Record<string, number>;
 };
 
 /**
@@ -22,7 +22,8 @@ export type LinkedSpendRow = {
   /** `YYYY-MM-DD`. */
   date: string;
   loanId: string;
-  installmentType: string | null;
+  tagId: string | null;
+  subtagId: string | null;
   installmentStatus: string | null;
 };
 

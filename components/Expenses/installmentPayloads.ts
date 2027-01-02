@@ -11,7 +11,7 @@ import { projectLoanCalculationMonth } from "@/components/Loans/helpers/loanProj
 /**
  * One loan's instalment for a named month, as a request body for `POST /expenses`.
  *
- * A linked expense carries no `amount`, `category` or `installmentType` — all three are derived
+ * A linked expense carries no `amount` or tag: both are derived
  * from the loan on every read, so sending them would be refused. What is sent is the link, the
  * month it was paid, and the facts the loan cannot answer: the mode and that it was essential.
  */

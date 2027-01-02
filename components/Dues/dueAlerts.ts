@@ -100,6 +100,7 @@ export const automaticAlertsText = (source: DueSource, isEvent: boolean): string
   switch (source) {
     case "card_due":
     case "loan_emi":
+    case "loan_payment":
       return "one is sent in the week before it is due.";
     case "card_statement":
       return "one is sent on the bill date.";

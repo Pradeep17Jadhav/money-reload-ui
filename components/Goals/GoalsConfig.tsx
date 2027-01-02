@@ -3,7 +3,6 @@ import { formatPaise } from "@/helpers/money";
 import { Badge, CellStack } from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
 import {
-  GOAL_CATEGORY_OPTIONS,
   GOAL_PRIORITY_OPTIONS,
   GOAL_PRIORITY_TONE,
   GOAL_SORTS,
@@ -12,6 +11,7 @@ import {
   labelForEnumValue,
   sortOptions,
 } from "@/constants/records";
+import { TAG_OPTIONS, tagLabel } from "@/constants/tags";
 import type { MultiFilter } from "@/components/Records/RecordToolbar/RecordToolbar";
 import type { SummaryTile } from "@/components/Records/SummaryTiles/SummaryTiles";
 import type { FieldConfig } from "@/types/RecordFormTypes";
@@ -28,7 +28,7 @@ export const GOAL_FIELDS: FieldConfig[] = [
   { kind: "money", name: "currentAmount", label: "saved so far", allowZero: true },
   { kind: "date", name: "targetDate", label: "target date", required: true },
   { kind: "money", name: "monthlyContribution", label: "monthly contribution" },
-  { kind: "select", name: "category", label: "category", options: GOAL_CATEGORY_OPTIONS },
+  { kind: "tag", name: "tag", label: "tag" },
   { kind: "select", name: "priority", isExtra: true, label: "priority", options: GOAL_PRIORITY_OPTIONS },
   { kind: "select", name: "status", isExtra: true, label: "status", options: GOAL_STATUS_OPTIONS },
   { kind: "text", name: "description", isExtra: true, label: "description", maxLength: 1000, multiline: true },
@@ -39,7 +39,7 @@ export const GOAL_COLUMNS: TableColumn<Goal>[] = [
   {
     key: "title",
     header: "Goal",
-    render: (goal) => <CellStack primary={goal.title} secondary={labelForEnumValue(goal.category)} />,
+    render: (goal) => <CellStack primary={goal.title} secondary={tagLabel(goal.tagId, goal.subtagId)} />,
   },
   { key: "target", phone: "lead", header: "Target", numeric: true, render: (goal) => formatPaise(goal.targetAmount) },
   { key: "saved", header: "Saved", numeric: true, render: (goal) => formatPaise(goal.currentAmount) },
@@ -83,7 +83,7 @@ export const GOAL_COLUMNS: TableColumn<Goal>[] = [
 export const GOAL_FILTERS: MultiFilter[] = [
   { key: "status", label: "Status", options: GOAL_STATUS_OPTIONS },
   { key: "priority", label: "Priority", options: GOAL_PRIORITY_OPTIONS },
-  { key: "category", label: "Category", options: GOAL_CATEGORY_OPTIONS },
+  { key: "tagId", label: "Tag", options: TAG_OPTIONS },
 ];
 
 export const GOAL_SORT_OPTIONS = sortOptions(GOAL_SORTS);

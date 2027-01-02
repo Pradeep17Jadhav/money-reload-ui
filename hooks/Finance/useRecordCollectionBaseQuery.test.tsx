@@ -299,12 +299,12 @@ describe("a screen-owned filter", () => {
     });
 
     act(() => {
-      result.current.updateQuery((current) => ({ ...current, category: ["x"] }));
+      result.current.updateQuery((current) => ({ ...current, tagId: ["x"] }));
       result.current.resetFilters();
     });
 
     // Clearing a filter should not also escape the tab the user is on.
     expect(result.current.query.type).toEqual(["fd"]);
-    expect(result.current.query.category).toBeUndefined();
+    expect(result.current.query.tagId).toBeUndefined();
   });
 });

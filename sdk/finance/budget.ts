@@ -3,7 +3,7 @@ import type { Budget, BudgetLimit } from "@/types/BudgetTypes";
 /** How spending compares with a budget. Pure; money in integer paise. */
 
 export type BudgetRow = {
-  category: string;
+  tagId: string;
   limit: number;
   spent: number;
   /** Negative once the limit is passed. */
@@ -13,16 +13,16 @@ export type BudgetRow = {
 export type BudgetProgress = {
   /** What the whole month is held to. */
   limit: number;
-  /** What counts against it: everything when there is a total, else only the limited categories. */
+  /** What counts against it: everything when there is a total, else only the limited tags. */
   spent: number;
   left: number;
-  /** The limited categories, the closest to its limit (or the furthest past it) first. */
+  /** The limited tags, the closest to its limit (or the furthest past it) first. */
   rows: BudgetRow[];
-  /** Spending in categories without a limit, the largest first. */
-  unplanned: { category: string; spent: number }[];
+  /** Spending in tags without a limit, the largest first. */
+  unplanned: { tagId: string; spent: number }[];
 };
 
-type Spending = { expense: number; byCategory: Record<string, number> };
+type Spending = { expense: number; byTag: Record<string, number> };
 
 const sumOf = (limits: BudgetLimit[]) => limits.reduce((sum, { amount }) => sum + amount, 0);
 
@@ -36,15 +36,15 @@ export const budgetFor = (budgets: Budget[], month: string): Budget | null =>
 
 export const budgetProgress = (budget: Budget, spending: Spending): BudgetProgress => {
   const rows = budget.limits
-    .map(({ category, amount }) => {
-      const spent = spending.byCategory[category] ?? 0;
-      return { category, limit: amount, spent, left: amount - spent };
+    .map(({ tagId, amount }) => {
+      const spent = spending.byTag[tagId] ?? 0;
+      return { tagId, limit: amount, spent, left: amount - spent };
     })
     .sort((a, b) => b.spent / b.limit - a.spent / a.limit);
-  const limited = new Set<string>(budget.limits.map(({ category }) => category));
-  const unplanned = Object.entries(spending.byCategory)
-    .filter(([category, spent]) => spent > 0 && !limited.has(category))
-    .map(([category, spent]) => ({ category, spent }))
+  const limited = new Set<string>(budget.limits.map(({ tagId }) => tagId));
+  const unplanned = Object.entries(spending.byTag)
+    .filter(([tagId, spent]) => spent > 0 && !limited.has(tagId))
+    .map(([tagId, spent]) => ({ tagId, spent }))
     .sort((a, b) => b.spent - a.spent);
 
   const limit = budget.total ?? sumOf(budget.limits);
@@ -58,23 +58,23 @@ export const budgetProgress = (budget: Budget, spending: Spending): BudgetProgre
 const STEP = 10_000;
 
 /**
- * What each category cost a month on average, rounded up to the next ₹100.
+ * What each tag cost a month on average, rounded up to the next ₹100.
  *
  * A month without any expense was not recorded rather than free, so it is left out.
  */
 export const averageSpending = (months: Spending[]): Record<string, number> => {
   const recorded = months.filter(({ expense }) => expense > 0);
   const totals: Record<string, number> = {};
-  for (const { byCategory } of recorded) {
-    for (const [category, spent] of Object.entries(byCategory)) {
-      totals[category] = (totals[category] ?? 0) + spent;
+  for (const { byTag } of recorded) {
+    for (const [tagId, spent] of Object.entries(byTag)) {
+      totals[tagId] = (totals[tagId] ?? 0) + spent;
     }
   }
   return Object.fromEntries(
     Object.entries(totals)
       .filter(([, spent]) => spent > 0)
-      .map(([category, spent]) => [
-        category,
+      .map(([tagId, spent]) => [
+        tagId,
         Math.ceil(spent / recorded.length / STEP) * STEP,
       ]),
   );

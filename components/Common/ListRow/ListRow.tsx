@@ -29,6 +29,8 @@ type Props = {
   /** Shows the month and year of the date, for one that is years away. */
   isFarDate?: boolean;
   tone?: "late" | "faded";
+  /** Tints the row, for something still to be paid. */
+  isHighlighted?: boolean;
   onOpen: () => void;
   openLabel?: string;
   /** What the row ends with, outside of what opens it. */
@@ -47,6 +49,7 @@ const ListRow = ({
   date,
   isFarDate = false,
   tone,
+  isHighlighted,
   onOpen,
   openLabel,
   trailing,
@@ -58,6 +61,7 @@ const ListRow = ({
     <li
       className={styles.row}
       data-tone={tone}
+      data-highlight={isHighlighted || undefined}
       data-testid={testId}
       style={{ "--row-color": color } as CSSProperties}
     >

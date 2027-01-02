@@ -26,11 +26,13 @@ import {
 } from "@/services/incomeTax/calculations";
 import { createIncome, listIncomes, updateIncome } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
-import { INCOME_CATEGORY_OPTIONS, PAYMENT_MODE_OPTIONS } from "@/constants/records";
+import TagField from "@/components/Common/TagField/TagField";
+import { parseTagKey, tagKey } from "@/constants/tags";
+import { PAYMENT_MODE_OPTIONS } from "@/constants/records";
 import { projectIncomeTaxScenario } from "@/components/IncomeTax/helpers/incomeTaxScenario";
 import { toDisplayRegime } from "@/types/IncomeTax/CalculationTypes";
 import type { SavedIncomeTaxCalculation } from "@/types/IncomeTax/CalculationTypes";
-import { IncomeCategory, PaymentMode } from "@/types/FinanceTypes";
+import { PaymentMode } from "@/types/FinanceTypes";
 import type { Budget } from "@/types/ConfigTypes";
 import type { Income } from "@/types/FinanceTypes";
 
@@ -49,7 +51,7 @@ import styles from "./ImportIncomeTaxDialog.module.css";
  * Everything here is the income's *own* history: who paid it, how it arrived, and when. No
  * calculator can answer any of it.
  */
-type TypedField = "source" | "date" | "category" | "paymentMode" | "payer" | "reference" | "notes";
+type TypedField = "source" | "date" | "tag" | "paymentMode" | "payer" | "reference" | "notes";
 
 type Props = {
   open: boolean;
@@ -71,11 +73,17 @@ type Props = {
 const DEFAULT_VALUES: Record<TypedField, string> = {
   source: "",
   date: todayAsDateOnly(),
-  category: IncomeCategory.SALARY,
+  tag: "income:salary",
   paymentMode: "",
   payer: "",
   reference: "",
   notes: "",
+};
+
+const tagBody = (key: string) => {
+  const { tagId, subtagId } = parseTagKey(key);
+
+  return { tagId: tagId ?? "income", subtagId };
 };
 
 const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Props) => {
@@ -109,7 +117,7 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
         ? {
             source: income.source,
             date: income.date,
-            category: income.category,
+            tag: tagKey(income.tagId, income.subtagId),
             paymentMode: income.paymentMode,
             payer: income.payer ?? "",
             reference: income.reference ?? "",
@@ -277,7 +285,7 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
       const fields = {
         source,
         date: values.date,
-        category: values.category as IncomeCategory,
+        ...tagBody(values.tag),
         paymentMode: values.paymentMode as PaymentMode,
         payer: values.payer.trim() || null,
         reference: values.reference.trim() || null,
@@ -429,14 +437,11 @@ const ImportIncomeTaxDialog = ({ open, onClose, onSaved, income, budgets }: Prop
               options={PAYMENT_MODE_OPTIONS}
             />
           </div>
-          <SelectField
-            fullWidth
-            label="Category"
-            value={values.category}
-            onValueChange={(value) => handleChange("category", value)}
+          <TagField
+            value={values.tag}
+            onChange={(value) => handleChange("tag", value)}
             disabled={isSaving}
-            data-testid="import-income-category"
-            options={INCOME_CATEGORY_OPTIONS}
+            testId="import-income-tag"
           />
           <MoreOptions label="Payer, reference and notes">
             <TextField

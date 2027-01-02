@@ -68,7 +68,8 @@ const rent = {
   subtitle: null,
   kind: "bill",
   category: null,
-  ownCategory: null,
+  tagId: null,
+  subtagId: null,
   color: null,
   amount: 2_000_000,
   paidAmount: null,
@@ -108,7 +109,6 @@ describe("TasksRoutePage: recurring items", () => {
     expect(await screen.findByRole("dialog")).toHaveTextContent("Mark Rent as paid");
     expect(completeDue).not.toHaveBeenCalled();
 
-    await pick(user, "field-category", /housing/i);
     await pick(user, "field-paymentMode", /^cash$/i);
     await user.click(screen.getByRole("button", { name: "mark as paid" }));
 

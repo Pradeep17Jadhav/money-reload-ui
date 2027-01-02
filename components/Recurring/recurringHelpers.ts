@@ -9,7 +9,7 @@ import type { RecurringItem } from "@/types/FinanceTypes";
 
 export type RecurringTab = "active" | "paused" | "stopped";
 
-/** What people add most, to fill in the name and the category with one tap. */
+/** What people add most, to fill in the name and the tag with one tap. */
 export const QUICK_PICKS: { title: string; tagId: TagId; subtagId: SubtagId; isVariable?: boolean }[] = [
   { title: "Rent", tagId: "bills", subtagId: "rent" },
   { title: "Postpaid bill", tagId: "bills", subtagId: "postpaid_bill", isVariable: true },
@@ -21,7 +21,7 @@ export const QUICK_PICKS: { title: string; tagId: TagId; subtagId: SubtagId; isV
   { title: "Maintenance", tagId: "home", subtagId: "maintenance" },
 ];
 
-/** The icon and the name of a category, or nothing without one. */
+/** The icon and the name of a tag, or nothing without one. */
 export const categoryLook = (tagId: string | null, subtagId: string | null) => {
   const tag = findTag(tagId as TagId | null);
   if (!tag) return null;
@@ -58,8 +58,9 @@ export const entryOf = (item: RecurringItem, dues: DueEntry[], today: string): D
     title: item.title,
     subtitle: null,
     kind: "bill",
-    category: item.tagId,
-    ownCategory: null,
+    category: null,
+    tagId: item.tagId,
+    subtagId: item.subtagId,
     color: own[0]?.color ?? null,
     amount: item.fixedAmount,
     paidAmount: null,

@@ -8,16 +8,13 @@ import {
   CounterpartyKind,
   Destination,
   DueState,
-  ExpenseCategory,
-  GoalCategory,
   GoalPriority,
   GoalStatus,
-  IncomeCategory,
   InstallmentStatus,
-  InstallmentType,
   InterestType,
   InvestmentStatus,
   InvestmentType,
+  LoanPaymentFrequency,
   LoanStatus,
   LoanType,
   MerchantType,
@@ -41,16 +38,13 @@ export {
   DueGroup,
   DueState,
   EntityType,
-  ExpenseCategory,
-  GoalCategory,
   GoalPriority,
   GoalStatus,
-  IncomeCategory,
   InstallmentStatus,
-  InstallmentType,
   InterestType,
   InvestmentStatus,
   InvestmentType,
+  LoanPaymentFrequency,
   LoanStatus,
   LoanType,
   MerchantType,
@@ -219,6 +213,15 @@ export type Loan = RecordTimestamps & {
   purpose: string | null;
   reference: string | null;
   notes: string | null;
+  /** A loan without fixed instalments, such as a gold loan, paid down in any amounts. */
+  isFlexible?: boolean;
+  /** When payments of a flexible loan are expected, if at all. */
+  paymentFrequency?: LoanPaymentFrequency | null;
+  paymentStartDate?: string | null;
+  /** Read-only, and `null` unless the loan is flexible. Integer paise. */
+  principalPaid?: number | null;
+  interestPaid?: number | null;
+  outstandingPrincipal?: number | null;
 };
 
 export type Income = RecordTimestamps & {
@@ -233,7 +236,8 @@ export type Income = RecordTimestamps & {
   amount: number | null;
   /** `YYYY-MM-DD`. */
   date: string;
-  category: IncomeCategory;
+  tagId: TagId;
+  subtagId: SubtagId | null;
   paymentMode: PaymentMode;
   payer: string | null;
   destination: Destination;
@@ -342,10 +346,13 @@ export type Expense = RecordTimestamps & {
    * thing about this payment the loan cannot know - which of its months were actually paid.
    */
   date: string;
-  /** `null` on a linked expense, which is an `installment` by definition. */
-  category: ExpenseCategory | null;
-  /** Required when `category` is `installment`, and null otherwise. */
-  installmentType: InstallmentType | null;
+  /** An expense linked to a loan takes the EMI tag of that loan. */
+  tagId: TagId | null;
+  subtagId: SubtagId | null;
+  /** On a payment of a flexible loan: how much of `amount` was interest. */
+  interestAmount?: number | null;
+  /** On a payment of a flexible loan: the scheduled day it pays, when it names one. */
+  loanDueDate?: string | null;
   /**
    * The loan this expense pays down, or `null` for one recorded by hand.
    *
@@ -383,7 +390,8 @@ export type Goal = RecordTimestamps & {
   targetDate: string;
   /** Integer paise. */
   monthlyContribution: number | null;
-  category: GoalCategory;
+  tagId: TagId;
+  subtagId: SubtagId | null;
   priority: GoalPriority;
   status: GoalStatus;
   notes: string | null;
@@ -438,7 +446,8 @@ export type ListQuery = {
   search?: string;
   includeDeleted?: boolean;
   /** Repeatable filters are sent as repeated query keys, not arrays. */
-  category?: string[];
+  tagId?: string[];
+  subtagId?: string[];
   status?: string[];
   loanType?: string[];
   paymentMode?: string[];
@@ -469,7 +478,8 @@ export type LoansSummary = {
 };
 
 export type IncomeGroup = {
-  category: IncomeCategory;
+  tagId: TagId;
+  subtagId: SubtagId | null;
   count: number;
   totalAmount: number;
 };
@@ -481,7 +491,7 @@ export type PaymentModeGroup = {
 };
 
 export type ExpenseGroup = {
-  category: ExpenseCategory;
+  tagId: TagId;
   count: number;
   totalAmount: number;
 };
@@ -490,7 +500,7 @@ export type IncomesSummary = {
   totalIncome: number;
   recordCount: number;
   averageIncome: number;
-  byCategory: IncomeGroup[];
+  byTag: IncomeGroup[];
   byPaymentMode: PaymentModeGroup[];
   asOf: string;
 };
@@ -501,7 +511,7 @@ export type ExpensesSummary = {
   averageExpense: number;
   essentialTotal: number;
   nonEssentialTotal: number;
-  byCategory: ExpenseGroup[];
+  byTag: ExpenseGroup[];
   byPaymentMode: PaymentModeGroup[];
   asOf: string;
 };
@@ -514,8 +524,9 @@ export type GoalsSummary = {
   totalCurrentAmount: number;
   totalRemainingAmount: number;
   overallProgressPercent: number;
-  byCategory: {
-    category: GoalCategory;
+  byTag: {
+    tagId: TagId;
+    subtagId: SubtagId | null;
     count: number;
     totalTargetAmount: number;
     totalCurrentAmount: number;
@@ -633,7 +644,10 @@ export type CreateLoanPayload = {
   loanCalculationId?: string | null;
   principal?: number;
   interestRate?: number;
-  endDate?: string;
+  endDate?: string | null;
+  isFlexible?: boolean;
+  paymentFrequency?: LoanPaymentFrequency | null;
+  paymentStartDate?: string | null;
   emiAmount?: number;
   emiDay?: number;
   tenureMonths?: number;
@@ -654,7 +668,8 @@ export type CreateIncomePayload = {
   source: string;
   amount: number;
   date: string;
-  category: IncomeCategory;
+  tagId?: TagId;
+  subtagId?: SubtagId | null;
   paymentMode: PaymentMode;
   payer?: string;
   destination?: Destination;
@@ -676,9 +691,11 @@ export type CreateExpensePayload = {
    */
   amount?: number;
   date: string;
-  /** Omitted on a linked expense, which is an `installment` by definition. */
-  category?: ExpenseCategory;
-  installmentType?: InstallmentType;
+  /** Omitted on a linked expense, which takes the tag of its loan. */
+  tagId?: TagId;
+  subtagId?: SubtagId | null;
+  interestAmount?: number | null;
+  loanDueDate?: string | null;
   /**
    * The loan this is an instalment of. With it, the three fields above are derived rather than
    * stored, and this record becomes a link plus a month plus the user's own labelling.
@@ -743,7 +760,8 @@ export type CreateGoalPayload = {
   targetDate: string;
   currentAmount?: number;
   monthlyContribution?: number;
-  category?: GoalCategory;
+  tagId?: TagId;
+  subtagId?: SubtagId | null;
   priority?: GoalPriority;
   status?: GoalStatus;
   description?: string;
@@ -836,6 +854,8 @@ export type RecurringItem = RecordTimestamps & {
   counterpartyId: string | null;
   tagId: TagId | null;
   subtagId: SubtagId | null;
+  /** Saved on the expense of each payment. */
+  isEssential?: boolean;
   dueReminder: ReminderOffset;
   stopReminder: ReminderOffset;
   status: RecurringStatus;
@@ -891,6 +911,7 @@ export type CreateRecurringItemPayload = {
   counterpartyId?: string | null;
   tagId?: TagId | null;
   subtagId?: SubtagId | null;
+  isEssential?: boolean;
   dueReminder?: ReminderOffset;
   stopReminder?: ReminderOffset;
   status?: RecurringStatus;
@@ -910,12 +931,10 @@ export type CreateRecurringPaymentPayload = {
   bankId?: string | null;
   cardId?: string | null;
   upiApp?: UpiApp | null;
-  category?: ExpenseCategory;
   destination?: Destination;
   merchant?: string;
   reason?: string;
   reference?: string;
-  isEssential?: boolean;
   notes?: string;
 };
 
@@ -926,7 +945,8 @@ export type Transaction = {
   source?: string | null;
   amount: number | null;
   date: string;
-  category?: string | null;
+  tagId?: TagId | null;
+  subtagId?: SubtagId | null;
   paymentMode?: PaymentSource;
   merchant?: string | null;
   notes?: string | null;

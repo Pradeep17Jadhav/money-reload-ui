@@ -87,3 +87,8 @@
 .table .subText {
     white-space: normal;
 }
+
+.highlighted,
+.highlighted > td {
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+}

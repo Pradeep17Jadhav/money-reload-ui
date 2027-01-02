@@ -14,7 +14,7 @@ import type { MonthOfMoney } from "./useMoneyHistory";
 
 import styles from "./Overview.module.css";
 
-/** How many categories the panel names, the closest to their limits. */
+/** How many tags the panel names, the closest to their limits. */
 const CLOSEST = 3;
 
 type BudgetProps = { history: MonthOfMoney[] | null; isLoading: boolean; error: string | null };

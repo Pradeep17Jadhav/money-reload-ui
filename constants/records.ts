@@ -8,12 +8,8 @@ import {
   CardType,
   CounterpartyKind,
   Destination,
-  ExpenseCategory,
-  GoalCategory,
   GoalPriority,
   GoalStatus,
-  IncomeCategory,
-  InstallmentType,
   InterestType,
   LoanStatus,
   LoanType,
@@ -64,9 +60,6 @@ const optionsFrom = (values: readonly string[]): SelectOption[] =>
 export const LOAN_TYPE_OPTIONS = optionsFrom(Object.values(LoanType));
 export const INTEREST_TYPE_OPTIONS = optionsFrom(Object.values(InterestType));
 export const LOAN_STATUS_OPTIONS = optionsFrom(Object.values(LoanStatus));
-export const INCOME_CATEGORY_OPTIONS = optionsFrom(Object.values(IncomeCategory));
-export const EXPENSE_CATEGORY_OPTIONS = optionsFrom(Object.values(ExpenseCategory));
-export const INSTALLMENT_TYPE_OPTIONS = optionsFrom(Object.values(InstallmentType));
 /** Every payment source, from one enum, so no screen can grow its own list. */
 export const PAYMENT_SOURCE_OPTIONS = optionsFrom(Object.values(PaymentSource));
 export const PAYMENT_MODE_OPTIONS = PAYMENT_SOURCE_OPTIONS;
@@ -80,7 +73,6 @@ export const CARD_PAYMENT_SOURCE_OPTIONS = PAYMENT_FORM_OPTIONS;
 export const UPI_APP_OPTIONS = optionsFrom(Object.values(UpiApp));
 export const DESTINATION_OPTIONS = optionsFrom(Object.values(Destination));
 export const RECURRENCE_OPTIONS = optionsFrom(Object.values(RecurrenceFrequency));
-export const GOAL_CATEGORY_OPTIONS = optionsFrom(Object.values(GoalCategory));
 export const GOAL_PRIORITY_OPTIONS = optionsFrom(Object.values(GoalPriority));
 export const GOAL_STATUS_OPTIONS = optionsFrom(Object.values(GoalStatus));
 export const CARD_TYPE_OPTIONS = optionsFrom(Object.values(CardType));

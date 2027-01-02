@@ -87,6 +87,10 @@ export type RecordsPageProps<TItem> = {
   caption: string;
   deleteMessage: string;
   columns: TableColumn<TItem>[];
+  /** Rows shown above the records, for what is still to be paid and so is no record yet. */
+  pendingItems?: TItem[];
+  isHighlighted?: (item: TItem) => boolean;
+  canDelete?: (item: TItem) => boolean;
   sortOptions: SelectOption[];
   filters: MultiFilter[];
   summaryTiles: SummaryTile[];
@@ -128,6 +132,9 @@ const RecordsPage = <TItem,>({
   caption,
   deleteMessage,
   columns,
+  pendingItems,
+  isHighlighted,
+  canDelete,
   sortOptions,
   filters,
   summaryTiles,
@@ -139,6 +146,11 @@ const RecordsPage = <TItem,>({
   screen,
 }: RecordsPageProps<TItem>) => {
   const { query, meta, isLoading, error, items } = collection;
+  // Pending rows lead the first page.
+  const rows =
+    pendingItems && pendingItems.length > 0 && (query.page ?? 1) === 1
+      ? [...pendingItems, ...items]
+      : items;
   const {
     mode,
     values,
@@ -224,9 +236,10 @@ const RecordsPage = <TItem,>({
         />
       ) : (
         <div data-testid="records-table-region">
-          {phoneRecord && isPhone && items.length > 0 ? (
+          {phoneRecord && isPhone && rows.length > 0 ? (
             <RecordPhoneList
-              items={items}
+              items={rows}
+              canDelete={canDelete}
               getId={screen.getId}
               label={title}
               testId="records-phone-row"
@@ -246,7 +259,9 @@ const RecordsPage = <TItem,>({
           ) : (
             <RecordTable
               columns={columns}
-              items={items}
+              items={rows}
+              isHighlighted={isHighlighted}
+              canDelete={canDelete}
               getId={screen.getId}
               onEdit={editRow}
               onDelete={screen.askDelete}

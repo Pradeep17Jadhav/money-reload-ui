@@ -79,7 +79,6 @@ describe("RecurringPaymentDialog", () => {
     await waitFor(() => expect(listBanks).toHaveBeenCalled());
 
     fireEvent.change(await screen.findByTestId("field-amount"), { target: { value: "1500.50" } });
-    await pick(user, "field-category", /housing/i);
     await pick(user, "field-paymentMode", /^cash$/i);
     await user.click(screen.getByRole("button", { name: "mark as paid" }));
 
@@ -89,8 +88,6 @@ describe("RecurringPaymentDialog", () => {
       paymentDate: todayAsDateOnly(),
       amount: 150050,
       paymentSource: "cash",
-      category: "housing",
-      isEssential: false,
     });
     expect(onClose).not.toHaveBeenCalled();
   });

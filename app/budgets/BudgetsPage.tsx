@@ -77,7 +77,7 @@ const BudgetMonth = ({ budget, budgets, history, today }: MonthProps) => {
       <div className={shared.grid2}>
         {progress.rows.length > 0 && (
           <section className={shared.panel} data-testid="budget-rows">
-            <PanelHead title="By category" />
+            <PanelHead title="By tag" />
             <BudgetMeters rows={progress.rows} />
           </section>
         )}
@@ -89,9 +89,9 @@ const BudgetMonth = ({ budget, budgets, history, today }: MonthProps) => {
             />
             <BarList
               label="Spending without a limit"
-              items={progress.unplanned.map(({ category, spent }) => ({
-                id: category,
-                label: spendingLabel(category),
+              items={progress.unplanned.map(({ tagId, spent }) => ({
+                id: tagId,
+                label: spendingLabel(tagId),
                 value: spent,
               }))}
               formatValue={(value) => formatPaise(value)}
@@ -123,7 +123,7 @@ const BudgetMonth = ({ budget, budgets, history, today }: MonthProps) => {
   );
 };
 
-/** `/budgets`: monthly limits by category, against what the expenses add up to. */
+/** `/budgets`: monthly limits by tag, against what the expenses add up to. */
 const BudgetsPage = () => {
   const { authorisedRequest } = useAuth();
   const today = todayAsDateOnly();
@@ -188,7 +188,7 @@ const BudgetsPage = () => {
           <EmptyState
             icon={<GaugeIcon size="1.5rem" />}
             title={`No budget for ${formatMonthOnly(month)}`}
-            message="Set a limit for the categories you want to watch. Your expenses count against it by themselves."
+            message="Set a limit for the tags you want to watch. Your expenses count against it by themselves."
             action={
               <ActionButton variant="solid" onClick={edit}>
                 Set a budget
@@ -205,7 +205,7 @@ const BudgetsPage = () => {
               entries={budgets.map((item) => ({
                 id: item.month,
                 title: `From ${formatMonthOnly(item.month)}`,
-                detail: `${item.limits.length} ${item.limits.length === 1 ? "category" : "categories"}${item.month === budget?.month ? `, used in ${formatMonthOnly(month)}` : ""}`,
+                detail: `${item.limits.length} ${item.limits.length === 1 ? "tag" : "tags"}${item.month === budget?.month ? `, used in ${formatMonthOnly(month)}` : ""}`,
                 value: formatPaise(limitOf(item)),
                 name: `budget from ${formatMonthOnly(item.month)}`,
                 onEdit: () => setEditing(item.month),

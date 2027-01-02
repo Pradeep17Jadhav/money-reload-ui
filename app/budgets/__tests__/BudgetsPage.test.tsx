@@ -13,7 +13,7 @@ jest.mock("@/components/RequireAuth/RequireAuth", () => ({
 }));
 
 const month = todayAsMonth();
-const spending = { food: 400_000, travel: 600_000, shopping: 900_000 };
+const spending = { food_and_drinks: 400_000, travel: 600_000, shopping: 900_000 };
 
 let budgets: Budget[];
 const request = jest.fn(async (path: string, options?: { method?: string }) => {
@@ -23,7 +23,7 @@ const request = jest.fn(async (path: string, options?: { method?: string }) => {
         month: key,
         income: 0,
         expense: 1_900_000,
-        byCategory: spending,
+        byTag: spending,
       })),
       linked: [],
     };
@@ -40,8 +40,8 @@ beforeEach(() => {
     {
       month: "2026-01",
       limits: [
-        { category: "food", amount: 1_000_000 },
-        { category: "travel", amount: 500_000 },
+        { tagId: "food_and_drinks", amount: 1_000_000 },
+        { tagId: "travel", amount: 500_000 },
       ],
       total: null,
     },
@@ -91,9 +91,9 @@ describe("BudgetsPage", () => {
         body: {
           month,
           limits: [
-            { category: "food", amount: 400_000 },
-            { category: "shopping", amount: 900_000 },
-            { category: "travel", amount: 600_000 },
+            { tagId: "food_and_drinks", amount: 400_000 },
+            { tagId: "shopping", amount: 900_000 },
+            { tagId: "travel", amount: 600_000 },
           ],
           total: null,
         },

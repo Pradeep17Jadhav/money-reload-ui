@@ -4,13 +4,14 @@ import { Badge, CellStack } from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
 import {
   DESTINATION_OPTIONS,
-  INCOME_CATEGORY_OPTIONS,
   INCOME_SORTS,
   labelForEnumValue,
   PAYMENT_MODE_OPTIONS,
   RECURRENCE_OPTIONS,
   sortOptions,
 } from "@/constants/records";
+import TagChip from "@/components/Common/TagChip/TagChip";
+import { INCOME_SUBTAG_OPTIONS, tagLabel } from "@/constants/tags";
 import type { MultiFilter } from "@/components/Records/RecordToolbar/RecordToolbar";
 import type { SummaryTile } from "@/components/Records/SummaryTiles/SummaryTiles";
 import type { FieldConfig } from "@/types/RecordFormTypes";
@@ -21,7 +22,7 @@ export const INCOME_FIELDS: FieldConfig[] = [
   { kind: "text", name: "source", label: "source", required: true, minLength: 1, maxLength: 120 },
   { kind: "money", name: "amount", label: "amount", required: true },
   { kind: "date", name: "date", label: "date", required: true },
-  { kind: "select", name: "category", label: "category", required: true, options: INCOME_CATEGORY_OPTIONS },
+  { kind: "tag", name: "tag", label: "tag", required: true },
   { kind: "select", name: "paymentMode", label: "payment mode", required: true, options: PAYMENT_MODE_OPTIONS },
   { kind: "text", name: "payer", isExtra: true, label: "payer", maxLength: 120 },
   { kind: "select", name: "destination", isExtra: true, label: "destination", options: DESTINATION_OPTIONS },
@@ -72,7 +73,12 @@ export const incomeColumns = (
       );
     },
   },
-  { key: "category", phone: "plain", header: "Category", render: (income) => labelForEnumValue(income.category) },
+  {
+    key: "tag",
+    phone: "plain",
+    header: "Tag",
+    render: (income) => <TagChip tagId={income.tagId} subtagId={income.subtagId} />,
+  },
   { key: "date", phone: "plain", header: "Date", render: (income) => formatDateOnly(income.date) },
   {
     key: "amount",
@@ -120,7 +126,7 @@ export const INCOME_COLUMNS = incomeColumns((income) => ({
 }));
 
 export const INCOME_FILTERS: MultiFilter[] = [
-  { key: "category", label: "Category", options: INCOME_CATEGORY_OPTIONS },
+  { key: "subtagId", label: "Tag", options: INCOME_SUBTAG_OPTIONS },
   { key: "paymentMode", label: "Payment mode", options: PAYMENT_MODE_OPTIONS },
 ];
 
@@ -136,11 +142,11 @@ export const incomeSummaryTiles = (summary: IncomesSummary | null): SummaryTile[
     { label: "Records", value: String(summary.recordCount) },
     { label: "Average", value: formatPaise(summary.averageIncome) },
     {
-      label: "Top category",
-      value: summary.byCategory[0]
-        ? summary.byCategory[0].category
+      label: "Top tag",
+      value: summary.byTag[0]
+        ? (tagLabel(summary.byTag[0].tagId, summary.byTag[0].subtagId) ?? "-")
         : "-",
-      subValue: summary.byCategory[0] ? formatPaise(summary.byCategory[0].totalAmount) : undefined,
+      subValue: summary.byTag[0] ? formatPaise(summary.byTag[0].totalAmount) : undefined,
     },
   ];
 };

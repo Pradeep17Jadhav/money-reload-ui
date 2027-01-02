@@ -6,12 +6,12 @@ const MINIMAL_INCOME = {
   source: "Acme Corp",
   amount: "85000",
   date: "2026-10-01",
-  category: "salary",
+  tag: "income:salary",
   paymentMode: "neft",
 };
 
 describe("income form requirements", () => {
-  it("needs nothing beyond source, amount, date, category and payment mode", () => {
+  it("needs nothing beyond source, amount, date, tag and payment mode", () => {
     expect(validateForm(INCOME_FIELDS, MINIMAL_INCOME)).toEqual({});
   });
 

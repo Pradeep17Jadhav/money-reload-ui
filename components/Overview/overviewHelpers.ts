@@ -1,11 +1,14 @@
+import { tagLabel } from "@/constants/tags";
 import { humaniseEnumValue } from "@/helpers/dates";
 
-/** Card spending that only a bill shows, which has no category of its own. */
+/** Card spending that only a bill shows, which has no tag of its own. */
 export const UNLISTED_CARD_SPENDING = "unlisted_card_spending";
 
-/** What a category of spending is called on screen. */
-export const spendingLabel = (category: string): string =>
-  category === UNLISTED_CARD_SPENDING ? "Card bills, no details" : humaniseEnumValue(category);
+/** What spending under a tag is called on screen. */
+export const spendingLabel = (tagId: string): string =>
+  tagId === UNLISTED_CARD_SPENDING
+    ? "Card bills, no details"
+    : (tagLabel(tagId) ?? humaniseEnumValue(tagId));
 
 export type Share = { id: string; label: string; value: number; color: string };
 

@@ -4,8 +4,8 @@ import type { Budget } from "@/types/BudgetTypes";
 const budget = (month: string, change: Partial<Budget> = {}): Budget => ({
   month,
   limits: [
-    { category: "food", amount: 1_000_000 },
-    { category: "travel", amount: 500_000 },
+    { tagId: "food_and_drinks", amount: 1_000_000 },
+    { tagId: "travel", amount: 500_000 },
   ],
   total: null,
   ...change,
@@ -28,18 +28,18 @@ describe("budgetFor", () => {
 describe("budgetProgress", () => {
   const spending = {
     expense: 1_900_000,
-    byCategory: { food: 400_000, travel: 600_000, shopping: 900_000 },
+    byTag: { food_and_drinks: 400_000, travel: 600_000, shopping: 900_000 },
   };
 
   it("counts only the limited categories when there is no total", () => {
     const progress = budgetProgress(budget("2026-10"), spending);
 
     expect(progress).toMatchObject({ limit: 1_500_000, spent: 1_000_000, left: 500_000 });
-    expect(progress.rows.map(({ category, left }) => [category, left])).toEqual([
+    expect(progress.rows.map(({ tagId, left }) => [tagId, left])).toEqual([
       ["travel", -100_000],
-      ["food", 600_000],
+      ["food_and_drinks", 600_000],
     ]);
-    expect(progress.unplanned).toEqual([{ category: "shopping", spent: 900_000 }]);
+    expect(progress.unplanned).toEqual([{ tagId: "shopping", spent: 900_000 }]);
   });
 
   it("counts everything against a total", () => {
@@ -55,11 +55,11 @@ describe("averageSpending", () => {
   it("leaves out months nothing was recorded in, and rounds up to ₹100", () => {
     expect(
       averageSpending([
-        { expense: 0, byCategory: {} },
-        { expense: 1_000_100, byCategory: { food: 1_000_100 } },
-        { expense: 500_000, byCategory: { food: 400_000, travel: 100_000 } },
+        { expense: 0, byTag: {} },
+        { expense: 1_000_100, byTag: { food_and_drinks: 1_000_100 } },
+        { expense: 500_000, byTag: { food_and_drinks: 400_000, travel: 100_000 } },
       ]),
-    ).toEqual({ food: 710_000, travel: 50_000 });
+    ).toEqual({ food_and_drinks: 710_000, travel: 50_000 });
   });
 
   it("has nothing to say without a month", () => {

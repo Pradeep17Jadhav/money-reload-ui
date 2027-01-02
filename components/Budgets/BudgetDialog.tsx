@@ -21,7 +21,8 @@ import { formatMonthOnly } from "@/helpers/dates";
 import { formatPaise, paiseToRupees, validateMoneyInput } from "@/helpers/money";
 import { saveBudget } from "@/services/finance/budgets";
 import type { Budget, BudgetLimit, BudgetList } from "@/types/BudgetTypes";
-import { EXPENSE_CATEGORIES, ExpenseCategory } from "@/types/contracts/enums.generated";
+import { TAG_IDS } from "@/types/contracts/tagCatalog.generated";
+import type { TagId } from "@/types/contracts/tagCatalog.generated";
 
 import formStyles from "@/components/Common/AppDialog/DialogForm.module.css";
 
@@ -30,26 +31,24 @@ type Props = {
   month: string;
   /** The budget in force in that month, to start from. */
   budget: Budget | null;
-  /** What each category cost a month lately, in paise. */
+  /** What each tag cost a month lately, in paise. */
   averages: Record<string, number>;
   onClose: () => void;
   onSaved: (list: BudgetList) => void;
 };
 
-/** A card bill pays for spending that is counted already. */
-const CATEGORIES = EXPENSE_CATEGORIES.filter(
-  (category) => category !== ExpenseCategory.CREDIT_CARD_BILL,
-);
+/** Everything money is spent under. */
+const TAGS = TAG_IDS.filter((tagId) => tagId !== "income");
 
 const asText = (paise: number) => String(paiseToRupees(paise));
 
-/** A limit for each category that matters, and one for everything together if wanted. */
+/** A limit for each tag that matters, and one for everything together if wanted. */
 const BudgetDialog = ({ month, budget, averages, onClose, onSaved }: Props) => {
   const { authorisedRequest } = useAuth();
-  const [limits, setLimits] = useState<Partial<Record<ExpenseCategory, string>>>(() =>
+  const [limits, setLimits] = useState<Partial<Record<TagId, string>>>(() =>
     Object.fromEntries([
-      ...CATEGORIES.filter((category) => averages[category]).map((category) => [category, ""]),
-      ...(budget?.limits ?? []).map(({ category, amount }) => [category, asText(amount)]),
+      ...TAGS.filter((tagId) => averages[tagId]).map((tagId) => [tagId, ""]),
+      ...(budget?.limits ?? []).map(({ tagId, amount }) => [tagId, asText(amount)]),
     ]),
   );
   const [total, setTotal] = useState(budget?.total ? asText(budget.total) : "");
@@ -57,41 +56,41 @@ const BudgetDialog = ({ month, budget, averages, onClose, onSaved }: Props) => {
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const shown = CATEGORIES.filter((category) => limits[category] !== undefined);
-  const hidden = CATEGORIES.filter((category) => limits[category] === undefined);
-  const filled = shown.filter((category) => limits[category]?.trim());
+  const shown = TAGS.filter((tagId) => limits[tagId] !== undefined);
+  const hidden = TAGS.filter((tagId) => limits[tagId] === undefined);
+  const filled = shown.filter((tagId) => limits[tagId]?.trim());
   const added = filled.reduce(
-    (sum, category) => sum + (validateMoneyInput(limits[category] ?? "").paise ?? 0),
+    (sum, tagId) => sum + (validateMoneyInput(limits[tagId] ?? "").paise ?? 0),
     0,
   );
-  const canFillIn = shown.some((category) => averages[category] && !limits[category]?.trim());
+  const canFillIn = shown.some((tagId) => averages[tagId] && !limits[tagId]?.trim());
 
   const fillInAverages = () =>
     setLimits(
       Object.fromEntries(
-        shown.map((category) => [
-          category,
-          limits[category]?.trim() || (averages[category] ? asText(averages[category]) : ""),
+        shown.map((tagId) => [
+          tagId,
+          limits[tagId]?.trim() || (averages[tagId] ? asText(averages[tagId]) : ""),
         ]),
       ),
     );
 
   const submit = async () => {
     const found: Record<string, string> = {};
-    const parsed: BudgetLimit[] = filled.map((category) => {
-      const { paise = 0, error } = validateMoneyInput(limits[category] ?? "");
-      if (error) found[category] = error;
-      return { category, amount: paise };
+    const parsed: BudgetLimit[] = filled.map((tagId) => {
+      const { paise = 0, error } = validateMoneyInput(limits[tagId] ?? "");
+      if (error) found[tagId] = error;
+      return { tagId, amount: paise };
     });
     const whole = total.trim() ? validateMoneyInput(total) : {};
     if (whole.error) found.total = whole.error;
     else if (whole.paise !== undefined && whole.paise < added) {
-      found.total = `The categories add up to ${formatPaise(added)}, which is more.`;
+      found.total = `The tags add up to ${formatPaise(added)}, which is more.`;
     }
     const isEmpty = parsed.length === 0 && !total.trim();
     setErrors(found);
     setBanner(
-      isEmpty ? "Set a limit for at least one category, or for everything together." : null,
+      isEmpty ? "Set a limit for at least one tag, or for everything together." : null,
     );
     if (isEmpty || Object.keys(found).length > 0) return;
 
@@ -131,7 +130,7 @@ const BudgetDialog = ({ month, budget, averages, onClose, onSaved }: Props) => {
             amount={formatPaise(validateMoneyInput(total).paise ?? added)}
           />
           <p className={formStyles.hint}>
-            Earlier months keep the budget they had. Leave a category empty to set no limit on it.
+            Earlier months keep the budget they had. Leave a tag empty to set no limit on it.
           </p>
           {canFillIn && (
             <ActionButton
@@ -146,21 +145,21 @@ const BudgetDialog = ({ month, budget, averages, onClose, onSaved }: Props) => {
           )}
           {shown.length > 0 && (
             <div className={classnames(formStyles.pair, formStyles.wide)}>
-              {shown.map((category) => (
+              {shown.map((tagId) => (
                 <TextField
-                  key={category}
-                  data-testid={`budget-${category}`}
+                  key={tagId}
+                  data-testid={`budget-${tagId}`}
                   disabled={isSaving}
-                  error={Boolean(errors[category])}
+                  error={Boolean(errors[tagId])}
                   fullWidth
                   helperText={
-                    errors[category] ??
-                    (averages[category] ? `Average ${formatPaise(averages[category])}` : undefined)
+                    errors[tagId] ??
+                    (averages[tagId] ? `Average ${formatPaise(averages[tagId])}` : undefined)
                   }
                   inputMode="decimal"
-                  label={`${spendingLabel(category)} (₹)`}
-                  onChange={(event) => setLimits({ ...limits, [category]: event.target.value })}
-                  value={limits[category] ?? ""}
+                  label={`${spendingLabel(tagId)} (₹)`}
+                  onChange={(event) => setLimits({ ...limits, [tagId]: event.target.value })}
+                  value={limits[tagId] ?? ""}
                 />
               ))}
             </div>
@@ -169,13 +168,13 @@ const BudgetDialog = ({ month, budget, averages, onClose, onSaved }: Props) => {
             <SelectField
               disabled={isSaving}
               fullWidth
-              label="Add a category"
-              onValueChange={(category) => {
-                if (category) setLimits({ ...limits, [category]: "" });
+              label="Add a tag"
+              onValueChange={(tagId) => {
+                if (tagId) setLimits({ ...limits, [tagId]: "" });
               }}
-              options={hidden.map((category) => ({
-                value: category,
-                label: spendingLabel(category),
+              options={hidden.map((tagId) => ({
+                value: tagId,
+                label: spendingLabel(tagId),
               }))}
               value=""
             />
@@ -187,7 +186,7 @@ const BudgetDialog = ({ month, budget, averages, onClose, onSaved }: Props) => {
             fullWidth
             helperText={
               errors.total ??
-              "Optional. Counts all spending, also in categories without a limit of their own."
+              "Optional. Counts all spending, also in tags without a limit of their own."
             }
             inputMode="decimal"
             label="Limit for everything (₹)"

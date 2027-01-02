@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { FormValues } from "@/types/RecordFormTypes";
 import { todayAsDateOnly } from "@/helpers/dates";
 import { expensePreview } from "@/components/Records/recordPreviews";
 import RecordsPage from "@/components/Records/RecordsPage/RecordsPage";
@@ -17,9 +18,12 @@ import {
   listBanks,
   listCards,
   listExpenses,
+  listLoans,
   updateExpense,
 } from "@/services/finance/records";
-import type { Bank, Card, Expense } from "@/types/FinanceTypes";
+import type { Bank, Card, Expense, Loan, RecurringItem } from "@/types/FinanceTypes";
+import { listRecurringItems } from "@/services/finance/recurring";
+import { parseTagKey } from "@/constants/tags";
 import type { ExpenseSource } from "@/components/Expenses/ExpenseSource/ExpenseSource";
 import {
   buildExpenseFields,
@@ -28,7 +32,11 @@ import {
   expenseColumns,
   expensePhoneRecord,
   expenseSummaryTiles,
+  isUnpaidInstallment,
 } from "@/components/Expenses/ExpenseConfig";
+import { isPendingExpense, usePendingExpenses } from "@/components/Expenses/usePendingExpenses";
+import LoanPaymentDialog from "@/components/Loans/LoanPaymentDialog/LoanPaymentDialog";
+import RecurringPaymentDialog from "@/components/Recurring/RecurringPaymentDialog/RecurringPaymentDialog";
 import { asUpiChoice } from "@/helpers/paymentAccounts";
 import BankLogo from "@/components/Cards/BankLogo";
 
@@ -62,9 +70,14 @@ const ExpensePage = () => {
     () => cards.map((c) => ({ value: c.id, label: `${c.title} •••• ${c.last4} (${c.cardType})` })),
     [cards]
   );
+  const { items: loans } = useCachedList<Loan>("loans", (req) => listLoans(req, { limit: 100 }));
+  const loanOptions = useMemo(
+    () => loans.filter((loan) => loan.isFlexible).map((loan) => ({ value: loan.id, label: loan.title })),
+    [loans]
+  );
   const fields = useMemo(
-    () => buildExpenseFields(bankOptions, cardOptions, (value) => <BankLogo bankName={bankById.get(value)?.name ?? cards.find((card) => card.id === value)?.bankName ?? ""} size={18} />, cards),
-    [bankOptions, cardOptions, bankById, cards]
+    () => buildExpenseFields(bankOptions, cardOptions, (value) => <BankLogo bankName={bankById.get(value)?.name ?? cards.find((card) => card.id === value)?.bankName ?? ""} size={18} />, cards, loanOptions),
+    [bankOptions, cardOptions, bankById, cards, loanOptions]
   );
 
   const collection = useRecordCollection<Expense>({
@@ -82,10 +95,17 @@ const ExpensePage = () => {
   );
   const toExpenseBody = (payload: Record<string, unknown>): Record<string, unknown> => {
     const { bankId, ...rest } = payload;
+    // A payment taken off its loan gets its tag back, which the form kept while it was hidden.
+    if (payload.loanId === null && screenValues.current.tag) {
+      const { tagId, subtagId } = parseTagKey(String(screenValues.current.tag));
+      Object.assign(rest, { tagId, subtagId });
+      Object.assign(payload, { tagId, subtagId });
+    }
 
     return typeof bankId === "string" && upiCardIds.has(bankId) ? { ...rest, cardId: bankId } : payload;
   };
 
+  const screenValues = useRef<FormValues>({});
   const screen = useRecordsScreen<Expense>({
     fields,
     // Local calendar date, not `toISOString`, which shifts the day west of UTC.
@@ -114,10 +134,34 @@ const ExpensePage = () => {
     remove: deleteExpense,
     onMutated: collection.refetch,
   });
+  useEffect(() => {
+    screenValues.current = screen.values;
+  }, [screen.values]);
+
+  const pending = usePendingExpenses(baseQuery.from, baseQuery.to, collection.reloadToken);
+  const { items: recurringItems } = useCachedList<RecurringItem>("recurringItems", (req) =>
+    listRecurringItems(req)
+  );
+  // The pending row being paid.
+  const [paying, setPaying] = useState<Expense | null>(null);
+  const payingEntry = paying && isPendingExpense(paying) ? paying.pending : null;
+  const payingItem =
+    payingEntry?.source === "recurring"
+      ? recurringItems.find((item) => item.id === payingEntry.sourceId)
+      : undefined;
+  const closePayment = () => setPaying(null);
+  const onPaid = () => {
+    setPaying(null);
+    collection.refetch();
+  };
 
   /** Where an expense's money came from: the cash, the card's issuing bank, or the account. */
   const cardById = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
   const sourceOf = (expense: Expense): ExpenseSource => {
+    if (isPendingExpense(expense)) {
+      return { kind: "none" };
+    }
+
     if (expense.paymentMode === "cash") {
       return { kind: "cash", tooltip: "Paid in cash" };
     }
@@ -169,8 +213,15 @@ const ExpensePage = () => {
   }, []);
 
   const onRowEdit = useCallback((expense: Expense) => {
-    if (typeof expense.loanId !== "string" || expense.loanId.length === 0) {
-      // Not linked: the generic form is right for it, since every field is its own.
+    // A pending row is no record yet, so "editing" it is paying it.
+    if (isPendingExpense(expense)) {
+      setPaying(expense);
+      return true;
+    }
+
+    // A payment of a flexible loan stores its own figures, so the generic form is right for it,
+    // as for one that is not linked.
+    if (typeof expense.loanId !== "string" || expense.loanId.length === 0 || expense.amount !== null) {
       return false;
     }
 
@@ -213,8 +264,11 @@ const ExpensePage = () => {
         emptyMessage="No expenses recorded yet. Add your first one to see what is going out."
         caption="expense"
         deleteMessage="This expense will be removed from your records and from every total. It cannot be undone from here."
-        columns={expenseColumns(figuresFor, sourceOf)}
-        phoneRecord={expensePhoneRecord(figuresFor, sourceOf)}
+        columns={expenseColumns(figuresFor, sourceOf, isPendingExpense)}
+        phoneRecord={expensePhoneRecord(figuresFor, sourceOf, isPendingExpense)}
+        pendingItems={pending}
+        isHighlighted={(expense) => isPendingExpense(expense) || isUnpaidInstallment(expense)}
+        canDelete={(expense) => !isPendingExpense(expense)}
         phoneSheet
         sortOptions={EXPENSE_SORT_OPTIONS}
         filters={EXPENSE_FILTERS}
@@ -234,6 +288,27 @@ const ExpensePage = () => {
           onYearChange: setSelectedYear,
         }}
       />
+
+      {payingEntry && payingItem && (
+        <RecurringPaymentDialog
+          item={payingItem}
+          dueDate={payingEntry.date}
+          expectedAmount={payingEntry.amount}
+          onClose={closePayment}
+          onPaid={onPaid}
+        />
+      )}
+      {payingEntry?.source === "loan_payment" && (
+        <LoanPaymentDialog
+          loan={{
+            id: payingEntry.sourceId,
+            title: loans.find((loan) => loan.id === payingEntry.sourceId)?.title ?? payingEntry.title,
+          }}
+          dueDate={payingEntry.date}
+          onClose={closePayment}
+          onPaid={onPaid}
+        />
+      )}
 
       {loanDialog.expense && (
         <LoanExpenseDialog

@@ -26,10 +26,3 @@
   min-width: 0;
   flex: 1 1 auto;
 }
-
-.category {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--foreground-secondary);
-}

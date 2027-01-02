@@ -107,7 +107,9 @@ export const useLoanTotals = (reloadToken = 0): LoanTotals => {
             }
             if (loan.status === LoanStatus.ACTIVE || loan.status === LoanStatus.OVERDUE) {
                 const terms = isImportedLoan(loan) ? calculationFor(loan) : scenarioFromLoan(loan);
-                totalOwed += (terms && balanceOwed(terms)) ?? figures.principal ?? 0;
+                totalOwed += loan.isFlexible
+                    ? (loan.outstandingPrincipal ?? figures.principal ?? 0)
+                    : ((terms && balanceOwed(terms)) ?? figures.principal ?? 0);
             }
         }
 

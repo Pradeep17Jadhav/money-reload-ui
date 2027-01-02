@@ -12,6 +12,8 @@ import DueDetailsDialog from "@/components/Dues/DueDetailsDialog";
 import type { DueAction } from "@/components/Dues/DueDetailsDialog";
 import DueRow from "@/components/Dues/DueRow";
 import ReminderDialog from "@/components/Dues/ReminderDialog";
+import LoanPaymentDialog from "@/components/Loans/LoanPaymentDialog/LoanPaymentDialog";
+import { deleteExpense } from "@/services/finance/records";
 import RecurringPaymentDialog from "@/components/Recurring/RecurringPaymentDialog/RecurringPaymentDialog";
 import {
   buildOverview,
@@ -80,6 +82,7 @@ const TasksPage = () => {
   const [opened, setOpened] = useState<DueEntry | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [paying, setPaying] = useState<Paying | null>(null);
+  const [payingLoan, setPayingLoan] = useState<DueEntry | null>(null);
   const [payingRecurring, setPayingRecurring] = useState<PayingRecurring | null>(null);
   const [deleting, setDeleting] = useState<DueEntry | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -184,6 +187,7 @@ const TasksPage = () => {
     if (entry.source === "card_statement") void openBill(entry, false);
     else if (entry.source === "card_due" && entry.recordId !== null) void openBill(entry, true);
     else if (entry.source === "recurring") void payRecurring(entry);
+    else if (entry.source === "loan_payment") setPayingLoan(entry);
     else if (needsDetails(entry)) openEntry(entry);
     else void complete(entry);
   };
@@ -195,7 +199,10 @@ const TasksPage = () => {
     switch (action.type) {
       case "complete":
         if (entry.source === "recurring") await payRecurring(entry);
-        else await complete(entry, { amount: action.amount, paidOn: action.paidOn });
+        else if (entry.source === "loan_payment") {
+          setOpened(null);
+          setPayingLoan(entry);
+        } else await complete(entry, { amount: action.amount, paidOn: action.paidOn });
         break;
       case "skip":
         if (await run(() => skipDue(authorisedRequest, entry), `${entry.title} skipped.`)) {
@@ -486,6 +493,22 @@ const TasksPage = () => {
           refetch();
         }}
       />
+      {payingLoan !== null && (
+        <LoanPaymentDialog
+          key={payingLoan.id}
+          loan={{ id: payingLoan.sourceId, title: payingLoan.title }}
+          dueDate={payingLoan.date}
+          onClose={() => setPayingLoan(null)}
+          onPaid={(expense) => {
+            setPayingLoan(null);
+            setNotice({
+              message: `${payingLoan.title} marked as paid. It is recorded in Expenses.`,
+              undo: () => deleteExpense(authorisedRequest, expense.id),
+            });
+            refetch();
+          }}
+        />
+      )}
       {payingRecurring !== null && (
         <RecurringPaymentDialog
           key={`${payingRecurring.item.id}:${payingRecurring.entry.date}`}

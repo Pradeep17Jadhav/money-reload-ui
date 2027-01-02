@@ -187,6 +187,10 @@ export const compactPayload = <TPayload extends object>(payload: TPayload): TPay
 export const listLoans = (request: AuthedRequest, query?: ListQuery) =>
   listRecords<Loan>(request, "loans", query);
 
+/** The expenses recorded as payments of a loan without fixed instalments, the latest first. */
+export const listLoanPayments = async (request: AuthedRequest, loanId: string) =>
+  (await request<{ items: Expense[] }>(`/loans/${loanId}/payments`)).items;
+
 export const listInvestments = (request: AuthedRequest, query?: ListQuery) =>
   listRecords<Investment>(request, "investments", query);
 

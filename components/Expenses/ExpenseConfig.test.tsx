@@ -1,6 +1,5 @@
 import { render } from "@testing-library/react";
 import { expenseColumns } from "@/components/Expenses/ExpenseConfig";
-import { ExpenseCategory, InstallmentType } from "@/types/FinanceTypes";
 import type { ResolvedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
 import type { Expense } from "@/types/FinanceTypes";
 
@@ -13,8 +12,8 @@ const expense = (overrides: Partial<Expense> = {}): Expense => ({
   title: "HDFC Bank instalment",
   amount: null,
   date: "2026-06-01",
-  category: null,
-  installmentType: null,
+  tagId: "emi",
+  subtagId: "house",
   loanId: "loan-1",
   paymentMode: "upi",
   destination: "bank_account",
@@ -32,15 +31,13 @@ const expense = (overrides: Partial<Expense> = {}): Expense => ({
 /** What `useLinkedExpenseFigures` resolves a linked expense to. */
 const linked = (overrides: Partial<ResolvedExpense> = {}): ResolvedExpense => ({
   amount: 41_822_00,
-  category: ExpenseCategory.INSTALLMENT,
-  installmentType: InstallmentType.HOME,
   lender: "HDFC Bank",
   isImported: true,
   ...overrides,
 });
 
 const cellText = (key: string, subject: Expense): string => {
-  const column = expenseColumns(() => linked()).find(
+  const column = expenseColumns(() => linked(), () => ({ kind: "none" }), () => false).find(
     (entry) => entry.key === key
   );
 
@@ -64,9 +61,8 @@ describe("a linked expense in the table", () => {
     expect(cellText("amount", expense())).toContain("41,822");
   });
 
-  it("shows Instalment as its category", () => {
-    expect(expense().category).toBeNull();
-    expect(cellText("category", expense())).toBe("Installment");
+  it("shows the tag it takes from its loan", () => {
+    expect(cellText("tag", expense())).toBe("EMI · House");
   });
 
   it("names the lender, since the title alone does not say whose", () => {
@@ -74,8 +70,10 @@ describe("a linked expense in the table", () => {
   });
 
   it("shows a dash rather than a zero when the figure cannot be read", () => {
-    const column = expenseColumns(() =>
-      linked({ amount: null, category: null })
+    const column = expenseColumns(
+      () => linked({ amount: null }),
+      () => ({ kind: "none" }),
+      () => false,
     );
     const amount = column.find((entry) => entry.key === "amount");
 
@@ -86,37 +84,34 @@ describe("a linked expense in the table", () => {
     expect(container.textContent).toBe("-");
   });
 
-  it("still has no separate column for the loan's type", () => {
-    /*
-     * Category already says "Instalment" and the name cell says which loan, so a third column
-     * restating a loan type was the same fact twice.
-     */
-    expect(expenseColumns(() => linked()).some((c) => c.key === "installmentType")).toBe(
-      false
-    );
-  });
-
   it("leaves a hand-recorded expense showing its own figures", () => {
-    const column = expenseColumns(() => ({
-      amount: 245_000,
-      category: ExpenseCategory.FOOD,
-      installmentType: null,
-      lender: null,
-      isImported: false,
-    }));
-    const plain = expense({
-      loanId: null,
-      amount: 245_000,
-      category: ExpenseCategory.FOOD,
-    });
+    const column = expenseColumns(
+      () => ({ amount: 245_000, lender: null, isImported: false }),
+      () => ({ kind: "none" }),
+      () => false,
+    );
+    const plain = expense({ loanId: null, amount: 245_000, tagId: "groceries", subtagId: null });
 
-    const amountCell = column.find((c) => c.key === "amount");
-    const categoryCell = column.find((c) => c.key === "category");
-
-    const amount = render(<>{amountCell?.render(plain)}</>);
-    const category = render(<>{categoryCell?.render(plain)}</>);
+    const amount = render(<>{column.find((c) => c.key === "amount")?.render(plain)}</>);
+    const tag = render(<>{column.find((c) => c.key === "tag")?.render(plain)}</>);
 
     expect(amount.container.textContent).toContain("2,450");
-    expect(category.container.textContent).toBe("Food");
+    expect(tag.container.textContent).toBe("Groceries");
+  });
+
+  it("shows what is still to be paid as pending", () => {
+    const column = expenseColumns(() => linked(), () => ({ kind: "none" }), () => true);
+    const status = column.find((c) => c.key === "installmentStatus");
+
+    expect(render(<>{status?.render(expense())}</>).container.textContent).toBe("Pending");
+  });
+
+  it("gives a card bill no date", () => {
+    const column = expenseColumns(() => linked(), () => ({ kind: "none" }), () => false);
+    const bill = expense({ loanId: null, tagId: "bills", subtagId: "credit_card" });
+
+    expect(
+      render(<>{column.find((c) => c.key === "date")?.render(bill)}</>).container.textContent,
+    ).toBe("-");
   });
 });

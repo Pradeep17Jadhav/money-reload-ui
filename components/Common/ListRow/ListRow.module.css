@@ -146,3 +146,7 @@
     height: 36px;
   }
 }
+
+.row[data-highlight] {
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+}

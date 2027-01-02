@@ -24,6 +24,7 @@ import {
 import BankLogo from "@/components/Cards/BankLogo";
 import { useImportedLoanFigures } from "@/components/Loans/useImportedLoanFigures";
 import { useLoanTotals } from "@/components/Loans/useLoanTotals";
+import FlexibleLoans from "@/components/Loans/FlexibleLoans/FlexibleLoans";
 import LoanInsights from "@/components/Loans/LoanInsights/LoanInsights";
 import { isImportedLoan } from "@/components/Loans/useImportedLoanFigures";
 import { scenarioFromLoan } from "@/components/Loans/helpers/loanScenario";
@@ -35,6 +36,24 @@ const CALCULATOR_PATH = "/loan-emi-calculator";
 
 /** `endDate` must be strictly after `startDate`. Checked before the request. */
 const LOAN_RULES: CrossFieldRule[] = [
+  {
+    fields: ["endDate", "endDate"],
+    isValid: (values) => values.isFlexible === true || Boolean(values.endDate),
+    message: "end date is required.",
+    attachTo: "endDate",
+  },
+  {
+    fields: ["paymentFrequency", "paymentStartDate"],
+    isValid: (values) => Boolean(values.paymentFrequency) || !values.paymentStartDate,
+    message: "Choose how often you pay.",
+    attachTo: "paymentFrequency",
+  },
+  {
+    fields: ["paymentFrequency", "paymentStartDate"],
+    isValid: (values) => Boolean(values.paymentStartDate) || !values.paymentFrequency,
+    message: "Choose the first payment date.",
+    attachTo: "paymentStartDate",
+  },
   {
     fields: ["startDate", "endDate"],
     isValid: (values) => {
@@ -201,6 +220,12 @@ const LoansPage = () => {
           describe: (loan) => loan.title,
         }}
         insights={
+          <>
+          <FlexibleLoans
+            loans={collection.items}
+            reloadToken={collection.reloadToken}
+            onPaid={collection.refetch}
+          />
           <LoanInsights
             loans={collection.items}
             figuresFor={figuresFor}
@@ -210,6 +235,7 @@ const LoansPage = () => {
             scenarioFor={scenarioOf}
             onDownloadPdf={downloadPdf}
           />
+          </>
         }
         formPreview={(values) => loanPreview(values, bankById.get(String(values.bankId))?.name)}
         hasFormExtraError={Object.keys(dues.errors).length > 0}

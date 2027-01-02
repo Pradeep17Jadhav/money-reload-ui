@@ -2,7 +2,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { useAuth } from "@/contexts/authContext";
 import { listExpenses, listLoans } from "@/services/finance/records";
 import { useExpenseTotals } from "@/components/Expenses/useExpenseTotals";
-import { ExpenseCategory, LoanType } from "@/types/FinanceTypes";
+import { LoanType } from "@/types/FinanceTypes";
 
 jest.mock("@/contexts/authContext", () => ({ useAuth: jest.fn() }));
 jest.mock("@/services/finance/records", () => ({
@@ -27,7 +27,7 @@ beforeEach(() => {
       {
         id: "food",
         amount: 2_500_00,
-        category: ExpenseCategory.FOOD,
+        tagId: "groceries",
         isEssential: false,
       },
       {
@@ -40,7 +40,8 @@ beforeEach(() => {
       {
         id: "bill",
         amount: 9_000_00,
-        category: ExpenseCategory.CREDIT_CARD_BILL,
+        tagId: "bills",
+        subtagId: "credit_card",
       },
     ],
   });

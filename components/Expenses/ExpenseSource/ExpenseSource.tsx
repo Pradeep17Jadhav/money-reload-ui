@@ -3,26 +3,7 @@
 import type React from "react";
 import BankLogo from "@/components/Cards/BankLogo";
 import { Tooltip } from "uireload";
-import BankIcon from "uireload/icons/BankOutlined";
-import BoltIcon from "uireload/icons/BoltOutlined";
-import CarIcon from "uireload/icons/CarOutlined";
 import CashOutlinedIcon from "uireload/icons/CashOutlined";
-import CreditCardIcon from "uireload/icons/CreditCardOutlined";
-import FlightIcon from "uireload/icons/FlightOutlined";
-import GiftIcon from "uireload/icons/GiftOutlined";
-import HandCoinIcon from "uireload/icons/HandCoinOutlined";
-import HandHeartIcon from "uireload/icons/HandHeartOutlined";
-import HomeIcon from "uireload/icons/HomeOutlined";
-import MedicalKitIcon from "uireload/icons/MedicalKitOutlined";
-import MovieIcon from "uireload/icons/MovieOutlined";
-import PiggyBankIcon from "uireload/icons/PiggyBankOutlined";
-import ReceiptIcon from "uireload/icons/ReceiptOutlined";
-import ReceiptLongIcon from "uireload/icons/ReceiptLongOutlined";
-import RestaurantIcon from "uireload/icons/RestaurantOutlined";
-import SchoolIcon from "uireload/icons/SchoolOutlined";
-import ShieldIcon from "uireload/icons/ShieldOutlined";
-import ShoppingBagIcon from "uireload/icons/ShoppingBagOutlined";
-import WalletIcon from "uireload/icons/WalletOutlined";
 import styles from "./ExpenseSource.module.css";
 
 /**
@@ -72,45 +53,6 @@ const ExpenseSourceAvatar = ({ source }: Props) => {
 };
 
 export default ExpenseSourceAvatar;
-
-type CategoryIcon = (props: { size?: "1rem" | "1.25rem"; "aria-hidden"?: boolean }) => React.ReactNode;
-
-/** One icon per expense category, so a row says what it was for at a glance. */
-export const CATEGORY_ICONS: Record<string, CategoryIcon> = {
-  food: RestaurantIcon,
-  transport: CarIcon,
-  housing: HomeIcon,
-  utilities: BoltIcon,
-  healthcare: MedicalKitIcon,
-  education: SchoolIcon,
-  shopping: ShoppingBagIcon,
-  entertainment: MovieIcon,
-  travel: FlightIcon,
-  insurance: ShieldIcon,
-  investment: PiggyBankIcon,
-  loan_repayment: HandCoinIcon,
-  credit_card_bill: CreditCardIcon,
-  installment: ReceiptLongIcon,
-  gift: GiftIcon,
-  donation: HandHeartIcon,
-  fees: ReceiptIcon,
-  taxes: BankIcon,
-  other: WalletIcon,
-};
-
-/** A category's icon with its name, shown in the category column. */
-export const CategoryTag = ({ category, label }: { category: string; label: string }) => {
-  const Icon = CATEGORY_ICONS[category];
-
-  return (
-    <Tooltip label={label}>
-      <span className={styles.category} aria-label={label}>
-        {Icon ? <Icon size="1rem" aria-hidden={true} /> : null}
-        <span>{label}</span>
-      </span>
-    </Tooltip>
-  );
-};
 
 /** A title cell with the source avatar in front of it. */
 export const SourcedTitle = ({ source, children }: { source: ExpenseSource; children: React.ReactNode }) => (

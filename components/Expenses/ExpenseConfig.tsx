@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import TagChip from "@/components/Common/TagChip/TagChip";
+import { tagLook } from "@/components/Common/TagChip/tagLook";
+import { TAG_OPTIONS, tagLabel } from "@/constants/tags";
 import { formatDateOnly, formatMonthOnly, todayAsDateOnly } from "@/helpers/dates";
 import { DUE_COLORS } from "@/constants/dues";
 import type { ReminderColor } from "@/types/contracts/enums.generated";
@@ -9,10 +12,7 @@ import { formatPaise } from "@/helpers/money";
 import { Badge, CellStack } from "@/components/Records/RecordTable/RecordTable";
 import type { TableColumn } from "@/components/Records/RecordTable/RecordTable";
 import {
-  EXPENSE_CATEGORY_OPTIONS,
   EXPENSE_SORTS,
-  INSTALLMENT_TYPE_OPTIONS,
-  labelForEnumValue,
   PAYMENT_FORM_OPTIONS,
   PAYMENT_MODE_OPTIONS,
   UPI_APP_OPTIONS,
@@ -24,24 +24,23 @@ import type { FieldConfig, FormValues } from "@/types/RecordFormTypes";
 import type { Card, Expense } from "@/types/FinanceTypes";
 import type { ResolvedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
 import { isLinkedExpense } from "@/components/Expenses/useLinkedExpenseFigures";
-import { CATEGORY_ICONS, CategoryTag, SourcedTitle } from "@/components/Expenses/ExpenseSource/ExpenseSource";
+import { SourcedTitle } from "@/components/Expenses/ExpenseSource/ExpenseSource";
 import type { ExpenseSource } from "@/components/Expenses/ExpenseSource/ExpenseSource";
 import { InstallmentStatus } from "@/types/FinanceTypes";
 
 export const CARD_PAYMENT_MODES = ["card"] as const;
 
-/** A category's icon in the category dropdown, beside its name. */
-const categoryIcon = (value: string) => {
-  const Icon = CATEGORY_ICONS[value];
-
-  return Icon ? <Icon size="1rem" aria-hidden={true} /> : null;
-};
+/** A credit card bill payment: it settles purchases that are expenses already. */
+export const isCardBill = (record: { tagId?: string | null; subtagId?: string | null }): boolean =>
+  record.tagId === "bills" && record.subtagId === "credit_card";
 
 export const buildExpenseFields = (
   bankAccountOptions: { value: string; label: string }[] = [],
   cardOptions: { value: string; label: string }[] = [],
   optionIcon?: (value: string) => ReactNode,
-  cards: Card[] = []
+  cards: Card[] = [],
+  /** The loans without fixed instalments, which a payment can be recorded against. */
+  loanOptions: { value: string; label: string }[] = []
 ): FieldConfig[] => {
   const cardOf = (values: FormValues) => cards.find((card) => card.id === values.cardId);
   // A UPI payment can be made from a bank account or on a credit card the user enabled for UPI.
@@ -54,22 +53,19 @@ export const buildExpenseFields = (
   { kind: "text", name: "title", label: "title", required: true, minLength: 1, maxLength: 150 },
   { kind: "money", name: "amount", label: "amount", required: true },
   { kind: "date", name: "date", label: "date", required: true },
-  {
-    kind: "select",
-    name: "category",
-    label: "category",
-    required: true,
-    options: EXPENSE_CATEGORY_OPTIONS,
-    optionIcon: categoryIcon,
-  },
-  {
-    kind: "select",
-    name: "installmentType",
-    label: "loan type",
-    required: true,
-    options: INSTALLMENT_TYPE_OPTIONS,
-    visibleWhen: { name: "category", equals: "installment" },
-  },
+  ...(loanOptions.length > 0
+    ? ([
+        { kind: "select", name: "loanId", label: "loan repaid", clearable: true, options: loanOptions },
+        {
+          kind: "money",
+          name: "interestAmount",
+          label: "of which interest",
+          isVisible: (values) => Boolean(values.loanId),
+        },
+      ] satisfies FieldConfig[])
+    : []),
+  // A loan payment is filed under the loan's own tag.
+  { kind: "tag", name: "tag", label: "tag", required: true, isVisible: (values) => !values.loanId },
   { kind: "select", name: "paymentMode", label: "payment mode", required: true, options: PAYMENT_FORM_OPTIONS },
   {
     kind: "select",
@@ -128,7 +124,9 @@ export const EXPENSE_FIELDS: FieldConfig[] = buildExpenseFields();
  */
 export const expenseColumns = (
   figuresFor: (expense: Expense) => ResolvedExpense,
-  sourceOf: (expense: Expense) => ExpenseSource = () => ({ kind: "none" })
+  sourceOf: (expense: Expense) => ExpenseSource = () => ({ kind: "none" }),
+  /** True for a row that stands for something still to be paid, which is no record yet. */
+  isPendingRow: (expense: Expense) => boolean = () => false
 ): TableColumn<Expense>[] => [
   {
     key: "title",
@@ -144,20 +142,18 @@ export const expenseColumns = (
     },
   },
   {
-    key: "category",
+    key: "tag",
     phone: "plain",
-    header: "Category",
-    render: (expense) => {
-      const { category } = figuresFor(expense);
-
-      return category === null ? (
-        "-"
-      ) : (
-        <CategoryTag category={category} label={labelForEnumValue(category)} />
-      );
-    },
+    header: "Tag",
+    render: (expense) => <TagChip tagId={expense.tagId} subtagId={expense.subtagId} />,
   },
-  { key: "date", phone: "plain", header: "Date", render: (expense) => formatDateOnly(expense.date) },
+  {
+    key: "date",
+    phone: "plain",
+    header: "Date",
+    // The title of a card bill payment names its month, and the day it was paid says little.
+    render: (expense) => (isCardBill(expense) ? "-" : formatDateOnly(expense.date)),
+  },
   {
     key: "amount",
     phone: "lead",
@@ -183,6 +179,11 @@ export const expenseColumns = (
     phone: "plain",
     header: "Status",
     render: (expense) => {
+      if (isPendingRow(expense)) {
+        return <Badge tone="warning">Pending</Badge>;
+      }
+
+      // A payment of a flexible loan is done the day it is recorded.
       if (!isLinkedExpense(expense)) {
         return "-";
       }
@@ -193,7 +194,7 @@ export const expenseColumns = (
         case InstallmentStatus.NOT_REQUIRED:
           return <Badge>Not required</Badge>;
         default:
-          return <Badge tone="warning">Due</Badge>;
+          return <Badge tone="warning">Pending</Badge>;
       }
     },
   },
@@ -203,64 +204,53 @@ export const expenseColumns = (
     header: "Essential",
     render: (expense) => (expense.isEssential ? <Badge tone="success">essential</Badge> : <Badge>optional</Badge>),
   },
-  { key: "paymentMode", phone: "hidden", header: "Mode", render: (expense) => paymentLabel(expense.paymentMode, expense.upiApp) },
+  {
+    key: "paymentMode",
+    phone: "hidden",
+    header: "Mode",
+    render: (expense) => (isPendingRow(expense) ? "-" : paymentLabel(expense.paymentMode, expense.upiApp)),
+  },
 ];
 
-const CATEGORY_COLORS: Record<string, ReminderColor> = {
-  food: "orange",
-  transport: "gray",
-  housing: "purple",
-  utilities: "amber",
-  healthcare: "red",
-  education: "blue",
-  shopping: "pink",
-  entertainment: "indigo",
-  travel: "blue",
-  insurance: "green",
-  investment: "indigo",
-  loan_repayment: "orange",
-  credit_card_bill: "amber",
-  installment: "teal",
-  gift: "pink",
-  donation: "red",
-  fees: "gray",
-  taxes: "gray",
-};
+/** An instalment that is still to be paid, as opposed to one paid or not required. */
+export const isUnpaidInstallment = (expense: Expense): boolean =>
+  isLinkedExpense(expense) &&
+  expense.installmentStatus !== InstallmentStatus.NOT_REQUIRED &&
+  expense.installmentStatus !== InstallmentStatus.COMPLETED;
 
 /** An expense as a row on a phone. What it was for gives the picture and the colour. */
 export const expensePhoneRecord =
   (
     figuresFor: (expense: Expense) => ResolvedExpense,
     sourceOf: (expense: Expense) => ExpenseSource = () => ({ kind: "none" }),
+    isPendingRow: (expense: Expense) => boolean = () => false,
   ) =>
   (expense: Expense): Omit<PhoneRecord, "details"> => {
-    const { amount, category, lender } = figuresFor(expense);
-    const Icon = CATEGORY_ICONS[category ?? "other"] ?? CATEGORY_ICONS.other;
+    const { amount, lender } = figuresFor(expense);
+    const { icon: Icon, color } = tagLook(expense.tagId, expense.subtagId);
     const isNotRequired = expense.installmentStatus === InstallmentStatus.NOT_REQUIRED;
-    const isUnpaid =
-      isLinkedExpense(expense) &&
-      !isNotRequired &&
-      expense.installmentStatus !== InstallmentStatus.COMPLETED;
+    const isUnpaid = isPendingRow(expense) || isUnpaidInstallment(expense);
     const source = sourceOf(expense);
     const date = expense.date.slice(0, 10);
-    const categoryLabel = category === null ? "Expense" : labelForEnumValue(category);
+    const what = tagLabel(expense.tagId, expense.subtagId) ?? "Expense";
 
     return {
       icon: <Icon size="1.25rem" aria-hidden={true} />,
-      color: DUE_COLORS[CATEGORY_COLORS[category ?? ""] ?? "teal"].value,
+      color: DUE_COLORS[color].value,
       title: expense.title,
-      subtitle: lender ?? (source.kind === "none" ? categoryLabel : source.tooltip),
+      subtitle: lender ?? (source.kind === "none" ? what : source.tooltip),
       // A not-required instalment stays in the list, struck through, and counts nowhere.
       amount:
         amount === null ? null : isNotRequired ? <s>{formatPaise(amount)}</s> : formatPaise(amount),
       status: isUnpaid
-        ? "Due"
+        ? "Pending"
         : isNotRequired
           ? "Not required"
           : paymentLabel(expense.paymentMode, expense.upiApp),
-      what: categoryLabel,
-      date,
+      what,
+      date: isCardBill(expense) ? null : date,
       tone: isUnpaid && date < todayAsDateOnly() ? "late" : isNotRequired ? "faded" : undefined,
+      isHighlighted: isUnpaid,
     };
   };
 
@@ -270,8 +260,6 @@ export const expensePhoneRecord =
  */
 const storedFigures = (expense: Expense): ResolvedExpense => ({
   amount: expense.amount,
-  category: expense.category,
-  installmentType: expense.installmentType,
   lender: null,
   isImported: expense.loanId !== null,
 });
@@ -279,7 +267,7 @@ const storedFigures = (expense: Expense): ResolvedExpense => ({
 export const EXPENSE_COLUMNS: TableColumn<Expense>[] = expenseColumns(storedFigures);
 
 export const EXPENSE_FILTERS: MultiFilter[] = [
-  { key: "category", label: "Category", options: EXPENSE_CATEGORY_OPTIONS },
+  { key: "tagId", label: "Tag", options: TAG_OPTIONS },
   { key: "paymentMode", label: "Payment mode", options: PAYMENT_MODE_OPTIONS },
 ];
 

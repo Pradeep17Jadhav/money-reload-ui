@@ -11,7 +11,6 @@ import { createApiError } from "@/tests/factories/authFactories";
 import type { SavedIncomeTaxCalculation } from "@/types/IncomeTax/CalculationTypes";
 import {
   Destination,
-  IncomeCategory,
   PaymentMode,
   RecurrenceFrequency,
 } from "@/types/FinanceTypes";
@@ -81,7 +80,8 @@ const importedIncome = (overrides: Partial<Income> = {}): Income => ({
   source: "Acme Corp",
   amount: null,
   date: "2026-04-01",
-  category: IncomeCategory.SALARY,
+  tagId: "income",
+      subtagId: "salary",
   paymentMode: PaymentMode.NEFT,
   payer: null,
   destination: Destination.BANK_ACCOUNT,
@@ -301,7 +301,8 @@ describe("editing an imported income", () => {
     expect(payload).toEqual({
       source: "Acme Corp Ltd",
       date: "2026-04-01",
-      category: IncomeCategory.SALARY,
+      tagId: "income",
+      subtagId: "salary",
       paymentMode: PaymentMode.NEFT,
       payer: null,
       reference: null,

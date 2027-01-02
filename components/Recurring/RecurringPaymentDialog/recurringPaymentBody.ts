@@ -1,6 +1,5 @@
 import type {
   CreateRecurringPaymentPayload,
-  ExpenseCategory,
   PaymentSource,
   UpiApp,
 } from "@/types/FinanceTypes";
@@ -15,7 +14,7 @@ export const recurringPaymentBody = (
   values: Record<string, unknown>,
   { dueDate, upiCardIds }: { dueDate: string; upiCardIds: ReadonlySet<string> },
 ): CreateRecurringPaymentPayload => {
-  const { date, paymentMode, upiApp, category, isEssential, notes } = values;
+  const { date, paymentMode, upiApp, notes } = values;
   // The record form has already turned the typed rupees into paise (`buildPayload`).
   const amount = typeof values.amount === "number" ? values.amount : null;
   const bankId = typeof values.bankId === "string" && values.bankId ? values.bankId : null;
@@ -27,8 +26,6 @@ export const recurringPaymentBody = (
     paymentDate: String(date),
     ...(amount === null ? {} : { amount }),
     paymentSource: paymentMode as PaymentSource,
-    category: category as ExpenseCategory,
-    isEssential: isEssential === true,
     ...(upiApp ? { upiApp: upiApp as UpiApp } : {}),
     ...(onCard ? { cardId: bankId } : bankId ? { bankId } : {}),
     ...(!onCard && cardId ? { cardId } : {}),

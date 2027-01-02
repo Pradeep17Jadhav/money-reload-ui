@@ -2,20 +2,17 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
-import BankLogo from "@/components/Cards/BankLogo";
 import type { DialogPreviewProps } from "@/components/Common/AppDialog/DialogPreview";
 import RecordDialog from "@/components/Records/RecordDialog/RecordDialog";
 import RecordForm from "@/components/Records/RecordForm/RecordForm";
-import { buildExpenseFields } from "@/components/Expenses/ExpenseConfig";
 import { recurringPaymentBody } from "@/components/Recurring/RecurringPaymentDialog/recurringPaymentBody";
 import { formatDateOnly, isDateOnly, todayAsDateOnly } from "@/helpers/dates";
 import { formatPaise, validateMoneyInput } from "@/helpers/money";
-import { useCachedList } from "@/hooks/Finance/useCachedList";
+import { usePaymentFields } from "@/hooks/Finance/usePaymentFields";
 import { useRecordsScreen } from "@/hooks/Finance/useRecordsScreen";
 import { createRecurringPayment, removeRecurringPayment } from "@/services/finance/recurring";
-import { listBanks, listCards } from "@/services/finance/records";
-import type { Bank, Card, RecurringItem, RecurringPayment } from "@/types/FinanceTypes";
-import type { FieldConfig, FormValues } from "@/types/RecordFormTypes";
+import type { RecurringItem, RecurringPayment } from "@/types/FinanceTypes";
+import type { FormValues } from "@/types/RecordFormTypes";
 
 type Props = {
   /** The recurring item being paid. */
@@ -30,54 +27,14 @@ type Props = {
 };
 
 /** The fields of the expense form that a payment of a recurring item is recorded with. */
-const PAYMENT_FIELDS = [
-  "amount",
-  "date",
-  "category",
-  "paymentMode",
-  "upiApp",
-  "cardId",
-  "bankId",
-  "isEssential",
-  "notes",
-];
+const PAYMENT_FIELDS = ["amount", "date", "paymentMode", "upiApp", "cardId", "bankId", "notes"];
 
 /**
  * Marks one cycle of a recurring item paid. It is the expense form, without the title (the item's
- * own), the loan and the recurrence, and it asks for the date the money left the account.
+ * own), the tag and essential mark (also the item's), the loan and the recurrence, and it asks for the date the money left the account.
  */
 const RecurringPaymentDialog = ({ item, dueDate, expectedAmount, onClose, onPaid }: Props) => {
-  const { items: bankAccounts } = useCachedList<Bank>("banks", (request) =>
-    listBanks(request, { limit: 100 }),
-  );
-  const { items: cards } = useCachedList<Card>("cards", (request) => listCards(request, { limit: 100 }));
-  const bankById = useMemo(() => new Map(bankAccounts.map((bank) => [bank.id, bank])), [bankAccounts]);
-  const bankOptions = useMemo(
-    () => bankAccounts.map((bank) => ({ value: bank.id, label: `${bank.name} •••• ${bank.accountLast4}` })),
-    [bankAccounts],
-  );
-  const cardOptions = useMemo(
-    () => cards.map((card) => ({ value: card.id, label: `${card.title} •••• ${card.last4} (${card.cardType})` })),
-    [cards],
-  );
-  const upiCardIds = useMemo(
-    () => new Set(cards.filter((card) => card.cardType === "credit" && card.upiEnabled).map((card) => card.id)),
-    [cards],
-  );
-  const fields: FieldConfig[] = useMemo(
-    () =>
-      buildExpenseFields(
-        bankOptions,
-        cardOptions,
-        (value) => (
-          <BankLogo bankName={bankById.get(value)?.name ?? cards.find((card) => card.id === value)?.bankName ?? ""} size={18} />
-        ),
-        cards,
-      )
-        .filter((field) => PAYMENT_FIELDS.includes(field.name))
-        .map((field) => (field.name === "date" ? { ...field, label: "paid on" } : field)),
-    [bankOptions, cardOptions, bankById, cards],
-  );
+  const { fields, upiCardIds } = usePaymentFields(PAYMENT_FIELDS);
   // Memoised, so that `openCreate` keeps its identity and the form is opened once.
   const createDefaults = useMemo<FormValues>(
     () => ({

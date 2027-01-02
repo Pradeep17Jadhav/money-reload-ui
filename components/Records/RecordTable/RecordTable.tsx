@@ -49,6 +49,10 @@ type Props<TItem> = {
   rowAction?: RowAction<TItem>;
   emptyMessage: string;
   caption: string;
+  /** Tints a row, for something that still needs doing. */
+  isHighlighted?: (item: TItem) => boolean;
+  /** False for a row that is no record yet, so there is nothing to delete. */
+  canDelete?: (item: TItem) => boolean;
 };
 
 export const Badge = ({
@@ -106,6 +110,8 @@ const RecordTable = <TItem,>({
   rowAction,
   emptyMessage,
   caption,
+  isHighlighted,
+  canDelete,
 }: Props<TItem>) => {
   if (items.length === 0) {
     return (
@@ -152,6 +158,7 @@ const RecordTable = <TItem,>({
                 <EditOutlinedIcon size="1.25rem" />
               </IconButton>
             </Tooltip>
+            {(canDelete?.(item) ?? true) && (
             <Tooltip label="Delete">
               <IconButton
                 className={styles.iconButton}
@@ -162,6 +169,7 @@ const RecordTable = <TItem,>({
                 <DeleteOutlinedIcon size="1.25rem" />
               </IconButton>
             </Tooltip>
+            )}
           </div>
         </PhoneCell>
       ),
@@ -177,7 +185,7 @@ const RecordTable = <TItem,>({
       data-testid="records-table"
       getRowId={getId}
       getRowProps={(item) => ({
-        className: undefined,
+        className: isHighlighted?.(item) ? styles.highlighted : undefined,
         "data-testid": `records-row-${getId(item)}`,
       })}
       label={caption}

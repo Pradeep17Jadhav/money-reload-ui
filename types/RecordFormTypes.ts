@@ -102,6 +102,8 @@ export type PercentFieldConfig = FieldBase & {
 
 export type DateFieldConfig = FieldBase & {
   kind: "date";
+  /** Emptying it on an edit takes the stored date away. */
+  clearable?: boolean;
   required?: boolean;
   /** Guards against picking a date before the loan starts, as `endDate` does. */
   min?: string;
@@ -138,6 +140,13 @@ export type SwitchFieldConfig = FieldBase & {
   kind: "switch";
 };
 
+/** A tag and subtag, held as "tagId:subtagId" and sent as `tagId` and `subtagId`. */
+export type TagFieldConfig = FieldBase & {
+  kind: "tag";
+  required?: boolean;
+  clearable?: boolean;
+};
+
 export type FieldConfig =
   | TextFieldConfig
   | MoneyFieldConfig
@@ -145,6 +154,7 @@ export type FieldConfig =
   | PercentFieldConfig
   | DateFieldConfig
   | SelectFieldConfig
+  | TagFieldConfig
   | SwitchFieldConfig;
 
 /**

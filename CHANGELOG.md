@@ -4,6 +4,15 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 ## 2027-01-02
 
+- Tags replace categories everywhere: expenses, income, goals, budgets, reminders and Tasks items are filed under a tag and subtag,
+  picked from one picker. No screen asks for a category any more.
+- Recurring items ask for a due day and an optional start month instead of the next due date. Payment is one choice: same amount,
+  changes each time, or no payment. The tag and an "Essential" mark are set on the item, so marking it paid asks for neither.
+- Tasks shows the Telegram alerts of a recurring item.
+- Expenses lists this month's unpaid recurring items and flexible loan payments, tints them and marks them Pending. The Tag column
+  replaces Category, and credit card bill payments show no date.
+- Loans without fixed instalments (such as a gold loan): no end date needed, an optional payment schedule, payments with an
+  optional interest part, the principal left and the payment history. Payments are recorded from Loans, Expenses or Tasks.
 - New MoneyReload icon: a two-tone green M cut out of a rounded tile. It replaces the round MR logo in the header, the sidebar, the
   sign-in pages, the footer, the browser tab and the installed app.
 - The large footer (home, calculators, blog and about pages) ends with "More from Pradeep", links to three other projects, and a

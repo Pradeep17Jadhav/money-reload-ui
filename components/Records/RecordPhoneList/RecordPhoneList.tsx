@@ -27,6 +27,7 @@ type Props<TItem> = {
   label: string;
   hasSurface?: boolean;
   testId: string;
+  canDelete?: (item: TItem) => boolean;
 };
 
 /** The records of a page on a phone, as on Tasks. A row opens its details, with Edit and Delete. */
@@ -39,6 +40,7 @@ const RecordPhoneList = <TItem,>({
   label,
   hasSurface,
   testId,
+  canDelete,
 }: Props<TItem>) => {
   const [openId, setOpenId] = useState<string | null>(null);
   const opened = items.find((item) => getId(item) === openId);
@@ -75,7 +77,7 @@ const RecordPhoneList = <TItem,>({
           subtitle={record.subtitle}
           stats={record.details}
           onEdit={leaveFor(onEdit)}
-          onDelete={leaveFor(onDelete)}
+          onDelete={!opened || (canDelete?.(opened) ?? true) ? leaveFor(onDelete) : undefined}
         />
       )}
     </>

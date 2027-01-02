@@ -1,3 +1,4 @@
+import { parseTagKey, tagKey } from "@/constants/tags";
 import { formatDateOnly } from "@/helpers/dates";
 import { validateMoneyInput } from "@/helpers/money";
 import type { CrossFieldRule, FieldConfig, FormErrors, FormValues } from "@/types/RecordFormTypes";
@@ -151,6 +152,9 @@ export const validateField = (
         ? undefined
         : `Choose ${field.label.toLowerCase()}.`;
 
+    case "tag":
+      return undefined;
+
     case "text":
     default: {
       const value = raw.trim();
@@ -258,6 +262,15 @@ export const buildPayload = (
         payload[field.name] = raw;
         break;
 
+      case "tag": {
+        const { tagId, subtagId } = parseTagKey(raw);
+        payload.tagId = tagId;
+        if (subtagId) {
+          payload.subtagId = subtagId;
+        }
+        break;
+      }
+
       default:
         payload[field.name] = raw.trim();
     }
@@ -301,13 +314,23 @@ export const buildUpdatePayload = (
   );
 
   for (const field of fields) {
+    // A tag is two keys in the body, which change together.
+    if (field.kind === "tag" && changed.has(field.name) && isFieldVisible(field, current)) {
+      const { tagId, subtagId } = parseTagKey(getStringValue(current, field.name));
+      if (tagId) {
+        payload.tagId = tagId;
+        payload.subtagId = subtagId;
+      }
+      continue;
+    }
+
     // A form-only field is not in the contract at all, so there is nothing to clear.
-    if (field.formOnly) {
+    if (field.formOnly || field.kind === "tag") {
       continue;
     }
 
     const emptied =
-      field.kind === "select" &&
+      (field.kind === "select" || field.kind === "date") &&
       field.clearable === true &&
       getStringValue(current, field.name) === "";
 
@@ -338,6 +361,14 @@ export const valuesFromRecord = (
   for (const field of fields) {
     if (field.kind === "switch") {
       values[field.name] = record[field.name] === true;
+      continue;
+    }
+
+    if (field.kind === "tag") {
+      values[field.name] = tagKey(
+        record.tagId as string | null | undefined,
+        record.subtagId as string | null | undefined
+      );
       continue;
     }
 

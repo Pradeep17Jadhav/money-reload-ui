@@ -20,7 +20,8 @@ type Props = {
   subtitle: ReactNode;
   stats: RecordStat[];
   onEdit: () => void;
-  onDelete: () => void;
+  /** Left out for a row that has nothing to delete. */
+  onDelete?: () => void;
 };
 
 /**
@@ -37,9 +38,11 @@ const RecordDetailDialog = ({ open, onClose, title, icon, amount, subtitle, stat
         <FactGrid facts={stats} className={styles.facts} />
       </DialogContent>
       <DialogActions className={styles.footer}>
+        {onDelete && (
         <ActionButton variant="outline" onClick={onDelete} tone="danger" data-testid="record-detail-delete">
           Delete
         </ActionButton>
+        )}
         <ActionButton variant="solid" onClick={onEdit} data-testid="record-detail-edit">
           Edit
         </ActionButton>

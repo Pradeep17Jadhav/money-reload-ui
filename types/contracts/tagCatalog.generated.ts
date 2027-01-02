@@ -1,6 +1,6 @@
 // AUTO-GENERATED from contracts/moneyreload.contract.json. Do not edit by hand.
 // Run 'npm run contracts:generate' in money-reload-server after changing the contract.
-// Contract version: 1.
+// Contract version: 2.
 
 export const TAG_CATALOG = [
   {
@@ -209,6 +209,11 @@ export const TAG_CATALOG = [
         icon: "TempleHindu"
       },
       {
+        id: "gift",
+        label: "Gifts",
+        icon: "ShoppingBag"
+      },
+      {
         id: "other",
         label: "Other",
         icon: "MoreHoriz"
@@ -361,6 +366,41 @@ export const TAG_CATALOG = [
         icon: "TempleHindu"
       },
       {
+        id: "donation",
+        label: "Donation",
+        icon: "Event"
+      },
+      {
+        id: "birthday",
+        label: "Birthday",
+        icon: "Event"
+      },
+      {
+        id: "anniversary",
+        label: "Anniversary",
+        icon: "Event"
+      },
+      {
+        id: "ceremony",
+        label: "Ceremony",
+        icon: "Event"
+      },
+      {
+        id: "festival",
+        label: "Festival",
+        icon: "Event"
+      },
+      {
+        id: "meeting",
+        label: "Meeting",
+        icon: "Event"
+      },
+      {
+        id: "appointment",
+        label: "Appointment",
+        icon: "Event"
+      },
+      {
         id: "other",
         label: "Other",
         icon: "MoreHoriz"
@@ -470,6 +510,11 @@ export const TAG_CATALOG = [
         icon: "Palette"
       },
       {
+        id: "education",
+        label: "Education",
+        icon: "School"
+      },
+      {
         id: "other",
         label: "Other",
         icon: "MoreHoriz"
@@ -556,6 +601,11 @@ export const TAG_CATALOG = [
         icon: "LocalShipping"
       },
       {
+        id: "fees",
+        label: "Fees",
+        icon: "Build"
+      },
+      {
         id: "other",
         label: "Other",
         icon: "MoreHoriz"
@@ -617,6 +667,11 @@ export const TAG_CATALOG = [
         id: "cook",
         label: "Cook",
         icon: "Restaurant"
+      },
+      {
+        id: "insurance",
+        label: "Insurance",
+        icon: "LocalHospital"
       },
       {
         id: "other",
@@ -685,6 +740,36 @@ export const TAG_CATALOG = [
         icon: "School"
       },
       {
+        id: "personal",
+        label: "Personal",
+        icon: "AccountBalance"
+      },
+      {
+        id: "gold",
+        label: "Gold",
+        icon: "AccountBalance"
+      },
+      {
+        id: "business",
+        label: "Business",
+        icon: "AccountBalance"
+      },
+      {
+        id: "mortgage",
+        label: "Mortgage",
+        icon: "AccountBalance"
+      },
+      {
+        id: "credit_card",
+        label: "Credit Card",
+        icon: "AccountBalance"
+      },
+      {
+        id: "loan_repayment",
+        label: "Loan repayment",
+        icon: "AccountBalance"
+      },
+      {
         id: "other",
         label: "Other",
         icon: "MoreHoriz"
@@ -736,6 +821,21 @@ export const TAG_CATALOG = [
         id: "crypto",
         label: "Crypto",
         icon: "CurrencyBitcoin"
+      },
+      {
+        id: "emergency_fund",
+        label: "Emergency fund",
+        icon: "TrendingUp"
+      },
+      {
+        id: "retirement",
+        label: "Retirement",
+        icon: "TrendingUp"
+      },
+      {
+        id: "business",
+        label: "Business",
+        icon: "TrendingUp"
       },
       {
         id: "other",
@@ -900,6 +1000,44 @@ export const TAG_CATALOG = [
         icon: "Savings"
       },
       {
+        id: "investment",
+        label: "Investment returns",
+        icon: "Work"
+      },
+      {
+        id: "bonus",
+        label: "Bonus",
+        icon: "Work"
+      },
+      {
+        id: "commission",
+        label: "Commission",
+        icon: "Work"
+      },
+      {
+        id: "refund",
+        label: "Refund",
+        icon: "Work"
+      },
+      {
+        id: "gift",
+        label: "Gift",
+        icon: "Work"
+      },
+      {
+        id: "other",
+        label: "Other",
+        icon: "MoreHoriz"
+      }
+    ]
+  },
+  {
+    id: "other",
+    label: "Other",
+    description: "Anything else",
+    icon: "MoreHoriz",
+    subtags: [
+      {
         id: "other",
         label: "Other",
         icon: "MoreHoriz"
@@ -929,7 +1067,8 @@ export const TAG_IDS = [
   "support",
   "tax",
   "children",
-  "income"
+  "income",
+  "other"
 ] as const;
 export type TagId = (typeof TAG_IDS)[number];
 
@@ -967,6 +1106,7 @@ export const SUBTAG_IDS = [
   "vehicle",
   "cosmetics",
   "devotional",
+  "gift",
   "delivery",
   "dmart",
   "vegetables",
@@ -987,6 +1127,12 @@ export const SUBTAG_IDS = [
   "wedding",
   "party",
   "spiritual",
+  "donation",
+  "birthday",
+  "anniversary",
+  "ceremony",
+  "meeting",
+  "appointment",
   "trip",
   "breakfast",
   "meal",
@@ -1001,6 +1147,7 @@ export const SUBTAG_IDS = [
   "self_care",
   "grooming",
   "hobbies",
+  "education",
   "gym",
   "yoga",
   "turf",
@@ -1013,6 +1160,7 @@ export const SUBTAG_IDS = [
   "mechanic",
   "legal",
   "logistics",
+  "fees",
   "mobile_recharge",
   "postpaid_bill",
   "credit_card",
@@ -1023,20 +1171,26 @@ export const SUBTAG_IDS = [
   "internet",
   "househelp",
   "cook",
+  "insurance",
   "software",
   "ott",
   "ai_agent",
   "app",
   "house",
-  "education",
+  "personal",
+  "gold",
+  "business",
+  "mortgage",
+  "loan_repayment",
   "mutual_fund",
   "stocks",
-  "gold",
   "rd",
   "fd",
   "pf",
   "real_estate",
   "crypto",
+  "emergency_fund",
+  "retirement",
   "parents",
   "spouse",
   "kids",
@@ -1048,12 +1202,15 @@ export const SUBTAG_IDS = [
   "tuition",
   "stationery",
   "salary",
-  "business",
   "services",
   "freelancing",
   "trading",
   "dividend",
-  "interest"
+  "interest",
+  "investment",
+  "bonus",
+  "commission",
+  "refund"
 ] as const;
 export type SubtagId = (typeof SUBTAG_IDS)[number];
 
@@ -1100,6 +1257,7 @@ export const TAG_SUBTAGS = {
     "vehicle",
     "cosmetics",
     "devotional",
+    "gift",
     "other"
   ],
   groceries: [
@@ -1132,6 +1290,13 @@ export const TAG_SUBTAGS = {
     "wedding",
     "party",
     "spiritual",
+    "donation",
+    "birthday",
+    "anniversary",
+    "ceremony",
+    "festival",
+    "meeting",
+    "appointment",
     "other"
   ],
   travel: [
@@ -1155,6 +1320,7 @@ export const TAG_SUBTAGS = {
     "self_care",
     "grooming",
     "hobbies",
+    "education",
     "other"
   ],
   fitness: [
@@ -1173,6 +1339,7 @@ export const TAG_SUBTAGS = {
     "mechanic",
     "legal",
     "logistics",
+    "fees",
     "other"
   ],
   bills: [
@@ -1186,6 +1353,7 @@ export const TAG_SUBTAGS = {
     "internet",
     "househelp",
     "cook",
+    "insurance",
     "other"
   ],
   subscriptions: [
@@ -1200,6 +1368,12 @@ export const TAG_SUBTAGS = {
     "house",
     "vehicle",
     "education",
+    "personal",
+    "gold",
+    "business",
+    "mortgage",
+    "credit_card",
+    "loan_repayment",
     "other"
   ],
   investment: [
@@ -1211,6 +1385,9 @@ export const TAG_SUBTAGS = {
     "pf",
     "real_estate",
     "crypto",
+    "emergency_fund",
+    "retirement",
+    "business",
     "other"
   ],
   support: [
@@ -1245,6 +1422,14 @@ export const TAG_SUBTAGS = {
     "trading",
     "dividend",
     "interest",
+    "investment",
+    "bonus",
+    "commission",
+    "refund",
+    "gift",
+    "other"
+  ],
+  other: [
     "other"
   ]
 } as const;
@@ -1313,6 +1498,7 @@ export const ICON_KEYS = [
   "Person",
   "ContentCut",
   "Palette",
+  "School",
   "FitnessCenter",
   "SelfImprovement",
   "VolunteerActivism",
@@ -1332,7 +1518,6 @@ export const ICON_KEYS = [
   "SmartToy",
   "Apps",
   "AccountBalance",
-  "School",
   "TrendingUp",
   "ShowChart",
   "QueryStats",

@@ -1,6 +1,6 @@
 // AUTO-GENERATED from contracts/moneyreload.contract.json. Do not edit by hand.
 // Run 'npm run contracts:generate' in money-reload-server after changing the contract.
-// Contract version: 1.
+// Contract version: 2.
 
 export const SalaryComponent = {
   BASIC: "basic",
@@ -96,22 +96,6 @@ export const LoanStatus = {
 } as const;
 export type LoanStatus = (typeof LoanStatus)[keyof typeof LoanStatus];
 
-export const IncomeCategory = {
-  SALARY: "salary",
-  FREELANCE: "freelance",
-  BUSINESS: "business",
-  INVESTMENT: "investment",
-  INTEREST: "interest",
-  DIVIDEND: "dividend",
-  RENTAL: "rental",
-  BONUS: "bonus",
-  COMMISSION: "commission",
-  REFUND: "refund",
-  GIFT: "gift",
-  OTHER: "other"
-} as const;
-export type IncomeCategory = (typeof IncomeCategory)[keyof typeof IncomeCategory];
-
 export const UpiApp = {
   GPAY: "gpay",
   PHONEPE: "phonepe",
@@ -193,43 +177,6 @@ export const InstallmentStatus = {
 } as const;
 export type InstallmentStatus = (typeof InstallmentStatus)[keyof typeof InstallmentStatus];
 
-export const ExpenseCategory = {
-  FOOD: "food",
-  TRANSPORT: "transport",
-  HOUSING: "housing",
-  UTILITIES: "utilities",
-  HEALTHCARE: "healthcare",
-  EDUCATION: "education",
-  SHOPPING: "shopping",
-  ENTERTAINMENT: "entertainment",
-  TRAVEL: "travel",
-  INSURANCE: "insurance",
-  INVESTMENT: "investment",
-  LOAN_REPAYMENT: "loan_repayment",
-  CREDIT_CARD_BILL: "credit_card_bill",
-  INSTALLMENT: "installment",
-  GIFT: "gift",
-  DONATION: "donation",
-  FEES: "fees",
-  TAXES: "taxes",
-  OTHER: "other"
-} as const;
-export type ExpenseCategory = (typeof ExpenseCategory)[keyof typeof ExpenseCategory];
-
-export const InstallmentType = {
-  HOME: "home",
-  CAR: "car",
-  PERSONAL: "personal",
-  GOLD: "gold",
-  EDUCATION: "education",
-  BUSINESS: "business",
-  VEHICLE: "vehicle",
-  MORTGAGE: "mortgage",
-  CREDIT_CARD: "credit_card",
-  OTHER: "other"
-} as const;
-export type InstallmentType = (typeof InstallmentType)[keyof typeof InstallmentType];
-
 export const InvestmentType = {
   FD: "fd",
   RD: "rd",
@@ -265,21 +212,6 @@ export const CompoundingFrequency = {
   MONTHLY: 12
 } as const;
 export type CompoundingFrequency = (typeof CompoundingFrequency)[keyof typeof CompoundingFrequency];
-
-export const GoalCategory = {
-  EMERGENCY_FUND: "emergency_fund",
-  VACATION: "vacation",
-  EDUCATION: "education",
-  HOME: "home",
-  VEHICLE: "vehicle",
-  RETIREMENT: "retirement",
-  INVESTMENT: "investment",
-  BUSINESS: "business",
-  WEDDING: "wedding",
-  DEBT_CLEARANCE: "debt_clearance",
-  OTHER: "other"
-} as const;
-export type GoalCategory = (typeof GoalCategory)[keyof typeof GoalCategory];
 
 export const GoalPriority = {
   LOW: "low",
@@ -348,34 +280,6 @@ export const ReminderKind = {
 } as const;
 export type ReminderKind = (typeof ReminderKind)[keyof typeof ReminderKind];
 
-export const ReminderCategory = {
-  ELECTRICITY: "electricity",
-  WATER: "water",
-  GAS: "gas",
-  INTERNET_PHONE: "internet_phone",
-  RENT: "rent",
-  MAINTENANCE: "maintenance",
-  INSURANCE: "insurance",
-  EDUCATION: "education",
-  TAX: "tax",
-  OTHER_BILL: "other_bill",
-  BIRTHDAY: "birthday",
-  ANNIVERSARY: "anniversary",
-  CEREMONY: "ceremony",
-  FESTIVAL: "festival",
-  MEETING: "meeting",
-  APPOINTMENT: "appointment",
-  TRAVEL: "travel",
-  LAUNDRY: "laundry",
-  VEHICLE: "vehicle",
-  HOUSEHOLD: "household",
-  SHOPPING: "shopping",
-  HEALTH: "health",
-  PERSONAL: "personal",
-  OTHER: "other"
-} as const;
-export type ReminderCategory = (typeof ReminderCategory)[keyof typeof ReminderCategory];
-
 export const ReminderColor = {
   RED: "red",
   ORANGE: "orange",
@@ -398,7 +302,8 @@ export const DueSource = {
   LOAN_EMI: "loan_emi",
   INVESTMENT: "investment",
   FUND_SIP: "fund_sip",
-  REMINDER: "reminder"
+  REMINDER: "reminder",
+  LOAN_PAYMENT: "loan_payment"
 } as const;
 export type DueSource = (typeof DueSource)[keyof typeof DueSource];
 
@@ -463,6 +368,14 @@ export const AccountType = {
   OTHER: "other"
 } as const;
 export type AccountType = (typeof AccountType)[keyof typeof AccountType];
+
+export const LoanPaymentFrequency = {
+  DAILY: "daily",
+  WEEKLY: "weekly",
+  BIWEEKLY: "biweekly",
+  MONTHLY: "monthly"
+} as const;
+export type LoanPaymentFrequency = (typeof LoanPaymentFrequency)[keyof typeof LoanPaymentFrequency];
 
 export const SALARY_COMPONENTS = [
   "basic",
@@ -549,21 +462,6 @@ export const LOAN_STATUSES = [
   "overdue"
 ] as const;
 
-export const INCOME_CATEGORIES = [
-  "salary",
-  "freelance",
-  "business",
-  "investment",
-  "interest",
-  "dividend",
-  "rental",
-  "bonus",
-  "commission",
-  "refund",
-  "gift",
-  "other"
-] as const;
-
 export const UPI_APPS = [
   "gpay",
   "phonepe",
@@ -632,41 +530,6 @@ export const RECURRENCE_FREQUENCIES = [
   "yearly"
 ] as const;
 
-export const EXPENSE_CATEGORIES = [
-  "food",
-  "transport",
-  "housing",
-  "utilities",
-  "healthcare",
-  "education",
-  "shopping",
-  "entertainment",
-  "travel",
-  "insurance",
-  "investment",
-  "loan_repayment",
-  "credit_card_bill",
-  "installment",
-  "gift",
-  "donation",
-  "fees",
-  "taxes",
-  "other"
-] as const;
-
-export const INSTALLMENT_TYPES = [
-  "home",
-  "car",
-  "personal",
-  "gold",
-  "education",
-  "business",
-  "vehicle",
-  "mortgage",
-  "credit_card",
-  "other"
-] as const;
-
 export const INSTALLMENT_STATUSES = [
   "completed",
   "not_required"
@@ -703,20 +566,6 @@ export const COMPOUNDING_FREQUENCIES = [
   2,
   4,
   12
-] as const;
-
-export const GOAL_CATEGORIES = [
-  "emergency_fund",
-  "vacation",
-  "education",
-  "home",
-  "vehicle",
-  "retirement",
-  "investment",
-  "business",
-  "wedding",
-  "debt_clearance",
-  "other"
 ] as const;
 
 export const GOAL_PRIORITIES = [
@@ -778,33 +627,6 @@ export const REMINDER_KINDS = [
   "task"
 ] as const;
 
-export const REMINDER_CATEGORIES = [
-  "electricity",
-  "water",
-  "gas",
-  "internet_phone",
-  "rent",
-  "maintenance",
-  "insurance",
-  "education",
-  "tax",
-  "other_bill",
-  "birthday",
-  "anniversary",
-  "ceremony",
-  "festival",
-  "meeting",
-  "appointment",
-  "travel",
-  "laundry",
-  "vehicle",
-  "household",
-  "shopping",
-  "health",
-  "personal",
-  "other"
-] as const;
-
 export const REMINDER_COLORS = [
   "red",
   "orange",
@@ -826,7 +648,8 @@ export const DUE_SOURCES = [
   "loan_emi",
   "investment",
   "fund_sip",
-  "reminder"
+  "reminder",
+  "loan_payment"
 ] as const;
 
 export const DUE_ALERT_UNITS = [
@@ -881,4 +704,11 @@ export const ACCOUNT_TYPES = [
   "current",
   "salary",
   "other"
+] as const;
+
+export const LOAN_PAYMENT_FREQUENCIES = [
+  "daily",
+  "weekly",
+  "biweekly",
+  "monthly"
 ] as const;

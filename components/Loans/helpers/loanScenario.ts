@@ -26,7 +26,8 @@ const monthsBetween = (startDate: string, endDate: string): number =>
  * Null when the loan lacks a principal, a rate or a tenure the calculator can use.
  */
 export const scenarioFromLoan = (loan: Loan): SavedLoanCalculation | null => {
-  if (loan.principal === null || loan.principal <= 0 || loan.interestRate === null) {
+  // A loan without fixed instalments has no schedule to work out.
+  if (loan.isFlexible || loan.principal === null || loan.principal <= 0 || loan.interestRate === null) {
     return null;
   }
 

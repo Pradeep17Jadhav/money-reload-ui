@@ -3,7 +3,7 @@
   gap: var(--space-4);
 }
 
-.category {
+.tag {
   justify-content: flex-start;
   width: 100%;
 }

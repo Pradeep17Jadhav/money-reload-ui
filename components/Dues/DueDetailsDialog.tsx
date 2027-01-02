@@ -15,6 +15,7 @@ import DialogBanner from "@/components/Common/AppDialog/DialogBanner";
 import FactGrid from "@/components/Common/FactGrid/FactGrid";
 import type { Fact } from "@/components/Common/FactGrid/FactGrid";
 import { REPEAT_OPTIONS } from "@/constants/dues";
+import { parseTagKey, tagKey } from "@/constants/tags";
 import { PATHS } from "@/constants/path";
 import { formatDateOnly, isDateOnly } from "@/helpers/dates";
 import { validateMoneyInput } from "@/helpers/money";
@@ -61,6 +62,7 @@ const SOURCE_PAGES: Partial<Record<DueSource, { href: string; label: string }>> 
   card_statement: { href: PATHS.CREDIT_CARDS, label: "Open credit cards" },
   card_due: { href: PATHS.CREDIT_CARDS, label: "Open credit cards" },
   loan_emi: { href: PATHS.LOANS, label: "Open loans" },
+  loan_payment: { href: PATHS.LOANS, label: "Open loans" },
   investment: { href: PATHS.INVESTMENTS, label: "Open investments" },
 };
 
@@ -82,9 +84,15 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
   const [paidOn, setPaidOn] = useState(today);
   const [errors, setErrors] = useState<{ amount?: string; paidOn?: string }>({});
 
-  /** Set while the colour, category and alerts are being changed. */
+  /** Set while the colour, tag and alerts are being changed. */
   const [draft, setDraft] = useState<DueSettingsDraft | null>(null);
   const [alertErrors, setAlertErrors] = useState<Record<number, string>>({});
+
+  // A recurring item's alerts are the item's own, including a reminder made before it had them.
+  const shownAlerts = entry.alerts ?? entry.defaultAlerts ?? null;
+  const isRecurring = entry.source === "recurring" || entry.source === "recurring_statement";
+  // The tag of a recurring item is set on the item, not here.
+  const ownTag = entry.tagId && !isRecurring ? tagKey(entry.tagId, entry.subtagId) : "";
 
   const saveSettings = () => {
     if (draft === null) return;
@@ -93,11 +101,11 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
     if (Object.keys(chosen.errors).length > 0) return;
 
     // Only what changed: alerts sent again would count as chosen just now.
-    const isSame = JSON.stringify(chosen.alerts) === JSON.stringify(entry.alerts ?? []);
+    const isSame = JSON.stringify(chosen.alerts) === JSON.stringify(shownAlerts ?? []);
     const patch: DueSettingsPatch = {
       ...(isSame ? {} : { alerts: chosen.alerts }),
       ...(draft.color === entry.color ? {} : { color: draft.color }),
-      ...(draft.category === entry.ownCategory ? {} : { category: draft.category }),
+      ...(draft.tag === ownTag ? {} : parseTagKey(draft.tag)),
     };
     if (Object.keys(patch).length === 0) setDraft(null);
     else onAction({ type: "settings", patch });
@@ -228,10 +236,13 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
               <div>
                 <span className={styles.colorsLabel}>Telegram alerts</span>
                 <p>
-                  {entry.alerts
-                    ? alertsText(entry.alerts)
-                    : `Automatic: ${automaticAlertsText(entry.source, entry.kind !== "bill")}`}
+                  {shownAlerts
+                    ? alertsText(shownAlerts)
+                    : isRecurring
+                      ? "None set on the recurring item."
+                      : `Automatic: ${automaticAlertsText(entry.source, entry.kind !== "bill")}`}
                 </p>
+                {isRecurring && shownAlerts && <p className={styles.hint}>Set on the recurring item.</p>}
               </div>
               <ActionButton
                 variant="outline"
@@ -239,9 +250,9 @@ const DueDetailsDialog = ({ entry, today, busy, error, onClose, onAction }: Prop
                 disabled={busy}
                 onClick={() =>
                   setDraft({
-                    category: entry.ownCategory,
+                    tag: ownTag,
                     color: entry.color,
-                    drafts: (entry.alerts ?? []).map(draftOf),
+                    drafts: (shownAlerts ?? []).map(draftOf),
                   })
                 }
               >

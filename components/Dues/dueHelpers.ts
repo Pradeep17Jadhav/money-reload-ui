@@ -3,14 +3,14 @@ import {
   CONTRIBUTION_INFO,
   DUE_COLORS,
   DUE_SOURCE_INFO,
-  REMINDER_CATEGORY_INFO,
   SUBSCRIPTION_ICON,
 } from "@/constants/dues";
+import { tagLook } from "@/components/Common/TagChip/tagLook";
+import { tagLabel } from "@/constants/tags";
 import { daysBetweenDateOnly, formatDateOnly, toDateOnly } from "@/helpers/dates";
 import { formatPaise } from "@/helpers/money";
 import type { DuesQuery } from "@/services/finance/dues";
-import type { ReminderCategory, ReminderColor } from "@/types/contracts/enums.generated";
-import { TAG_CATALOG } from "@/types/contracts/tagCatalog.generated";
+import type { ReminderColor } from "@/types/contracts/enums.generated";
 import type { DueEntry } from "@/types/DueTypes";
 
 /** How far back the overdue and done lists look from today. */
@@ -182,6 +182,7 @@ export const TYPE_TITLES = [
 export const typeTitle = (entry: DueEntry): (typeof TYPE_TITLES)[number] => {
   switch (entry.source) {
     case "loan_emi":
+    case "loan_payment":
       return "Loan EMIs";
     case "investment":
     case "fund_sip":
@@ -253,26 +254,21 @@ export const dueLook = (
 ): { icon: ElementType; color: string; label: string } => {
   const source = DUE_SOURCE_INFO[entry.source];
 
-  if (entry.source === "reminder") {
-    const category =
-      REMINDER_CATEGORY_INFO[entry.category as ReminderCategory] ?? REMINDER_CATEGORY_INFO.other;
+  const own = entry.tagId ? tagLook(entry.tagId, entry.subtagId) : null;
 
+  if (entry.source === "reminder") {
     return {
-      icon: category.icon,
-      color: DUE_COLORS[entry.color ?? category.color].value,
-      label: category.label,
+      icon: own?.icon ?? source.icon,
+      color: DUE_COLORS[entry.color ?? own?.color ?? source.color].value,
+      label: own?.label ?? source.label,
     };
   }
 
-  const withOwn = (look: { icon: ElementType; color: ReminderColor; label: string }) => {
-    const own = entry.ownCategory && REMINDER_CATEGORY_INFO[entry.ownCategory];
-
-    return {
-      icon: own ? own.icon : look.icon,
-      color: DUE_COLORS[entry.color ?? look.color].value,
-      label: own ? `${look.label} · ${own.label}` : look.label,
-    };
-  };
+  const withOwn = (look: { icon: ElementType; color: ReminderColor; label: string }) => ({
+    icon: own ? own.icon : look.icon,
+    color: DUE_COLORS[entry.color ?? look.color].value,
+    label: own ? `${look.label} · ${own.label}` : look.label,
+  });
 
   if (entry.source === "investment") {
     const look = entry.kind === "bill" ? CONTRIBUTION_INFO[entry.category ?? ""] : undefined;
@@ -280,15 +276,15 @@ export const dueLook = (
     return withOwn(look ?? { ...source, label: "Investment matures" });
   }
 
-  if (entry.source === "recurring" && entry.category !== null) {
-    const isSubscription = entry.category === "subscriptions";
-    const tag = TAG_CATALOG.find(({ id }) => id === entry.category);
+  if (entry.source === "recurring" && entry.tagId !== null) {
+    const isSubscription = entry.tagId === "subscriptions";
+    const tag = tagLabel(entry.tagId);
 
-    return withOwn({
+    return {
       icon: isSubscription ? SUBSCRIPTION_ICON : source.icon,
-      color: source.color,
-      label: isSubscription ? "Subscription" : tag ? `${source.label} · ${tag.label}` : source.label,
-    });
+      color: DUE_COLORS[entry.color ?? source.color].value,
+      label: isSubscription ? "Subscription" : tag ? `${source.label} · ${tag}` : source.label,
+    };
   }
 
   return withOwn(source);

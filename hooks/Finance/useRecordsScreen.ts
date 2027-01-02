@@ -138,7 +138,8 @@ export const useRecordsScreen = <TItem,>(config: {
     const merged: Record<string, string> = {};
 
     for (const field of visibleFields) {
-      const serverMessage = serverErrors[field.name];
+      const serverMessage =
+        serverErrors[field.name] ?? (field.kind === "tag" ? serverErrors.tagId : undefined);
       if (serverMessage) {
         merged[field.name] = serverMessage;
         continue;

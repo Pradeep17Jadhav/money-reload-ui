@@ -43,6 +43,16 @@ const storedFigures = (loan: Loan): ResolvedLoan => ({
  * The API has no repayment ledger, so any such number would be invented rather
  * than read. Only what the record stores is shown.
  */
+const FLEXIBLE = { name: "isFlexible", equals: true };
+const WITH_INSTALMENTS = { name: "isFlexible", equals: false };
+
+const PAYMENT_FREQUENCY_OPTIONS = [
+  { value: "daily", label: "Day" },
+  { value: "weekly", label: "Week" },
+  { value: "biweekly", label: "2 weeks" },
+  { value: "monthly", label: "Month" },
+];
+
 export const buildLoanFields = (
   bankAccountOptions: { value: string; label: string }[] = [],
   optionIcon?: (value: string) => ReactNode
@@ -57,14 +67,25 @@ export const buildLoanFields = (
     ...(optionIcon ? { optionIcon } : {}),
   },
   { kind: "select", name: "loanType", label: "loan type", required: true, options: LOAN_TYPE_OPTIONS },
+  { kind: "switch", name: "isFlexible", label: "No fixed instalments, such as a gold loan" },
   { kind: "money", name: "principal", label: "principal", required: true },
   { kind: "percent", name: "interestRate", label: "interest rate", required: true },
   { kind: "select", name: "interestType", label: "interest type", required: true, options: INTEREST_TYPE_OPTIONS },
   { kind: "date", name: "startDate", label: "start date", required: true },
-  { kind: "date", name: "endDate", label: "end date", required: true },
-  { kind: "money", name: "emiAmount", label: "EMI amount" },
-  { kind: "number", name: "emiDay", label: "EMI day", min: 1, max: 28 },
-  { kind: "number", name: "tenureMonths", label: "tenure (months)", min: 1, max: 600 },
+  // Required on a loan with instalments, which a rule of the form says.
+  { kind: "date", name: "endDate", label: "end date", clearable: true },
+  { kind: "money", name: "emiAmount", label: "EMI amount", visibleWhen: WITH_INSTALMENTS },
+  { kind: "number", name: "emiDay", label: "EMI day", min: 1, max: 28, visibleWhen: WITH_INSTALMENTS },
+  { kind: "number", name: "tenureMonths", label: "tenure (months)", min: 1, max: 600, visibleWhen: WITH_INSTALMENTS },
+  {
+    kind: "select",
+    name: "paymentFrequency",
+    label: "pay every (optional)",
+    clearable: true,
+    options: PAYMENT_FREQUENCY_OPTIONS,
+    visibleWhen: FLEXIBLE,
+  },
+  { kind: "date", name: "paymentStartDate", label: "first payment date", clearable: true, visibleWhen: FLEXIBLE },
   {
     kind: "money",
     name: "undisbursedAmount", isExtra: true,
@@ -104,7 +125,13 @@ export const loanColumns = (
     render: (loan) => (
       <CellStack
         primary={loan.title}
-        secondary={`${loan.lender} · ${loan.emiDay === null ? "EMI day not set" : `EMI day ${loan.emiDay}`}`}
+        secondary={`${loan.lender} · ${
+          loan.isFlexible
+            ? "No fixed instalments"
+            : loan.emiDay === null
+              ? "EMI day not set"
+              : `EMI day ${loan.emiDay}`
+        }`}
       />
     ),
   },
@@ -116,7 +143,16 @@ export const loanColumns = (
     numeric: true,
     render: (loan) => {
       const { principal } = figuresFor(loan);
-      return principal === null ? "-" : formatPaise(principal);
+      if (principal === null) return "-";
+
+      return loan.isFlexible ? (
+        <CellStack
+          primary={formatPaise(principal)}
+          secondary={`${formatPaise(loan.outstandingPrincipal ?? principal)} left`}
+        />
+      ) : (
+        formatPaise(principal)
+      );
     },
   },
   {

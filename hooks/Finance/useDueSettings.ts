@@ -3,12 +3,15 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { deliveryText, draftOf, readAlerts } from "@/components/Dues/dueAlerts";
 import type { DueSettingsDraft } from "@/components/Dues/DueSettingsFields";
+import { parseTagKey, tagKey } from "@/constants/tags";
 import { useAuth } from "@/contexts/authContext";
 import { getDueSettings, saveDueSettings } from "@/services/finance/dues";
 import type { DueSource } from "@/types/contracts/enums.generated";
 import type { DueAlert, DueSettings, DueSettingsPatch } from "@/types/DueTypes";
 
-const EMPTY: DueSettings = { alerts: null, color: null, category: null };
+const EMPTY: DueSettings = { alerts: null, color: null, tagId: null, subtagId: null };
+
+const tagOf = ({ tagId, subtagId }: DueSettings) => (tagId ? tagKey(tagId, subtagId) : "");
 
 type Status = "ready" | "loading" | "failed";
 
@@ -16,13 +19,13 @@ type Status = "ready" | "loading" | "failed";
 export type DueSettingsForm = ReturnType<typeof useDueSettings>;
 
 /**
- * The Tasks settings (category, colour, alerts) inside the edit form of an item. They are a record
+ * The Tasks settings (tag, colour, alerts) inside the edit form of an item. They are a record
  * of their own, saved after the item, which has to exist first.
  */
 export const useDueSettings = (source: DueSource) => {
   const { authorisedRequest } = useAuth();
   const [base, setBase] = useState<DueSettings>(EMPTY);
-  const [draft, setDraft] = useState<DueSettingsDraft>({ category: null, color: null, drafts: [] });
+  const [draft, setDraft] = useState<DueSettingsDraft>({ tag: "", color: null, drafts: [] });
   const [errors, setErrors] = useState<Record<number, string>>({});
   const [status, setStatus] = useState<Status>("ready");
   const [notice, setNotice] = useState<string | null>(null);
@@ -37,7 +40,7 @@ export const useDueSettings = (source: DueSource) => {
         const alerts = settings.alerts ?? fallback;
         setBase({ ...settings, alerts });
         setDraft({
-          category: settings.category,
+          tag: tagOf(settings),
           color: settings.color,
           drafts: alerts.map(draftOf),
         });
@@ -78,7 +81,7 @@ export const useDueSettings = (source: DueSource) => {
       const patch: DueSettingsPatch = {
         ...(JSON.stringify(alerts) !== JSON.stringify(had) ? { alerts } : {}),
         ...(draft.color !== base.color ? { color: draft.color } : {}),
-        ...(draft.category !== base.category ? { category: draft.category } : {}),
+        ...(draft.tag !== tagOf(base) ? parseTagKey(draft.tag) : {}),
       };
       if (Object.keys(patch).length === 0) return null;
 

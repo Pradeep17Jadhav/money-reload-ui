@@ -20,10 +20,9 @@ import MoreOptions from "@/components/Common/AppDialog/MoreOptions";
 import SegmentedTabs from "@/components/Common/SegmentedTabs/SegmentedTabs";
 import {
   DUE_COLORS,
-  REMINDER_CATEGORY_INFO,
+  DUE_SOURCE_INFO,
   REMINDER_KIND_OPTIONS,
   REPEAT_OPTIONS,
-  categoryOptionsFor,
   colorNamed,
 } from "@/constants/dues";
 import { useAuth } from "@/contexts/authContext";
@@ -33,11 +32,13 @@ import { formatPaise, validateMoneyInput } from "@/helpers/money";
 import { createReminder, saveDueSettings, updateReminder } from "@/services/finance/dues";
 import type {
   RecurrenceFrequency,
-  ReminderCategory,
   ReminderColor,
   ReminderKind,
 } from "@/types/contracts/enums.generated";
 import type { AlertDelivery, DueAlert, Reminder } from "@/types/DueTypes";
+import { tagLook } from "@/components/Common/TagChip/tagLook";
+import TagField from "@/components/Common/TagField/TagField";
+import { parseTagKey, tagKey } from "@/constants/tags";
 import AlertsField from "./AlertsField";
 import { draftOf, readAlerts } from "./dueAlerts";
 
@@ -65,14 +66,14 @@ const TITLE_HINTS: Record<ReminderKind, string> = {
 /** What each kind usually is, until the user says otherwise. */
 const DEFAULTS: Record<
   ReminderKind,
-  { category: ReminderCategory; frequency: string; alert: DueAlert }
+  { tag: string; frequency: string; alert: DueAlert }
 > = {
-  bill: { category: "electricity", frequency: "monthly", alert: { value: 3, unit: "days" } },
-  event: { category: "birthday", frequency: "yearly", alert: { value: 1, unit: "days" } },
-  task: { category: "personal", frequency: "", alert: { value: 0, unit: "hours" } },
+  bill: { tag: "bills:electricity", frequency: "monthly", alert: { value: 3, unit: "days" } },
+  event: { tag: "events:birthday", frequency: "yearly", alert: { value: 1, unit: "days" } },
+  task: { tag: "personal:other", frequency: "", alert: { value: 0, unit: "hours" } },
 };
 
-const YEARLY: ReminderCategory[] = ["birthday", "anniversary"];
+const YEARLY = ["events:birthday", "events:anniversary"];
 
 const SWATCHES = Object.values(DUE_COLORS);
 
@@ -87,8 +88,8 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
   const { authorisedRequest } = useAuth();
   const [kind, setKind] = useState<ReminderKind>(reminder?.kind ?? "bill");
   const [title, setTitle] = useState(reminder?.title ?? "");
-  const [category, setCategory] = useState<ReminderCategory>(
-    reminder?.category ?? DEFAULTS.bill.category,
+  const [tag, setTag] = useState(
+    reminder ? tagKey(reminder.tagId, reminder.subtagId) : DEFAULTS.bill.tag,
   );
   const [color, setColor] = useState<ReminderColor | null>(reminder?.color ?? null);
   const [date, setDate] = useState(reminder?.date ?? initialDate);
@@ -111,8 +112,8 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
   const changeKind = (next: ReminderKind) => {
     setKind(next);
     setErrors({});
-    const info = REMINDER_CATEGORY_INFO[category];
-    if (info.kind !== next) setCategory(DEFAULTS[next].category);
+    // A tag the user picked is kept; only the usual one of the other kind is swapped.
+    if (tag === DEFAULTS[kind].tag) setTag(DEFAULTS[next].tag);
     // What was saved before is the user's choice; a new one starts from what is usual.
     if (!reminder) {
       setFrequency(DEFAULTS[next].frequency);
@@ -121,8 +122,8 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
     }
   };
 
-  const changeCategory = (next: ReminderCategory) => {
-    setCategory(next);
+  const changeTag = (next: string) => {
+    setTag(next);
     if (!reminder && kind === "event") setFrequency(YEARLY.includes(next) ? "yearly" : "");
   };
 
@@ -147,7 +148,8 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
     const payload = {
       title: title.trim(),
       kind,
-      category,
+      ...parseTagKey(tag),
+      tagId: parseTagKey(tag).tagId ?? "other",
       color,
       date,
       time,
@@ -181,7 +183,9 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
     }
   };
 
-  const { icon: Icon } = REMINDER_CATEGORY_INFO[category];
+  const chosenTag = parseTagKey(tag);
+  const look = tagLook(chosenTag.tagId, chosenTag.subtagId);
+  const Icon = look.icon;
   const typedAmount = validateMoneyInput(amount).paise;
 
   return (
@@ -200,7 +204,7 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
             icon={<Icon size="1.5rem" aria-hidden="true" />}
             title={title.trim() || TITLE_NEW[kind]}
             subtitle={[
-              REMINDER_CATEGORY_INFO[category].label,
+              look.label,
               frequency && REPEAT_OPTIONS.find((option) => option.value === frequency)?.label,
             ]
               .filter(Boolean)
@@ -239,15 +243,7 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
                 data-testid="reminder-title"
               />
             </div>
-            <SelectField
-              fullWidth
-              label="Category"
-              value={category}
-              onValueChange={(value) => changeCategory(value as ReminderCategory)}
-              options={categoryOptionsFor(kind)}
-              disabled={isSaving}
-              data-testid="reminder-category"
-            />
+            <TagField value={tag} onChange={changeTag} disabled={isSaving} testId="reminder-tag" />
             <SelectField
               fullWidth
               label="Repeat"
@@ -327,7 +323,7 @@ const ReminderDialog = ({ reminder, alerts, initialDate, onClose, onSaved }: Pro
                   inline
                   swatchesOnly
                   swatches={SWATCHES}
-                  value={DUE_COLORS[color ?? REMINDER_CATEGORY_INFO[category].color].value}
+                  value={DUE_COLORS[color ?? look.color ?? DUE_SOURCE_INFO.reminder.color].value}
                   onValueChange={(value) => setColor(colorNamed(value))}
                   disabled={isSaving}
                 />

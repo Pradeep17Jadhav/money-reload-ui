@@ -11,7 +11,6 @@ import {
   projectLoanCalculation,
   projectLoanCalculationMonth,
 } from "@/components/Loans/helpers/loanProjection";
-import { ExpenseCategory, InstallmentType, LoanType } from "@/types/FinanceTypes";
 import type { Expense, Loan } from "@/types/FinanceTypes";
 
 /**
@@ -24,14 +23,6 @@ import type { Expense, Loan } from "@/types/FinanceTypes";
 export type ResolvedExpense = {
   /** Integer paise. Null when the loan or its calculation could not be read. */
   amount: number | null;
-  category: ExpenseCategory | null;
-  /**
-   * The loan's kind. Read but **not shown** in the table: with a linked expense the category
-   * column already says "Instalment" and the name cell says which loan, so a third column
-   * restating a loan type was the same fact in a second place. Kept here for callers that
-   * want it, and because it is genuinely part of what a linked expense resolves.
-   */
-  installmentType: InstallmentType | null;
   /** The lender of the linked loan, for showing what the instalment was on. */
   lender: string | null;
   isImported: boolean;
@@ -44,28 +35,9 @@ export type LinkedExpenseFigures = {
   unresolved: number;
 };
 
-/** A loan's kind, as the expense vocabulary for it. Every `LoanType` has an entry. */
-const INSTALLMENT_TYPE_BY_LOAN_TYPE: Record<Loan["loanType"], InstallmentType> = {
-  [LoanType.PERSONAL]: InstallmentType.PERSONAL,
-  [LoanType.HOME]: InstallmentType.HOME,
-  [LoanType.VEHICLE]: InstallmentType.VEHICLE,
-  [LoanType.EDUCATION]: InstallmentType.EDUCATION,
-  [LoanType.BUSINESS]: InstallmentType.BUSINESS,
-  [LoanType.MORTGAGE]: InstallmentType.MORTGAGE,
-  [LoanType.GOLD]: InstallmentType.GOLD,
-  [LoanType.CREDIT_CARD]: InstallmentType.CREDIT_CARD,
-  [LoanType.OTHER]: InstallmentType.OTHER,
-};
-
 /** Whether this expense reads its figures from a loan. */
 export const isLinkedExpense = (expense: Expense): boolean =>
   typeof expense.loanId === "string" && expense.loanId.length > 0;
-
-type LinkedAmount = {
-  amount: number;
-  category: ExpenseCategory;
-  installmentType: InstallmentType;
-};
 
 /** The loans with these ids, and the calculations behind whichever of them are imported. */
 const loadLinkedLoans = async (request: AuthedRequest, ids: string[]) => {
@@ -134,7 +106,7 @@ export const useLinkedExpenseFigures = (
   );
 
   const { linked, lenders, unresolved } = useMemo(() => {
-    const linked: Record<string, LinkedAmount> = {};
+    const linked: Record<string, number> = {};
     const lenders: Record<string, string> = {};
 
     // A failed read must not blank out the expenses that carry their own figures; only the
@@ -161,18 +133,15 @@ export const useLinkedExpenseFigures = (
         loan.loanCalculationId === null
           ? undefined
           : data.calculations[loan.loanCalculationId];
-      const amount = expenseAmountAtDate(expense, loan, calculation);
+      // A payment of a flexible loan stores what was paid.
+      const amount = expense.amount ?? expenseAmountAtDate(expense, loan, calculation);
 
       if (amount === null) {
         missing += 1;
         continue;
       }
 
-      linked[expense.id] = {
-        amount,
-        category: ExpenseCategory.INSTALLMENT,
-        installmentType: INSTALLMENT_TYPE_BY_LOAN_TYPE[loan.loanType],
-      };
+      linked[expense.id] = amount;
     }
 
     return { linked, lenders, unresolved: missing };
@@ -182,11 +151,9 @@ export const useLinkedExpenseFigures = (
     (expense: Expense): ResolvedExpense => {
       const resolved = linked[expense.id];
 
-      if (resolved) {
+      if (resolved !== undefined) {
         return {
-          amount: resolved.amount,
-          category: resolved.category,
-          installmentType: resolved.installmentType,
+          amount: resolved,
           lender: lenders[expense.loanId as string] ?? null,
           isImported: true,
         };
@@ -194,8 +161,6 @@ export const useLinkedExpenseFigures = (
 
       return {
         amount: expense.amount,
-        category: expense.category,
-        installmentType: expense.installmentType,
         lender: null,
         isImported: isLinkedExpense(expense),
       };

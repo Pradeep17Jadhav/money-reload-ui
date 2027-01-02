@@ -249,6 +249,7 @@ export const useAutoLoanInstallments = ({
       loans.filter(
         (loan) =>
           loan.emiDay === null &&
+          !loan.isFlexible &&
           (loan.status === LoanStatus.ACTIVE || loan.status === LoanStatus.OVERDUE)
       ).length,
     [loans]

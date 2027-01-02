@@ -68,7 +68,7 @@ export const SpendingPanel = ({ history, isLoading, error }: Props) => {
   const shares = useMemo(
     () =>
       largestShares(
-        Object.entries(month?.byCategory ?? {}).map(([id, value]) => ({
+        Object.entries(month?.byTag ?? {}).map(([id, value]) => ({
           id,
           label: spendingLabel(id),
           value,
@@ -88,7 +88,7 @@ export const SpendingPanel = ({ history, isLoading, error }: Props) => {
       testId="overview-spending"
     >
       <PieChart
-        label="Spending this month by category"
+        label="Spending this month by tag"
         items={shares}
         size={160}
         legend="bottom"

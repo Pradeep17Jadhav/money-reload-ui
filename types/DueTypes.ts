@@ -4,10 +4,10 @@ import type {
   DueSource,
   DueStatus,
   RecurrenceFrequency,
-  ReminderCategory,
   ReminderColor,
   ReminderKind,
 } from "@/types/contracts/enums.generated";
+import type { SubtagId, TagId } from "@/types/contracts/tagCatalog.generated";
 
 /** How long before the due time an alert is sent. A value of 0 is the due time itself. */
 /** `at` (HH:mm) is only for alerts counted in days: that clock time, `value` days before. */
@@ -20,7 +20,8 @@ export type AlertDelivery = "ready" | "telegram_missing" | "timezone_missing" | 
 export type DueSettings = {
   alerts: DueAlert[] | null;
   color: ReminderColor | null;
-  category: ReminderCategory | null;
+  tagId: TagId | null;
+  subtagId: SubtagId | null;
 };
 
 /** The settings to change. No alerts goes back to the automatic ones. */
@@ -38,9 +39,11 @@ export type DueEntry = {
   title: string;
   subtitle: string | null;
   kind: ReminderKind;
+  /** The type of a card, loan or investment. */
   category: string | null;
-  /** The category the user filed an EMI, investment or SIP under. */
-  ownCategory: ReminderCategory | null;
+  /** The tag of a reminder or recurring item, or the one chosen for Tasks on anything else. */
+  tagId: TagId | null;
+  subtagId: SubtagId | null;
   color: ReminderColor | null;
   amount: number | null;
   paidAmount: number | null;
@@ -54,6 +57,8 @@ export type DueEntry = {
   loanCalculationId: string | null;
   /** The Telegram alerts chosen for this item, longest first. `null` leaves the automatic ones. */
   alerts: DueAlert[] | null;
+  /** The single reminder of a recurring item made before it had alerts of its own. */
+  defaultAlerts?: DueAlert[] | null;
 };
 
 export type DueMarkPayload = {
@@ -69,7 +74,8 @@ export type Reminder = {
   id: string;
   title: string;
   kind: ReminderKind;
-  category: ReminderCategory;
+  tagId: TagId;
+  subtagId: SubtagId | null;
   color: ReminderColor | null;
   date: string;
   time: string | null;

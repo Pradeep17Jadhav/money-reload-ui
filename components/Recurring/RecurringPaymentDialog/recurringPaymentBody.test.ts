@@ -7,8 +7,6 @@ const base = {
   amount: 150050,
   date: "2026-12-11",
   paymentMode: "neft",
-  category: "housing",
-  isEssential: true,
   notes: "",
 };
 
@@ -19,8 +17,6 @@ describe("recurringPaymentBody", () => {
       paymentDate: "2026-12-11",
       amount: 150050,
       paymentSource: "neft",
-      category: "housing",
-      isEssential: true,
       bankId: "bank-1",
     });
   });

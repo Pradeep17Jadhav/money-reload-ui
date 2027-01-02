@@ -7,14 +7,15 @@ import type { AuthedRequest } from "@/services/finance/records";
 import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
 import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
-import { ExpenseCategory, InstallmentStatus, type Expense } from "@/types/FinanceTypes";
+import { InstallmentStatus, type Expense } from "@/types/FinanceTypes";
+import { isCardBill } from "@/components/Expenses/ExpenseConfig";
 
 /**
  * Whether an expense is money spent. A card bill payment settles purchases that are expenses
  * already, and an instalment marked not required did not happen.
  */
 export const isSpending = (expense: Expense): boolean =>
-  expense.category !== ExpenseCategory.CREDIT_CARD_BILL &&
+  !isCardBill(expense) &&
   expense.installmentStatus !== InstallmentStatus.NOT_REQUIRED;
 
 const NO_EXPENSES: Expense[] = [];
@@ -113,7 +114,7 @@ export const useExpenseTotals = (
     for (const expense of expenses) {
       // A credit card bill payment settles card purchases that are already expenses of their
       // own. Counting it as spending as well would count that money twice.
-      if (expense.category === ExpenseCategory.CREDIT_CARD_BILL) {
+      if (isCardBill(expense)) {
         cardBillCount += 1;
         cardBillTotal += expense.amount ?? 0;
         continue;

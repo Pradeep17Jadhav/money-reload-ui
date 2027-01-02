@@ -1,15 +1,14 @@
 "use client";
 
 import { ColorPicker } from "uireload";
-import { SelectField } from "@/components/Elements";
+import TagField from "@/components/Common/TagField/TagField";
 import {
-  CATEGORISED_SOURCES,
   DUE_COLORS,
   DUE_SOURCE_INFO,
-  ITEM_CATEGORY_OPTIONS,
+  TAGGED_SOURCES,
   colorNamed,
 } from "@/constants/dues";
-import type { DueSource, ReminderCategory, ReminderColor } from "@/types/contracts/enums.generated";
+import type { DueSource, ReminderColor } from "@/types/contracts/enums.generated";
 import AlertsField from "./AlertsField";
 import { automaticAlertsText } from "./dueAlerts";
 import type { AlertDraft } from "./dueAlerts";
@@ -19,7 +18,8 @@ import styles from "./DueDialogs.module.css";
 const SWATCHES = Object.values(DUE_COLORS);
 
 export type DueSettingsDraft = {
-  category: ReminderCategory | null;
+  /** "tagId:subtagId", or empty. */
+  tag: string;
   color: ReminderColor | null;
   drafts: AlertDraft[];
 };
@@ -36,7 +36,7 @@ type Props = {
   disabled?: boolean;
 };
 
-/** How an item looks on Tasks and when it is announced: category, colour and Telegram alerts. */
+/** How an item looks on Tasks and when it is announced: tag, colour and Telegram alerts. */
 const DueSettingsFields = ({
   source,
   value,
@@ -47,17 +47,14 @@ const DueSettingsFields = ({
   disabled,
 }: Props) => (
   <div className={styles.stack} data-testid="due-settings">
-    {CATEGORISED_SOURCES.includes(source) && (
-      <SelectField
-        fullWidth
-        label="Category on Tasks"
-        value={value.category ?? ""}
-        onValueChange={(next) =>
-          onChange({ ...value, category: (next || null) as ReminderCategory | null })
-        }
-        options={ITEM_CATEGORY_OPTIONS}
+    {TAGGED_SOURCES.includes(source) && (
+      <TagField
+        label="Tag on Tasks"
+        clearable
+        value={value.tag}
+        onChange={(tag) => onChange({ ...value, tag })}
         disabled={disabled}
-        data-testid="due-category"
+        testId="due-tag"
       />
     )}
     <div className={styles.colors}>

@@ -33,7 +33,7 @@ const findById = async (id: string): Promise<HTMLElement> => {
 
 const FILTERS: MultiFilter[] = [
   {
-    key: "category",
+    key: "subtagId",
     label: "Category",
     options: [
       { value: "food", label: "Food" },
@@ -111,7 +111,7 @@ describe("the filter button", () => {
     expect(getById("filter-from")).toBeInTheDocument();
     expect(getById("filter-to")).toBeInTheDocument();
     expect(getById("filter-sort")).toBeInTheDocument();
-    expect(getById("filter-category")).toBeInTheDocument();
+    expect(getById("filter-subtagId")).toBeInTheDocument();
     expect(getById("filter-paymentMode")).toBeInTheDocument();
   });
 
@@ -119,12 +119,12 @@ describe("the filter button", () => {
     const { user } = renderToolbar();
 
     await openPanel(user);
-    await findById("filter-category");
+    await findById("filter-subtagId");
 
     await user.click(screen.getByTestId("records-filter-toggle"));
 
     await waitFor(() => {
-      expect(queryById("filter-category")).toBeNull();
+      expect(queryById("filter-subtagId")).toBeNull();
     });
   });
 
@@ -138,7 +138,7 @@ describe("the filter button", () => {
     });
 
     it("counts the repeatable filters that are on", () => {
-      renderToolbar({ category: ["food"], paymentMode: ["upi"] });
+      renderToolbar({ subtagId: ["food"], paymentMode: ["upi"] });
 
       // Two on, so two. Counted per filter rather than per value, because choosing three
       // categories is still one filter.
@@ -168,14 +168,14 @@ describe("the filter button", () => {
     });
 
     it("ignores a filter left with an empty selection", () => {
-      renderToolbar({ category: [], paymentMode: ["upi"] }, { hasActiveFilters: true });
+      renderToolbar({ subtagId: [], paymentMode: ["upi"] }, { hasActiveFilters: true });
 
       // An empty array is the absence of a choice, not a choice of nothing.
       expect(screen.getByTestId("records-filter-count")).toHaveTextContent("1");
     });
 
     it("names the count for a screen reader, since the badge is a bare number", () => {
-      renderToolbar({ category: ["food"] });
+      renderToolbar({ subtagId: ["food"] });
 
       expect(screen.getByTestId("records-filter-toggle")).toHaveAccessibleName(
         "Filters, 1 active"
@@ -188,16 +188,16 @@ describe("the filter button", () => {
 
     await openPanel(user);
 
-    await user.click(await findById("filter-category"));
+    await user.click(await findById("filter-subtagId"));
     await user.click(await screen.findByRole("option", { name: /Food/ }));
 
     expect(onChange).toHaveBeenCalled();
-    expect(onChange.mock.calls[0][0]({})).toEqual({ category: ["food"] });
+    expect(onChange.mock.calls[0][0]({})).toEqual({ subtagId: ["food"] });
   });
 
   describe("the reset", () => {
     it("is not on the toolbar", () => {
-      renderToolbar({ category: ["food"] }, { hasActiveFilters: true });
+      renderToolbar({ subtagId: ["food"] }, { hasActiveFilters: true });
 
       // Reachable only once the panel is open, which is the point: it is not an advertisement
       // for a control that is usually not needed.
@@ -208,7 +208,7 @@ describe("the filter button", () => {
       const { user } = renderToolbar();
 
       await openPanel(user);
-      await findById("filter-category");
+      await findById("filter-subtagId");
 
       // A reset that stays live but does nothing when pressed is worse than one that admits it
       // has nothing to do.
@@ -217,7 +217,7 @@ describe("the filter button", () => {
 
     it("resets once something is chosen", async () => {
       const { user, onReset } = renderToolbar(
-        { category: ["food"] },
+        { subtagId: ["food"] },
         { hasActiveFilters: true }
       );
 

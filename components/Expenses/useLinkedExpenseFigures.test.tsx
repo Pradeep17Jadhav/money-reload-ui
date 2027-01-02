@@ -7,8 +7,6 @@ import { CalculationType } from "@/types/Loan/CalculationTypes";
 import type { SavedLoanCalculation } from "@/types/Loan/CalculationTypes";
 import {
   Destination,
-  ExpenseCategory,
-  InstallmentType,
   InterestType,
   LoanStatus,
   LoanType,
@@ -91,8 +89,8 @@ const expense = (overrides: Partial<Expense> = {}): Expense => ({
   title: "HDFC Bank instalment",
   amount: null,
   date: "2026-06-01",
-  category: null,
-  installmentType: null,
+  tagId: "emi",
+  subtagId: "house",
   loanId: LOAN_ID,
   paymentMode: PaymentMode.UPI,
   bankId: null,
@@ -128,25 +126,6 @@ describe("resolving a linked expense", () => {
     });
 
     expect(result.current.unresolved).toBe(0);
-  });
-
-  it("files a linked expense as an instalment, whatever the record says", async () => {
-    mockListLoans.mockResolvedValue({ items: [plainLoan()], meta: {} });
-
-    const { result } = renderHook(() => useLinkedExpenseFigures([expense()]));
-
-    await waitFor(() => {
-      expect(result.current.figuresFor(expense()).amount).not.toBeNull();
-    });
-
-    // Null on the record, because the loan owns that too.
-    expect(expense().category).toBeNull();
-    expect(result.current.figuresFor(expense()).category).toBe(
-      ExpenseCategory.INSTALLMENT
-    );
-    expect(result.current.figuresFor(expense()).installmentType).toBe(
-      InstallmentType.HOME
-    );
   });
 
   it("reads the instalment off a loan's calculation, at the expense's own month", async () => {
@@ -194,7 +173,7 @@ describe("resolving a linked expense", () => {
       id: "ordinary",
       loanId: null,
       amount: 245_000,
-      category: ExpenseCategory.FOOD,
+      tagId: "groceries",
     });
 
     const { result } = renderHook(() => useLinkedExpenseFigures([ordinary]));
@@ -215,7 +194,7 @@ describe("resolving a linked expense", () => {
       id: "plain",
       loanId: null,
       amount: 245_000,
-      category: ExpenseCategory.FOOD,
+      tagId: "groceries",
     });
 
     const { result } = renderHook(() => useLinkedExpenseFigures([plain]));
@@ -223,8 +202,6 @@ describe("resolving a linked expense", () => {
     await waitFor(() => {
       expect(result.current.figuresFor(plain).amount).toBe(245_000);
     });
-
-    expect(result.current.figuresFor(plain).category).toBe(ExpenseCategory.FOOD);
   });
 
   it("reports a loan it cannot read, rather than showing a free expense", async () => {

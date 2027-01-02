@@ -14,8 +14,6 @@ import { installmentPayloadsForMonth } from "@/components/Expenses/installmentPa
 import { PrepaymentInterval } from "@/hooks/Loan/usePrepayments";
 import {
   Destination,
-  ExpenseCategory,
-  InstallmentType,
   InterestType,
   LoanStatus,
   LoanType,
@@ -79,8 +77,8 @@ const expense = (date: string): Expense => ({
   title: "Home EMI",
   amount: null,
   date,
-  category: null,
-  installmentType: null,
+  tagId: "emi",
+  subtagId: "house",
   loanId: "loan-1",
   paymentMode: PaymentMode.NACH,
   bankId: null,
@@ -254,7 +252,5 @@ describe("the saved-calculation chain", () => {
     expect(saved.calculationType).toBe(CalculationType.HOME);
     expect(saved.loan.loanAmount).toBe(100_000_000);
     expect(saved.description).toBe("Step up in year two.");
-    expect(ExpenseCategory.INSTALLMENT).toBe("installment");
-    expect(InstallmentType.HOME).toBe("home");
   });
 });

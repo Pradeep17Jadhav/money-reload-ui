@@ -75,7 +75,7 @@ const TOOLS = [
 ] as const;
 
 const WORKSPACE_FEATURES = [
-  { icon: ReceiptOutlinedIcon, title: "Expenses & income", text: "Every rupee in and out, by day, category and payment mode." },
+  { icon: ReceiptOutlinedIcon, title: "Expenses & income", text: "Every rupee in and out, by day, tag and payment mode." },
   { icon: CalculatorFilledIcon, title: "Loans", text: "What you borrowed, the EMI, the rate and when each loan ends." },
   { icon: LineChartIcon, title: "Investments", text: "Stocks and mutual funds at market prices, beside your FDs, RDs and SIPs." },
   { icon: CreditCardFilledIcon, title: "Cards", text: "Credit limits, bills due and what is still unpaid." },

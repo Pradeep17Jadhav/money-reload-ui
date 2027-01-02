@@ -17,8 +17,8 @@ export type MonthOfMoney = {
   /** Integer paise. */
   income: number;
   expense: number;
-  /** Integer paise by expense category. */
-  byCategory: Record<string, number>;
+  /** Integer paise by tag. */
+  byTag: Record<string, number>;
 };
 
 /** The last `count` months up to and including `month`, the oldest first. */
@@ -40,7 +40,6 @@ const asExpense = (row: LinkedSpendRow): Expense =>
   ({
     ...row,
     amount: null,
-    category: null,
     title: "",
   }) as unknown as Expense;
 
@@ -77,7 +76,7 @@ export const useMoneyHistory = (month: string, count: number) => {
           month: row.month,
           income: row.income,
           expense: row.expense,
-          byCategory: { ...row.byCategory },
+          byTag: { ...row.byTag },
         },
       ]),
     );
@@ -86,10 +85,10 @@ export const useMoneyHistory = (month: string, count: number) => {
       const row = byMonth.get(expense.date.slice(0, 7));
       if (!row) continue;
 
-      const { amount, category } = figuresFor(expense);
-      const key = category ?? "other";
+      const { amount } = figuresFor(expense);
+      const key = expense.tagId ?? "other";
       row.expense += amount ?? 0;
-      row.byCategory[key] = (row.byCategory[key] ?? 0) + (amount ?? 0);
+      row.byTag[key] = (row.byTag[key] ?? 0) + (amount ?? 0);
     }
 
     return [...byMonth.values()];

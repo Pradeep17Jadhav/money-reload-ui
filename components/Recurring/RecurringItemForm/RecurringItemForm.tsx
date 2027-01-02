@@ -5,10 +5,10 @@ import CurrencyRupeeIcon from "uireload/icons/CurrencyRupee";
 import EventRepeatOutlinedIcon from "uireload/icons/EventRepeatOutlined";
 import {
   ActionButton,
-  DateField,
   DialogActions,
   DialogContent,
   DialogTitle,
+  MonthField,
   SelectField,
   TextField,
 } from "@/components/Elements";
@@ -55,7 +55,7 @@ import styles from "./RecurringItemForm.module.css";
 type Props = {
   /** The item being edited. Without one the dialog adds one. */
   item?: RecurringItem;
-  /** The form of the Subscriptions page: known services to pick from, and no category to choose. */
+  /** The form of the Subscriptions page: known services to pick from, and no tag to choose. */
   isSubscription?: boolean;
   onClose: () => void;
   /** Called once the item and its Tasks settings are saved, with what there is to say about them. */
@@ -76,6 +76,45 @@ const SUBSCRIPTION_PICKS = SUBSCRIPTION_PRESETS.map(({ name, iconUrl }) => ({
   icon: iconUrl && <img src={iconUrl} alt="" width={16} height={16} />,
 }));
 
+/** No payment is `requiresPayment: false`; the other two are the amount modes. */
+const NO_PAYMENT = "none";
+
+const PAYMENT_OPTIONS = [
+  { value: AmountMode.FIXED, label: "Same amount" },
+  { value: AmountMode.VARIABLE, label: "Changes each time" },
+  { value: NO_PAYMENT, label: "No payment" },
+];
+
+/** From 1 for Sunday, as `frequencyDay` counts them. */
+const WEEKDAY_OPTIONS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map(
+  (label, index) => ({ value: String(index + 1), label }),
+);
+
+/**
+ * The day a schedule is counted from: the first of its start month. A daily or weekly cycle that
+ * starts this month begins today, so that it does not open with days already missed.
+ */
+const anchorFor = (startMonth: string, frequency: string): string => {
+  const today = todayAsDateOnly();
+
+  return !isMonthBased(frequency) && startMonth === today.slice(0, 7) ? today : `${startMonth}-01`;
+};
+
+/** The first due date of a schedule that starts on `anchor`. */
+const firstDueDate = (anchor: string, frequency: string, dueDay: number | null): string => {
+  const [year, month, day] = anchor.split("-").map(Number);
+  if (isMonthBased(frequency)) {
+    const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+    return `${anchor.slice(0, 8)}${String(Math.min(dueDay ?? 1, last)).padStart(2, "0")}`;
+  }
+  if (dueDay === null) return anchor;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  date.setUTCDate(day + ((dueDay - 1 - date.getUTCDay() + 7) % 7));
+
+  return date.toISOString().slice(0, 10);
+};
+
 const DAY_OPTIONS = Array.from({ length: 31 }, (_, index) => ({
   value: String(index + 1),
   label: `${ordinal(index + 1)} of the month`,
@@ -92,15 +131,20 @@ const usualBillDay = (dueDate: string): string => {
 const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: Props) => {
   const { authorisedRequest } = useAuth();
   const initialDate = item?.nextDueDate ?? todayAsDateOnly();
+  const initialFrequency = item?.frequency ?? "monthly";
+  const initialDueDay = String(item?.frequencyDay ?? frequencyDayOf(initialDate, initialFrequency) ?? "");
+  const initialStartMonth = (item?.anchorDate ?? todayAsDateOnly()).slice(0, 7);
   const [title, setTitle] = useState(item?.title ?? "");
   const [requiresPayment, setRequiresPayment] = useState(item?.requiresPayment ?? true);
   const [amountMode, setAmountMode] = useState<AmountMode>(item?.amountMode ?? AmountMode.FIXED);
   const [amount, setAmount] = useState(item?.fixedAmount ? String(item.fixedAmount / 100) : "");
   const [frequency, setFrequency] = useState<string>(item?.frequency ?? "monthly");
-  const [date, setDate] = useState(initialDate);
+  const [dueDayText, setDueDayText] = useState(initialDueDay);
+  const [startMonth, setStartMonth] = useState(initialStartMonth);
+  const [isEssential, setIsEssential] = useState(item?.isEssential ?? false);
   const [hasBillDate, setHasBillDate] = useState(Boolean(item?.billDay));
   const [billDay, setBillDay] = useState(item?.billDay ? String(item.billDay) : "");
-  const [category, setCategory] = useState<{
+  const [tag, setTag] = useState<{
     tagId: TagId | null;
     subtagId: SubtagId | null;
   }>({
@@ -110,7 +154,7 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
   const [payeeKind, setPayeeKind] = useState<string>(item?.counterpartyKind ?? "");
   const [payeeId, setPayeeId] = useState(item?.counterpartyId ?? "");
   const [notes, setNotes] = useState(item?.notes ?? "");
-  const [isPickingCategory, setIsPickingCategory] = useState(false);
+  const [isPickingTag, setIsPickingTag] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -149,26 +193,51 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
   };
   const payee = payees[payeeKind];
 
-  const isFixed = amountMode === AmountMode.FIXED;
+  const isFixed = requiresPayment && amountMode === AmountMode.FIXED;
   const canHaveBillDate = isMonthBased(frequency);
   const isRescheduled =
-    item !== undefined && (date !== initialDate || frequency !== item.frequency);
-  /** The due day asked for. A cycle on the 31st stays on it in a month that ends sooner. */
-  const dueDay =
+    item !== undefined &&
+    (dueDayText !== initialDueDay || startMonth !== initialStartMonth || frequency !== item.frequency);
+  const dueDayOptions = isMonthBased(frequency)
+    ? DAY_OPTIONS
+    : frequency === "daily"
+      ? []
+      : WEEKDAY_OPTIONS;
+  const dueDay = frequency === "daily" ? null : Number(dueDayText);
+  // A schedule that is changed starts no earlier than this month: its old dates are not reopened.
+  const newStartMonth =
+    item !== undefined && startMonth === initialStartMonth && startMonth < todayAsDateOnly().slice(0, 7)
+      ? todayAsDateOnly().slice(0, 7)
+      : startMonth;
+  const anchorDate = /^\d{4}-\d{2}$/.test(newStartMonth) ? anchorFor(newStartMonth, frequency) : null;
+  const date =
     item !== undefined && !isRescheduled
-      ? item.frequencyDay
-      : isDateOnly(date)
-        ? frequencyDayOf(date, frequency)
-        : null;
+      ? (item.nextDueDate ?? "")
+      : anchorDate
+        ? firstDueDate(anchorDate, frequency, dueDay)
+        : "";
   const billDate =
     canHaveBillDate && hasBillDate && billDay && isDateOnly(date)
       ? billDateFor(date, Number(billDay), dueDay)
       : null;
 
-  const look = categoryLook(category.tagId, category.subtagId);
-  const CategoryIcon = look?.icon ?? EventRepeatOutlinedIcon;
+  const changeFrequency = (next: string) => {
+    setFrequency(next);
+    // A weekday and a day of the month are not the same kind of number.
+    if (isMonthBased(next) !== isMonthBased(frequency) || frequency === "daily") {
+      setDueDayText(String(frequencyDayOf(todayAsDateOnly(), next) ?? ""));
+    }
+  };
+
+  const changePayment = (value: string) => {
+    setRequiresPayment(value !== NO_PAYMENT);
+    if (value !== NO_PAYMENT) setAmountMode(value as AmountMode);
+  };
+
+  const look = categoryLook(tag.tagId, tag.subtagId);
+  const TagIcon = look?.icon ?? EventRepeatOutlinedIcon;
   const preset = getSubscriptionPreset(title.trim());
-  const logo = category.tagId === "subscriptions" ? preset?.iconUrl : undefined;
+  const logo = tag.tagId === "subscriptions" ? preset?.iconUrl : undefined;
   const money = validateMoneyInput(amount);
 
   const pick = (key: string) => {
@@ -176,15 +245,15 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
     if (!choice) return;
     // A name typed by hand is kept.
     if (!title.trim() || QUICK_PICKS.some((other) => other.title === title)) setTitle(choice.title);
-    setCategory({ tagId: choice.tagId, subtagId: choice.subtagId });
+    setTag({ tagId: choice.tagId, subtagId: choice.subtagId });
     if (!amount) setAmountMode(choice.isVariable ? AmountMode.VARIABLE : AmountMode.FIXED);
   };
 
   const save = async () => {
     const next: Record<string, string> = {};
     if (!title.trim()) next.title = "Enter a name.";
-    if (requiresPayment && isFixed && money.error) next.amount = money.error;
-    if (!isDateOnly(date)) next.date = "Choose a date.";
+    if (isFixed && money.error) next.amount = money.error;
+    if (!anchorDate) next.startMonth = "Choose a month.";
     setErrors(next);
     setBanner(null);
     const areAlertsRight = dues.validate();
@@ -193,16 +262,19 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
     const payload = {
       title: title.trim(),
       frequency: frequency as RecurrenceFrequency,
-      // An item starts over from a new date, so that no date of the old schedule turns up as unpaid.
-      ...(item === undefined || isRescheduled ? { anchorDate: date, frequencyDay: dueDay } : {}),
+      // An item starts over on a new schedule, so that no date of the old one turns up as unpaid.
+      ...(anchorDate && (item === undefined || isRescheduled)
+        ? { anchorDate, frequencyDay: dueDay }
+        : {}),
       billDay: canHaveBillDate && hasBillDate ? Number(billDay) : null,
       requiresPayment,
       amountMode: requiresPayment ? amountMode : AmountMode.VARIABLE,
-      fixedAmount: requiresPayment && isFixed ? (money.paise ?? null) : null,
+      fixedAmount: isFixed ? (money.paise ?? null) : null,
+      isEssential: requiresPayment && isEssential,
       counterpartyKind: payeeId ? (payeeKind as CounterpartyKind) : null,
       counterpartyId: payeeId || null,
-      tagId: category.tagId,
-      subtagId: (isSubscription && preset?.subtagId) || category.subtagId,
+      tagId: tag.tagId,
+      subtagId: (isSubscription && preset?.subtagId) || tag.subtagId,
       // The older single reminder counts only while there are no alerts, so none clears it.
       dueReminder:
         dues.status === "ready" && dues.draft.drafts.length === 0
@@ -245,12 +317,12 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
               logo ? (
                 <img src={logo} alt="" width={26} height={26} />
               ) : (
-                <CategoryIcon size="1.5rem" aria-hidden="true" />
+                <TagIcon size="1.5rem" aria-hidden="true" />
               )
             }
             title={title.trim() || (isSubscription ? "New subscription" : "New item")}
             subtitle={FREQUENCY_OPTIONS.find(({ value }) => value === frequency)?.label}
-            amount={isFixed ? formatPaise(money.paise ?? 0) : "Varies"}
+            amount={!requiresPayment ? undefined : isFixed ? formatPaise(money.paise ?? 0) : "Varies"}
             facts={[
               ...(billDate ? [{ label: "Bill comes", value: formatDateOnly(billDate) }] : []),
               ...(isDateOnly(date) ? [{ label: "Payment due", value: formatDateOnly(date) }] : []),
@@ -283,42 +355,33 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
             <SegmentedTabs
               fullWidth
               ariaLabel="Payment"
-              options={[
-                { value: "paid", label: "It is paid" },
-                { value: "nothing", label: "Nothing to pay" },
-              ]}
-              value={requiresPayment ? "paid" : "nothing"}
-              onChange={(value) => setRequiresPayment(value === "paid")}
+              options={PAYMENT_OPTIONS}
+              value={requiresPayment ? amountMode : NO_PAYMENT}
+              onChange={changePayment}
             />
-            {requiresPayment && (
-              <>
-              <SegmentedTabs
+            {isFixed && (
+              <TextField
                 fullWidth
-                ariaLabel="Amount"
-                options={[
-                  { value: AmountMode.FIXED, label: "Same amount" },
-                  { value: AmountMode.VARIABLE, label: "Changes each time" },
-                ]}
-                value={amountMode}
-                onChange={(value) => setAmountMode(value as AmountMode)}
+                type="number"
+                label="Amount"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                error={!!errors.amount}
+                helperText={errors.amount}
+                disabled={isSaving}
+                startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
+                step="0.01"
+                min={0}
+                data-testid="recurring-amount"
               />
-              {isFixed && (
-                <TextField
-                  fullWidth
-                  type="number"
-                  label="Amount"
-                  value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
-                  error={!!errors.amount}
-                  helperText={errors.amount}
-                  disabled={isSaving}
-                  startAdornment={<CurrencyRupeeIcon size="1.25rem" />}
-                  step="0.01"
-                  min={0}
-                  data-testid="recurring-amount"
-                />
-              )}
-              </>
+            )}
+            {requiresPayment && (
+              <ToggleRow
+                label="Essential"
+                description="Each payment is recorded as essential spending."
+                checked={isEssential}
+                onChange={() => setIsEssential(!isEssential)}
+              />
             )}
           </div>
           <div className={dialogStyles.stack}>
@@ -327,25 +390,36 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
                 fullWidth
                 label="Repeats"
                 value={frequency}
-                onValueChange={setFrequency}
+                onValueChange={changeFrequency}
                 options={FREQUENCY_OPTIONS}
                 disabled={isSaving}
                 data-testid="recurring-frequency"
               />
-              <DateField
+              {dueDayOptions.length > 0 && (
+                <SelectField
+                  fullWidth
+                  label="Due day"
+                  value={dueDayText}
+                  onValueChange={setDueDayText}
+                  options={dueDayOptions}
+                  disabled={isSaving}
+                  data-testid="recurring-due-day"
+                />
+              )}
+              <MonthField
                 fullWidth
-                label="Next due date"
-                value={date}
-                onValueChange={setDate}
-                error={!!errors.date}
-                helperText={errors.date}
+                label="Start month (optional)"
+                value={startMonth}
+                onValueChange={(value) => setStartMonth(value || todayAsDateOnly().slice(0, 7))}
+                invalid={!!errors.startMonth}
+                helperText={errors.startMonth}
                 disabled={isSaving}
               />
             </div>
             {isRescheduled && (
               <p className={dialogStyles.hint}>
-                The new schedule starts on this date. Earlier unpaid dates leave Tasks, and payments
-                stay.
+                The new schedule starts with the date shown above. Earlier unpaid dates leave Tasks,
+                and payments stay.
               </p>
             )}
             {canHaveBillDate && (
@@ -376,12 +450,12 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
             {!isSubscription && (
               <ActionButton
                 variant="outline"
-                className={styles.category}
-                startIcon={<CategoryIcon />}
+                className={styles.tag}
+                startIcon={<TagIcon />}
                 disabled={isSaving}
-                onClick={() => setIsPickingCategory(true)}
+                onClick={() => setIsPickingTag(true)}
               >
-                {look?.label ?? "Choose a category"}
+                {look?.label ?? "Choose a tag"}
               </ActionButton>
             )}
           </div>
@@ -426,10 +500,10 @@ const RecurringItemForm = ({ item, isSubscription = false, onClose, onSaved }: P
           </MoreOptions>
         </div>
         <TagPicker
-          open={isPickingCategory}
-          onClose={() => setIsPickingCategory(false)}
-          value={category}
-          onChange={setCategory}
+          open={isPickingTag}
+          onClose={() => setIsPickingTag(false)}
+          value={tag}
+          onChange={setTag}
         />
       </DialogContent>
       <DialogActions>

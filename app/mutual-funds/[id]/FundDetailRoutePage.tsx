@@ -751,7 +751,7 @@ const FundDetailRoutePage = () => {
       <DueSettingsNotice form={dues} />
       {fund && dialog === "dues" ? (
         <DueSettingsDialog
-          title="SIP category, colour and alerts"
+          title="SIP tag, colour and alerts"
           form={dues}
           sourceId={id}
           onClose={() => setDialog(null)}

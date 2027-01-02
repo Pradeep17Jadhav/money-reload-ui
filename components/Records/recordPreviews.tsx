@@ -6,7 +6,8 @@ import FlagIcon from "uireload/icons/FlagOutlined";
 import PiggyBankIcon from "uireload/icons/PiggyBankOutlined";
 import BankLogo from "@/components/Cards/BankLogo";
 import type { DialogPreviewProps } from "@/components/Common/AppDialog/DialogPreview";
-import { CATEGORY_ICONS } from "@/components/Expenses/ExpenseSource/ExpenseSource";
+import { tagLook } from "@/components/Common/TagChip/tagLook";
+import { parseTagKey, tagLabel } from "@/constants/tags";
 import { labelForEnumValue } from "@/constants/records";
 import { formatDateOnly, isDateOnly } from "@/helpers/dates";
 import { formatPaise, validateMoneyInput } from "@/helpers/money";
@@ -36,13 +37,20 @@ const lines = (...parts: (string | undefined | false)[]): string =>
 const logoOr = (bankName: string | undefined, icon: ReactNode): ReactNode =>
   bankName ? <BankLogo bankName={bankName} size={30} /> : icon;
 
+const tagParts = (values: FormValues) => {
+  const { tagId, subtagId } = parseTagKey(text(values, "tag"));
+
+  return [tagId, subtagId] as const;
+};
+
 export const expensePreview: Preview = (values) => {
-  const Icon = CATEGORY_ICONS[text(values, "category")] ?? CATEGORY_ICONS.other;
+  const { tagId, subtagId } = parseTagKey(text(values, "tag"));
+  const { icon: Icon, label: tag } = tagLook(tagId, subtagId);
 
   return {
     icon: <Icon size="1.25rem" aria-hidden={true} />,
     title: text(values, "title") || "New expense",
-    subtitle: lines(label(values, "category"), label(values, "paymentMode")),
+    subtitle: lines(tag ?? undefined, label(values, "paymentMode")),
     amount: money(values, "amount"),
     facts: dates(values, [["date", "Spent on"]]),
   };
@@ -51,7 +59,7 @@ export const expensePreview: Preview = (values) => {
 export const incomePreview: Preview = (values) => ({
   icon: <BanknotesIcon size="1.5rem" aria-hidden={true} />,
   title: text(values, "source") || "New income",
-  subtitle: lines(label(values, "category"), label(values, "paymentMode")),
+  subtitle: lines(tagLabel(...tagParts(values)) ?? undefined, label(values, "paymentMode")),
   amount: money(values, "amount"),
   facts: dates(values, [["date", "Received on"]]),
 });
@@ -74,7 +82,7 @@ export const goalPreview: Preview = (values) => ({
   icon: <FlagIcon size="1.5rem" aria-hidden={true} />,
   isApart: true,
   title: text(values, "title") || "New goal",
-  subtitle: label(values, "category"),
+  subtitle: tagLabel(...tagParts(values)) ?? undefined,
   amount: money(values, "targetAmount"),
   facts: [
     { label: "Saved so far", value: money(values, "currentAmount") },
