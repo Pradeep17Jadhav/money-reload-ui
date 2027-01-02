@@ -26,6 +26,13 @@ describe("expense fields", () => {
     expect(PAYMENT_MODE_OPTIONS.map((option) => option.value)).toContain("nach");
   });
 
+  it("accepts 0 as the interest of a loan payment", () => {
+    const values = { ...MINIMAL_EXPENSE, loanId: "loan-1", interestAmount: "0" };
+
+    expect(validateForm(WITH_LOAN, values).interestAmount).toBeUndefined();
+    expect(buildPayload(WITH_LOAN, values)).toMatchObject({ interestAmount: 0 });
+  });
+
   it("takes the tag from the loan once a payment names one", () => {
     const values = { ...MINIMAL_EXPENSE, loanId: "loan-1", interestAmount: "450" };
     const payload = buildPayload(WITH_LOAN, values);

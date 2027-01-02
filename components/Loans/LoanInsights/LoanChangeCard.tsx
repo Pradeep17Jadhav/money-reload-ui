@@ -184,14 +184,17 @@ const LoanChangeCard = ({
               Amortisation PDF
             </ActionButton>
           )}
-          <ActionButton
-            variant="outline"
-            size="sm"
-            onClick={() => onOpenCalculator(loan)}
-            data-testid={`loan-open-calculator-${loan.id}`}
-          >
-            Open in calculator
-          </ActionButton>
+          {/* A loan without fixed instalments has no schedule to open. */}
+          {!loan.isFlexible && (
+            <ActionButton
+              variant="outline"
+              size="sm"
+              onClick={() => onOpenCalculator(loan)}
+              data-testid={`loan-open-calculator-${loan.id}`}
+            >
+              Open in calculator
+            </ActionButton>
+          )}
         </div>
       </header>
       {body}

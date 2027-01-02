@@ -8,6 +8,7 @@ import { MAX_PAGE_LIMIT } from "@/constants/records";
 import { useLinkedExpenseFigures } from "@/components/Expenses/useLinkedExpenseFigures";
 import type { ExpenseTotals } from "@/components/Expenses/ExpenseConfig";
 import { InstallmentStatus, type Expense } from "@/types/FinanceTypes";
+import { usePrepaymentExpenses } from "@/components/Expenses/usePrepaymentExpenses";
 import { isCardBill } from "@/components/Expenses/ExpenseConfig";
 
 /**
@@ -98,9 +99,12 @@ export const useExpenseTotals = (
     reloadToken
   );
 
+  // Prepayments are in the loan's saved calculation, so they are no record of the list.
+  const prepayments = usePrepaymentExpenses(from, to, reloadToken);
+
   const totals = useMemo<ExpenseTotals>(() => {
     // Without the loans the total would first be shown too low, and then jump.
-    if (isLoadingList || isResolving || unregistered.isLoading) {
+    if (isLoadingList || isResolving || unregistered.isLoading || prepayments.isLoading) {
       return EMPTY;
     }
 
@@ -141,6 +145,11 @@ export const useExpenseTotals = (
       }
     }
 
+    for (const { amount } of prepayments.rows) {
+      totalExpense += amount ?? 0;
+      essentialTotal += amount ?? 0;
+    }
+
     totalExpense += unregisteredTotal;
 
     return {
@@ -164,6 +173,8 @@ export const useExpenseTotals = (
     figuresFor,
     isLoadingList,
     isResolving,
+    prepayments.isLoading,
+    prepayments.rows,
     unregistered.error,
     unregistered.isLoading,
     unregisteredTotal,

@@ -6,6 +6,11 @@ What changed on the MoneyReload website, newest first. Each push to `main` goes 
 
 - Loans shows the list first, with the charts under it. A loan without fixed instalments has its payments in a dialog, like a
   card's bills, where they can be added, edited and deleted.
+- Expenses and its totals include the prepayments in a loan's saved calculation, up to this month.
+- A scheduled payment of a loan without fixed instalments can be skipped from the payment dialog on Tasks.
+- Fixed: opening a loan in the calculator from Loans showed the default figures. The loan's saved calculation is now
+  chosen in the list.
+- Fixed: 0 was refused as the interest part of a loan payment.
 - Fixed: editing a loan asked for a lender that was already chosen, 0 was refused as the undisbursed amount, and the Clear
   button beside a tag was cut off.
 - Tags replace categories everywhere: expenses, income, goals, budgets, reminders and Tasks items are filed under a tag and subtag,

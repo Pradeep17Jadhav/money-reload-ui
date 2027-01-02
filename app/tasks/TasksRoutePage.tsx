@@ -499,6 +499,11 @@ const TasksPage = () => {
           loan={{ id: payingLoan.sourceId, title: payingLoan.title }}
           dueDate={payingLoan.date}
           onClose={() => setPayingLoan(null)}
+          onSkip={() => {
+            const entry = payingLoan;
+            setPayingLoan(null);
+            void run(() => skipDue(authorisedRequest, entry), `${entry.title} skipped.`);
+          }}
           onPaid={(expense) => {
             setPayingLoan(null);
             setNotice({

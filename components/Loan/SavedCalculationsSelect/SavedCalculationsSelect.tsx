@@ -19,7 +19,7 @@ const ERROR_MESSAGE = "Could not load saved calculations";
  * all rather than shown empty — an empty dropdown on a page that offers no way
  * to fill it is just clutter.
  */
-const SavedCalculationsSelect = () => {
+const SavedCalculationsSelect = ({ presetId = "" }: { presetId?: string }) => {
     const { isSignedIn } = useAuth();
     const { calculations, isLoading, error, applyCalculation } =
         useSavedCalculationsProvider();
@@ -33,6 +33,13 @@ const SavedCalculationsSelect = () => {
             setSelectedId("");
         }
     }, [isSignedIn]);
+
+  // A scenario opened some other way, such as from a loan, is shown as the chosen one.
+  useEffect(() => {
+    if (presetId) {
+      setSelectedId(presetId);
+    }
+  }, [presetId]);
 
   const handleChange = useCallback(
     (id: string) => {

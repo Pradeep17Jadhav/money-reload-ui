@@ -23,6 +23,8 @@ type Props = {
   payment?: Expense;
   /** Integer paise to start the amount with. */
   expectedAmount?: number | null;
+  /** Leaves out this scheduled payment, which a loan without fixed instalments allows. */
+  onSkip?: () => void;
   onClose: () => void;
   onPaid: (expense: Expense) => void;
 };
@@ -30,12 +32,12 @@ type Props = {
 const PAYMENT_FIELDS = ["amount", "date", "paymentMode", "upiApp", "cardId", "bankId", "notes"];
 
 /** Records a payment of a flexible loan, as an expense linked to it. */
-const LoanPaymentDialog = ({ loan, dueDate, payment, expectedAmount = null, onClose, onPaid }: Props) => {
+const LoanPaymentDialog = ({ loan, dueDate, payment, expectedAmount = null, onSkip, onClose, onPaid }: Props) => {
   const { fields: paymentFields, upiCardIds } = usePaymentFields(PAYMENT_FIELDS);
   const fields = useMemo<FieldConfig[]>(() => {
     const [amount, ...rest] = paymentFields;
 
-    return [amount, { kind: "money", name: "interestAmount", label: "of which interest" }, ...rest];
+    return [amount, { kind: "money", name: "interestAmount", label: "of which interest", allowZero: true }, ...rest];
   }, [paymentFields]);
   // Memoised, so that `openCreate` keeps its identity and the form is opened once.
   const createDefaults = useMemo<FormValues>(
@@ -116,6 +118,7 @@ const LoanPaymentDialog = ({ loan, dueDate, payment, expectedAmount = null, onCl
       isSubmitting={screen.isSubmitting}
       submitLabel={payment ? "save changes" : "record payment"}
       onClose={onClose}
+      extraAction={onSkip && { label: "Skip this one", onClick: onSkip }}
       onSubmit={() => {
         void screen.submit();
       }}

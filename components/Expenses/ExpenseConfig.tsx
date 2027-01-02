@@ -60,6 +60,8 @@ export const buildExpenseFields = (
           kind: "money",
           name: "interestAmount",
           label: "of which interest",
+          // A second payment on the same day carries no interest.
+          allowZero: true,
           isVisible: (values) => Boolean(values.loanId),
         },
       ] satisfies FieldConfig[])
@@ -208,7 +210,11 @@ export const expenseColumns = (
     key: "paymentMode",
     phone: "hidden",
     header: "Mode",
-    render: (expense) => (isPendingRow(expense) ? "-" : paymentLabel(expense.paymentMode, expense.upiApp)),
+    render: (expense) =>
+      // A prepayment read from a calculation says nothing about how it was paid.
+      isPendingRow(expense) || "prepaymentOf" in expense
+        ? "-"
+        : paymentLabel(expense.paymentMode, expense.upiApp),
   },
 ];
 
@@ -246,7 +252,9 @@ export const expensePhoneRecord =
         ? "Pending"
         : isNotRequired
           ? "Not required"
-          : paymentLabel(expense.paymentMode, expense.upiApp),
+          : "prepaymentOf" in expense
+            ? "Prepayment"
+            : paymentLabel(expense.paymentMode, expense.upiApp),
       what,
       date: isCardBill(expense) ? null : date,
       tone: isUnpaid && date < todayAsDateOnly() ? "late" : isNotRequired ? "faded" : undefined,

@@ -19,6 +19,8 @@ type Props = {
   submitLabel: string;
   onClose: () => void;
   onSubmit: () => void;
+  /** One more thing that can be done instead of saving. */
+  extraAction?: { label: string; onClick: () => void };
   children: ReactNode;
 };
 
@@ -34,6 +36,7 @@ const RecordDialog = ({
   submitLabel,
   onClose,
   onSubmit,
+  extraAction,
   children,
 }: Props) => (
   <AppDialog
@@ -59,6 +62,11 @@ const RecordDialog = ({
       >
         Cancel
       </ActionButton>
+      {extraAction && (
+        <ActionButton variant="outline" onClick={extraAction.onClick} disabled={isSubmitting}>
+          {extraAction.label}
+        </ActionButton>
+      )}
       <ActionButton
         type="submit"
         form="record-form"

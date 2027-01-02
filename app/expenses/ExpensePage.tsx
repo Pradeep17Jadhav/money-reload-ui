@@ -37,6 +37,8 @@ import {
 import { isPendingExpense, usePendingExpenses } from "@/components/Expenses/usePendingExpenses";
 import LoanPaymentDialog from "@/components/Loans/LoanPaymentDialog/LoanPaymentDialog";
 import RecurringPaymentDialog from "@/components/Recurring/RecurringPaymentDialog/RecurringPaymentDialog";
+import { useRouter } from "next/navigation";
+import { isPrepaymentExpense, usePrepaymentExpenses } from "@/components/Expenses/usePrepaymentExpenses";
 import { asUpiChoice } from "@/helpers/paymentAccounts";
 import BankLogo from "@/components/Cards/BankLogo";
 
@@ -139,6 +141,8 @@ const ExpensePage = () => {
   }, [screen.values]);
 
   const pending = usePendingExpenses(baseQuery.from, baseQuery.to, collection.reloadToken);
+  const prepayments = usePrepaymentExpenses(baseQuery.from, baseQuery.to, collection.reloadToken);
+  const router = useRouter();
   const { items: recurringItems } = useCachedList<RecurringItem>("recurringItems", (req) =>
     listRecurringItems(req)
   );
@@ -213,6 +217,12 @@ const ExpensePage = () => {
   }, []);
 
   const onRowEdit = useCallback((expense: Expense) => {
+    // A prepayment is a part of the loan's saved calculation, so it is changed there.
+    if (isPrepaymentExpense(expense)) {
+      router.push(`/loan-emi-calculator?loan=${encodeURIComponent(expense.prepaymentOf)}`);
+      return true;
+    }
+
     // A pending row is no record yet, so "editing" it is paying it.
     if (isPendingExpense(expense)) {
       setPaying(expense);
@@ -228,7 +238,7 @@ const ExpensePage = () => {
     setLoanDialog({ isOpen: true, expense });
 
     return true;
-  }, []);
+  }, [router]);
 
   /*
    * A month with no expenses yet is the month a loan instalment belongs to. Seed those rows
@@ -266,9 +276,9 @@ const ExpensePage = () => {
         deleteMessage="This expense will be removed from your records and from every total. It cannot be undone from here."
         columns={expenseColumns(figuresFor, sourceOf, isPendingExpense)}
         phoneRecord={expensePhoneRecord(figuresFor, sourceOf, isPendingExpense)}
-        pendingItems={pending}
+        pendingItems={[...pending, ...prepayments.rows]}
         isHighlighted={(expense) => isPendingExpense(expense) || isUnpaidInstallment(expense)}
-        canDelete={(expense) => !isPendingExpense(expense)}
+        canDelete={(expense) => !isPendingExpense(expense) && !isPrepaymentExpense(expense)}
         phoneSheet
         sortOptions={EXPENSE_SORT_OPTIONS}
         filters={EXPENSE_FILTERS}

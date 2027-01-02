@@ -46,18 +46,16 @@ const LoanCalculatorWithSavedCalculations = ({
   // itself belongs to the dropdown and the calculator, not to this shell.
   const { applyCalculation } = useSavedCalculationsProvider();
   /*
-   * The loan named in the address, read once. Only the browser has an address, but the value is
-   * not drawn until the effect below runs, so the server and the first client render agree.
+   * The loan named in the address, read once after the first render. Not while rendering: on a
+   * move from the Loans page the address still says `/loans` at that point.
    */
-  const [requestedLoanId, setRequestedLoanId] = useState<string | null>(() => {
-    if (typeof window === "undefined") {
-      return null;
-    }
-
+  const [requestedLoanId, setRequestedLoanId] = useState<string | null>(null);
+  useEffect(() => {
     const id = new URLSearchParams(window.location.search).get(LOAN_PARAM);
-
-    return id && id.length > 0 ? id : null;
-  });
+    if (id) setRequestedLoanId(id);
+  }, []);
+  /** The saved calculation behind the opened loan, shown as chosen in the dropdown. */
+  const [openedCalculationId, setOpenedCalculationId] = useState("");
   const [openedTitle, setOpenedTitle] = useState<string | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
 
@@ -95,6 +93,7 @@ const LoanCalculatorWithSavedCalculations = ({
         setOpenError(null);
         setOpenedTitle(loan.title);
         applyCalculation(scenario);
+        setOpenedCalculationId(scenario.id);
         replaceAddress(CALCULATOR_PATH);
         setRequestedLoanId(null);
       } catch (thrown) {
@@ -124,7 +123,7 @@ const LoanCalculatorWithSavedCalculations = ({
       <div className={styles.toolbar}>
         <h2 className={styles.subtitle}>{subtitle}</h2>
         <div className={styles.savedCalculations}>
-          <SavedCalculationsSelect />
+          <SavedCalculationsSelect presetId={openedCalculationId} />
         </div>
       </div>
 
